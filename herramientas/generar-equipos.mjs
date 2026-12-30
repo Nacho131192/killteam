@@ -185,5 +185,5 @@ const plaga = {
   ],
 }
 
-for (const e of [kasrkin, plaga]) writeFileSync(new URL(`../src/data/equipos/${e.id}.json`, import.meta.url), JSON.stringify(e, null, 2) + '\n')
+for (const e of [kasrkin, plaga]) writeFileSync(new URL(`../src/data/equipos/${e.id}.json`, import.meta.url), JSON.stringify({ schemaVersion: 1, ...e }, null, 2) + '\n')
 console.log('Equipos generados:', kasrkin.agentes.length, plaga.agentes.length)

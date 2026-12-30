@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import reglas from '../data/reglas.json'
 import { normal } from '../motor/reglasArma'
+import { Escena } from '../ui/escena'
 
 export function Compendio() {
   const [q, setQ] = useState(''), f = normal(q), va = (...t: string[]) => !f || t.some((x) => normal(x).includes(f))
@@ -17,5 +18,5 @@ export function Compendio() {
   )
 }
 export function Reglas() {
-  return <main className="hoja-pagina"><div className="titular"><h1>Reglas en la mesa</h1><p>Resumen propio para consultar en plena partida, al día con las actualizaciones de diciembre de 2026. Ante una duda fina manda el reglamento oficial.</p></div><Compendio /></main>
+  return <Escena arte="archivo" titulo="Reglas en la mesa" dato="Resumen propio para consultar en plena partida, al día con las actualizaciones de diciembre de 2026. Ante una duda fina manda el reglamento oficial." volver={{ a: '', texto: 'Portada' }}><Compendio /></Escena>
 }

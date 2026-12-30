@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
-import { aplicar, rechazo, sanear, type Lista, type Partida, type Suceso } from '../motor/partida'
+import { aplicar, leerPartida, rechazo, sanear, type Partida, type Suceso } from '../motor/partida'
+import { explicar } from '../motor/versiones'
 import { compararPartidas } from '../motor/animaciones'
 import { sonar, type Sonido } from '../audio/sonido'
 import { guardarLocal, leerLocal } from './ajustes'
 
-const ACTUAL = 'hyc.partida', ARCHIVO = 'hyc.archivo', LISTAS = 'hyc.listas', PASOS = 60
+const ACTUAL = 'hyc.partida', ARCHIVO = 'hyc.archivo', RESCATE = 'hyc.rescate', PASOS = 60
 
 /** Paso anterior y quién hizo la jugada que vino después: así Deshacer salta de una vez lo que hizo la IA. */
 interface Paso { p: Partida; ia: boolean }
@@ -13,8 +14,16 @@ let estado: Estado = { partida: null, pasado: [], futuro: [], aviso: null }
 const oyentes = new Set<() => void>()
 const poner = (e: Partial<Estado>) => { estado = { ...estado, ...e }; oyentes.forEach((f) => f()) }
 
-const guardada = sanear(leerLocal<unknown>(ACTUAL, null))
-if (guardada) estado.partida = guardada
+const cruda = leerLocal<unknown>(ACTUAL, null)
+if (cruda) {
+  const l = leerPartida(cruda)
+  if (l.ok) { estado.partida = l.valor; if (l.migrado) guardarLocal(ACTUAL, l.valor) }
+  // Lo que no se entiende se aparta antes de que otra batalla ocupe su sitio.
+  else { guardarLocal(RESCATE, cruda); estado.aviso = explicar(l) }
+}
+/** Batalla que esta versión no sabe abrir, para poder exportarla tal cual. */
+export const rescatada = () => leerLocal<unknown>(RESCATE, null)
+export const olvidarRescate = () => { try { localStorage.removeItem(RESCATE) } catch { /* sin permiso */ } }
 
 /** La sesión online se engancha aquí para enviar cada jugada. */
 export interface Enlace { /** Solo atiende a esta batalla: las demás (tutorial, otra guardada) no se envían */ partida: string; jugada(s: Suceso): void; deshecho(): void; puede(s: Suceso, p: Partida): string | null }
@@ -121,29 +130,43 @@ export const puedeDeshacer = (e: { pasado: Paso[] }) => e.pasado.some((x) => !x.
 let aparcada: Partida | null = null
 export const aparcadaActual = () => aparcada
 export function empezar(p: Partida) {
+  let aviso: string | null = null
   // La instrucción no pisa una batalla real en curso.
   if (p.instruccion) { if (estado.partida && !estado.partida.instruccion) aparcada = estado.partida }
-  else aparcada = null
-  poner({ partida: p, pasado: [], futuro: [], aviso: null })
+  else {
+    // La que estuviera a medias no se pierde: queda archivada para retomarla.
+    const a = estado.partida?.instruccion ? aparcada : estado.partida
+    if (a && a.id !== p.id && !['fin', 'despliegue'].includes(a.fase) && !archivar(a, true)) aviso = `No quedaba sitio para archivar «${a.nombre}».`
+    aparcada = null
+  }
+  poner({ partida: p, pasado: [], futuro: [], aviso })
   if (!p.instruccion) guardarLocal(ACTUAL, p)
 }
 export function terminarInstruccion() { if (estado.partida?.instruccion) { poner({ partida: aparcada, pasado: [], futuro: [] }); aparcada = null } }
 export function abandonar() { clearTimeout(pendiente); poner({ partida: null, pasado: [], futuro: [] }); try { localStorage.removeItem(ACTUAL) } catch { /* nada que borrar */ } }
 
 /* ── partidas archivadas ── */
+let alArchivar: (p: Partida) => void = () => {}
+export const ponerAlArchivar = (f: typeof alArchivar) => { alArchivar = f }
 export interface Archivada { id: string; nombre: string; fecha: string; punto: number; partida: Partida }
-export const archivadas = () => leerLocal<Archivada[]>(ARCHIVO, []).flatMap((a) => { const p = sanear(a.partida); return p ? [{ ...a, partida: p }] : [] })
-export function archivar(p: Partida) {
-  const ok = guardarLocal(ARCHIVO, [{ id: p.id, nombre: p.nombre, fecha: new Date().toISOString(), punto: p.punto, partida: p }, ...archivadas().filter((a) => a.id !== p.id)].slice(0, 12))
-  if (ok) sonar('guardar'); else sonar('error')
+const crudas = () => leerLocal<Archivada[]>(ARCHIVO, [])
+let leidas: { de: string | null; xs: Archivada[] } = { de: null, xs: [] }
+export const archivadas = (): Archivada[] => {
+  let t: string | null = null
+  try { t = localStorage.getItem(ARCHIVO) } catch { /* sin permiso */ }
+  if (t !== leidas.de) leidas = { de: t, xs: crudas().flatMap((a) => { const p = sanear(a.partida); return p ? [{ ...a, partida: p }] : [] }) }
+  return leidas.xs
+}
+/** Copias de otra versión: no se pueden abrir, pero tampoco se pierden al guardar otras. */
+const ilegibles = () => { const si = new Set(archivadas().map((a) => a.id)); return crudas().filter((a) => !si.has(a.id)) }
+export const copiasIlegibles = () => ilegibles().length
+export function archivar(p: Partida, callado = false) {
+  const ok = guardarLocal(ARCHIVO, [{ id: p.id, nombre: p.nombre, fecha: new Date().toISOString(), punto: p.punto, partida: p }, ...archivadas().filter((a) => a.id !== p.id).slice(0, 11), ...ilegibles()])
+  if (!callado) sonar(ok ? 'guardar' : 'error')
+  alArchivar(p)
   return ok
 }
-export const borrarArchivada = (id: string) => guardarLocal(ARCHIVO, archivadas().filter((a) => a.id !== id))
-
-/* ── listas de comando ── */
-export const listasGuardadas = () => leerLocal<Lista[]>(LISTAS, [])
-export const guardarLista = (l: Lista) => { const ok = guardarLocal(LISTAS, [l, ...listasGuardadas().filter((x) => x.id !== l.id)].slice(0, 40)); sonar(ok ? 'guardar' : 'error'); return ok }
-export const borrarLista = (id: string) => guardarLocal(LISTAS, listasGuardadas().filter((l) => l.id !== id))
+export const borrarArchivada = (id: string) => guardarLocal(ARCHIVO, crudas().filter((a) => a.id !== id))
 
 export const descargar = (nombre: string, datos: unknown) => guardarArchivo(nombre, 'json', 'application/json', JSON.stringify(datos, null, 1))
 export function guardarArchivo(nombre: string, extension: string, tipo: string, contenido: string) {

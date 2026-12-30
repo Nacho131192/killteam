@@ -1,14 +1,17 @@
 {
   "name": "hierro-y-ceniza",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Mesa de guerra digital en español para jugar escaramuzas de miniaturas. Proyecto personal no oficial.",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:nube": "vite --mode nube --port 5191 --strictPort",
+    "nube": "node herramientas/nube-simulada.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "estres": "vitest run --config vitest.estres.config.ts",
     "torneo": "vitest run --config vitest.torneo.config.ts",
     "probar-pdf": "vitest run --config vitest.pdf.config.ts"
   },
@@ -22,6 +25,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

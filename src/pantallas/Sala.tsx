@@ -10,6 +10,8 @@ import { sonar } from '../audio/sonido'
 import { otro, validarLista, type Partida } from '../motor/partida'
 import type { Equipo } from '../tipos'
 import { Emblema, estiloTema } from '../ui/emblemas'
+import { Escena, Lingote } from '../ui/escena'
+import { useCuenta } from '../cuenta/cuenta'
 import { Boton, BotonSeguro } from '../ui/piezas'
 import { borradorDe, PasoBando, type Borrador } from './Crear'
 
@@ -22,11 +24,10 @@ export function Sala({ codigo }: { codigo?: string }) {
   const buscar = async (x: string) => { setOcupado(true); setError(null); try { setOferta(await mirarSala(x.trim().toUpperCase())); setC(x.trim().toUpperCase()); sonar('orden') } catch (e) { setError((e as Error).message); sonar('error') } setOcupado(false) }
   useEffect(() => { if (codigo && s.tipo === 'nada') void buscar(codigo) }, [codigo])
   useEffect(() => { if (s.tipo === 'jugando') ir('partida') }, [s.tipo])
-  if (s.tipo === 'esperando') return <Espera codigo={s.codigo} error={s.error} linea={s.linea} />
+  if (s.tipo === 'esperando') return <Espera codigo={s.codigo} error={s.error} linea={s.linea} mio={s.mio} />
   if (oferta) return <Unirse codigo={c} oferta={oferta} onVolver={() => { setOferta(null); ir('sala') }} />
   return (
-    <main className="hoja-pagina">
-      <div className="titular"><h1>Partida para dos</h1><p>Cada uno en su dispositivo. Los turnos, dados, heridas y movimientos aparecen en las dos pantallas al momento.</p></div>
+    <Escena arte="vox" clase="sala" titulo="Dos en línea" dato="Cada uno en su dispositivo. Los turnos, dados, heridas y movimientos aparecen en las dos pantallas al momento." volver={{ a: 'jugar', texto: 'Modos' }}>
       {salaPendiente() && <div className="losa fila entre envuelve"><p>Este dispositivo sigue en la sala <strong className="cifra">{salaPendiente()!.codigo}</strong>.</p><span className="fila envuelve"><Boton tono="fuerte" onClick={() => void reconectar(true).then((si) => { if (si) ir('partida') })}>Volver a la sala</Boton><BotonSeguro seguro="Sí, cerrarla" onConfirmar={() => void cerrarSala()}>Cerrarla</BotonSeguro></span></div>}
       <div className="modos">
         <section className="losa pila" data-guia="unirse"><h2>Unirme a una sala</h2>
@@ -37,30 +38,35 @@ export function Sala({ codigo }: { codigo?: string }) {
         <section className="losa pila"><h2>Por paquetes, sin servidor</h2><p>Jugáis por turnos enviando un texto por cualquier chat. Cada paquete va firmado y numerado, así que se nota si alguien lo altera o si llega uno viejo.</p><EntradaPaquete /></section>
       </div>
       <p className="ayuda">El modo online confía en los dos jugadores: los dados se tiran en cada dispositivo y ambos veis cada resultado en el registro. Las salas se borran a los 14 días sin uso.</p>
-    </main>
+    </Escena>
   )
 }
-function Espera({ codigo, error, linea }: { codigo: string; error: string | null; linea: boolean }) {
-  const [hecho, setHecho] = useState('')
+/** Los dos asientos de la sala: se ve de un vistazo quién está y qué falta. */
+function Asientos({ yo, rival, estado }: { yo: { nombre: string; equipo: Equipo | null; listo: string }; rival: { nombre: string; equipo: Equipo | null; listo: string } | null; estado: string }) {
+  const Uno = ({ x, vacio }: { x: typeof rival; vacio?: boolean }) => <div className="asiento" data-vacio={vacio || undefined} style={estiloTema(x?.equipo?.familia ?? 'forja')}><Emblema familia={x?.equipo?.familia ?? 'forja'} carga={x?.equipo?.emblema ?? 'ojo'} tam={84} /><strong>{x?.nombre ?? 'Asiento libre'}</strong><small>{x?.listo ?? estado}</small></div>
+  return <div className="asientos"><Uno x={yo} /><span className="contra" aria-hidden="true">contra</span><Uno x={rival} vacio={!rival} /></div>
+}
+function Espera({ codigo, error, linea, mio }: { codigo: string; error: string | null; linea: boolean; mio?: { nombre: string; equipo: Equipo } }) {
+  const [hecho, setHecho] = useState(''), alias = useCuenta().perfil?.alias
   return (
-    <main className="hoja-pagina espera-sala"><div className="plancha pila"><h1>Sala abierta</h1><p>Pasa este código a tu rival. La batalla empezará en cuanto elija su comando.</p>
-      <output className="codigo-grande cifra" aria-label={`Código ${codigo.split('').join(' ')}`}>{codigo}</output>
-      <div className="fila envuelve"><Boton tono="fuerte" onClick={async () => setHecho((await copiar(codigo)) ? 'Código copiado' : 'No se ha podido copiar')}>Copiar código</Boton><Boton icono="enlace" onClick={async () => setHecho((await copiar(enlaceSala(codigo))) ? 'Enlace copiado' : 'No se ha podido copiar')}>Copiar enlace</Boton>{'share' in navigator && <Boton icono="exportar" onClick={() => void navigator.share({ title: 'Hierro y Ceniza', text: `Únete a mi batalla con el código ${codigo}`, url: enlaceSala(codigo) }).catch(() => {})}>Compartir</Boton>}</div>
-      <p role="status" className="apagado">{hecho || error || (linea ? 'Esperando a tu rival…' : 'Conectando con la sala…')}</p>
-      <BotonSeguro seguro="Sí, cerrar la sala" onConfirmar={() => { void cerrarSala(); ir('sala') }}>Cerrar la sala</BotonSeguro></div></main>
+    <Escena arte="vox" clase="sala" titulo="Sala abierta" dato="Pasa el código a tu rival. La batalla empezará en cuanto elija su comando." volver={{ a: 'jugar', texto: 'Dejarla abierta' }} pie={<BotonSeguro seguro="Sí, cerrar la sala" onConfirmar={() => { void cerrarSala(); ir('sala') }}>Cerrar la sala</BotonSeguro>}>
+      <section className="losa sala-codigo"><output className="codigo-grande cifra" aria-label={`Código ${codigo.split('').join(' ')}`}>{codigo}</output>
+        <div className="fila envuelve"><Boton tono="fuerte" onClick={async () => setHecho((await copiar(codigo)) ? 'Código copiado' : 'No se ha podido copiar')}>Copiar código</Boton><Boton icono="enlace" onClick={async () => setHecho((await copiar(enlaceSala(codigo))) ? 'Enlace copiado' : 'No se ha podido copiar')}>Copiar enlace</Boton>{'share' in navigator && <Boton icono="exportar" onClick={() => void navigator.share({ title: 'Hierro y Ceniza', text: `Únete a mi batalla con el código ${codigo}`, url: enlaceSala(codigo) }).catch(() => {})}>Compartir</Boton>}</div>
+        <p role="status" className="apagado">{hecho || error || (linea ? 'Canal abierto: te avisará en cuanto entre alguien.' : 'Conectando con la sala…')}</p></section>
+      <Asientos yo={{ nombre: mio?.nombre ?? alias ?? 'Tú', equipo: mio?.equipo ?? null, listo: mio ? `Listo con ${mio.equipo.nombre}` : 'Listo' }} rival={null} estado={error ? 'Sin conexión' : linea ? 'Esperando a tu rival…' : 'Conectando…'} />
+    </Escena>
   )
 }
 function Unirse({ codigo, oferta: o, onVolver }: { codigo: string; oferta: Oferta; onVolver: () => void }) {
-  const eqs = useEquipos(), [b, setB] = useState<Borrador>(() => { const ids = [...eqs.keys()]; return borradorDe(eqs.get(ids.find((x) => x !== o.bando.equipo.id) ?? ids[0])!, 'Jugador 2') }), [error, setError] = useState<string | null>(null), [ocupado, setOcupado] = useState(false)
+  const eqs = useEquipos(), alias = useCuenta().perfil?.alias, [b, setB] = useState<Borrador>(() => { const ids = [...eqs.keys()]; return borradorDe(eqs.get(ids.find((x) => x !== o.bando.equipo.id) ?? ids[0])!, alias ?? 'Jugador 2') }), [error, setError] = useState<string | null>(null), [ocupado, setOcupado] = useState(false)
   const e = eqs.get(b.equipo)!, fallos = validarLista(e, b.agentes, b.objetos), mapa = misiones.mapas.find((m) => m.id === o.campo.mapa), critica = misiones.criticas.find((m) => m.id === o.campo.critica)
   const entrar = async () => { setOcupado(true); setError(null); try { await unirse(codigo, o, { ...b, nombre: b.nombre.trim() || 'Jugador 2', equipo: e }); sonar('crear'); ir('partida') } catch (x) { setError((x as Error).message); setOcupado(false); sonar('error') } }
   return (
-    <main className="hoja-pagina crear"><h1>Sala {codigo}</h1>
-      <div className="losa fila envuelve" style={estiloTema(o.bando.equipo.familia)}><Emblema familia={o.bando.equipo.familia} carga={o.bando.equipo.emblema} tam={64} /><div className="crece"><h2>{o.bando.nombre} dirige a {o.bando.equipo.nombre}</h2><p>{mapa?.nombre}. {critica?.nombre}: {critica?.texto}</p></div></div>
+    <Escena arte="vox" clase="crear sala" titulo={<>Sala <span className="cifra">{codigo}</span></>} dato={`${mapa?.nombre}. ${critica?.nombre}: ${critica?.texto}`} volver={{ al: onVolver, texto: 'Otra sala' }} pie={<Lingote disabled={ocupado || fallos.length > 0} onClick={() => void entrar()}>{ocupado ? 'Entrando…' : 'Entrar en batalla'}</Lingote>}>
+      <Asientos yo={{ nombre: b.nombre || 'Tú', equipo: e, listo: fallos.length ? 'Montando su comando' : 'Listo para entrar' }} rival={{ nombre: o.bando.nombre, equipo: o.bando.equipo, listo: 'Esperándote' }} estado="" />
       <PasoBando b={b} fallos={fallos} onCambio={(c) => setB({ ...b, ...c })} nuevo={(id) => borradorDe(eqs.get(id)!, b.nombre)} />
       {error && <p className="nota mal" role="alert">{error}</p>}
-      <footer className="crear-pie fila entre"><Boton icono="atras" onClick={onVolver}>Otra sala</Boton><button type="button" className="lingote" disabled={ocupado} onClick={() => void entrar()}>{ocupado ? 'Entrando…' : 'Entrar en batalla'}</button></footer>
-    </main>
+    </Escena>
   )
 }
 function EntradaPaquete() {

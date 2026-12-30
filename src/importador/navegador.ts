@@ -4,6 +4,7 @@ import { catalogo, esEquipo, guardarEquipo, integrado } from '../estado/equipos'
 import { guardarRetrato } from '../estado/retratos'
 import type { Equipo } from '../tipos'
 import { normal } from '../motor/reglasArma'
+import { explicar, migrarEquipo } from '../motor/versiones'
 
 /** pdf.js pesa: solo se descarga al importar. */
 let motor: Promise<typeof import('pdfjs-dist')> | null = null
@@ -11,7 +12,9 @@ const cargarMotor = () => (motor ??= Promise.all([import('pdfjs-dist'), import('
 
 export async function importarArchivo(f: File, conRetratos: boolean): Promise<Equipo> {
   if (/\.json$/i.test(f.name) || f.type === 'application/json') {
-    const x: unknown = JSON.parse(await f.text())
+    const l = migrarEquipo(JSON.parse(await f.text()))
+    if (!l.ok && l.motivo === 'nueva') throw new Error(explicar(l, 'Este equipo'))
+    const x: unknown = l.ok ? l.valor : null
     if (!esEquipo(x)) throw new Error('El JSON no describe un equipo. Exporta uno desde su página para ver el formato.')
     const e: Equipo = { ...x, origen: 'propio' }
     await guardarEquipo(e)

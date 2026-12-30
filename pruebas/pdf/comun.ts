@@ -2,10 +2,11 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 // @ts-ignore: compilación «legacy» de pdf.js para Node
 import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs'
-import catalogo from '../../src/data/catalogo.json'
+import lista from '../../src/data/catalogo.json'
 import { leerEquipo } from '../../src/importador/leerPdf'
 import { interpretarReglas } from '../../src/motor/reglasArma'
 
+const catalogo = lista.equipos
 export const dir = 'pdf-oficiales/equipos'
 export const hay = existsSync(dir)
 export const LOTES = 6

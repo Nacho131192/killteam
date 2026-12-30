@@ -4,7 +4,8 @@ import { importarArchivo } from '../importador/navegador'
 import { sonar } from '../audio/sonido'
 import type { Equipo } from '../tipos'
 import { Emblema } from '../ui/emblemas'
-import { Boton, Interruptor } from '../ui/piezas'
+import { Escena } from '../ui/escena'
+import { Interruptor } from '../ui/piezas'
 
 interface Fila { archivo: string; estado: 'espera' | 'leyendo' | 'ok' | 'mal'; equipo?: Equipo; error?: string }
 export function Importar() {
@@ -23,8 +24,7 @@ export function Importar() {
   }
   const hechos = filas.filter((x) => x.estado === 'ok' || x.estado === 'mal').length
   return (
-    <main className="hoja-pagina">
-      <div className="titular"><h1>Importar equipos</h1><p>Suelta los PDF oficiales que ya tengas, uno o los cincuenta a la vez. Se leen aquí mismo y nada sale de tu dispositivo.</p></div>
+    <Escena arte="armeria" titulo="Importar equipos" dato="Suelta los PDF oficiales que ya tengas, uno o los cincuenta a la vez. Se leen aquí mismo y sus textos no salen de tu dispositivo." volver={{ a: 'equipos', texto: 'Equipos' }}>
       <div className="soltar plancha" data-encima={encima || undefined} onDragOver={(e) => { e.preventDefault(); setEncima(true) }} onDragLeave={() => setEncima(false)} onDrop={(e) => { e.preventDefault(); setEncima(false); void procesar([...e.dataTransfer.files]) }}>
         <input ref={f} type="file" multiple accept=".pdf,.json,application/pdf,application/json" hidden onChange={(e) => { void procesar([...(e.target.files ?? [])]); e.target.value = '' }} />
         <button type="button" className="lingote" disabled={ocupado} onClick={() => f.current?.click()}>{ocupado ? `Leyendo ${hechos + 1} de ${filas.length}` : 'Elegir archivos'}</button>
@@ -38,7 +38,6 @@ export function Importar() {
           {x.equipo && <a className="boton chico" href={`#/equipos/${x.equipo.id}`}>Revisar</a>}
         </li>))}</ul>}
       <section className="faltan"><h2>PDF que te faltan</h2><p className="apagado">Cada enlace abre el documento gratuito en la web oficial.</p><ul>{catalogo.filter((c) => !eqs.has(c.id)).map((c) => <li key={c.id}><a href={c.pdf} target="_blank" rel="noreferrer">{c.nombre}</a></li>)}</ul>{catalogo.every((c) => eqs.has(c.id)) && <p>Los tienes todos.</p>}</section>
-      <Boton onClick={() => history.back()} icono="atras">Volver</Boton>
-    </main>
+    </Escena>
   )
 }

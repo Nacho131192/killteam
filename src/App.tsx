@@ -12,6 +12,9 @@ import { reconectar } from './red/sesion'
 import { Batallas } from './pantallas/Batallas'
 import { Crear } from './pantallas/Crear'
 import { Solo } from './pantallas/Solo'
+import { Jugar } from './pantallas/Jugar'
+import { Cuenta } from './pantallas/Cuenta'
+import { Escena, FichaCuenta } from './ui/escena'
 import { Diagnostico } from './pantallas/Diagnostico'
 import { Reglas } from './pantallas/Reglas'
 import { Importar } from './pantallas/Importar'
@@ -19,7 +22,8 @@ import { PantallaPartida } from './pantallas/Partida'
 import { Ajustes } from './pantallas/Ajustes'
 import { Tutorial, useTutorial } from './pantallas/Tutorial'
 
-const secciones: [string, string][] = [['batallas', 'Batallas'], ['solo', 'Un jugador'], ['sala', 'Dos jugadores'], ['equipos', 'Equipos'], ['reglas', 'Reglas'], ['importar', 'Importar']]
+/** Cada sección agrupa sus pantallas, para que el menú sea corto y diga siempre dónde estás. */
+const secciones: [string, string, string[]][] = [['jugar', 'Jugar', ['solo', 'crear', 'sala']], ['batallas', 'Batallas', []], ['equipos', 'Equipos', ['importar', 'diagnostico']], ['reglas', 'Reglas', []]]
 
 export function App() {
   const ruta = useRuta(), { partida, aviso } = usePartida(), a = useAjustes(), tutorial = useTutorial()
@@ -42,9 +46,10 @@ export function App() {
       {base !== '' && !enMesa && (
         <header className="barra">
           <button type="button" className="marca" onClick={() => ir('')}><Emblema familia="leal" carga="antorcha" tam={34} /><span>Hierro y Ceniza</span></button>
-          <nav aria-label="Secciones">{secciones.map(([r, t]) => <a key={r} href={`#/${r}`} aria-current={base === r ? 'page' : undefined}>{t}</a>)}</nav>
+          <nav aria-label="Secciones">{secciones.map(([r, t, suyas]) => <a key={r} href={`#/${r}`} aria-current={base === r ? 'page' : suyas.includes(base) ? 'true' : undefined}>{t}</a>)}</nav>
           <div className="fila">
-            {partida && !partida.instruccion && <Boton chico tono="fuerte" onClick={() => ir('partida')}>Volver a la mesa</Boton>}
+            {partida && !partida.instruccion && partida.fase !== 'fin' && <Boton chico tono="fuerte" onClick={() => ir('partida')}>Volver a la mesa</Boton>}
+            <FichaCuenta />
             <Boton icono={a.silencio ? 'silencio' : 'volumen'} aria-label="Sonido y ajustes" onClick={() => setAjustando(true)} />
           </div>
         </header>
@@ -52,6 +57,8 @@ export function App() {
       {base === '' ? <Inicio onAjustes={() => setAjustando(true)} onTutorial={tutorial.abrir} />
         : base === 'equipos' ? (param ? <DetalleEquipo id={param} /> : <Equipos />)
         : base === 'crear' ? <Crear inicial={param} />
+        : base === 'jugar' ? <Jugar onTutorial={tutorial.abrir} />
+        : base === 'cuenta' ? <Cuenta />
         : base === 'solo' ? <Solo />
         : base === 'diagnostico' ? <Diagnostico equipo={param} />
         : base === 'sala' ? <Sala key={param ?? ''} codigo={param} />
@@ -59,7 +66,7 @@ export function App() {
         : base === 'reglas' ? <Reglas />
         : base === 'importar' ? <Importar />
         : enMesa ? <PantallaPartida p={partida} onAjustes={() => setAjustando(true)} onTutorial={tutorial.abrir} />
-        : base === 'partida' ? null : <main className="hoja-pagina"><h1>Aquí no hay nada</h1><p>Esa página no existe. <a href="#/">Volver a la portada</a></p></main>}
+        : base === 'partida' ? null : <Escena arte="ceniza" titulo="Aquí solo hay ceniza" dato="Esa página no existe." volver={{ a: '', texto: 'Portada' }}>{null}</Escena>}
       {ajustando && <Ajustes onCerrar={() => setAjustando(false)} onTutorial={() => { setAjustando(false); tutorial.abrir() }} />}
       <Tutorial {...tutorial} />
       {aviso && <div className="tostada" role="alert">{aviso}</div>}

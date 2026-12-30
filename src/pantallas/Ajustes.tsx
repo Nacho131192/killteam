@@ -19,6 +19,7 @@ export function Ajustes({ onCerrar, onTutorial }: { onCerrar: () => void; onTuto
         <details className="losa"><summary>Escuchar cada efecto</summary><div className="fila envuelve muestrario">{listaSonidos.map(([id, s]) => <Boton key={id} chico mudo disabled={a.silencio} onClick={() => sonar(id)}>{s.nombre}</Boton>)}</div></details>
         <Boton icono="ayuda" onClick={onTutorial}>Repetir el tutorial</Boton>
         <Boton icono="lupa" onClick={() => { onCerrar(); ir('diagnostico') }}>Revisar los datos</Boton>
+        <p className="ayuda cifra">Versión {__VERSION_APP__}, compilación {__COMPILACION__}</p>
       </div>
     </Dialogo>
   )

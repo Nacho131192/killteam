@@ -3,6 +3,7 @@ import type { Equipo, Lado } from '../tipos'
 import { ajustes, cambiarAjustes } from '../estado/ajustes'
 import { equipos } from '../estado/equipos'
 import { aparcadaActual, avisar, empezar, enlazar, partidaActual, recibir } from '../estado/partida'
+import { ponerLadoOnline } from '../estado/historial'
 import { ladoHumano } from '../ia/piloto'
 import { crearPartida, otro, unidad, type AltaBando, type Partida, type Suceso } from '../motor/partida'
 import { aligerar, conEquipos, hidratar, sinEquipos } from './ligero'
@@ -11,7 +12,7 @@ import { ErrorRed, transporteSupabase, type Transporte } from './transporte'
 
 /** Lo que el anfitrión publica para que otra persona pueda unirse. */
 export interface Oferta { v: 1; bando: AltaBando; campo: { nombre: string; mapa: string; critica: string; cerrado: boolean; modo: 'tablero' | 'mesa' } }
-export interface Sesion { tipo: 'nada' | 'esperando' | 'jugando' | 'paquetes'; codigo: string; lado: Lado | null; fase: Fase; linea: boolean; rival: number; error: string | null }
+export interface Sesion { tipo: 'nada' | 'esperando' | 'jugando' | 'paquetes'; codigo: string; lado: Lado | null; fase: Fase; linea: boolean; rival: number; error: string | null; /** Mi bando mientras espero en la sala */ mio?: { nombre: string; equipo: Equipo } }
 const vacia: Sesion = { tipo: 'nada', codigo: '', lado: null, fase: 'al-dia', linea: false, rival: 0, error: null }
 let sesion = vacia, sinc: Sincronia | null = null, canal: ReturnType<Transporte['escuchar']> | null = null, reloj = 0
 const oyentes = new Set<() => void>()
@@ -58,6 +59,8 @@ function conectar(codigo: string, testigo: string, lado: Lado, version: number, 
   reloj = window.setInterval(() => { n++; if (!sesion.linea || n % 4 === 0) void sinc?.tirar(); if (sesion.rival && Date.now() - sesion.rival > 40000) poner({ rival: 0 }) }, 3000)
 }
 const alVolver = () => { if (document.hidden) return; if (sinc) void sinc.tirar(); else if (porReconectar) void reconectar() }
+// El historial necesita saber desde qué bando se juega una batalla online.
+ponerLadoOnline((p) => (sesion.tipo === 'jugando' || sesion.tipo === 'paquetes') && (!ajustes().sala?.partida || ajustes().sala!.partida === p.id) && !p.ias ? sesion.lado : null)
 let porReconectar = false
 addEventListener('online', alVolver)
 document.addEventListener('visibilitychange', alVolver)
@@ -76,6 +79,7 @@ export async function abrirSala(o: Oferta) {
   desconectar()
   cambiarAjustes({ sala: { codigo: r.codigo, testigo: r.testigo, lado: 0, partida: '' } })
   esperar(r.codigo, r.testigo)
+  poner({ mio: { nombre: o.bando.nombre, equipo: o.bando.equipo } })
   return r.codigo
 }
 function esperar(codigo: string, testigo: string) {

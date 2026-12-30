@@ -10,8 +10,8 @@ const marcarCache = { name: 'marcar-cache', closeBundle() { try { const f = 'dis
 export default defineConfig({
   base: './',
   plugins: [react(), marcarCache],
-  define: { __COMPILACION__: JSON.stringify(version) },
+  define: { __COMPILACION__: JSON.stringify(version), __VERSION_APP__: JSON.stringify(JSON.parse(readFileSync('package.json', 'utf8')).version) },
   build: { target: 'es2022', chunkSizeWarningLimit: 900 },
   // El servidor de publicación va varias veces más lento que un ordenador normal.
-  test: { testTimeout: 40000, include: ['pruebas/**/*.test.ts'], exclude: ['pruebas/pdf/**', 'pruebas/torneo/**'] },
+  test: { testTimeout: 40000, setupFiles: ['pruebas/sin-red.ts'], include: ['pruebas/**/*.test.ts'], exclude: ['pruebas/pdf/**', 'pruebas/torneo/**', 'pruebas/estres/**'] },
 })

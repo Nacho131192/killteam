@@ -2,11 +2,11 @@ import type { Agente, Arma, Equipo, Lado, Orden } from '../tipos'
 import reglas from '../data/reglas.json'
 import universal from '../data/equipo-universal.json'
 import misiones from '../data/misiones.json'
+import { migrarPartida, VERSION_PARTIDA, type Leido } from './versiones'
 import { normal } from './reglasArma'
 import { cruzaPieza, distancia, distanciaPieza, enTablero, radioPeana, separacion, type ClaseTerreno, type Disco, type Pieza, type Punto } from './geometria'
 import { sinRepetir, type Asalto, type AsaltoDisparo, type AsaltoLucha } from './asalto'
 
-export const VERSION = 2
 export type Fase = 'despliegue' | 'iniciativa' | 'gambitos' | 'tiroteo' | 'puntuacion' | 'fin'
 export type Operacion = 'critica' | 'tactica' | 'bajas'
 
@@ -49,7 +49,8 @@ export interface Entrada { n: number; punto: number; lado: Lado | null; tipo: st
 /** Niveles de la IA. Todos juegan con las mismas reglas, dados e información pública. */
 export type Nivel = 'recluta' | 'veterano' | 'tactico' | 'elite'
 export interface Partida {
-  version: number
+  /** Versión del formato; ver versiones.ts */
+  schemaVersion: number
   id: string
   creada: string
   nombre: string
@@ -58,6 +59,8 @@ export interface Partida {
   instruccion?: boolean
   /** Qué bandos lleva la IA y con qué nivel */
   ias?: [Nivel | null, Nivel | null]
+  /** Bando de quien tiene la cuenta, si dos personas comparten pantalla. Sin él, la batalla no suma a sus totales */
+  cuenta?: Lado | null
   mapa: string
   suelo: string
   critica: string
@@ -84,7 +87,7 @@ export interface Partida {
 }
 
 export interface SeleccionAgente { agente: string; opcion: string | null; nombre?: string }
-export interface Lista { id: string; nombre: string; equipo: string; agentes: SeleccionAgente[]; objetos: string[] }
+export interface Lista { schemaVersion?: number; id: string; nombre: string; equipo: string; agentes: SeleccionAgente[]; objetos: string[]; tactica?: string }
 export interface Alta {
   nombre: string
   modo: Partida['modo']
@@ -93,6 +96,7 @@ export interface Alta {
   cerrado?: boolean
   instruccion?: boolean
   ias?: [Nivel | null, Nivel | null]
+  cuenta?: Lado | null
   /** Terreno generado en lugar de un mapa fijo */
   terreno?: { suelo: string; terreno: Omit<Pieza, 'id'>[]; objetivos: number[][] }
   bandos: [AltaBando, AltaBando]
@@ -424,10 +428,21 @@ export function rechazo(p: Partida, s: Suceso): string | null {
   return null
 }
 /** Adapta partidas de versiones anteriores y repara incoherencias. Devuelve null si no es una partida. */
-export function sanear(x: unknown): Partida | null {
-  const o = x as Partida
-  if (!o || typeof o !== 'object' || !Array.isArray(o.unidades) || !Array.isArray(o.bandos) || o.bandos.length !== 2 || !Array.isArray(o.equipos) || o.equipos.length !== 2 || !Array.isArray(o.registro) || typeof o.punto !== 'number' || !(o.version >= 1 && o.version <= VERSION)) return null
-  const p: Partida = { ...structuredClone(o), version: VERSION, asalto: o.asalto ?? null, rastro: o.rastro ?? null, tirada: o.tirada ?? null, rev: o.rev ?? 0 }
+/** Lee una partida de cualquier versión conocida y repara lo que no cuadre. Dice por qué si no se puede. */
+export function leerPartida(x: unknown): Leido<Partida> {
+  const l = migrarPartida(x)
+  if (!l.ok) return l
+  let p: Partida | null = null
+  try { p = reparar(l.valor as Partida) } catch { /* datos incoherentes: se trata como rota */ }
+  return p ? { ok: true, valor: p, migrado: l.migrado } : { ok: false, motivo: 'rota', version: VERSION_PARTIDA }
+}
+export const sanear = (x: unknown): Partida | null => { const l = leerPartida(x); return l.ok ? l.valor : null }
+function reparar(o: Partida): Partida | null {
+  if (!Array.isArray(o.unidades) || !Array.isArray(o.bandos) || o.bandos.length !== 2 || !Array.isArray(o.equipos) || o.equipos.length !== 2 || !o.equipos.every((e) => Array.isArray(e?.agentes)) || !Array.isArray(o.registro) || !Array.isArray(o.objetivos) || typeof o.punto !== 'number' || typeof o.id !== 'string') return null
+  const p: Partida = { ...o, asalto: o.asalto ?? null, rastro: o.rastro ?? null, tirada: o.tirada ?? null, rev: o.rev ?? 0, terreno: o.terreno ?? [], marcadores: o.marcadores ?? [] }
+  // Una misión retirada o de otra versión se sigue jugando con puntuación a mano.
+  if (!misiones.criticas.some((c) => c.id === p.critica)) p.critica = 'mazo'
+  for (const b of p.bandos) if (!misiones.tacticas.some((t) => t.id === b.tactica)) b.tactica = misiones.tacticas[0].id
   p.unidades = p.unidades.filter((u) => p.equipos[u.lado]?.agentes.some((a) => a.id === u.agente))
   if (!p.unidades.length) return null
   for (const u of p.unidades) {
@@ -461,7 +476,7 @@ export function crearPartida(a: Alta): Partida {
     })
   })
   const p: Partida = {
-    version: VERSION, id: nuevoId('partida'), creada: new Date().toISOString(), nombre: a.nombre, modo: a.modo, instruccion: a.instruccion, ias: a.ias,
+    schemaVersion: VERSION_PARTIDA, id: nuevoId('partida'), creada: new Date().toISOString(), nombre: a.nombre, modo: a.modo, instruccion: a.instruccion, ias: a.ias, cuenta: a.cuenta,
     mapa: mapa.id, suelo: mapa.suelo, critica: a.critica, cerrado: !!a.cerrado,
     equipos: [a.bandos[0].equipo, a.bandos[1].equipo],
     bandos: a.bandos.map((b) => ({

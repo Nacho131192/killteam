@@ -1,8 +1,7 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import misiones from '../data/misiones.json'
 import type { AccionUnica, Lado, Orden } from '../tipos'
-import { archivar, descargar, encadenar, hacer, terminarInstruccion } from '../estado/partida'
-import { ir } from '../estado/ruta'
+import { encadenar, hacer } from '../estado/partida'
 import { mando } from '../red/sesion'
 import { sonar } from '../audio/sonido'
 import { d3, d6 } from '../motor/dados'
@@ -11,14 +10,13 @@ import { normal } from '../motor/reglasArma'
 import { GUIADAS } from '../motor/unicas'
 import { accionMarcador } from '../motor/resolver'
 import { esDeIA } from '../ia/piloto'
-import { agenteDe, basicas, disco, enemigosEncima, fuenteGranada, gradoBajas, listas, lpaDe, marcador, movDe, objetosDisponibles, otro, propuestaCritica, propuestaTactica, puede, puedenReaccionar, umbralesBajas, unidad, vivas, type Operacion, type Partida, type Suceso, type Unidad } from '../motor/partida'
+import { agenteDe, basicas, disco, enemigosEncima, fuenteGranada, gradoBajas, listas, lpaDe, movDe, objetosDisponibles, otro, propuestaCritica, propuestaTactica, puede, puedenReaccionar, umbralesBajas, unidad, vivas, type Operacion, type Partida, type Suceso, type Unidad } from '../motor/partida'
 import type { Colocable, Intencion } from '../tablero/intencion'
 import { estiloTema } from '../ui/emblemas'
 import { Icono, type NombreIcono } from '../ui/iconos'
 import { Boton, Contador, Dado, Dialogo } from '../ui/piezas'
 import { apuntarVacio, PanelApuntar, PanelTrabar, trabarVacio } from './Apuntar'
 import { Cara } from './Cara'
-import { BotonesResumen } from './Resumen'
 import { PanelIA } from './PanelIA'
 
 export interface PropsMuelle { p: Partida; sel: Unidad | null; elegida: string | null; intencion: Intencion; setIntencion: (i: Intencion) => void; onFicha: (id: string) => void; onElegir: (id: string | null) => void }
@@ -34,7 +32,7 @@ export function Muelle(m: PropsMuelle) {
     case 'gambitos': return <Gambitos key={`${p.turno}-${p.punto}`} {...m} />
     case 'tiroteo': return p.activa ? <Activacion {...m} /> : <Turno {...m} />
     case 'puntuacion': return <Puntuacion p={p} />
-    case 'fin': return <Final p={p} />
+    case 'fin': return null
   }
 }
 const Espera = ({ p, l, que }: { p: Partida; l: Lado; que: string }) => esDeIA(p, l) ? <PanelIA p={p} /> : <div className="pila espera" role="status" style={estiloTema(p.equipos[l].familia)}><h2>Turno de {p.bandos[l].nombre}</h2><p>{que}</p></div>
@@ -181,6 +179,8 @@ function Aturdidora({ p, u, fuente, onCerrar }: { p: Partida; u: Unidad; fuente:
 }
 export function Puntuacion({ p }: { p: Partida }) {
   const mision = misiones.criticas.find((c) => c.id === p.critica)!, i = p.punto - 1
+  // Contra la IA, la propuesta táctica de la persona se apunta sola al llegar; se puede corregir.
+  useEffect(() => { const l = ([0, 1] as Lado[]).find((x) => p.ias && mando(x)), t = l === undefined ? null : propuestaTactica(p, l); if (l !== undefined && t && !p.bandos[l].pv.tactica[i]) hacer({ t: 'puntuar', lado: l, op: 'tactica', punto: p.punto, pv: t }, { mudo: true, agrupar: true }) }, [p.id, p.punto])
   // Antes de cerrar se apunta lo que le corresponda a la IA, aunque la persona vaya más deprisa que ella.
   const cerrar = () => {
     const l = ([0, 1] as Lado[]).find((x) => esDeIA(p, x)), t = l === undefined ? null : propuestaTactica(p, l), apunta = l !== undefined && t !== null && p.bandos[l].pv.tactica[i] !== t
@@ -197,14 +197,5 @@ export function Puntuacion({ p }: { p: Partida }) {
           <p className="ayuda">Bajas: grado {gradoBajas(p, l)}. Umbrales: {umbralesBajas(p.bandos[otro(l)].inicial).join(', ')}.</p>
         </section>) })}</div>
       <Boton mudo tono="fuerte" onClick={cerrar}>{p.punto >= 4 ? 'Terminar la batalla' : `Empezar el punto ${p.punto + 1}`}</Boton></div>
-  )
-}
-export function Final({ p }: { p: Partida }) {
-  const m = [marcador(p, 0), marcador(p, 1)], g = m[0].total === m[1].total ? null : m[0].total > m[1].total ? 0 : 1
-  const nombres: Record<Operacion, string> = { critica: 'crítica', tactica: 'táctica', bajas: 'bajas' }
-  return (
-    <div className="vitela final"><h2>{g === null ? 'Empate: la ceniza no elige' : `Victoria de ${p.bandos[g].nombre}`}</h2>
-      <table><thead><tr><th scope="col">Operación</th>{p.bandos.map((b, l) => <th key={l} scope="col">{b.nombre}</th>)}</tr></thead><tbody>{([['critica', 'Crítica'], ['tactica', 'Táctica'], ['bajas', 'Bajas'], ['primaria', 'Primaria'], ['total', 'Total']] as const).map(([k, t]) => <tr key={k} data-total={k === 'total' || undefined}><th scope="row">{t}</th>{m.map((x, l) => <td key={l} className="cifra">{x[k]}{k === 'primaria' && p.bandos[l].primaria && <small> ({nombres[p.bandos[l].primaria!]})</small>}</td>)}</tr>)}</tbody></table>
-      <div className="fila envuelve"><Boton mudo icono="guardar" onClick={() => archivar(p)}>Archivar</Boton><Boton icono="exportar" onClick={() => descargar(p.nombre, p)}>Exportar batalla</Boton><Boton tono="fuerte" onClick={() => { const a = p.ias ? 'solo' : 'crear'; if (p.instruccion) terminarInstruccion(); ir(a) }}>Otra batalla</Boton></div><h3>Llévate el resumen</h3><BotonesResumen p={p} /></div>
   )
 }

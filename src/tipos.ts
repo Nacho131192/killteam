@@ -114,6 +114,8 @@ export interface Gambito {
 }
 
 export interface Equipo {
+  /** Versión del formato; ver motor/versiones.ts */
+  schemaVersion?: number
   id: string
   nombre: string
   familia: string

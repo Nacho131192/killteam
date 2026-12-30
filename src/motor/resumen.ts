@@ -4,7 +4,7 @@ import { NIVELES } from '../ia/niveles'
 import type { Lado } from '../tipos'
 import { agenteDe, marcador, otro, type Partida } from './partida'
 
-export interface Estadistica { lado: Lado; nombre: string; equipo: string; dano: number; bajas: number; disparos: number; combates: number; pulgadas: number; pmGastados: number; mejor: { nombre: string; dano: number } | null }
+export interface Estadistica { lado: Lado; nombre: string; equipo: string; dano: number; bajas: number; disparos: number; combates: number; pulgadas: number; pmGastados: number; mejor: { nombre: string; dano: number } | null; /** Daño hecho por cada agente propio */ autores: Record<string, number> }
 /** Todo sale del registro de la batalla: no se guarda nada aparte. */
 export function estadisticas(p: Partida): [Estadistica, Estadistica] {
   const una = (l: Lado): Estadistica => {
@@ -25,7 +25,7 @@ export function estadisticas(p: Partida): [Estadistica, Estadistica] {
     return {
       lado: l, nombre: p.bandos[l].nombre, equipo: p.equipos[l].nombre, dano, bajas, disparos: mias.filter((r) => r.tipo === 'dados' && / dispara a /.test(r.texto)).length, combates: mias.filter((r) => r.tipo === 'accion' && /: Combatir contra /.test(r.texto)).length,
       pulgadas: mias.reduce((s, r) => s + (r.tipo === 'accion' ? +(r.texto.match(/, (\d+)" \(\d PA\)$/)?.[1] ?? 0) : 0), 0), pmGastados: mias.reduce((s, r) => s + (r.tipo === 'mando' ? +(r.texto.match(/ usa .+ \((\d) PM\)$/)?.[1] ?? 0) : 0), 0),
-      mejor: mejor && suyas.length ? { nombre: mejor[0], dano: mejor[1] } : null,
+      autores: Object.fromEntries(por), mejor: mejor && suyas.length ? { nombre: mejor[0], dano: mejor[1] } : null,
     }
   }
   return [una(0), una(1)]

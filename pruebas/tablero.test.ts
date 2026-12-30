@@ -98,10 +98,10 @@ describe('validación y estados', () => {
   })
   it('migra partidas de la versión 1 y repara incoherencias', () => {
     const p = escena('soldado', [[12, 11]]), v1 = JSON.parse(JSON.stringify(p))
-    v1.version = 1; delete v1.asalto; delete v1.rev; delete v1.rastro; delete v1.tirada
+    v1.version = 1; delete v1.schemaVersion; delete v1.asalto; delete v1.rev; delete v1.rastro; delete v1.tirada
     v1.unidades[0].heridas = 0
     const q = M.sanear(v1)!
-    expect(q.version).toBe(2)
+    expect(q.schemaVersion).toBe(3)
     expect(M.unidad(q, '0-0').caida).toBe(true)
     expect(q.activa).toBeNull()
     expect(M.sanear({ hola: 1 })).toBeNull()

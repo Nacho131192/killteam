@@ -1,28 +1,100 @@
 # Hierro y Ceniza
 
-Mesa de guerra digital, en español, para jugar escaramuzas de miniaturas de principio a fin: comandos, despliegue, órdenes, dados, combate, puntuación y registro. Funciona en móvil, tableta y ordenador, sin cuenta y sin conexión tras la primera visita.
+Mesa de guerra digital, en español, para jugar escaramuzas de Kill Team de principio a fin: comandos, despliegue, órdenes, dados, combate, puntuación y registro. Contra la IA, dos personas en la misma mesa o cada una en su pantalla. Funciona en móvil, tableta y ordenador, sin cuenta y sin conexión tras la primera visita.
 
-Proyecto personal **no oficial**. No está afiliado a Games Workshop ni cuenta con su respaldo. Kill Team, Warhammer 40,000 y los nombres de equipos y agentes son marcas de Games Workshop y se citan solo como referencia. El nombre, los emblemas, los retratos, las texturas, los sonidos, las misiones y los mapas de esta app son originales, y las reglas se resumen con palabras propias.
+**Jugar:** <https://nacho131192.github.io/killteam/>
 
-## Qué incluye
+Proyecto personal **no oficial**. No está afiliado a Games Workshop ni cuenta con su respaldo. Kill Team, Warhammer 40,000 y los nombres de equipos y agentes son marcas de Games Workshop y se citan solo como referencia. El nombre, los emblemas, los retratos, los fondos, las texturas, los sonidos, las misiones y los mapas de esta app son originales, y las reglas se resumen con palabras propias.
 
-- **Un jugador contra la IA**, con cuatro niveles: Recluta, Veterano, Táctico y Élite. Juega con tus mismas reglas, dados e información, y puedes ver qué pretende antes de cada jugada.
-- **Batallas sin fin**: terreno al azar y equilibrado, rival, comando y misión distintos en cada partida.
-- **Dos equipos integrados** con reglas automatizadas: Kasrkin y Marines de Plaga.
-- **Catálogo de 50 equipos** con enlace al PDF oficial gratuito de cada uno.
-- **Importador de PDF** que se ejecuta en tu navegador: lee fichas, armas, ardides, equipo y retratos. Nada se envía a ningún servidor.
-- **Tablero 3D de 30 × 22 pulgadas** con cámara libre, sombras, proyectiles e impactos, y una vista plana para equipos modestos. También hay un modo para mesa física.
-- **Vectores y áreas**: zona alcanzable según perfil, heridas y terreno; vector con coste real; zonas de control y amenaza de carga; campo de tiro, líneas cortadas y radios de Área y Ráfaga antes de disparar.
-- **Partida para dos en línea** con salas de seis letras, permisos por bando, resolución de choques y reconexión. Sin servidor, paquetes de turno firmados para enviar por chat.
-- **Asistentes de disparo y combate** con repeticiones, reglas de arma, defensa óptima, Área y Ráfaga. Puedes tirar en pantalla o anotar tus dados.
-- **Deshacer y rehacer**, guardado automático, copias archivadas y exportación e importación en JSON.
-- **Resumen de la batalla** con puntuación, cifras y registro, como página HTML, texto o copiado.
-- **Revisión de datos**: detecta agentes sin retrato, armas sin alcance o plantilla y campos incompletos, y compara cada cifra con el PDF oficial que tengas. Nunca impide jugar.
-- **Gráficos a medida**: Triple A, Equilibrado, Rendimiento y Plano, más un modo «Leer desde lejos».
-- **Tutorial interactivo** con una batalla de prueba.
-- **Sonido sintetizado** con volumen, silencio y ambiente opcional.
+- [Primeros pasos](#primeros-pasos)
+- [Atajos](#atajos)
+- [Equipos, retratos y datos](#equipos-retratos-y-datos)
+- [Cuenta y sincronización](#cuenta-y-sincronización)
+- [Configurar Supabase](#configurar-supabase)
+- [Desarrollo y pruebas](#desarrollo-y-pruebas)
+- [Publicar](#publicar)
+- [Solución de problemas](#solución-de-problemas)
+- [Límites conocidos](#límites-conocidos)
 
-## Usarlo en local
+## Primeros pasos
+
+1. En la portada pulsa **Crear partida** y elige modo: un jugador, dos en esta mesa o dos en línea.
+2. Elige equipo y lista. Hay tres listas rápidas por equipo (equilibrado, línea de fuego y asalto) y puedes guardar las tuyas.
+3. Despliega, tira la iniciativa y juega cuatro puntos de inflexión. La app mide distancias, cobertura y visión, tira y aplica los dados, y lleva la puntuación.
+4. Al terminar verás el resultado, qué hizo cada agente y la opción de **revancha**. La batalla queda en tu historial.
+
+El **tutorial** enseña todo con una batalla de prueba en unos cinco minutos. La IA tiene cuatro niveles (Recluta, Veterano, Táctico y Élite), juega con tus mismas reglas y dados, y puede mostrarte sus intenciones.
+
+## Atajos
+
+| Tecla | Qué hace | Tecla | Qué hace |
+| --- | --- | --- | --- |
+| R | Reposicionarse | D | Disparar |
+| C | Correr | F | Combatir |
+| G | Cargar | T | Activar trabado |
+| B | Retroceder | O | Activar oculto |
+| E | Terminar activación | Tab | Siguiente agente listo |
+| Intro | Confirmar | Esc | Cancelar o soltar |
+| Ctrl+Z | Deshacer | Ctrl+Y | Rehacer |
+| M | Medir | 1 a 4 | Capas del tablero |
+| V | Vista desde arriba | N | Vista inclinada |
+| + y − | Acercar y alejar | Flechas | Mover la cámara |
+| L | Registro | H | Ayuda |
+
+## Equipos, retratos y datos
+
+- **Integrados:** Kasrkin y Marines de Plaga, con sus reglas automatizadas.
+- **Los demás:** descarga su PDF gratuito (cada equipo enlaza al suyo) y suéltalo en **Equipos → Importar PDF**. Se lee en tu navegador: fichas, armas, ardides, equipo y retratos.
+- **Retratos propios:** abre la ficha de un agente y elige una foto. También puedes importar el PDF de un equipo integrado solo para sus retratos.
+- **Revisar datos:** *Equipos → Revisar datos* detecta agentes sin retrato, armas sin alcance o plantilla y campos incompletos, y compara cada cifra con el PDF oficial que elijas. Nada de eso impide jugar.
+- **Añadir un equipo al código:** crea `src/data/equipos/mi-equipo.json` con el formato de `src/tipos.ts` y aparecerá solo.
+
+Los textos y retratos de los PDF viven en tu navegador y no se envían a ningún sitio. No subas al repositorio esos documentos ni equipos exportados que contengan sus textos.
+
+### Versiones de los datos
+
+Los equipos, el catálogo, las misiones, las reglas y las partidas llevan `schemaVersion`. Al abrir una partida antigua se migra paso a paso (`src/motor/versiones.ts`). Una partida hecha con una versión posterior no se toca: se aparta, se avisa y se puede exportar.
+
+## Cuenta y sincronización
+
+La cuenta es opcional. Con ella, batallas, listas, historial, estadísticas y ajustes te siguen a cualquier dispositivo.
+
+- **Primero, tu dispositivo.** Todo se guarda en el navegador al momento y se apunta como pendiente. La nube se pone al día cuando hay conexión, y la cola sobrevive a recargas.
+- **Sin duplicados ni pisotones.** Guardar dos veces la misma batalla no la cuenta doble, y un dispositivo atrasado no pisa una partida más avanzada.
+- **Continuar en otro sitio:** *Batallas → Continuar aquí*.
+- **Lo jugado sin cuenta** sigue siendo tuyo: al entrar puedes añadirlo con un botón.
+- **Si la sesión caduca**, la mesa no se interrumpe y tus batallas siguen a la vista.
+- **Salir** conserva la copia local; *Salir y limpiar este dispositivo* la quita, y *Borrar mis datos de la nube* elimina todo lo que guarda esta app.
+
+## Configurar Supabase
+
+La app publicada ya está configurada. Para usar tu propio proyecto:
+
+1. **Aplica las migraciones** en orden, desde el editor SQL o con la CLI: `supabase/migraciones/001_salas.sql` y `002_cuentas.sql`.
+2. **Pon la dirección y la clave pública** en `src/data/conexion.json`, o en un archivo `.env.local`:
+
+   ```
+   VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
+   VITE_SUPABASE_KEY=sb_publishable_...
+   ```
+
+   Es la clave *publishable* (antes *anon*). La protección la ponen las reglas RLS. **No pongas nunca la clave `service_role` ni la secreta.** Con la dirección vacía se desactivan las cuentas y el modo en línea.
+3. **Permite volver desde el correo:** en *Authentication → URL Configuration → Redirect URLs* añade la dirección de tu web, por ejemplo `https://nacho131192.github.io/killteam/`.
+4. **Correo:** el servicio incluido en Supabase envía muy pocos correos por hora. Para más de unas pocas cuentas, configura tu propio SMTP.
+
+### Tablas
+
+| Tabla | Contenido | Quién puede |
+| --- | --- | --- |
+| `profiles` | Alias, emblema y preferencias | Cada persona ve y edita la suya |
+| `player_stats` | Totales: partidas, victorias, turnos, objetivos, bajas, equipos | Cada persona ve la suya; solo escribe el servidor |
+| `roster_presets` | Listas guardadas | Cada persona, las suyas |
+| `matches` | Batallas terminadas y en curso, desde el bando de quien guarda | Cada persona, las suyas |
+| `hyc_salas` | Salas en línea | Nadie directamente: solo con las funciones `hyc_*` y el testigo de la sala |
+
+Todas tienen RLS. Sin sesión no se llega a ninguna. Al registrarse, un disparador crea el perfil y los totales; si alguien ya tenía usuario en el mismo proyecto, se crean la primera vez que entra. Ese disparador ignora los registros de otras apps que compartan el proyecto. Los totales se recalculan desde `matches`, así que no se pueden falsear a mano ni sumar dos veces. Hay un tope de 500 batallas y 100 listas por persona.
+
+## Desarrollo y pruebas
 
 ```
 npm install
@@ -31,62 +103,59 @@ npm run dev
 
 | Orden | Para qué |
 | --- | --- |
-| `npm test` | Pruebas del motor de reglas |
-| `npm run torneo` | Liga entre los niveles de la IA, para medir su fuerza. `PARTIDAS=8` amplía la muestra |
+| `npm test` | Motor, IA, datos, versiones, red, esquema RLS en un Postgres en memoria y sincronización |
+| `npm run estres` | La IA juega batallas completas con todos los cruces de dificultad y equipo. `RONDAS=4` amplía |
+| `npm run torneo` | Liga entre niveles, para medir su fuerza. `PARTIDAS=8` amplía |
 | `npm run probar-pdf` | Contrasta el importador con los PDF que tengas en `pdf-oficiales/equipos/` |
-| `npm run build` | Compila la web en `dist/` |
-| `node herramientas/forjar-texturas.mjs` | Regenera las texturas |
+| `npm run nube` y `npm run dev:nube` | Supabase simulado y la app conectada a él, para probar cuentas sin crear usuarios. Con `node herramientas/nube-simulada.mjs --confirmar` exige confirmar el correo y escribe el enlace en la consola |
+| `npm run build` | Comprueba tipos y compila en `dist/` |
+| `node herramientas/forjar-escenas.mjs` | Regenera los fondos; `forjar-texturas.mjs`, las texturas |
 
-## Publicación
-
-Cada `git push` a `main` prueba, compila y actualiza la rama `gh-pages`. En **Settings → Pages** la fuente debe ser *Deploy from a branch*, rama `gh-pages`, carpeta `/ (root)`. La web queda en <https://nacho131192.github.io/killteam/>.
-
-## Dónde está cada cosa
+Las pruebas no pueden salir a internet: `pruebas/sin-red.ts` bloquea cualquier llamada que no sea local. Dentro de la app, *Equipos → Revisar datos → Batallas de prueba* repite una versión corta del arnés.
 
 | Ruta | Contenido |
 | --- | --- |
-| `src/data/equipos/*.json` | Equipos integrados. Añade un archivo con el mismo formato y aparecerá solo |
-| `src/data/catalogo.json` | Los 50 equipos y sus enlaces |
-| `src/data/temas.json` | Colores y escudo de cada familia |
-| `src/data/reglas.json` | Compendio de reglas, acciones y reglas de arma |
-| `src/data/misiones.json` | Operaciones, mapas y tipos de terreno |
-| `src/data/equipo-universal.json` | Equipo común a todos |
-| `src/data/sonidos.json` | Qué suena en cada suceso. Admite archivos propios |
-| `src/tipos.ts` | Formato documentado de equipos y agentes |
-| `src/motor/` | Reglas del juego, sin interfaz y con pruebas |
-| `src/motor/proyecciones.ts` | Vectores, áreas y plantillas, sin saber cómo se pintan |
-| `src/motor/resolver.ts` | Resolución de disparos y combates, la misma para personas e IA |
-| `src/motor/diagnostico.ts` | Verificador de datos |
-| `src/ia/` | Rival automático: niveles, valoración, planes, decisiones e hilo de cálculo |
-| `src/tablero/` | Vista 3D (three.js) y vista plana (SVG) |
-| `src/red/` | Transporte, sincronización y paquetes de turno |
-| `src/data/conexion.json` | Servidor de las salas |
-| `supabase/migraciones/` | Tabla y funciones de las salas |
-| `src/importador/` | Lectura de los PDF |
+| `src/motor/` | Reglas del juego, sin interfaz. `resolver.ts` es la misma resolución para personas e IA |
+| `src/ia/` | Rival automático, hilo de cálculo y simulador |
+| `src/cuenta/` | Acceso, cliente de la nube, cola y sincronización |
+| `src/estado/` | Partida, historial, listas y ajustes del dispositivo |
+| `src/red/` | Salas en línea y paquetes de turno |
+| `src/tablero/` | Vista 3D y vista plana |
+| `src/pantallas/`, `src/ui/`, `src/estilos/` | Interfaz. Sus normas están en [docs/INTERFAZ.md](docs/INTERFAZ.md) |
+| `src/data/` | Equipos, catálogo, misiones, reglas y sonidos |
 
-Los retratos importados y los equipos leídos de un PDF viven en el almacenamiento de tu navegador. La carpeta `pdf-oficiales/` está excluida del repositorio: no subas esos documentos ni equipos exportados que contengan sus textos.
+### La IA
 
-## La IA
+No aprende ni consulta nada fuera de tu navegador. En cada decisión calcula el daño esperado exacto, recorre las casillas que alcanza cada agente, valora cobertura, líneas de tiro, objetivos y misión, y compara a quién activar y en qué orden. El nivel cambia cuánto estudia, su error de apreciación y si anticipa tu respuesta. Con el mismo equipo en los dos lados, Veterano gana a Recluta el 77 % de las veces, Táctico a Veterano el 73 % y Élite a Táctico el 62 % (24, 24 y 48 batallas).
 
-No aprende ni consulta nada fuera de tu navegador. En cada decisión:
+### Partida en línea
 
-1. Calcula con exactitud el daño esperado de cada arma contra cada blanco, y resuelve los combates cuerpo a cuerpo como un juego de dos.
-2. Recorre las casillas que alcanza cada agente y valora cobertura, líneas de tiro rivales, objetivos, misión y operación táctica.
-3. Compara a quién activar, con qué orden y en qué secuencia, y rehace el plan si algo lo invalida.
+Las salas usan `hyc_salas`, cerrada a accesos directos. Cada escritura indica la versión en que se basó; si el rival escribió antes, se adopta su estado y se vuelven a aplicar las jugadas pendientes que sigan siendo válidas. Las salas caducan a los 14 días y hay un tope de 200. Sin servidor, se puede jugar enviando paquetes firmados por chat.
 
-El nivel cambia cuántas casillas y agentes estudia, su error de apreciación, cuánto pesan el riesgo y la misión, y si anticipa tu respuesta. En la liga interna, con el mismo equipo en los dos lados, Veterano gana a Recluta el 77 % de las veces, Táctico a Veterano el 73 % y Élite a Táctico el 62 % (24, 24 y 48 batallas).
+## Publicar
 
-## Partida en línea
+Cada `git push` a `main` prueba, compila y actualiza la rama `gh-pages`. En **Settings → Pages** la fuente debe ser *Deploy from a branch*, rama `gh-pages`, carpeta `/ (root)`.
 
-Las salas usan una sola tabla de Supabase, `hyc_salas`, cerrada a accesos directos. Solo se llega a ella con seis funciones (`hyc_crear`, `hyc_mirar`, `hyc_unirse`, `hyc_leer`, `hyc_guardar`, `hyc_cerrar`) que exigen el código y el testigo secreto de cada jugador. Cada escritura indica la versión en que se basó; si el rival escribió antes, se adopta su estado y se vuelven a aplicar las jugadas pendientes que sigan siendo válidas. Las salas caducan a los 14 días y hay un tope de 200.
+## Solución de problemas
 
-Para usar otro proyecto, aplica `supabase/migraciones/001_salas.sql` y cambia `src/data/conexion.json`. Los equipos importados viajan sin sus textos: solo cifras, nombres y reglas de arma.
+| Qué pasa | Qué hacer |
+| --- | --- |
+| La web da 404 | Mira la pestaña *Actions* del repositorio y [githubstatus.com](https://www.githubstatus.com). Si la publicación está en cola, aparecerá sola |
+| Veo una versión antigua | Recarga dos veces: la primera descarga la nueva y la segunda la usa. La versión está al final de *Ajustes* |
+| No llega el correo de confirmación | Revisa el correo no deseado y espera: el envío incluido en Supabase está muy limitado por hora |
+| El enlace del correo abre otra página | La cuenta queda confirmada igual: vuelve y entra con tu contraseña. Para arreglarlo, añade la dirección en *Redirect URLs* |
+| «Sin conexión» o cambios por subir | Sigue jugando: se enviarán solos. En *Cuenta* puedes forzarlo o ver qué no se ha aceptado |
+| El tablero va a tirones | *Ajustes → Gráficos → Rendimiento* o *Plano* |
+| No hay sonido | El navegador exige tocar la página una vez. Comprueba el volumen en *Ajustes* |
+| Una batalla no se abre | Si es de una versión posterior, recarga la página. Si se ha apartado, expórtala desde *Batallas* |
+| Un equipo importado tiene algo raro | *Revisar datos* dice qué falta y lo compara con el PDF |
 
 ## Límites conocidos
 
 - El modo en línea confía en ambos jugadores: los dados se tiran en cada dispositivo y el estado compartido incluye las elecciones secretas, aunque la interfaz no las muestra.
-- Los lanzallamas usan la regla Ráfaga, medida desde el blanco. La franja que se dibuja hasta él es una ayuda visual, no una plantilla de juego.
-- La IA mide sobre el tablero digital: no puede jugar en una mesa física. De las acciones propias de cada equipo usa las que la app automatiza, y no coloca su equipo de terreno ni lanza granadas de humo o aturdidoras.
+- Las estadísticas se calculan en el servidor a partir de batallas que envía cada cliente: sirven para uno mismo, no para una clasificación pública.
+- La IA mide sobre el tablero digital: no puede jugar en una mesa física. No coloca su equipo de terreno ni lanza granadas de humo o aturdidoras.
 - La visión del tablero es cenital y orientativa. Antes de cada tirada puedes corregir cobertura, ofuscación y modificadores.
-- En los equipos importados los ardides y habilidades se muestran como texto; sus efectos se activan a mano desde el asistente de tiradas.
+- Los lanzallamas usan la regla Ráfaga, medida desde el blanco. La franja que se dibuja hasta él es una ayuda visual, no una plantilla de juego.
+- En los equipos importados, los ardides y habilidades se muestran como texto y sus efectos se activan a mano.
 - Los umbrales de la operación de bajas se calculan como el tamaño inicial del comando rival × grado ÷ 5, redondeado. Contrástalos con tu mazo de misiones.

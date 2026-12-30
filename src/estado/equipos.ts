@@ -1,18 +1,21 @@
 import { useSyncExternalStore } from 'react'
 import type { Equipo, FichaCatalogo } from '../tipos'
 import catalogoJson from '../data/catalogo.json'
+import { migrarEquipo } from '../motor/versiones'
 import { poner, quitar, todos } from './bd'
 
 // Cada JSON de src/data/equipos se integra solo: basta con añadir el archivo.
 const modulos = import.meta.glob<{ default: unknown }>('../data/equipos/*.json', { eager: true })
-export const catalogo = catalogoJson as FichaCatalogo[]
+export const catalogo = catalogoJson.equipos as FichaCatalogo[]
 const integrados = new Map(Object.values(modulos).map((m) => { const e = m.default as Equipo; return [e.id, e] }))
 let mapa = new Map(integrados)
 const oyentes = new Set<() => void>()
 const publicar = (m: Map<string, Equipo>) => { mapa = m; oyentes.forEach((f) => f()) }
 
+/** Equipos guardados por una versión posterior de la app: se dejan en su sitio, sin usarlos. */
+export const apartados: string[] = []
 export async function cargarEquipos() {
-  try { const g = await todos<Equipo>('equipos'); if (g.length) publicar(new Map([...mapa, ...g])) } catch { /* solo integrados */ }
+  try { const g = await todos<Equipo>('equipos'); const leidos = g.flatMap(([id, e]) => { const l = migrarEquipo(e); if (!l.ok) apartados.push(id); return l.ok && esEquipo(l.valor) ? [[id, l.valor] as const] : [] }); if (leidos.length) publicar(new Map([...mapa, ...leidos])) } catch { /* solo integrados */ }
 }
 export const integrado = (id: string) => integrados.get(id)
 export const equipos = () => mapa

@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "acciones": [
     { "id": "reposicionarse", "nombre": "Reposicionarse", "pa": 1, "mueve": true, "texto": "Mueve hasta su Movimiento. No puede entrar en zona de control enemiga.", "impide": "Con un enemigo encima, o tras Cargar o Retroceder." },
     { "id": "correr", "nombre": "Correr", "pa": 1, "mueve": true, "texto": "Mueve hasta 3\", sin trepar.", "impide": "Con un enemigo encima, o tras Cargar." },

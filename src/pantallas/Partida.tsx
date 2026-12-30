@@ -19,6 +19,7 @@ import { Cara } from './Cara'
 import { DialogoCombate } from './Combate'
 import { ReglasEquipo } from './DetalleEquipo'
 import { DialogoDisparo } from './Disparo'
+import { Final } from './Final'
 import { Muelle, usarAccion } from './Muelle'
 import { Compendio } from './Reglas'
 import { BotonesResumen } from './Resumen'
@@ -37,6 +38,8 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
   useEffect(() => { setIntencion((i) => (i?.t === 'medir' || i?.t === 'editar' ? i : null)) }, [p.activa?.unidad, p.fase, p.turno, !!p.asalto, p.id])
   const elegir = (id: string | null) => { setElegida(id) }
   const enfoque = a.seguir && p.activa ? p.activa.unidad : null
+  const capasRef = useRef(a.capas)
+  capasRef.current = a.capas
   const est = useRef({ p, elegida, intencion, abierto, ficha })
   est.current = { p, elegida, intencion, abierto, ficha }
   useEffect(() => {
@@ -65,8 +68,9 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
     addEventListener('keydown', f)
     return () => removeEventListener('keydown', f)
   }, [])
-  const capasRef = useRef(a.capas)
-  capasRef.current = a.capas
+  const [enMesa, setEnMesa] = useState(false)
+  useEffect(() => { if (p.fase !== 'fin') setEnMesa(false) }, [p.fase, p.id])
+  if (p.fase === 'fin' && !enMesa) return <Final p={p} onMesa={() => setEnMesa(true)} />
   const salir = () => { if (p.instruccion) terminarInstruccion(); ir('') }
   const alternar = (t: 'medir' | 'editar') => { setPest('mesa'); setIntencion(intencion?.t === t ? null : t === 'medir' ? { t, pts: [] } : { t, pieza: null }) }
   return (
@@ -107,7 +111,7 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
           <div className="tablero-zoom"><Boton chico icono="mas" aria-label="Acercar" onClick={() => camara.current?.acercar(1.35)} /><Boton chico icono="menos" aria-label="Alejar" onClick={() => camara.current?.acercar(0.74)} /><Boton chico icono="mapa" aria-label="Ver todo el tablero" onClick={() => camara.current?.vista('inclinada')} /></div>
           <AvisoTablero p={p} intencion={intencion} setIntencion={setIntencion} /></div> : <Fisica p={p} />}
       </div>
-      <section className="muelle" aria-label="Acciones" data-guia="muelle"><Muelle p={p} sel={sel} elegida={elegida} intencion={intencion} setIntencion={setIntencion} onFicha={setFicha} onElegir={elegir} /></section>
+      <section className="muelle" aria-label="Acciones" data-guia="muelle">{p.fase === 'fin' ? <div className="fila entre envuelve"><h2>Así quedó el campo</h2><Boton tono="fuerte" onClick={() => setEnMesa(false)}>Volver al resultado</Boton></div> : <Muelle p={p} sel={sel} elegida={elegida} intencion={intencion} setIntencion={setIntencion} onFicha={setFicha} onElegir={elegir} />}</section>
       <Registro p={p} abierto={registro} />
       <nav className="pestanas-mesa" aria-label="Vistas">{([['mesa', 'Mesa', 'mapa'], ['0', p.bandos[0].nombre, 'escudo'], ['1', p.bandos[1].nombre, 'escudo'], ['registro', 'Registro', 'registro']] as [typeof pest, string, NombreIcono][]).map(([id, t, i]) => <button key={id} type="button" aria-current={pest === id || undefined} onClick={() => { sonar('pulsar'); setPest(id) }}><Icono n={i} tam={20} /><span>{t}</span></button>)}</nav>
       {p.asalto?.tipo === 'disparo' && <DialogoDisparo p={p} a={p.asalto} />}

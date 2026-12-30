@@ -1,4 +1,4 @@
-import conexion from '../data/conexion.json'
+import { SERVIDOR } from '../cuenta/servidor'
 
 /** Contrato que debe cumplir cualquier servidor de salas. La sesión no sabe cuál hay detrás. */
 export interface Lectura { version: number; lado: 0 | 1; estado?: unknown; equipos?: unknown }
@@ -20,7 +20,7 @@ const MENSAJES: [RegExp, ErrorRed['tipo'], string][] = [
   [/sin_sitio/, 'lleno', 'El servidor no admite más salas ahora mismo. Prueba más tarde o juega por paquetes.'], [/invalid/, 'datos', 'La partida es demasiado grande para enviarla.'],
 ]
 
-export function transporteSupabase(url = conexion.url, clave = conexion.clave): Transporte {
+export function transporteSupabase(url = SERVIDOR.url, clave = SERVIDOR.clave): Transporte {
   const llamar = async <R,>(f: string, cuerpo: unknown): Promise<R> => {
     let r: Response
     try { r = await fetch(`${url}/rest/v1/rpc/${f}`, { method: 'POST', headers: { apikey: clave, 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(12000) }) }

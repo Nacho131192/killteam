@@ -53,5 +53,5 @@ wyrmblade|Filosierpe|enjambre|serpiente|17/12/2025|spa_17-12_killteam_wyrmblade_
 xv26-stealth-battlesuits|Exoarmaduras XV26 Sigilo|casta|escudo|28/10/2026|spa_28-10_kill_team_team_rules_xv26_stealth_battlesuits-bokogvsiow-rgr64iyynt.pdf`
 const lista = F.split('\n').map((l) => { const [id, nombre, familia, emblema, actualizado, f] = l.split('|'); return { id, nombre, familia, emblema, actualizado, pdf: B + f } })
   .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-writeFileSync(new URL('../src/data/catalogo.json', import.meta.url), JSON.stringify(lista, null, 2) + '\n')
+writeFileSync(new URL('../src/data/catalogo.json', import.meta.url), JSON.stringify({ schemaVersion: 1, equipos: lista }, null, 2) + '\n')
 console.log(lista.length, 'equipos en el catálogo')

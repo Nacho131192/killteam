@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 1,
   "_ayuda": "Misiones y mapas originales de esta app. Las coordenadas van en pulgadas sobre un tablero de 30 x 22 con el origen arriba a la izquierda. Terreno: x, y = centro; an, al = tamaño; g = giro en grados.",
   "criticas": [
     { "id": "faros", "nombre": "Faros muertos", "lema": "Tres faros se apagaron. Quien los encienda verá venir la muerte.", "texto": "Al final de cada punto, desde el segundo: 1 PV si controlas algún objetivo y 1 PV más si controlas más que tu rival.", "auto": "control" },

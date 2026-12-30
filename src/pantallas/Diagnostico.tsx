@@ -8,10 +8,12 @@ import { leerParaComparar } from '../importador/navegador'
 import { ASUNTOS, compararConPdf, revisarEquipo, type Asunto, type Gravedad, type Hallazgo } from '../motor/diagnostico'
 import type { Equipo } from '../tipos'
 import { Emblema, estiloTema } from '../ui/emblemas'
+import { Escena } from '../ui/escena'
+import { PruebaIA } from './PruebaIA'
 import { Boton } from '../ui/piezas'
 
 const NOMBRE: Record<Gravedad, [string, string]> = { grave: ['por corregir', 'por corregir'], aviso: ['aviso', 'avisos'], nota: ['detalle', 'detalles'] }
-const ARTE = ['aro', 'hierro', 'lingote', 'marco', 'porton-izq', 'porton-der', 'vitela', ...['lodo', 'losa', 'placa'].flatMap((s) => [`suelo-${s}`, `t-${s}`, `n-${s}`]), ...['metal', 'piedra'].flatMap((s) => [`t-${s}`, `n-${s}`])]
+const ARTE = [...['estrategia', 'armeria', 'vox', 'archivo', 'ceniza'].map((x) => `lugar-${x}`), 'aro', 'hierro', 'lingote', 'marco', 'porton-izq', 'porton-der', 'vitela', ...['lodo', 'losa', 'placa'].flatMap((s) => [`suelo-${s}`, `t-${s}`, `n-${s}`]), ...['metal', 'piedra'].flatMap((s) => [`t-${s}`, `n-${s}`])]
 interface Prueba { nombre: string; ok: boolean; detalle: string }
 /** Lo que la app necesita del navegador y del servidor. */
 async function revisarRecursos(): Promise<Prueba[]> {
@@ -39,12 +41,12 @@ export function Diagnostico({ equipo }: { equipo?: string }) {
   const graves = lista.reduce((s, x) => s + contar(x.xs, 'grave'), 0)
   if (abierto) return <DetalleRevision e={abierto.e} xs={abierto.xs} />
   return (
-    <main className="hoja-pagina">
-      <div className="titular"><h1>Revisión de datos</h1><p>{graves ? `Hay ${graves} ${graves === 1 ? 'dato' : 'datos'} por corregir.` : 'No hay nada grave.'} Nada de lo que aparece aquí impide jugar: la app siempre tiene un plan de reserva.</p></div>
+    <Escena arte="archivo" titulo="Revisión de datos" dato={`${graves ? `Hay ${graves} ${graves === 1 ? 'dato' : 'datos'} por corregir.` : 'No hay nada grave.'} Nada de lo que aparece aquí impide jugar: la app siempre tiene un plan de reserva.`} volver={{ a: 'equipos', texto: 'Equipos' }}>
       <section className="pila"><h2>Equipos</h2><ul className="lecturas">{lista.map(({ e, xs }) => <li key={e.id} style={estiloTema(e.familia)}><Emblema familia={e.familia} carga={e.emblema} tam={44} /><div className="crece"><strong>{e.nombre}</strong><p>{(['grave', 'aviso', 'nota'] as Gravedad[]).filter((g) => contar(xs, g)).map((g) => `${contar(xs, g)} ${NOMBRE[g][contar(xs, g) === 1 ? 0 : 1]}`).join(', ') || 'Todo en orden'}</p></div><Boton chico onClick={() => ir(`diagnostico/${e.id}`)}>Ver detalle</Boton></li>)}</ul>
         {eqs.size < catalogo.length && <p className="ayuda">Faltan por importar {catalogo.length - [...eqs.keys()].filter((id) => catalogo.some((c) => c.id === id)).length} de los {catalogo.length} equipos del catálogo. <a href="#/importar">Importar sus PDF</a></p>}</section>
       <section className="pila"><h2>La aplicación</h2>{pruebas ? <ul className="lecturas">{pruebas.map((x) => <li key={x.nombre} data-estado={x.ok ? 'ok' : 'mal'}><div className="crece"><strong>{x.nombre}</strong><p>{x.detalle}</p></div><span className="veredicto" data-ok={x.ok || undefined}>{x.ok ? 'Bien' : 'Con reservas'}</span></li>)}</ul> : <p className="nota" role="status">Comprobando archivos…</p>}</section>
-    </main>
+      <PruebaIA />
+    </Escena>
   )
 }
 function DetalleRevision({ e, xs }: { e: Equipo; xs: Hallazgo[] }) {
@@ -57,14 +59,12 @@ function DetalleRevision({ e, xs }: { e: Equipo; xs: Hallazgo[] }) {
   }
   const Lista = ({ v }: { v: Hallazgo[] }) => <ul className="hallazgos">{v.map((h, i) => <li key={i} data-gravedad={h.gravedad}><span className="veredicto">{{ grave: 'Por corregir', aviso: 'Aviso', nota: 'Detalle' }[h.gravedad]}</span><div><strong>{h.donde}</strong><p>{h.que}{h.entretanto && <span className="apagado"> {h.entretanto}</span>}</p></div></li>)}</ul>
   return (
-    <main className="hoja-pagina" style={estiloTema(e.familia)}>
-      <div className="equipo-cab"><Emblema familia={e.familia} carga={e.emblema} tam={96} /><div className="crece"><h1>{e.nombre}</h1><p>{xs.length ? 'Esto es lo que falta o no cuadra. Puedes jugar igualmente.' : 'Todas sus fichas, armas y ardides están completos.'}</p>
-        <div className="fila envuelve"><Boton icono="atras" onClick={() => ir('diagnostico')}>Todos los equipos</Boton><Boton onClick={() => ir(`equipos/${e.id}`)}>Abrir sus fichas</Boton></div></div></div>
+    <Escena arte="archivo" estilo={estiloTema(e.familia)} titulo={<span className="titulo-equipo"><Emblema familia={e.familia} carga={e.emblema} tam={64} />{e.nombre}</span>} dato={xs.length ? 'Esto es lo que falta o no cuadra. Puedes jugar igualmente.' : 'Todas sus fichas, armas y ardides están completos.'} volver={{ a: 'diagnostico', texto: 'Todos los equipos' }} pie={<Boton onClick={() => ir(`equipos/${e.id}`)}>Abrir sus fichas</Boton>}>
       <section className="losa pila"><h2>Comparar con el PDF oficial</h2><p>Elige el PDF de {e.nombre} que tengas en tu dispositivo. Se lee aquí mismo y se compara cada cifra con la que usa la app.</p>
         <input ref={f} type="file" accept=".pdf,application/pdf" hidden onChange={(x) => { void comparar(x.target.files?.[0]); x.target.value = '' }} />
         <div className="fila envuelve"><Boton tono="fuerte" icono="importar" disabled={pdf?.estado === 'leyendo'} onClick={() => f.current?.click()}>{pdf?.estado === 'leyendo' ? 'Leyendo el PDF…' : 'Elegir PDF'}</Boton></div>
         {pdf?.estado === 'mal' && <p className="nota mal" role="alert">{pdf.texto}</p>}{pdf?.estado === 'hecho' && (pdf.xs.length ? <Lista v={pdf.xs} /> : <p className="nota bien" role="status">Coincide en todo: atributos, armas y reglas.</p>)}</section>
       {grupos.map(([a, v]) => <section key={a} className="pila"><h2>{ASUNTOS[a]}</h2>{a === 'retratos' ? <p>{v.length} de {e.agentes.length} agentes usan su busto dibujado: {v.map((h) => h.donde).join(', ')}. Para poner su retrato, <a href="#/importar">importa el PDF</a> o elige una foto tuya desde su ficha.</p> : <Lista v={v} />}</section>)}
-    </main>
+    </Escena>
   )
 }
