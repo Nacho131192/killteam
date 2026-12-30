@@ -3,7 +3,7 @@ import misiones from '../data/misiones.json'
 import { empezar, partidaActual, recibir } from '../estado/partida'
 import { equipos, useEquipos } from '../estado/equipos'
 import { ir } from '../estado/ruta'
-import { cerrarSala, jugarPorPaquetes, miLado, mirarSala, transporte, unirse, useSesion, type Oferta } from '../red/sesion'
+import { cerrarSala, jugarPorPaquetes, miLado, mirarSala, reconectar, salaPendiente, transporte, unirse, useSesion, type Oferta } from '../red/sesion'
 import { desempaquetar, empaquetar } from '../red/paquete'
 import { hidratar } from '../red/ligero'
 import { sonar } from '../audio/sonido'
@@ -27,6 +27,7 @@ export function Sala({ codigo }: { codigo?: string }) {
   return (
     <main className="hoja-pagina">
       <div className="titular"><h1>Partida para dos</h1><p>Cada uno en su dispositivo. Los turnos, dados, heridas y movimientos aparecen en las dos pantallas al momento.</p></div>
+      {salaPendiente() && <div className="losa fila entre envuelve"><p>Este dispositivo sigue en la sala <strong className="cifra">{salaPendiente()!.codigo}</strong>.</p><span className="fila envuelve"><Boton tono="fuerte" onClick={() => void reconectar(true).then((si) => { if (si) ir('partida') })}>Volver a la sala</Boton><BotonSeguro seguro="Sí, cerrarla" onConfirmar={() => void cerrarSala()}>Cerrarla</BotonSeguro></span></div>}
       <div className="modos">
         <section className="losa pila" data-guia="unirse"><h2>Unirme a una sala</h2>
           <form className="pila" onSubmit={(e) => { e.preventDefault(); void buscar(c) }}><label className="campo">Código de seis letras<input className="codigo" value={c} maxLength={6} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABC234" onChange={(e) => setC(e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, ''))} /></label>

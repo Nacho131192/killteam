@@ -11,18 +11,18 @@ import type { PropsVista } from './Tablero'
 /** Retratos distintos que hay en juego: cada uno se convierte en la cara de su medallón. */
 const carasDe = (p: Partida) => [...new Map(p.unidades.map((u) => { const e = p.equipos[u.lado], a = e.agentes.find((x) => x.id === u.agente)!; return [`${e.id}/${a.id}`, { clave: `${e.id}/${a.id}`, e, a }] })).values()]
 
-export default function Tablero3D({ p, ps, mascara, elegida, arrastre, pieza, alta, oyentes, onCamara, enfoque }: PropsVista & { alta: boolean }) {
+export default function Tablero3D({ p, ps, mascara, elegida, arrastre, pieza, nivel, adapta, oyentes, onCamara, enfoque }: PropsVista & { nivel: 'alta' | 'media' | 'baja'; adapta: boolean }) {
   const lienzo = useRef<HTMLCanvasElement>(null), rotulos = useRef<HTMLDivElement>(null), bustos = useRef<HTMLDivElement>(null), esc = useRef<Escena3D | null>(null), previa = useRef<Partida | null>(null), oy = useRef(oyentes)
   oy.current = oyentes
   const caras = useMemo(() => carasDe(p), [p.id, p.equipos, p.unidades.length])
   useEffect(() => {
-    const puente: Oyentes = { onToque: (t) => oy.current.onToque(t), onCursor: (q, u) => oy.current.onCursor(q, u), agarrable: (t) => oy.current.agarrable(t), onArrastre: (a, q) => oy.current.onArrastre(a, q) }
-    const s = (esc.current = new Escena3D(lienzo.current!, rotulos.current!, puente, alta, miLado() ?? 0))
+    const puente: Oyentes = { onToque: (t) => oy.current.onToque(t), onCursor: (q, u) => oy.current.onCursor(q, u), agarrable: (t) => oy.current.agarrable(t), onArrastre: (a, q) => oy.current.onArrastre(a, q), onPerdido: () => oy.current.onPerdido?.() }
+    const s = (esc.current = new Escena3D(lienzo.current!, rotulos.current!, puente, nivel, adapta, miLado() ?? 0))
     previa.current = null
     if (import.meta.env.DEV) (window as unknown as { escena3d: Escena3D }).escena3d = s
     onCamara({ acercar: (k) => s.acercar(k), vista: (v) => s.vista(v), desplazar: (x, z) => s.desplazar(x, z), enfocar: (id) => s.enfocar(id), enPantalla: (q) => s.enPantalla(q) } satisfies Camara)
     return () => { esc.current = null; onCamara(null); s.dispose() }
-  }, [alta])
+  }, [nivel])
   useEffect(() => {
     let vivo = true
     const cargar = () => caras.forEach(({ clave, e, a }) => {
@@ -36,7 +36,7 @@ export default function Tablero3D({ p, ps, mascara, elegida, arrastre, pieza, al
     cargar()
     const fin = alCambiarRetratos(cargar)
     return () => { vivo = false; fin() }
-  }, [caras, alta])
+  }, [caras, nivel])
   useEffect(() => {
     const s = esc.current
     if (!s) return
@@ -45,8 +45,8 @@ export default function Tablero3D({ p, ps, mascara, elegida, arrastre, pieza, al
     const xs = antes && antes !== p ? compararPartidas(antes, p) : []
     s.sincronizar(p, { elegida, arrastre, pieza })
     if (xs.length && !arrastre) s.animar(xs)
-  }, [p, elegida, arrastre, pieza, alta])
-  useEffect(() => { esc.current?.proyectar(ps, mascara) }, [ps, mascara, alta])
+  }, [p, elegida, arrastre, pieza, nivel])
+  useEffect(() => { esc.current?.proyectar(ps, mascara) }, [ps, mascara, nivel])
   useEffect(() => { if (enfoque) esc.current?.enfocar(enfoque) }, [enfoque])
   return (
     <div className="escena">

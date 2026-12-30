@@ -31,6 +31,9 @@ export interface AsaltoDisparo {
   ajuste: number
   calor: { valor: number; dano: number } | null
   movido: number
+  /** La IA ya ha decidido sus repeticiones y espera a la persona */
+  listoA?: boolean
+  listoD?: boolean
 }
 export interface AsaltoLucha {
   tipo: 'lucha'
@@ -45,6 +48,7 @@ export interface AsaltoLucha {
   lucha: Lucha | null
   cronica: string[]
   movido: number
+  listos?: [boolean, boolean]
 }
 export type Asalto = AsaltoDisparo | AsaltoLucha
 export const sinRepetir = (): Repeticiones => ({ usada: false, sueltas: 0 })

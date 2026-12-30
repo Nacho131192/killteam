@@ -46,6 +46,8 @@ export interface Activa { unidad: string; pa: number; hechas: string[]; movido: 
 export interface Rastro { unidad: string; accion: string; ruta: Punto[] }
 export interface Entrada { n: number; punto: number; lado: Lado | null; tipo: string; texto: string }
 
+/** Niveles de la IA. Todos juegan con las mismas reglas, dados e información pública. */
+export type Nivel = 'recluta' | 'veterano' | 'tactico' | 'elite'
 export interface Partida {
   version: number
   id: string
@@ -54,6 +56,8 @@ export interface Partida {
   /** tablero = posiciones y línea de visión en pantalla; mesa = todo se mide sobre la mesa física */
   modo: 'tablero' | 'mesa'
   instruccion?: boolean
+  /** Qué bandos lleva la IA y con qué nivel */
+  ias?: [Nivel | null, Nivel | null]
   mapa: string
   suelo: string
   critica: string
@@ -88,6 +92,9 @@ export interface Alta {
   critica: string
   cerrado?: boolean
   instruccion?: boolean
+  ias?: [Nivel | null, Nivel | null]
+  /** Terreno generado en lugar de un mapa fijo */
+  terreno?: { suelo: string; terreno: Omit<Pieza, 'id'>[]; objetivos: number[][] }
   bandos: [AltaBando, AltaBando]
 }
 export interface AltaBando { nombre: string; equipo: Equipo; agentes: SeleccionAgente[]; objetos: string[]; tactica: string }
@@ -205,6 +212,27 @@ export function propuestaCritica(p: Partida, l: Lado): number {
   return 0
 }
 
+/** PV tácticos que corresponden ahora según las operaciones de la app. null = hay que apuntarlos a mano. */
+export function propuestaTactica(p: Partida, l: Lado, tactica = p.bandos[l].tactica): number | null {
+  if (tactica === 'carta') return null
+  if (p.punto < 2 && tactica !== 'cabeza') return 0
+  const ancho = 30, mios = vivas(p, l).map((u) => ({ u, d: disco(p, u) })).filter((x): x is { u: Unidad; d: Disco } => !!x.d)
+  const rivales = vivas(p, otro(l)).map((u) => disco(p, u)).filter((x): x is Disco => !!x)
+  const enSuelo = (d: Disco, lado: Lado) => (lado === 0 ? d.x + d.r <= ancho / 2 : d.x - d.r >= ancho / 2)
+  if (p.modo === 'mesa') return null
+  switch (tactica) {
+    case 'cuna': return Math.min(2, mios.filter(({ d }) => enSuelo(d, otro(l)) && !rivales.some((e) => separacion(d, e) <= 1)).length)
+    case 'ojos': return Number(mios.some(({ d }) => enSuelo(d, otro(l)) && d.y < 11)) + Number(mios.some(({ d }) => enSuelo(d, otro(l)) && d.y >= 11))
+    case 'muralla': { const propio = [...p.objetivos].sort((a, b) => (l === 0 ? a.x - b.x : b.x - a.x))[0]; return Number(!rivales.some((d) => (l === 0 ? d.x - d.r < ancho / 2 : d.x + d.r > ancho / 2))) + Number(!!propio && controlDe(p, propio) === l) }
+    case 'cabeza': {
+      const caidos = (x: Lado) => p.registro.filter((r) => r.tipo === 'baja' && r.punto === p.punto && r.lado === x).length, us = p.unidades.filter((u) => u.lado === otro(l)), jefe = us.find((u) => agenteDe(p, u).lider) ?? [...us].sort((a, b) => agenteDe(p, b).heridas - agenteDe(p, a).heridas)[0]
+      const cae = jefe?.caida && p.registro.some((r) => r.tipo === 'baja' && r.punto === p.punto && r.texto.startsWith(`${jefe.nombre} cae`))
+      return (cae ? 2 : 0) + Number(caidos(otro(l)) > caidos(l))
+    }
+  }
+  return null
+}
+
 /* ───────── acciones de la activación ───────── */
 export interface AccionBasica { id: string; nombre: string; pa: number; mueve?: boolean; texto: string; impide: string }
 export const basicas = reglas.acciones as AccionBasica[]
@@ -275,10 +303,13 @@ export function puede(p: Partida, id: string, pa = basicas.find((b) => b.id === 
 
 /** Pulgadas disponibles para una acción de movimiento. */
 export function alcanceMovimiento(p: Partida, id: string): number {
-  const a = p.activa!, u = unidad(p, a.unidad), mov = movDe(p, u)
+  return alcanceDe(p, unidad(p, p.activa!.unidad), id, p.activa!.reaccion)
+}
+export function alcanceDe(p: Partida, u: Unidad, id: string, reaccion = false): number {
+  const mov = movDe(p, u)
   const extra = id === 'reposicionarse' && p.bandos[u.lado].gambitos.includes('golpead-deprisa') ? 1 : 0
   const max = id === 'correr' ? 3 : id === 'cargar' ? mov + 2 : mov + extra
-  return a.reaccion ? Math.min(2, max) : max
+  return reaccion ? Math.min(2, max) : max
 }
 
 /** Pulgadas de más por trepar o cruzar terreno, con su explicación. */
@@ -302,7 +333,9 @@ export function costeTerreno(p: Partida, u: Unidad, ruta: Punto[]): { extra: num
 export function validarDestino(p: Partida, id: string, u: Unidad, destino: Punto, coste: number, ruta: Punto[] = []): Permiso {
   const d: Disco = { ...destino, r: radioPeana(agenteDe(p, u).peana) }
   if (!enTablero(d)) return no('Se sale del tablero')
-  if (coste > alcanceMovimiento(p, id)) return no(`Recorre ${coste}" y su máximo es ${alcanceMovimiento(p, id)}"`)
+  // Vale también para quien aún no se ha activado: la IA planifica antes de mover.
+  const max = alcanceDe(p, u, id, p.activa?.unidad === u.id && p.activa.reaccion)
+  if (coste > max) return no(`Recorre ${coste}" y su máximo es ${max}"`)
   for (const o of p.unidades) {
     const e = !o.caida && o.id !== u.id && disco(p, o)
     if (e && distancia(d, e) < d.r + e.r - 0.02) return no(`Choca con ${o.nombre}`)
@@ -323,7 +356,7 @@ export function validarDestino(p: Partida, id: string, u: Unidad, destino: Punto
 /* ───────── sucesos ───────── */
 export type Suceso =
   | { t: 'colocar'; unidad: string; pos: Punto | null }
-  | { t: 'autodesplegar'; lado: Lado }
+  | { t: 'autodesplegar'; lado: Lado; /** Cuántos agentes como mucho; sin indicarlo, todos */ cuantos?: number }
   | { t: 'terminarDespliegue' }
   | { t: 'iniciativa'; ganador: Lado; /** 1D3 por cada humo en mesa */ humos?: number[] }
   | { t: 'gambito'; lado: Lado; ids: string[] }
@@ -411,7 +444,7 @@ export function sanear(x: unknown): Partida | null {
 }
 
 export function crearPartida(a: Alta): Partida {
-  const mapa = misiones.mapas.find((m) => m.id === a.mapa) ?? misiones.mapas[0]
+  const fijo = misiones.mapas.find((m) => m.id === a.mapa) ?? misiones.mapas[0], mapa = a.terreno ? { ...a.terreno, id: 'azar' } : fijo
   const unidades: Unidad[] = a.bandos.flatMap((b, l) => {
     const cuenta: Record<string, number> = {}
     const total: Record<string, number> = {}
@@ -428,7 +461,7 @@ export function crearPartida(a: Alta): Partida {
     })
   })
   const p: Partida = {
-    version: VERSION, id: nuevoId('partida'), creada: new Date().toISOString(), nombre: a.nombre, modo: a.modo, instruccion: a.instruccion,
+    version: VERSION, id: nuevoId('partida'), creada: new Date().toISOString(), nombre: a.nombre, modo: a.modo, instruccion: a.instruccion, ias: a.ias,
     mapa: mapa.id, suelo: mapa.suelo, critica: a.critica, cerrado: !!a.cerrado,
     equipos: [a.bandos[0].equipo, a.bandos[1].equipo],
     bandos: a.bandos.map((b) => ({
@@ -518,7 +551,17 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
   const p: Partida = { ...structuredClone({ ...previa, equipos: null as unknown as Partida['equipos'] }), equipos: previa.equipos, rev: previa.rev + 1 }
   switch (s.t) {
     case 'colocar': unidad(p, s.unidad).pos = s.pos; break
-    case 'autodesplegar': sitiosDespliegue(p, s.lado).forEach((pos, id) => { const u = unidad(p, id); u.pos ??= pos }); break
+    case 'autodesplegar': {
+      const sitios = sitiosDespliegue(p, s.lado)
+      for (const u of vivas(p, s.lado).filter((x) => !x.pos).slice(0, s.cuantos ?? 99)) {
+        const r = radioPeana(agenteDe(p, u).peana), libre = (q: Punto) => p.unidades.every((o) => { const d = o.id !== u.id && !o.caida && disco(p, o); return !d || Math.hypot(d.x - q.x, d.y - q.y) >= d.r + r }), base = sitios.get(u.id)!
+        // Si la persona ya ha ocupado ese hueco, se busca el más cercano libre dentro de la franja.
+        let mejor = base, cerca = Infinity
+        if (!libre(base)) for (let x = r + 0.05; x <= 3 - r + 0.001; x += 0.2) for (let y = r + 0.05; y <= 22 - r; y += 0.4) { const q = { x: s.lado === 0 ? x : 30 - x, y }, d = Math.hypot(q.x - base.x, q.y - base.y); if (d < cerca && libre(q)) { cerca = d; mejor = q } }
+        u.pos = mejor
+      }
+      break
+    }
     case 'terminarDespliegue':
       p.fase = 'iniciativa'
       anotar(p, null, 'fase', 'Despliegue completado. Todos los agentes empiezan ocultos')

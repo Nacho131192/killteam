@@ -44,11 +44,11 @@ export function distanciaPieza(p: Punto, z: Pieza) {
   return Math.min(...e.map((q, i) => aSegmento(p, q, e[(i + 1) % 4])))
 }
 
-/** Puntos del borde y el centro de una peana. */
-const muestra = (d: Disco, n = 12): Punto[] => [
+/** Centro y borde de una peana, con el muestreo orientado para incluir siempre los puntos tangentes. */
+const muestra = (d: Disco, n = 12, giro = 0): Punto[] => [
   { x: d.x, y: d.y },
   ...Array.from({ length: n }, (_, i) => {
-    const a = (i / n) * Math.PI * 2
+    const a = giro + (i / n) * Math.PI * 2
     return { x: d.x + Math.cos(a) * d.r * 0.96, y: d.y + Math.sin(a) * d.r * 0.96 }
   }),
 ]
@@ -74,13 +74,15 @@ export function evaluarVision(de: Disco, a: Disco, piezas: Pieza[], clases: Reco
   const pisoDe = sobre(de), pisoA = sobre(a)
   const altura = pisoDe && !pisoA ? 3 : 0
   const cuentan = piezas.filter((z) => z !== pisoDe && z !== pisoA && clases[z.tipo] && clases[z.tipo].clase !== 'expuesto')
-  const destinos = muestra(a)
+  const hacia = Math.atan2(de.y - a.y, de.x - a.x), destinos = muestra(a, 12, hacia)
   const visible = destinos.some((q) => !cuentan.some((z) => clases[z.tipo].tapa && cruzaPieza(de, q, z)))
   if (!visible) motivos.push('Un muro tapa toda la línea')
   let cubierto = false, ofuscado = false
-  const origenes = muestra(de, 6)
+  const origenes = muestra(de, 8, hacia)
+  // Solo cuenta el terreno que la línea cruza antes de llegar a la peana: se mira la mitad que da al tirador, no la trasera.
+  const cara = destinos.slice(1).filter((q) => (q.x - a.x) * (de.x - a.x) + (q.y - a.y) * (de.y - a.y) >= -1e-9)
   for (const z of cuentan) {
-    if (!origenes.some((o) => destinos.some((q) => cruzaPieza(o, q, z)))) continue
+    if (!origenes.some((o) => cara.some((q) => cruzaPieza(o, q, z)))) continue
     const c = clases[z.tipo]
     const cerca = Math.max(0, distanciaPieza(a, z) - a.r)
     const mia = Math.max(0, distanciaPieza(de, z) - de.r)

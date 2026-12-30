@@ -10,12 +10,12 @@ import { Boton } from '../ui/piezas'
 interface Paso { titulo: string; texto: string; ancla?: string; ruta?: string; /** El paso avanza solo cuando esto se cumple */ hecho?: (p: Partida | null) => boolean; haz?: string; antes?: () => void }
 
 /** Escaramuza corta con los agentes ya colocados y un blanco a la vista. */
-function instruccion() {
+function instruccion(): Partida {
   const k = equipos().get('kasrkin')!, m = equipos().get('plague-marines')!
   const p = crearPartida({
-    nombre: 'Batalla de instrucción', modo: 'tablero', mapa: 'nave', critica: 'faros', instruccion: true,
+    nombre: 'Batalla de instrucción', modo: 'tablero', mapa: 'nave', critica: 'faros', instruccion: true, ias: [null, 'recluta'],
     bandos: [
-      { nombre: 'Recluta', equipo: k, tactica: 'cuna', objetos: ['guardamanos'], agentes: ['sargento', 'tirador-rifle-de-plasma', 'tirador-lanzagranadas', 'soldado'].map((agente) => ({ agente, opcion: null })) },
+      { nombre: 'Aprendiz', equipo: k, tactica: 'cuna', objetos: ['guardamanos'], agentes: ['sargento', 'tirador-rifle-de-plasma', 'tirador-lanzagranadas', 'soldado'].map((agente) => ({ agente, opcion: null })) },
       { nombre: 'Instructor', equipo: m, tactica: 'muralla', objetos: [], agentes: ['campeon', 'combatiente', 'luchador'].map((agente) => ({ agente, opcion: null })) },
     ],
   })
@@ -26,22 +26,27 @@ function instruccion() {
 }
 const paso = (p: Partida | null, ...tipos: string[]) => !!p && p.registro.some((r) => tipos.includes(r.tipo))
 const pasos: Paso[] = [
-  { titulo: 'Bienvenido a la mesa de guerra', texto: 'En cuatro minutos sabrás llevar una batalla entera. Practicarás con una escaramuza de prueba que no toca tus partidas guardadas.', ruta: '' },
-  { titulo: 'Aquí empieza todo', texto: 'Este botón monta una batalla en tres pasos: un bando, el otro y el terreno.', ruta: '', ancla: 'crear' },
+  { titulo: 'Bienvenido a la mesa de guerra', texto: 'En cinco minutos sabrás llevar una batalla entera. Practicarás contra una IA sencilla, en una escaramuza de prueba que no toca tus partidas guardadas.', ruta: '' },
+  { titulo: 'Aquí empieza todo', texto: 'Este botón monta una batalla en tres pasos: un bando, el otro y el terreno. Cada bando puede llevarlo una persona o la IA.', ruta: '', ancla: 'crear' },
+  { titulo: 'Un jugador contra la IA', texto: 'Si juegas en solitario, entra por aquí: eliges dificultad y equipo, y el terreno, el rival y la misión pueden salir al azar.', ruta: '', ancla: 'solo' },
+  { titulo: 'Cuatro niveles de rival', texto: 'Recluta va de frente. Veterano se cubre y pelea los objetivos. Táctico concentra el fuego y controla los tiempos. Élite además anticipa tu respuesta. Ninguno hace trampas: mismas reglas, mismos dados y sin ver tu operación secreta.', ruta: 'solo', ancla: 'niveles' },
   { titulo: 'Elige equipo y arma el comando', texto: 'Escribe quién lo dirige y toca un emblema. Más abajo puedes reclutar, renombrar y cambiar armas; el recuadro avisa si algo no es legal.', ruta: 'crear', ancla: 'equipo' },
   { titulo: 'El marcador', texto: 'Arriba tienes siempre la fase, el punto de inflexión, los puntos de victoria (PV) y los de mando (PM) de cada bando.', ruta: 'partida', ancla: 'marcador', antes: () => empezar(instruccion()) },
   { titulo: 'El campo de batalla', texto: 'Arrastra para desplazarte, usa la rueda o dos dedos para acercarte y el botón derecho para girar. Los anillos claros son la zona de control de cada agente: 1" alrededor.', ruta: 'partida', ancla: 'tablero' },
-  { titulo: 'Tira la iniciativa', texto: 'Cada punto empieza así. Tira los dados y elige quién va primero. Para esta práctica, empieza tú: Recluta.', ruta: 'partida', ancla: 'muelle', haz: 'Tira y elige quién empieza', hecho: (p) => !!p && p.fase !== 'iniciativa' },
-  { titulo: 'Gambitos y mando', texto: 'Aquí se gastan PM en ardides de estrategia. Prueba uno si quieres. Cuando los dos paséis seguidos, empieza el tiroteo.', ruta: 'partida', ancla: 'muelle', haz: 'Pasa con los dos bandos', hecho: (p) => !!p && !['iniciativa', 'gambitos'].includes(p.fase) },
-  { titulo: 'Activa a un agente', texto: 'Toca un medallón listo y dale una orden. Trabarse permite disparar y cargar; ocultarse protege, pero limita. La gema del medallón lo recuerda: naranja o azul.', ruta: 'partida', ancla: 'muelle', haz: 'Elige a un agente y pulsa Trabarse', hecho: (p) => !!p?.activa || paso(p, 'accion') },
+  { titulo: 'Tira la iniciativa', texto: 'Cada punto empieza así. Tira los dados y elige quién va primero. Si ganas la tirada, elige empezar tú. Si la gana el Instructor, te cederá la salida.', ruta: 'partida', ancla: 'muelle', haz: 'Tira los dados y decide si te toca', hecho: (p) => !!p && p.fase !== 'iniciativa' },
+  { titulo: 'Gambitos y mando', texto: 'Aquí se gastan PM en ardides de estrategia. Prueba uno si quieres. Cuando los dos bandos paséis seguidos, empieza el tiroteo.', ruta: 'partida', ancla: 'muelle', haz: 'Pasa tu turno; la IA hará el suyo', hecho: (p) => !!p && !['iniciativa', 'gambitos'].includes(p.fase) },
+  { titulo: 'Activa a un agente', texto: 'Cuando sea tu turno, toca un medallón listo y dale una orden. Trabarse permite disparar y cargar; ocultarse protege, pero limita. La gema del medallón lo recuerda: naranja o azul.', ruta: 'partida', ancla: 'muelle', haz: 'Elige a un agente y pulsa Trabarse', hecho: (p) => !!p?.activa || paso(p, 'accion') },
   { titulo: 'El vector de movimiento', texto: 'Pulsa Reposicionarse. La mancha verde es hasta dónde llega según su Movimiento, sus heridas y el terreno. Toca el destino: la flecha muestra las pulgadas y se pone roja si algo lo impide. Después, confirma.', ruta: 'partida', ancla: 'acciones', haz: 'Mueve a tu agente', hecho: (p) => !!p?.rastro },
   { titulo: 'Apunta antes de disparar', texto: 'Pulsa Disparar y elige arma. Verás su campo de tiro, y al tocar a un rival, la línea, la distancia y qué la corta. Las armas de Área y Ráfaga dibujan su radio alrededor del blanco. Abajo, el daño medio esperado.', ruta: 'partida', ancla: 'muelle', haz: 'Dispara a un enemigo, o termina y prueba con otro agente', hecho: (p) => p?.asalto?.tipo === 'disparo' || paso(p, 'dados') },
-  { titulo: 'Dados y daño', texto: 'La app calcula críticos, defensas y daño. También puedes tirar tus dados y anotarlos, repetir los que permita una regla y corregir el daño antes de aplicarlo.', ruta: 'partida' },
-  { titulo: 'Capas y cámara', texto: 'Desde aquí enciendes o apagas las zonas de control, la amenaza de carga, el campo de tiro y el último movimiento. También puedes ver el tablero desde arriba o girarlo.', ruta: 'partida', ancla: 'capas' },
+  { titulo: 'Dados y daño', texto: 'La app calcula críticos, defensas y daño. Puedes repetir los dados que permita una regla y corregir el daño antes de aplicarlo. Cuando te disparen a ti, tú tiras la defensa. Al apuntar puedes elegir usar tus dados físicos y anotarlos.', ruta: 'partida' },
+  { titulo: 'Lee las intenciones de la IA', texto: 'Pulsa Terminar y le tocará al Instructor. El panel dirá qué pretende y con qué pasos, y en el tablero el vector violeta marcará su ruta, a quién apunta y el objetivo que busca. Si te ataca, tú tiras tu defensa. Puedes cambiar su ritmo, pausarla u ocultar sus planes para jugar a ciegas.', ruta: 'partida', ancla: 'muelle', haz: 'Termina tu activación y observa a la IA', hecho: (p) => !!p && p.registro.some((r) => r.tipo === 'activar' && r.lado === 1) },
+  { titulo: 'Capas y cámara', texto: 'Desde aquí enciendes o apagas las zonas de control, la amenaza de carga, el campo de tiro y el último movimiento. También puedes ver el tablero desde arriba o girarlo. Los objetivos quedan siempre a la vista: ninguna zona los tapa.', ruta: 'partida', ancla: 'capas' },
   { titulo: 'Heridas a mano', texto: 'El ojo abre la ficha de cualquier agente: ahí puedes herir, curar, poner fichas y cambiar su orden o su retrato.', ruta: 'partida', ancla: 'plantel0' },
-  { titulo: '¿Te has equivocado?', texto: 'Deshacer retrocede paso a paso, incluso un disparo entero. Con teclado, Ctrl+Z. Pulsa H para ver todos los atajos.', ruta: 'partida', ancla: 'deshacer' },
-  { titulo: 'Guarda, archiva y exporta', texto: 'La batalla se guarda sola, incluso a mitad de un ataque. En este menú puedes archivar copias o exportarla. El registro se filtra por tipo, por bando o buscando un nombre.', ruta: 'partida', ancla: 'menu' },
+  { titulo: '¿Te has equivocado?', texto: 'Deshacer retrocede paso a paso, incluso un disparo entero, y contra la IA vuelve a tu última decisión. Rehacer lo recupera. Con teclado, Ctrl+Z y Ctrl+Y; pulsa H para ver todos los atajos.', ruta: 'partida', ancla: 'deshacer' },
+  { titulo: 'Guarda y comparte', texto: 'La batalla se guarda sola, incluso a mitad de un ataque. En este menú puedes archivarla, exportarla o llevarte el resumen con el registro, como página, como texto o copiado.', ruta: 'partida', ancla: 'menu' },
   { titulo: 'Jugad cada uno en su pantalla', texto: 'Abre una sala, pasa el código de seis letras a tu rival y cada uno manejará solo a su bando. Si se corta la conexión, vuelves a la sala al recargar. Sin servidor, podéis enviaros paquetes de turno por chat.', ruta: 'sala', ancla: 'unirse' },
+  { titulo: 'Datos en orden', texto: 'Esta revisión avisa de agentes sin retrato, armas sin alcance o plantilla y campos incompletos. También compara cada cifra con el PDF oficial que tengas. Nada de eso impide jugar.', ruta: 'diagnostico' },
+  { titulo: 'A tu medida', texto: 'En los ajustes eliges entre gráficos Triple A y modo Rendimiento, y puedes activar «Leer desde lejos» si la pantalla está en el centro de la mesa.', ruta: '' },
   { titulo: 'Listo para la guerra', texto: 'Puedes repetir este tutorial cuando quieras desde la portada, los ajustes o el menú de la partida.', ruta: '' },
 ]
 

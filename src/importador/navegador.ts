@@ -33,6 +33,15 @@ export async function importarArchivo(f: File, conRetratos: boolean): Promise<Eq
     return l.equipo
   } finally { await doc.loadingTask.destroy() }
 }
+/** Lee un PDF sin guardar nada: solo para contrastarlo con los datos de la app. */
+export async function leerParaComparar(f: File): Promise<Equipo> {
+  const pdfjs = await cargarMotor(), doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise
+  try {
+    const { equipo } = await leerEquipo(doc as never, pdfjs.OPS as unknown as Record<string, number>, catalogo, f.name)
+    if (!equipo.agentes.length) throw new Error('No contiene fichas de agente. Comprueba que es el PDF de reglas de un equipo.')
+    return equipo
+  } finally { await doc.loadingTask.destroy() }
+}
 /** Empareja cada agente integrado con la ficha del PDF cuyo nombre más se le parece. */
 export function asignarRetratos(base: Equipo, l: Lectura): Lectura['recortes'] {
   const quitar = new Set([...palabras(base.nombre), 'marine', 'de', 'del', 'la', 'el'])

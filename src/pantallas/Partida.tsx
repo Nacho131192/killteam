@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import misiones from '../data/misiones.json'
 import type { Lado } from '../tipos'
 import { calidadReal, cambiarAjustes, useAjustes } from '../estado/ajustes'
-import { abandonar, archivar, descargar, deshacer, hacer, terminarInstruccion, usePartida } from '../estado/partida'
+import { abandonar, archivar, descargar, deshacer, hacer, puedeDeshacer, rehacer, terminarInstruccion, usePartida } from '../estado/partida'
 import { ir } from '../estado/ruta'
+import { NIVELES } from '../ia/niveles'
 import { cerrarSala, mando, miLado, useSesion } from '../red/sesion'
 import { sonar } from '../audio/sonido'
 import { normal } from '../motor/reglasArma'
@@ -20,14 +21,15 @@ import { ReglasEquipo } from './DetalleEquipo'
 import { DialogoDisparo } from './Disparo'
 import { Muelle, usarAccion } from './Muelle'
 import { Compendio } from './Reglas'
+import { BotonesResumen } from './Resumen'
 import { IntercambioPaquetes } from './Sala'
 
 const FASES: Record<Partida['fase'], string> = { despliegue: 'Despliegue', iniciativa: 'Iniciativa', gambitos: 'Gambitos', tiroteo: 'Tiroteo', puntuacion: 'Puntuación', fin: 'Final' }
-export const ATAJOS: [string, string][] = [['R', 'Reposicionarse'], ['C', 'Correr'], ['G', 'Cargar'], ['B', 'Retroceder'], ['D', 'Disparar'], ['F', 'Combatir'], ['T', 'Activar trabado'], ['O', 'Activar oculto'], ['E', 'Terminar activación'], ['Tab', 'Siguiente agente listo'], ['Intro', 'Confirmar'], ['Esc', 'Cancelar o soltar'], ['Ctrl+Z', 'Deshacer'], ['M', 'Medir'], ['1 a 4', 'Capas del tablero'], ['+ y −', 'Acercar y alejar'], ['Flechas', 'Mover la cámara'], ['V', 'Vista desde arriba'], ['N', 'Vista inclinada'], ['L', 'Registro'], ['H', 'Esta ayuda']]
+export const ATAJOS: [string, string][] = [['R', 'Reposicionarse'], ['C', 'Correr'], ['G', 'Cargar'], ['B', 'Retroceder'], ['D', 'Disparar'], ['F', 'Combatir'], ['T', 'Activar trabado'], ['O', 'Activar oculto'], ['E', 'Terminar activación'], ['Tab', 'Siguiente agente listo'], ['Intro', 'Confirmar'], ['Esc', 'Cancelar o soltar'], ['Ctrl+Z', 'Deshacer'], ['Ctrl+Y', 'Rehacer'], ['M', 'Medir'], ['1 a 4', 'Capas del tablero'], ['+ y −', 'Acercar y alejar'], ['Flechas', 'Mover la cámara'], ['V', 'Vista desde arriba'], ['N', 'Vista inclinada'], ['L', 'Registro'], ['H', 'Esta ayuda']]
 const TECLA: Record<string, string> = { r: 'reposicionarse', c: 'correr', g: 'cargar', b: 'retroceder', d: 'disparar', f: 'combatir' }
 
 export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAjustes: () => void; onTutorial: () => void }) {
-  const { pasado } = usePartida(), s = useSesion(), a = useAjustes(), calidad = calidadReal(a.calidad)
+  const historia = usePartida(), s = useSesion(), a = useAjustes(), calidad = calidadReal(a.calidad)
   const [elegida, setElegida] = useState<string | null>(null), [intencion, setIntencion] = useState<Intencion>(null), [pest, setPest] = useState<'mesa' | '0' | '1' | 'registro'>('mesa')
   const [ficha, setFicha] = useState<string | null>(null), [abierto, setAbierto] = useState<null | 'menu' | 'reglas' | 'equipo0' | 'equipo1' | 'atajos' | 'paquetes'>(null), [capasAbiertas, setCapasAbiertas] = useState(false), [registro, setRegistro] = useState(false), [plegados, setPlegados] = useState([false, false])
   const camara = useRef<Camara | null>(null), sel = elegida ? p.unidades.find((u) => u.id === elegida) ?? null : null
@@ -41,7 +43,7 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
     const f = (e: KeyboardEvent) => {
       const { p, elegida, intencion: i } = est.current, k = e.key, m = k.toLowerCase(), t = e.target as HTMLElement
       if (document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return
-      if ((e.ctrlKey || e.metaKey) && m === 'z') { e.preventDefault(); setIntencion(null); deshacer(); return }
+      if ((e.ctrlKey || e.metaKey) && (m === 'z' || m === 'y')) { e.preventDefault(); setIntencion(null); if (m === 'y' || e.shiftKey) rehacer(); else deshacer(); return }
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const u = elegida ? p.unidades.find((x) => x.id === elegida) : null, cam = camara.current
       if (k === 'Escape') { if (i) setIntencion(null); else setElegida(null) }
@@ -68,18 +70,19 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
   const salir = () => { if (p.instruccion) terminarInstruccion(); ir('') }
   const alternar = (t: 'medir' | 'editar') => { setPest('mesa'); setIntencion(intencion?.t === t ? null : t === 'medir' ? { t, pts: [] } : { t, pieza: null }) }
   return (
-    <main className="mesa" data-pest={pest} data-modo={p.modo} data-plegado0={plegados[0] || undefined} data-plegado1={plegados[1] || undefined}>
+    <main className="mesa" data-pest={pest} data-modo={p.modo} data-distancia={a.distancia || undefined} data-plegado0={plegados[0] || undefined} data-plegado1={plegados[1] || undefined}>
       <header className="marcador" data-guia="marcador">
         {([0, 1] as Lado[]).map((l) => { const b = p.bandos[l], m = marcador(p, l), e = p.equipos[l]; return (
           <div key={l} className="lado" data-lado={l} data-turno={(['gambitos', 'tiroteo'].includes(p.fase) && p.turno === l) || undefined} style={estiloTema(e.familia)}>
             <Emblema familia={e.familia} carga={e.emblema} tam={44} />
-            <div className="lado-nombre"><strong>{b.nombre}</strong><small>{miLado() === l ? 'Tú' : miLado() !== null ? (s.tipo === 'jugando' ? (s.rival ? 'Conectado' : 'Sin señal') : 'Rival') : p.iniciativa === l ? 'Tiene la iniciativa' : e.nombre}</small></div>
+            <div className="lado-nombre"><strong>{b.nombre}</strong><small>{miLado() === l ? 'Tú' : miLado() !== null ? (s.tipo === 'jugando' ? (s.rival ? 'Conectado' : 'Sin señal') : p.ias?.[l] ? NIVELES[p.ias[l]!].lema : 'Rival') : p.iniciativa === l ? 'Tiene la iniciativa' : e.nombre}</small></div>
             <dl><div key={`v${m.total}`} className="late"><dt><abbr title="Puntos de victoria">PV</abbr></dt><dd className="cifra">{m.total}</dd></div><div key={`m${b.pm}`} className="late"><dt><abbr title="Puntos de mando">PM</abbr></dt><dd className="cifra">{b.pm}</dd></div></dl>
           </div>) })}
         <div className="centro"><h1 key={p.fase} className="late">{FASES[p.fase]}</h1><ol aria-label={`Punto de inflexión ${p.punto} de 4`}>{[1, 2, 3, 4].map((n) => <li key={n} data-pasado={n < p.punto || p.fase === 'fin' || undefined} data-actual={(n === p.punto && p.fase !== 'fin') || undefined} />)}</ol><small>Punto {p.punto} de 4</small></div>
       </header>
       <div className="util fila">
-        <Boton chico icono="deshacer" data-guia="deshacer" disabled={!pasado.length} onClick={() => { setIntencion(null); deshacer() }} mudo aria-label="Deshacer" title="Deshacer (Ctrl+Z)" />
+        <Boton chico icono="deshacer" data-guia="deshacer" disabled={!puedeDeshacer(historia)} onClick={() => { setIntencion(null); deshacer() }} mudo aria-label="Deshacer" title="Deshacer (Ctrl+Z)" />
+        <Boton chico icono="rehacer" disabled={!historia.futuro.length} onClick={() => { setIntencion(null); rehacer() }} mudo aria-label="Rehacer" title="Rehacer (Ctrl+Y)" />
         {p.modo === 'tablero' && <>
           <Boton chico icono="regla" aria-pressed={intencion?.t === 'medir'} aria-label="Medir distancias" title="Medir (M)" onClick={() => alternar('medir')} />
           <Boton chico icono="ajustar" aria-pressed={intencion?.t === 'editar'} aria-label="Editar tablero" title="Editar tablero" onClick={() => alternar('editar')} />
@@ -117,7 +120,9 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
       {abierto === 'menu' && <Dialogo titulo={p.nombre} estrecho onCerrar={() => setAbierto(null)} guia="menu-abierto"><div className="pila">
         <p className="apagado">{p.instruccion ? 'Es una batalla de instrucción: no se guarda.' : s.tipo === 'jugando' ? `Partida online en la sala ${s.codigo}. Si cierras la página, al volver te reconectas solo.` : 'Se guarda sola en este navegador después de cada paso.'}</p>
         {!p.instruccion && <Boton icono="guardar" mudo onClick={() => { if (archivar(p)) setAbierto(null) }}>Archivar una copia</Boton>}
-        <Boton icono="exportar" onClick={() => { descargar(p.nombre, p); sonar('guardar') }}>Exportar a un archivo</Boton>
+        <Boton icono="exportar" onClick={() => { descargar(p.nombre, p); sonar('guardar') }}>Exportar la batalla para seguirla en otro sitio</Boton>
+        <div className="losa pila"><h3>Resumen y registro</h3><BotonesResumen p={p} /></div>
+        <Boton icono="lupa" onClick={() => ir('diagnostico')}>Revisar los datos de los equipos</Boton>
         <Boton icono="ayuda" onClick={() => { setAbierto(null); onTutorial() }}>Tutorial</Boton>
         <Boton icono="atras" onClick={salir}>{p.instruccion ? 'Terminar la instrucción' : 'Salir a la portada'}</Boton>
         {s.tipo === 'jugando' && <BotonSeguro icono="cerrar" seguro="Sí, cerrar para los dos" onConfirmar={() => { void cerrarSala(); setAbierto(null) }}>Cerrar la sala y seguir en local</BotonSeguro>}

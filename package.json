@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "torneo": "vitest run --config vitest.torneo.config.ts",
     "probar-pdf": "vitest run --config vitest.pdf.config.ts"
   },
   "dependencies": {

@@ -3,6 +3,7 @@ import { archivadas, archivar, avisar, borrarArchivada, descargar, empezar, useP
 import { ir } from '../estado/ruta'
 import { sonar } from '../audio/sonido'
 import { marcador, sanear, type Partida } from '../motor/partida'
+import { BotonesResumen } from './Resumen'
 import { Emblema } from '../ui/emblemas'
 import { Boton, BotonSeguro } from '../ui/piezas'
 
@@ -31,7 +32,7 @@ export function Batallas() {
     <main className="hoja-pagina">
       <div className="titular"><h1>Batallas</h1><p>Se guardan en este navegador. Para jugar en otro dispositivo, exporta la batalla y ábrela allí.</p></div>
       <div className="fila envuelve"><input ref={f} type="file" accept=".json,application/json" hidden onChange={(e) => { void importar(e.target.files?.[0]); e.target.value = '' }} /><Boton tono="fuerte" icono="importar" onClick={() => f.current?.click()}>Abrir archivo de batalla</Boton><Boton onClick={() => ir('crear')}>Crear partida</Boton></div>
-      {actual && <section className="pila"><h2>En curso</h2><ul className="lecturas"><Fila p={actual}><Boton chico tono="fuerte" onClick={() => ir('partida')}>Continuar</Boton><Boton chico icono="guardar" mudo onClick={() => { archivar(actual); setLista(archivadas()) }}>Archivar</Boton><Boton chico icono="exportar" onClick={() => descargar(actual.nombre, actual)}>Exportar</Boton></Fila></ul></section>}
+      {actual && <section className="pila"><h2>En curso</h2><ul className="lecturas"><Fila p={actual}><Boton chico tono="fuerte" onClick={() => ir('partida')}>Continuar</Boton><Boton chico icono="guardar" mudo onClick={() => { archivar(actual); setLista(archivadas()) }}>Archivar</Boton><Boton chico icono="exportar" onClick={() => descargar(actual.nombre, actual)}>Exportar</Boton></Fila></ul><BotonesResumen p={actual} /></section>}
       <section className="pila"><h2>Archivadas</h2>
         {lista.length ? <ul className="lecturas">{lista.map((a) => <Fila key={a.id} p={a.partida} fecha={a.fecha}><Boton chico onClick={() => abrir(a.partida)}>Abrir</Boton><Boton chico icono="exportar" aria-label={`Exportar ${a.nombre}`} onClick={() => descargar(a.nombre, a.partida)} /><BotonSeguro chico icono="basura" aria-label={`Borrar ${a.nombre}`} seguro="¿Borrar?" onConfirmar={() => { borrarArchivada(a.id); setLista(archivadas()) }}>{''}</BotonSeguro></Fila>)}</ul>
           : <p className="nota">Aún no hay copias. Durante una batalla, usa «Archivar una copia» en su menú.</p>}

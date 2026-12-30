@@ -4,13 +4,18 @@ import { useEquipos } from '../estado/equipos'
 import { borrarLista, empezar, guardarLista, listasGuardadas, usePartida } from '../estado/partida'
 import { ir } from '../estado/ruta'
 import { sonar } from '../audio/sonido'
-import { crearPartida, listaSugerida, maximoObjetos, nuevoId, objetosDisponibles, validarLista, type SeleccionAgente } from '../motor/partida'
+import { crearPartida, listaSugerida, maximoObjetos, nuevoId, objetosDisponibles, validarLista, type Nivel, type SeleccionAgente } from '../motor/partida'
 import type { Equipo } from '../tipos'
 import { Emblema, estiloTema } from '../ui/emblemas'
 import { Medallon } from '../ui/Retrato'
 import { Boton, BotonSeguro, Interruptor } from '../ui/piezas'
 import { MiniMapa } from '../tablero/Plano'
 import { abrirSala } from '../red/sesion'
+import { ajustes, cambiarAjustes } from '../estado/ajustes'
+import { comandoIA } from '../ia/decidir'
+import { NIVELES } from '../ia/niveles'
+import { terrenoAlAzar } from '../motor/azar'
+import { SelectorNivel } from './Solo'
 
 export interface Borrador { nombre: string; equipo: string; agentes: SeleccionAgente[]; objetos: string[]; tactica: string }
 export const borradorDe = (e: Equipo, nombre: string): Borrador => ({ nombre, equipo: e.id, agentes: listaSugerida(e), objetos: [], tactica: misiones.tacticas[0].id })
@@ -20,13 +25,16 @@ export function Crear({ inicial }: { inicial?: string }) {
   const eqs = useEquipos(), { partida } = usePartida(), online = inicial === 'online', pasos = online ? ['Mi bando', 'Campo de batalla'] : ['Primer bando', 'Segundo bando', 'Campo de batalla'], ultimo = pasos.length - 1
   const [error, setError] = useState<string | null>(null), [abriendo, setAbriendo] = useState(false)
   const nuevo = (nombre: string, id: string) => borradorDe(eqs.get(id)!, nombre)
-  const [paso, setPaso] = useState(0)
+  const [paso, setPaso] = useState(0), [ia, setIa] = useState<Nivel | null>(inicial === 'ia' ? ajustes().nivelIA : null), [muestra, setMuestra] = useState(() => terrenoAlAzar(Math.random))
   const [bs, setBs] = useState<[Borrador, Borrador]>(() => {
     const ids = [...eqs.keys()], a = inicial && eqs.has(inicial) ? inicial : ids[0]
-    return [nuevo('Jugador 1', a), nuevo('Jugador 2', ids.find((x) => x !== a) ?? a)]
+    const b = ids.find((x) => x !== a) ?? a
+    return inicial === 'ia' ? [nuevo(eqs.get(a)!.nombre, a), { nombre: `Rival ${NIVELES[ajustes().nivelIA].nombre}`, equipo: b, ...comandoIA(eqs.get(b)!, ajustes().nivelIA) }] : [nuevo('Jugador 1', a), nuevo('Jugador 2', b)]
   })
   const [campo, setCampo] = useState({ nombre: '', mapa: 'nave', critica: 'faros', modo: 'tablero' as 'tablero' | 'mesa', cerrado: false })
   const cambiar = (i: number, c: Partial<Borrador>) => setBs((v) => v.map((b, j) => (j === i ? { ...b, ...c } : b)) as [Borrador, Borrador])
+  // La IA elige sola su comando al darle el bando o cambiar de equipo o nivel; después se puede retocar.
+  const ponerIA = (n: Nivel | null) => { setIa(n); if (n) { cambiarAjustes({ nivelIA: n }); setCampo((c) => ({ ...c, modo: 'tablero' })); cambiar(1, { nombre: `Rival ${NIVELES[n].nombre}`, ...comandoIA(eqs.get(bs[1].equipo)!, n) }) } else cambiar(1, { nombre: 'Jugador 2' }) }
   const fallos = bs.map((b) => validarLista(eqs.get(b.equipo)!, b.agentes, b.objetos))
   const mover = (n: number) => { sonar('fase'); setPaso(n); window.scrollTo(0, 0) }
   const abrirOnline = async () => {
@@ -38,7 +46,7 @@ export function Crear({ inicial }: { inicial?: string }) {
   }
   const abrir = () => {
     empezar(crearPartida({
-      nombre: campo.nombre.trim() || `${eqs.get(bs[0].equipo)!.nombre} contra ${eqs.get(bs[1].equipo)!.nombre}`, modo: campo.modo, mapa: campo.mapa, critica: campo.critica, cerrado: campo.cerrado,
+      nombre: campo.nombre.trim() || `${eqs.get(bs[0].equipo)!.nombre} contra ${eqs.get(bs[1].equipo)!.nombre}`, modo: ia ? 'tablero' : campo.modo, mapa: campo.mapa, terreno: campo.mapa === 'azar' ? muestra : undefined, critica: campo.critica, cerrado: campo.cerrado, ias: ia ? [null, ia] : undefined,
       bandos: bs.map((b) => ({ ...b, nombre: b.nombre.trim() || 'Sin nombre', equipo: eqs.get(b.equipo)! })) as never,
     }))
     sonar('crear')
@@ -48,13 +56,14 @@ export function Crear({ inicial }: { inicial?: string }) {
     <main className="hoja-pagina crear">
       <h1>{online ? 'Preparar sala online' : 'Crear partida'}</h1>
       <ol className="pasos" data-guia="pasos">{pasos.map((t, i) => <li key={t}><button type="button" aria-current={paso === i ? 'step' : undefined} onClick={() => mover(i)}>{t}{i < ultimo && <small>{fallos[i].length ? 'Por completar' : eqs.get(bs[i].equipo)!.nombre}</small>}</button></li>)}</ol>
-      {paso < ultimo ? <PasoBando key={paso} b={bs[paso]} fallos={fallos[paso]} onCambio={(c) => cambiar(paso, c)} nuevo={(id) => nuevo(bs[paso].nombre, id)} /> : (
+      {paso < ultimo ? <PasoBando key={paso} b={bs[paso]} fallos={fallos[paso]} onCambio={(c) => cambiar(paso, c)} nuevo={(id) => (paso === 1 && ia ? { nombre: bs[1].nombre, equipo: id, ...comandoIA(eqs.get(id)!, ia) } : nuevo(bs[paso].nombre, id))} ia={paso === 1 && !online ? { nivel: ia, poner: ponerIA } : undefined} /> : (
         <div className="campo-batalla">
-          <section className="pila"><h2>Terreno</h2><div className="mapas" role="radiogroup" aria-label="Mapa">{misiones.mapas.map((m) => <button key={m.id} type="button" role="radio" aria-checked={campo.mapa === m.id} onClick={() => { sonar('seleccionar'); setCampo({ ...campo, mapa: m.id }) }}><MiniMapa mapa={m as never} /><strong>{m.nombre}</strong><span>{m.texto}</span></button>)}</div></section>
+          <section className="pila"><h2>Terreno</h2><div className="mapas" role="radiogroup" aria-label="Mapa">{!online && <button type="button" role="radio" aria-checked={campo.mapa === 'azar'} onClick={() => { sonar('dados'); if (campo.mapa === 'azar') setMuestra(terrenoAlAzar(Math.random)); setCampo({ ...campo, mapa: 'azar' }) }}><MiniMapa mapa={muestra} /><strong>Terreno al azar</strong><span>{campo.mapa === 'azar' ? 'Toca otra vez para barajarlo' : 'Un campo nuevo y equilibrado en cada batalla'}</span></button>}{misiones.mapas.map((m) => <button key={m.id} type="button" role="radio" aria-checked={campo.mapa === m.id} onClick={() => { sonar('seleccionar'); setCampo({ ...campo, mapa: m.id }) }}><MiniMapa mapa={m as never} /><strong>{m.nombre}</strong><span>{m.texto}</span></button>)}</div></section>
           <section className="pila"><h2>Operación crítica</h2><div className="opciones" role="radiogroup" aria-label="Operación crítica">{misiones.criticas.map((c) => <button key={c.id} type="button" role="radio" aria-checked={campo.critica === c.id} className="vitela" onClick={() => { sonar('seleccionar'); setCampo({ ...campo, critica: c.id }) }}><h3>{c.nombre}</h3><p><em>{c.lema}</em></p><p>{c.texto}</p></button>)}</div></section>
           <section className="pila losa">
             <h2>Cómo vais a jugar</h2>
-            {!online && <Interruptor activo={campo.modo === 'tablero'} onCambio={(v) => setCampo({ ...campo, modo: v ? 'tablero' : 'mesa' })} detalle={campo.modo === 'tablero' ? 'Mide distancias, cobertura y línea de visión en pantalla' : 'Mides tú sobre la mesa; la app lleva turnos, dados, heridas y puntos'}>Usar el tablero digital</Interruptor>}
+            {ia && <p>La IA {NIVELES[ia].nombre} mueve en el tablero digital, así que la batalla se juega en pantalla.</p>}
+            {!online && !ia && <Interruptor activo={campo.modo === 'tablero'} onCambio={(v) => setCampo({ ...campo, modo: v ? 'tablero' : 'mesa' })} detalle={campo.modo === 'tablero' ? 'Mide distancias, cobertura y línea de visión en pantalla' : 'Mides tú sobre la mesa; la app lleva turnos, dados, heridas y puntos'}>Usar el tablero digital</Interruptor>}
             <Interruptor activo={campo.cerrado} onCambio={(v) => setCampo({ ...campo, cerrado: v })} detalle="Pasillos y escotillas: activa la acción Ponerse en guardia">Zona de combate cerrado</Interruptor>
             <label className="campo">Nombre de la batalla<input value={campo.nombre} maxLength={60} placeholder="Opcional" onChange={(e) => setCampo({ ...campo, nombre: e.target.value })} /></label>
           </section>
@@ -70,7 +79,7 @@ export function Crear({ inicial }: { inicial?: string }) {
   )
 }
 
-export function PasoBando({ b, fallos, onCambio, nuevo }: { b: Borrador; fallos: string[]; onCambio: (c: Partial<Borrador>) => void; nuevo: (id: string) => Borrador }) {
+export function PasoBando({ b, fallos, onCambio, nuevo, ia }: { ia?: { nivel: Nivel | null; poner: (n: Nivel | null) => void }; b: Borrador; fallos: string[]; onCambio: (c: Partial<Borrador>) => void; nuevo: (id: string) => Borrador }) {
   const eqs = useEquipos(), e = eqs.get(b.equipo)!, [listas, setListas] = useState(listasGuardadas), total = e.composicion.total
   const suyas = listas.filter((l) => l.equipo === e.id), objs = objetosDisponibles(e)
   const poner = (agente: string) => { sonar('seleccionar'); onCambio({ agentes: [...b.agentes, { agente, opcion: e.agentes.find((a) => a.id === agente)!.opciones?.[0]?.id ?? null }] }) }
@@ -79,6 +88,7 @@ export function PasoBando({ b, fallos, onCambio, nuevo }: { b: Borrador; fallos:
   return (
     <div className="bando" style={estiloTema(e.familia)}>
       <section className="pila" data-guia="equipo">
+        {ia && <><div className="fila envuelve" role="radiogroup" aria-label="Quién juega este bando"><Boton role="radio" aria-checked={!ia.nivel} onClick={() => ia.poner(null)}>Lo lleva una persona</Boton><Boton role="radio" icono="disparar" aria-checked={!!ia.nivel} onClick={() => ia.poner(ia.nivel ?? ajustes().nivelIA)}>Lo lleva la IA</Boton></div>{ia.nivel && <SelectorNivel nivel={ia.nivel} onNivel={ia.poner} />}</>}
         <label className="campo">Quién lo dirige<input value={b.nombre} maxLength={24} onChange={(x) => onCambio({ nombre: x.target.value })} /></label>
         <div className="selector" role="radiogroup" aria-label="Equipo">{[...eqs.values()].map((x: Equipo) => <button key={x.id} type="button" role="radio" aria-checked={x.id === e.id} style={estiloTema(x.familia)} onClick={() => { if (x.id !== e.id) { sonar('seleccionar'); onCambio(nuevo(x.id)) } }}><Emblema familia={x.familia} carga={x.emblema} tam={48} /><span>{x.nombre}</span></button>)}</div>
         <p className="ayuda">¿Falta el tuyo? <a href="#/importar">Importa su PDF</a> y aparecerá aquí.</p>
@@ -106,10 +116,10 @@ export function PasoBando({ b, fallos, onCambio, nuevo }: { b: Borrador; fallos:
         <div className="fila entre"><h2>Equipo</h2><span className="cifra recuento">{b.objetos.length} de {maximoObjetos}</span></div>
         <div className="objetos">{objs.map((o) => { const si = b.objetos.includes(o.id); return <button key={o.id} type="button" role="checkbox" aria-checked={si} className="vitela" disabled={!si && b.objetos.length >= maximoObjetos} onClick={() => { sonar('seleccionar'); onCambio({ objetos: si ? b.objetos.filter((x) => x !== o.id) : [...b.objetos, o.id] }) }}><strong>{o.nombre}</strong><span>{o.texto}</span></button> })}</div>
       </section>
-      <section className="pila">
+      {ia?.nivel ? <p className="nota">La IA ya ha elegido su operación táctica en secreto. La verás al terminar la batalla.</p> : <section className="pila">
         <h2>Operación táctica</h2><p className="ayuda">Es secreta: elígela sin que mire tu rival.</p>
         <div className="opciones" role="radiogroup" aria-label="Operación táctica">{misiones.tacticas.map((t) => <button key={t.id} type="button" role="radio" aria-checked={b.tactica === t.id} className="vitela" onClick={() => { sonar('seleccionar'); onCambio({ tactica: t.id }) }}><h3>{t.nombre}</h3><p><em>{t.arquetipo}{e.arquetipos.length > 0 && t.arquetipo !== 'Cualquiera' && !e.arquetipos.some((x) => x.toLowerCase() === t.arquetipo.toLowerCase()) ? ' (fuera de tus arquetipos)' : ''}</em></p><p>{t.texto}</p></button>)}</div>
-      </section>
+      </section>}
     </div>
   )
 }

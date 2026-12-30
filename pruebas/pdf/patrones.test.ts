@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import kasrkin from '../../src/data/equipos/kasrkin.json'
 import plaga from '../../src/data/equipos/plague-marines.json'
+import { compararConPdf } from '../../src/motor/diagnostico'
+import type { Equipo } from '../../src/tipos'
 import { hay, leer } from './comun'
 
 describe.skipIf(!hay)('importador', () => {
@@ -20,5 +22,13 @@ describe.skipIf(!hay)('importador', () => {
     expect(equipo.equipo).toHaveLength(4)
     expect(equipo.composicion.total).toBe(patron.composicion.total)
     expect(equipo.agentes.filter((a) => a.lider)).toHaveLength(1)
+  })
+})
+
+describe.skipIf(!hay)('verificador contra los PDF', () => {
+  for (const e of [kasrkin, plaga]) it(`${e.nombre} coincide cifra a cifra con su PDF`, async () => {
+    const xs = compararConPdf(e as unknown as Equipo, (await leer(e.id)).equipo)
+    if (process.env.DETALLE) console.log(xs.map((x) => `${x.gravedad} | ${x.donde} | ${x.que}`).join('\n'))
+    expect(xs.filter((x) => x.gravedad === 'grave')).toEqual([])
   })
 })

@@ -1,5 +1,6 @@
 // Permite jugar sin conexión. Las páginas se piden primero a la red; los recursos con huella, a la caché.
-const CACHE = 'hierro-y-ceniza-v1'
+// La compilación sustituye esta marca: cada versión publicada estrena caché y borra la anterior.
+const CACHE = 'hierro-y-ceniza-__VERSION__'
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())))
 self.addEventListener('fetch', (e) => {

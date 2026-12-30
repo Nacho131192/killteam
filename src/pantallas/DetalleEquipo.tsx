@@ -29,6 +29,7 @@ export function DetalleEquipo({ id }: { id: string }) {
           <div className="fila envuelve">
             <Boton tono="fuerte" onClick={() => ir(`crear/${e.id}`)}>Jugar con este equipo</Boton>
             {e.origen !== 'integrado' && <Boton icono="ajustar" onClick={() => setAjusta(true)}>Ajustar comando</Boton>}
+            <Boton icono="lupa" onClick={() => ir(`diagnostico/${e.id}`)}>Revisar datos</Boton>
             <Boton icono="exportar" onClick={() => descargar(`equipo-${e.id}`, e)}>Exportar</Boton>
             {e.origen !== 'integrado' && <BotonSeguro icono="basura" seguro="¿Borrar de este dispositivo?" onConfirmar={() => { void borrarEquipo(e.id); ir('equipos') }}>Borrar</BotonSeguro>}
           </div>

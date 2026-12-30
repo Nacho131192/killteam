@@ -19,6 +19,7 @@ export function Equipos() {
       <div className="fila envuelve filtros">
         <label className="crece"><span className="oculto-visual">Buscar equipo</span><input className="entrada" type="search" placeholder="Buscar equipo" value={q} onChange={(e) => setQ(e.target.value)} /></label>
         <Boton aria-pressed={solo} onClick={() => setSolo(!solo)}>Solo los listos</Boton>
+        <Boton icono="lupa" onClick={() => ir('diagnostico')}>Revisar datos</Boton>
         <Boton tono="fuerte" icono="importar" onClick={() => ir('importar')}>Importar PDF</Boton>
       </div>
       {!familias.length && <p className="nota">Ningún equipo coincide con «{q}». Prueba con menos letras o quita el filtro.</p>}

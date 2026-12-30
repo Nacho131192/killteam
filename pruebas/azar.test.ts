@@ -29,8 +29,9 @@ export function invariantes(p: M.Partida) {
 }
 
 describe('partidas al azar', () => {
-  it('200 batallas mantienen los invariantes y terminan', () => {
-    for (let s = 1; s <= 200; s++) {
+  // Las mismas 200 batallas en cuatro tandas: si una falla se sabe cuál, y ninguna agota el tiempo en un servidor lento.
+  it.each([1, 51, 101, 151])('50 batallas desde la semilla %i mantienen los invariantes y terminan', (desde) => {
+    for (let s = desde; s < desde + 50; s++) {
       const r = semilla(s * 7919), de = <T,>(xs: T[]) => xs[Math.floor(r() * xs.length)]
       let p = M.crearPartida({ nombre: 'azar', modo: s % 3 ? 'tablero' : 'mesa', mapa: 'nave', critica: 'faros', bandos: [
         { nombre: 'A', equipo: K, agentes: M.listaSugerida(K), objetos: ['u-granadas-humo'], tactica: 'cuna' }, { nombre: 'B', equipo: P, agentes: M.listaSugerida(P), objetos: [], tactica: 'cuna' }] })

@@ -2,6 +2,8 @@ import { useEffect, useMemo } from 'react'
 import { calcularLucha, mejorasDe, prepararDisparo, pronosticar, sirve, vetoArma, vetoBlanco, visionDe } from '../motor/asalto'
 import { interpretarReglas } from '../motor/reglasArma'
 import { agenteDe, armasDe, enemigosEncima, nuevaLucha, nuevoDisparo, otro, penalizaImpactar, unidad, vivas, type Partida, type Unidad } from '../motor/partida'
+import { mejorMele } from '../ia/decidir'
+import { esDeIA } from '../ia/piloto'
 import { hacer } from '../estado/partida'
 import { sonar } from '../audio/sonido'
 import type { Intencion } from '../tablero/intencion'
@@ -76,8 +78,8 @@ export function PanelApuntar({ p, i, setI, elegida, onElegir }: { p: Partida; i:
 export function PanelTrabar({ p, i, setI, elegida, onElegir }: { p: Partida; i: Traba; setI: (i: Intencion) => void; elegida: string | null; onElegir: (id: string | null) => void }) {
   const yo = unidad(p, p.activa!.unidad), mesa = p.modo === 'mesa', rivales = mesa ? vivas(p, otro(yo.lado)) : (enemigosEncima(p, yo) ?? [])
   useEffect(() => { const id = rivales.find((u) => u.id === elegida)?.id ?? (rivales.length === 1 ? rivales[0].id : null); if (id && id !== i.blanco) setI({ ...i, blanco: id, armas: [i.armas[0], null] }) }, [elegida])
-  const el = i.blanco ? unidad(p, i.blanco) : null, par: [Unidad, Unidad | null] = [yo, el], lista = (n: 0 | 1) => (par[n] ? armasDe(p, par[n]!).filter((w) => w.tipo === 'cuerpo') : [])
-  const armas = [0, 1].map((n) => { const xs = lista(n as 0 | 1); return i.armas[n] ?? (xs.length === 1 ? xs[0].id : null) }) as [string | null, string | null], listo = el && armas[0] && armas[1]
+  const el = i.blanco ? unidad(p, i.blanco) : null, par: [Unidad, Unidad | null] = [yo, el], rivalIA = !!el && esDeIA(p, el.lado), lista = (n: 0 | 1) => (par[n] ? armasDe(p, par[n]!).filter((w) => w.tipo === 'cuerpo') : [])
+  const armas = [0, 1].map((n) => { const xs = lista(n as 0 | 1); return n && rivalIA ? mejorMele(p, el!)?.id ?? null : i.armas[n] ?? (xs.length === 1 ? xs[0].id : null) }) as [string | null, string | null], listo = el && armas[0] && armas[1]
   const asalto = listo ? nuevaLucha(p, el.id, { ...i, armas: armas as [string, string] }) : null
   const abrir = () => { if (!asalto || !hacer({ t: 'accion', id: 'combatir', nombre: `Combatir contra ${el!.nombre}`, pa: 1 }, { mudo: true })) return; hacer({ t: 'asaltar', asalto }, { agrupar: true, mudo: true }); setI(null) }
   return (
@@ -86,12 +88,12 @@ export function PanelTrabar({ p, i, setI, elegida, onElegir }: { p: Partida; i: 
       {!rivales.length && <p className="nota mal">No tiene ningún enemigo a 1" o menos.</p>}
       {rivales.length > 1 && <div className="blancos">{rivales.map((u) => <button key={u.id} type="button" className="blanco" aria-pressed={i.blanco === u.id} onClick={() => { sonar('seleccionar'); onElegir(u.id); setI({ ...i, blanco: u.id, armas: [i.armas[0], null] }) }}><Cara p={p} u={u} tam={46} /><span><strong>{u.nombre}</strong><small className="cifra">{u.heridas} heridas</small></span></button>)}</div>}
       {el && <div className="condiciones">{([0, 1] as const).map((n) => { const u = par[n]!, c = asalto && calcularLucha(p, asalto, n); return (
-        <section key={n} className="losa pila"><div className="fila"><Cara p={p} u={u} tam={54} /><div><h3>{u.nombre}</h3><p className="apagado">{n ? 'Contraataca' : 'Ataca'}{c ? `, impacta a ${c.impactar}+${c.ayuda ? ` con ${c.ayuda} de apoyo` : ''}` : ''}</p></div></div>
-          <div className="vitela"><Armas armas={lista(n)} elegida={armas[n] ?? undefined} penaliza={penalizaImpactar(p, u)} onElegir={(w) => setI({ ...i, armas: n ? [armas[0], w.id] : [w.id, armas[1]] })} /></div>
+        <section key={n} className="losa pila"><div className="fila"><Cara p={p} u={u} tam={54} /><div><h3>{u.nombre}</h3><p className="apagado">{n ? (rivalIA ? 'La IA ha elegido su arma' : 'Contraataca') : 'Ataca'}{c ? `, impacta a ${c.impactar}+${c.ayuda ? ` con ${c.ayuda} de apoyo` : ''}` : ''}</p></div></div>
+          <div className="vitela"><Armas armas={lista(n)} elegida={armas[n] ?? undefined} penaliza={penalizaImpactar(p, u)} onElegir={n && rivalIA ? undefined : (w) => setI({ ...i, armas: n ? [armas[0], w.id] : [w.id, armas[1]] })} /></div>
           {mesa && <div className="fila entre"><span>Amigos en apoyo</span><Contador etiqueta={`Apoyos de ${u.nombre}`} valor={i.apoyo[n]} max={4} onCambio={(x) => setI({ ...i, apoyo: n ? [i.apoyo[0], x] : [x, i.apoyo[1]] })} /></div>}
           {c?.todas.map((m) => <Interruptor key={m.id} activo={c.on.includes(m)} onCambio={(x) => setI({ ...i, quita: { ...i.quita, [`${n}-${m.id}`]: !x } })} detalle={[m.efecto.reglas?.join(', '), m.efecto.condicion].filter(Boolean).join('. ')}>{m.nombre}</Interruptor>)}
         </section>) })}</div>}
-      <div className="fila entre envuelve"><Interruptor activo={i.manual} onCambio={(manual) => setI({ ...i, manual })}>Tiramos nuestros propios dados</Interruptor><Boton mudo tono="fuerte" icono="combatir" disabled={!listo} onClick={abrir}>{!el ? 'Elige un enemigo' : !armas[0] ? 'Elige tu arma' : !armas[1] ? 'Elige el arma del rival' : 'Trabar combate'}</Boton></div>
+      <div className="fila entre envuelve"><Interruptor activo={i.manual} onCambio={(manual) => setI({ ...i, manual })}>{p.ias ? 'Mis dados' : 'Tiramos nuestros propios dados'}</Interruptor><Boton mudo tono="fuerte" icono="combatir" disabled={!listo} onClick={abrir}>{!el ? 'Elige un enemigo' : !armas[0] ? 'Elige tu arma' : !armas[1] ? 'Elige el arma del rival' : 'Trabar combate'}</Boton></div>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { usePartida, avisar } from './estado/partida'
-import { useAjustes } from './estado/ajustes'
+import { calidadReal, useAjustes } from './estado/ajustes'
 import { ir, useRuta } from './estado/ruta'
 import { Boton, Particulas } from './ui/piezas'
 import { Emblema } from './ui/emblemas'
@@ -11,13 +11,15 @@ import { Sala } from './pantallas/Sala'
 import { reconectar } from './red/sesion'
 import { Batallas } from './pantallas/Batallas'
 import { Crear } from './pantallas/Crear'
+import { Solo } from './pantallas/Solo'
+import { Diagnostico } from './pantallas/Diagnostico'
 import { Reglas } from './pantallas/Reglas'
 import { Importar } from './pantallas/Importar'
 import { PantallaPartida } from './pantallas/Partida'
 import { Ajustes } from './pantallas/Ajustes'
 import { Tutorial, useTutorial } from './pantallas/Tutorial'
 
-const secciones: [string, string][] = [['batallas', 'Batallas'], ['sala', 'Dos jugadores'], ['equipos', 'Equipos'], ['reglas', 'Reglas'], ['importar', 'Importar']]
+const secciones: [string, string][] = [['batallas', 'Batallas'], ['solo', 'Un jugador'], ['sala', 'Dos jugadores'], ['equipos', 'Equipos'], ['reglas', 'Reglas'], ['importar', 'Importar']]
 
 export function App() {
   const ruta = useRuta(), { partida, aviso } = usePartida(), a = useAjustes(), tutorial = useTutorial()
@@ -29,11 +31,14 @@ export function App() {
   useEffect(() => { if (!aviso) return; const t = setTimeout(() => avisar(null), 6000); return () => clearTimeout(t) }, [aviso])
   // Sin partida abierta no hay nada que ver en la mesa.
   useEffect(() => { if (base === 'partida' && !partida) ir('') }, [base, partida])
+  const ligero = ['baja', 'plano'].includes(calidadReal(a.calidad))
+  // En modo rendimiento también se aligeran sombras y desenfoques de la interfaz.
+  useEffect(() => { document.documentElement.toggleAttribute('data-ligero', ligero) }, [ligero])
   const enMesa = base === 'partida' && !!partida
   return (
     <>
       <svg className="oculto-visual" aria-hidden="true"><filter id="quemado" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" /><feDisplacementMap in="SourceGraphic" scale="11" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
-      {a.particulas && base !== '' && <Particulas cantidad={enMesa ? 16 : 26} chispas={0.2} />}
+      {a.particulas && !ligero && base !== '' && <Particulas cantidad={enMesa ? 16 : 26} chispas={0.2} />}
       {base !== '' && !enMesa && (
         <header className="barra">
           <button type="button" className="marca" onClick={() => ir('')}><Emblema familia="leal" carga="antorcha" tam={34} /><span>Hierro y Ceniza</span></button>
@@ -47,6 +52,8 @@ export function App() {
       {base === '' ? <Inicio onAjustes={() => setAjustando(true)} onTutorial={tutorial.abrir} />
         : base === 'equipos' ? (param ? <DetalleEquipo id={param} /> : <Equipos />)
         : base === 'crear' ? <Crear inicial={param} />
+        : base === 'solo' ? <Solo />
+        : base === 'diagnostico' ? <Diagnostico equipo={param} />
         : base === 'sala' ? <Sala key={param ?? ''} codigo={param} />
         : base === 'batallas' ? <Batallas />
         : base === 'reglas' ? <Reglas />

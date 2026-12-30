@@ -21,6 +21,7 @@ export interface Oyentes {
   /** Devuelve qué se puede arrastrar desde ese toque, o null para que se mueva la cámara */
   agarrable(t: Toque): { tipo: 'u' | 'z' | 'o'; id: string } | null
   onArrastre(a: { tipo: 'u' | 'z' | 'o'; id: string }, p: Punto): void
+  onPerdido(): void
 }
 interface Ficha3D {
   id: string; g: T.Group; cuerpo: T.Group; cara: T.MeshStandardMaterial; aro: T.MeshStandardMaterial; gema: T.Mesh; gemaMat: T.MeshStandardMaterial; vida: T.Mesh; vidaMat: T.MeshBasicMaterial; halo: T.Mesh; veneno: T.Mesh
@@ -52,18 +53,27 @@ export class Escena3D {
   private trazos: { m: T.Mesh; de: T.Vector3; a: T.Vector3; t: number; dura: number; arco: number; fin: () => void }[] = []
   private anillos: { m: T.Mesh; t: number; dura: number; r: number }[] = []
   private vuelo: { desde: T.Vector3; hasta: T.Vector3; camDe: T.Vector3; camA: T.Vector3; t: number } | null = null
-  private etiquetas: { el: HTMLElement; p: T.Vector3 }[] = []
+  private cuadro = performance.now()
+  /** Nadie la está viendo: pestaña oculta, ventana tapada o panel cerrado */
+  private get dormida() { return document.hidden || performance.now() - this.cuadro > 900 }
+  private etiquetas: { el: HTMLElement; p: T.Vector3; /** Tamaño en pulgadas del tablero, para los números que acompañan a cada ficha */ mide?: number }[] = []
   private caras = new Map<string, T.Texture>()
   private geos = new Map<string, T.BufferGeometry>()
   private vertical = false
+  /** Vista de conjunto en uso; null cuando la persona ha movido la cámara a su gusto */
+  private encuadre: 'inclinada' | 'cenital' | null = 'inclinada'
+  private alta: boolean
+  /** Parte de la resolución que se conserva, y fotogramas medidos en movimiento */
+  private rebaja = 1; private medidos = 0; private suma = 0
   private temblor = 0
   private ro: ResizeObserver
 
-  constructor(private lienzo: HTMLCanvasElement, private rotulos: HTMLElement, private oye: Oyentes, private alta: boolean, /** Bando que se ve en el lado cercano cuando el tablero va en vertical */ private frente: 0 | 1 = 0) {
-    this.r = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' })
+  constructor(private lienzo: HTMLCanvasElement, private rotulos: HTMLElement, private oye: Oyentes, private nivel: 'alta' | 'media' | 'baja', /** Baja la resolución sola si los fotogramas tardan */ private adapta: boolean, /** Bando que se ve en el lado cercano cuando el tablero va en vertical */ private frente: 0 | 1 = 0) {
+    const alta = (this.alta = nivel === 'alta')
+    this.r = new T.WebGLRenderer({ canvas: lienzo, antialias: nivel !== 'baja', powerPreference: nivel === 'baja' ? 'default' : 'high-performance' })
     this.r.toneMapping = T.ACESFilmicToneMapping
     this.r.toneMappingExposure = 1.05
-    this.r.shadowMap.enabled = true
+    this.r.shadowMap.enabled = nivel !== 'baja'
     // PCFSoft deja objetos sin dibujar en esta versión de three (desajuste de muestreador): PCF normal no.
     this.r.shadowMap.type = T.PCFShadowMap
     this.r.shadowMap.autoUpdate = false
@@ -73,12 +83,12 @@ export class Escena3D {
     pm.dispose()
     this.escena.background = new T.Color(0x0b0c0e)
     this.escena.fog = new T.Fog(0x0b0c0e, 48, 110)
-    this.mats = crearMateriales(this.cargador, Math.min(8, this.r.capabilities.getMaxAnisotropy()))
+    this.mats = crearMateriales(this.cargador, Math.min(nivel === 'baja' ? 1 : 8, this.r.capabilities.getMaxAnisotropy()))
     // Luz de ventanal: cálida y rasante; el relleno frío evita sombras ilegibles.
     this.escena.add(new T.HemisphereLight(0xa9bccd, 0x4a3828, 0.8))
     this.sol = new T.DirectionalLight(0xffdfae, 2.4)
     this.sol.position.set(-13, 21, -11)
-    this.sol.castShadow = true
+    this.sol.castShadow = nivel !== 'baja'
     this.sol.shadow.mapSize.setScalar(alta ? 2048 : 1024)
     Object.assign(this.sol.shadow.camera, { left: -19, right: 19, top: 17, bottom: -17, near: 2, far: 60 })
     this.sol.shadow.bias = -0.0006; this.sol.shadow.normalBias = 0.03; this.sol.shadow.radius = 4
@@ -92,12 +102,13 @@ export class Escena3D {
     this.mando = new MapControls(this.camara, lienzo)
     Object.assign(this.mando, { enableDamping: true, dampingFactor: 0.12, minDistance: 11, maxDistance: 74, maxPolarAngle: 1.22, screenSpacePanning: false, zoomToCursor: true })
     this.mando.addEventListener('change', () => { const t = this.mando.target; t.x = T.MathUtils.clamp(t.x, -15, 15); t.z = T.MathUtils.clamp(t.z, -11, 11); t.y = 0; this.sucio = true })
-    this.mando.addEventListener('start', () => { this.vuelo = null })
+    this.mando.addEventListener('start', () => { this.vuelo = null; this.encuadre = null })
     this.ro = new ResizeObserver(() => this.medir())
     this.ro.observe(lienzo.parentElement!)
     this.medir()
     this.vista('inclinada', true)
     this.escuchar()
+    lienzo.addEventListener('webglcontextlost', this.perdido)
     const gira = () => { this.id = requestAnimationFrame(gira); this.paso() }
     gira()
   }
@@ -119,7 +130,7 @@ export class Escena3D {
     this.escena.add(fondo)
   }
   private medir() {
-    const c = this.lienzo.parentElement!, w = Math.max(1, c.clientWidth), h = Math.max(1, c.clientHeight), k = Math.min(this.alta ? 2 : 1.5, devicePixelRatio), v = w / h < 0.9
+    const c = this.lienzo.parentElement!, w = Math.max(1, c.clientWidth), h = Math.max(1, c.clientHeight), k = Math.min({ alta: 2, media: 1.5, baja: 1 }[this.nivel], devicePixelRatio) * this.rebaja, v = w / h < 0.9
     this.r.setPixelRatio(k)
     this.r.setSize(w, h, false)
     this.camara.aspect = w / h
@@ -133,26 +144,30 @@ export class Escena3D {
       this.compositor.addPass(new UnrealBloomPass(new T.Vector2(w, h), 0.2, 0.5, 0.92))
       this.compositor.addPass(new OutputPass())
     }
-    if (v !== this.vertical) { this.vertical = v; if (this.mando) this.vista('inclinada', true) }
+    if (v !== this.vertical) { this.vertical = v; this.encuadre = 'inclinada' }
+    // El hueco del tablero cambia con el panel de acciones: la vista de conjunto se vuelve a ajustar.
+    if (this.mando && this.encuadre) this.vista(this.encuadre, true)
     // Cambiar el tamaño borra el lienzo: se repinta en el mismo instante para que no parpadee.
     if (this.mando) this.pintar()
   }
   /** Coloca la cámara para que quepa el tablero entero. */
   vista(modo: 'inclinada' | 'cenital' | 'girar', ya = false) {
+    this.encuadre = modo === 'girar' ? null : modo
     const az = modo === 'girar' ? this.mando.getAzimuthalAngle() + Math.PI / 2 : this.vertical ? (this.frente ? Math.PI / 2 : -Math.PI / 2) : 0, polar = modo === 'cenital' ? 0.02 : modo === 'girar' ? this.mando.getPolarAngle() : 0.66
     const tumbada = Math.abs(Math.sin(az)) > 0.7, an = (tumbada ? 24 : 32) / 2, al = ((tumbada ? 32 : 24) * Math.cos(polar)) / 2, f = Math.tan((this.camara.fov * Math.PI) / 360)
     const d = Math.max(al / f, an / (f * this.camara.aspect)) * 1.02 + (modo === 'cenital' ? 0 : 5.5)
     this.volar(new T.Vector3(0, 0, 0), new T.Vector3(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)).multiplyScalar(d), ya)
   }
   private volar(hasta: T.Vector3, camA: T.Vector3, ya = false) {
-    if (ya || document.hidden) { this.mando.target.copy(hasta); this.camara.position.copy(camA); this.mando.update(); this.vuelo = null; this.sucio = true; return }
+    if (ya || this.dormida) { this.mando.target.copy(hasta); this.camara.position.copy(camA); this.mando.update(); this.vuelo = null; this.sucio = true; return }
     this.vuelo = { desde: this.mando.target.clone(), hasta, camDe: this.camara.position.clone(), camA, t: 0 }
   }
-  acercar(k: number) { const t = this.mando.target; this.volar(t.clone(), t.clone().add(this.camara.position.clone().sub(t).multiplyScalar(1 / k).clampLength(12, 72))) }
-  desplazar(dx: number, dz: number) { const az = this.mando.getAzimuthalAngle(), v = new T.Vector3(dx * Math.cos(az) + dz * Math.sin(az), 0, dz * Math.cos(az) - dx * Math.sin(az)); this.mando.target.add(v); this.camara.position.add(v); this.mando.update(); this.sucio = true }
+  acercar(k: number) { this.encuadre = null; const t = this.mando.target; this.volar(t.clone(), t.clone().add(this.camara.position.clone().sub(t).multiplyScalar(1 / k).clampLength(12, 72))) }
+  desplazar(dx: number, dz: number) { this.encuadre = null; const az = this.mando.getAzimuthalAngle(), v = new T.Vector3(dx * Math.cos(az) + dz * Math.sin(az), 0, dz * Math.cos(az) - dx * Math.sin(az)); this.mando.target.add(v); this.camara.position.add(v); this.mando.update(); this.sucio = true }
   enfocar(id: string, cerca = 0) {
     const f = this.fichas.get(id)
     if (!f) return
+    this.encuadre = null
     const t = f.destino.clone().setY(0), v = this.camara.position.clone().sub(this.mando.target)
     if (cerca) v.setLength(Math.min(v.length(), cerca))
     this.volar(t, t.clone().add(v))
@@ -212,7 +227,7 @@ export class Escena3D {
   sincronizar(p: Partida, o: { elegida: string | null; arrastre: { tipo: string; id: string; pos: Punto } | null; pieza: string | null }) {
     const antes = this.p
     this.p = p
-    if (antes && antes.id !== p.id) { for (const f of this.fichas.values()) this.escena.remove(f.g); this.fichas.clear() }
+    if (antes && antes.id !== p.id) { for (const f of this.fichas.values()) { this.escena.remove(f.g); f.vida.geometry.dispose(); for (const m of [f.cara, f.aro, f.gemaMat, f.vidaMat]) m.dispose() } this.fichas.clear(); this.pendientes = [] }
     if (this.sueloId !== p.suelo) {
       this.sueloId = p.suelo
       const m = this.suelo.material as T.MeshStandardMaterial, cargar = (n: string, color: boolean) => { const t = this.cargador.load(`./arte/${n}-${p.suelo}.webp`, () => { this.sucio = true }); if (color) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t }
@@ -246,11 +261,20 @@ export class Escena3D {
       f.alzaMeta = f.activa ? 0.34 : o.elegida === u.id ? 0.2 : 0
       if (!u.caida && f.caida) { f.caida = 0; f.cuerpo.rotation.set(0, 0, 0); this.opacidad(f, 1) }
     }
-    if (document.hidden) this.asentar()
+    if (this.dormida) this.asentar()
     this.sombras()
   }
   private opacidad(f: Ficha3D, a: number) { for (const m of [f.cara, f.aro, f.gemaMat]) { m.transparent = a < 1; m.opacity = a } }
-  private vaciar(g: T.Group) { g.traverse((x) => { if (x instanceof T.Mesh || x instanceof T.Sprite) x.geometry.dispose() }); g.clear() }
+  /** Libera geometrías, materiales y texturas propias; los materiales compartidos del terreno se conservan. */
+  private vaciar(g: T.Object3D) {
+    const comunes = new Set<T.Material>(Object.values(this.mats))
+    g.traverse((x) => {
+      if (!(x instanceof T.Mesh || x instanceof T.Sprite)) return
+      if (x instanceof T.Mesh) x.geometry.dispose()
+      for (const m of [x.material].flat() as T.Material[]) { if (comunes.has(m)) continue; (m as T.MeshBasicMaterial).map?.dispose(); m.dispose() }
+    })
+    g.clear()
+  }
   private sombras() { this.r.shadowMap.needsUpdate = true; this.sucio = true }
   private objetivo(p: Partida, x: { x: number; y: number; id: string; c: 0 | 1 | null; marca: 0 | 1 | null; portador: string | null }, i: number) {
     const g = new T.Group(), color = new T.Color(x.c === null ? 0xefe3c4 : temaDe(p.equipos[x.c].familia).acento)
@@ -285,9 +309,10 @@ export class Escena3D {
     return g
   }
   proyectar(ps: Primitiva[], m: Mascara | null) {
+    this.capas.despejar(this.p?.objetivos.filter((o) => !o.portador) ?? [])
     this.capas.poner(ps, m)
     this.etiquetas.forEach((e) => e.el.remove())
-    this.etiquetas = ps.flatMap((x) => { if (x.t !== 'texto') return []; const el = document.createElement('span'); el.className = 'rotulo'; el.dataset.e = x.e; el.textContent = x.s; this.rotulos.append(el); return [{ el, p: V3(x, 0.4) }] })
+    this.etiquetas = ps.flatMap((x) => { if (x.t !== 'texto') return []; const el = document.createElement('span'); el.className = 'rotulo'; el.dataset.e = x.e; el.textContent = x.s; this.rotulos.append(el); return [{ el, p: V3(x, 0.4), mide: x.e === 'vida' ? 1.15 : undefined }] })
     this.sucio = true
   }
 
@@ -301,7 +326,7 @@ export class Escena3D {
       if (!f) continue
       if (x.t === 'mover') {
         const pts = x.ruta.map((q) => V3(q, this.altura(q.x, q.y))), l = pts.slice(1).reduce((s, q, i) => s + q.distanceTo(pts[i]), 0)
-        if (!document.hidden && pts.length > 1 && l > 0.05) { f.ruta = { pts, t: 0, dura: Math.min(1.5, 0.28 + l * 0.11) }; f.g.position.copy(pts[0]) }
+        if (!this.dormida && pts.length > 1 && l > 0.05) { f.ruta = { pts, t: 0, dura: Math.min(1.5, 0.28 + l * 0.11) }; f.g.position.copy(pts[0]) }
       } else if (x.t === 'dano') this.luego(espera, () => { f.golpe = 1; f.destello = 1; const q = f.g.position.clone().setY(0.6); this.fx.rafaga(q, this.alta ? 22 : 10, 3.4, 0xff6a3a, 0.12, 0.5); this.flotar(`−${x.n}`, q, 'dano'); if (x.n >= 5) this.temblor = Math.min(0.5, x.n * 0.05) })
       else if (x.t === 'curar') { this.flotar(`+${x.n}`, f.g.position.clone().setY(0.6), 'curar'); this.fx.rafaga(f.g.position.clone().setY(0.4), 14, 1.6, 0x9be07a, 0.12, 0.8, 1.5) }
       else if (x.t === 'caer') this.luego(espera + 0.12, () => { f.g.visible = true; f.caida = 0.001; this.fx.rafaga(f.g.position.clone().setY(0.3), 26, 2.6, 0xc8b89a, 0.2, 0.9, -3) })
@@ -310,13 +335,13 @@ export class Escena3D {
     }
     this.sucio = true
   }
-  private luego(s: number, haz: () => void) { if (document.hidden || s <= 0) haz(); else this.pendientes.push({ cuando: this.tiempo + s, haz }) }
+  private luego(s: number, haz: () => void) { if (this.dormida || s <= 0) haz(); else this.pendientes.push({ cuando: this.tiempo + s, haz }) }
   private fogonazo(p: T.Vector3, color: number, fuerza: number) { this.destelloLuz.position.copy(p).setY(1.4); this.destelloLuz.color.set(color); this.destelloLuz.intensity = fuerza }
   private anillo(p: T.Vector3, color: number, r: number, dura: number) { const m = new T.Mesh(new T.RingGeometry(0.82, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.position.copy(p).setY(p.y + 0.09); this.escena.add(m); this.anillos.push({ m, t: 0, dura, r }) }
   /** Lanza el proyectil y devuelve cuánto tarda en llegar, para sincronizar el daño. */
   private disparar(x: Extract<Animacion, { t: 'disparo' }>): number {
     const a = this.fichas.get(x.de), b = this.fichas.get(x.a), e = ESTILO[x.estilo]
-    if (!a || !b || document.hidden) return 0
+    if (!a || !b || this.dormida) return 0
     const de = a.g.position.clone().setY(a.g.position.y + 0.62), hasta = b.g.position.clone().setY(b.g.position.y + 0.45), dir = hasta.clone().sub(de).normalize()
     if (x.estilo === 'fuego') {
       const l = de.distanceTo(hasta)
@@ -346,10 +371,17 @@ export class Escena3D {
   /** Lleva todo a su estado final sin animar (pestaña oculta o movimiento reducido). */
   private asentar() { for (const f of this.fichas.values()) { f.ruta = null; f.g.position.copy(f.destino); f.alza = f.alzaMeta; f.golpe = f.destello = f.giro = 0; const caido = this.p?.unidades.find((u) => u.id === f.id)?.caida; if (caido) { f.caida = 1; f.g.visible = false } } }
 
+  /** Quita de golpe proyectiles, ondas y destellos a medias. */
+  private apagarEfectos() {
+    this.pendientes = []
+    for (const x of [...this.trazos, ...this.anillos]) { this.escena.remove(x.m); x.m.geometry.dispose(); (x.m.material as T.Material).dispose() }
+    this.trazos = []; this.anillos = []; this.destelloLuz.intensity = 0; this.temblor = 0
+  }
   private paso() {
     // Tras una pausa larga (pestaña tapada) no se arrastran animaciones viejas: se salta al estado final.
-    const real = this.reloj.getDelta(), dt = Math.min(0.05, real)
-    if (real > 1.5) { this.asentar(); this.sombras() }
+    const real = this.reloj.getDelta(), dt = Math.min(0.12, real)
+    this.cuadro = performance.now()
+    if (real > 0.9) { this.asentar(); this.apagarEfectos(); this.sombras() }
     this.tiempo += dt
     let vivo = false
     if (this.pendientes.length) { const ya = this.pendientes.filter((x) => x.cuando <= this.tiempo); this.pendientes = this.pendientes.filter((x) => x.cuando > this.tiempo); ya.forEach((x) => x.haz()); vivo = true }
@@ -375,9 +407,9 @@ export class Escena3D {
       if (f.activa) { (f.halo.material as T.MeshBasicMaterial).opacity = 0.62 + Math.sin(this.tiempo * 4) * 0.3; if (this.alta) vivo = true }
       if (mueve) { vivo = true; this.r.shadowMap.needsUpdate = true }
     }
-    for (const x of this.trazos) { x.t = Math.min(1, x.t + dt / x.dura); x.m.position.lerpVectors(x.de, x.a, x.t); x.m.position.y += Math.sin(x.t * Math.PI) * x.arco; if (x.t >= 1) { this.escena.remove(x.m); x.m.geometry.dispose(); x.fin() } vivo = true }
+    for (const x of this.trazos) { x.t = Math.min(1, x.t + dt / x.dura); x.m.position.lerpVectors(x.de, x.a, x.t); x.m.position.y += Math.sin(x.t * Math.PI) * x.arco; if (x.t >= 1) { this.escena.remove(x.m); x.m.geometry.dispose(); (x.m.material as T.Material).dispose(); x.fin() } vivo = true }
     this.trazos = this.trazos.filter((x) => x.t < 1)
-    for (const x of this.anillos) { x.t += dt / x.dura; const k = 1 - Math.pow(1 - Math.min(1, x.t), 3); x.m.scale.setScalar(0.3 + k * x.r); (x.m.material as T.MeshBasicMaterial).opacity = 1 - k; if (x.t >= 1) { this.escena.remove(x.m); x.m.geometry.dispose() } vivo = true }
+    for (const x of this.anillos) { x.t += dt / x.dura; const k = 1 - Math.pow(1 - Math.min(1, x.t), 3); x.m.scale.setScalar(0.3 + k * x.r); (x.m.material as T.MeshBasicMaterial).opacity = 1 - k; if (x.t >= 1) { this.escena.remove(x.m); x.m.geometry.dispose(); (x.m.material as T.Material).dispose() } vivo = true }
     this.anillos = this.anillos.filter((x) => x.t < 1)
     if (this.destelloLuz.intensity > 0.1) { this.destelloLuz.intensity *= Math.pow(0.0006, dt); vivo = true } else this.destelloLuz.intensity = 0
     if (this.fx.vivas) { this.fx.avanzar(dt); vivo = true }
@@ -386,6 +418,15 @@ export class Escena3D {
     // En reposo se dibuja a ritmo bajo; sin nada que mover, no se dibuja.
     const ambiente = (this.alta || this.capas.anima) && this.tiempo - this.ultimo > (this.capas.anima ? 0.022 : 0.045)
     if (vivo || this.sucio || ambiente) this.pintar()
+    if (this.adapta && vivo && real < 0.5) this.vigilar(real)
+  }
+  /** Si en movimiento no se llega a unos 28 fotogramas por segundo, se dibuja con menos puntos. */
+  private vigilar(real: number) {
+    this.suma += real
+    if (++this.medidos < 45) return
+    const media = this.suma / this.medidos
+    this.medidos = this.suma = 0
+    if (media > 0.036 && this.rebaja > 0.5) { this.rebaja = Math.max(0.5, this.rebaja * 0.8); this.medir() }
   }
   pintar() {
     this.sucio = false; this.ultimo = this.tiempo
@@ -396,7 +437,7 @@ export class Escena3D {
     if (this.compositor) this.compositor.render(); else this.r.render(this.escena, this.camara)
     if (off) this.camara.position.sub(off)
     const w = this.lienzo.clientWidth, h = this.lienzo.clientHeight, v = new T.Vector3()
-    for (const e of this.etiquetas) { v.copy(e.p).project(this.camara); e.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -50%)`; e.el.hidden = v.z > 1 }
+    for (const e of this.etiquetas) { if (e.mide) e.el.style.fontSize = `${Math.max(12, Math.min(44, (e.mide * h) / (2 * Math.tan((this.camara.fov * Math.PI) / 360) * this.camara.position.distanceTo(e.p)))).toFixed(1)}px`; v.copy(e.p).project(this.camara); e.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -50%)`; e.el.hidden = v.z > 1 }
   }
 
   /* ───────── entrada ───────── */
@@ -416,6 +457,9 @@ export class Escena3D {
     if (alta && z.point.y > ALTURA[alta.tipo] - 0.2) q.copy(z.point)
     return { punto: { x: Math.round((q.x + 15) * 20) / 20, y: Math.round((q.z + 11) * 20) / 20 }, unidad: (u?.object.userData.unidad as string) ?? null, pieza, objetivo: o ? sube(o.object, 'objetivo') : null }
   }
+  /** Si el sistema retira la tarjeta gráfica, la partida pasa a la vista plana. */
+  private perdido = (e: Event) => { e.preventDefault(); if (!this.cerrada) this.oye.onPerdido() }
+  private cerrada = false
   private quitarEscuchas = () => {}
   private escuchar() {
     const c = this.lienzo
@@ -435,10 +479,16 @@ export class Escena3D {
   /** Punto de pantalla de una posición del tablero: lo usan el tutorial y las pruebas. */
   enPantalla(q: Punto): { x: number; y: number } { const v = V3(q, 0.1).project(this.camara), c = this.lienzo.getBoundingClientRect(); return { x: c.left + ((v.x + 1) / 2) * c.width, y: c.top + ((1 - v.y) / 2) * c.height } }
   dispose() {
+    this.cerrada = true
+    this.lienzo.removeEventListener('webglcontextlost', this.perdido)
     cancelAnimationFrame(this.id)
     this.quitarEscuchas()
     this.ro.disconnect(); this.mando.dispose(); this.capas.limpiar(); this.fx.dispose(); this.compositor?.dispose()
     this.escena.traverse((o) => { if (o instanceof T.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat()) { const s = m as T.MeshStandardMaterial; s.map?.dispose(); s.normalMap?.dispose(); m.dispose() } } })
-    this.caras.forEach((t) => t.dispose()); this.rotulos.replaceChildren(); this.r.dispose()
+    this.escena.environment?.dispose(); this.sol.shadow.dispose()
+    this.caras.forEach((t) => t.dispose()); this.geos.forEach((g) => g.dispose()); this.rotulos.replaceChildren()
+    this.r.dispose()
+    // Libera la memoria gráfica en el acto. En desarrollo no: el recambio en caliente reutiliza el lienzo.
+    if (!import.meta.env.DEV) this.r.forceContextLoss()
   }
 }

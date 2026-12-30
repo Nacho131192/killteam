@@ -7,7 +7,7 @@ interface Entrada { nombre: string; sintesis: string; archivo: string | null; ga
 const entradas = mapa as unknown as Record<Sonido, Entrada>
 
 let ctx: AudioContext | null = null, maestro: GainNode, ruido: AudioBuffer
-let pararAmbiente: (() => void) | null = null
+let pararAmbiente: (() => void) | null = null, siesta = 0
 const muestras = new Map<string, AudioBuffer | null>()
 
 /** Los navegadores solo permiten sonar tras un gesto: se llama desde el primer toque. */
@@ -26,10 +26,12 @@ function preparar(): AudioContext | null {
   } catch { ctx = null }
   return ctx
 }
-const cuadro = (ganancia: number): Cuadro => {
+const cuadro = (ganancia: number, continuo = false): Cuadro => {
   const g = ctx!.createGain()
   g.gain.value = ganancia
   g.connect(maestro)
+  // Cada efecto suelta su rama al acabar; si no, se acumulan en partidas largas.
+  if (!continuo) setTimeout(() => g.disconnect(), 6000)
   return { ctx: ctx!, salida: g, t: ctx!.currentTime + 0.01, ruido }
 }
 function ajustar() {
@@ -37,25 +39,43 @@ function ajustar() {
   const a = ajustes()
   maestro.gain.setTargetAtTime(a.silencio ? 0 : a.volumen, ctx.currentTime, 0.03)
   const quiere = a.ambiente && !a.silencio && !document.hidden
-  if (quiere && !pararAmbiente) pararAmbiente = nave(cuadro(entradas.ambiente.ganancia))
+  if (quiere && !pararAmbiente) pararAmbiente = nave(cuadro(entradas.ambiente.ganancia, true))
   else if (!quiere && pararAmbiente) { pararAmbiente(); pararAmbiente = null }
+  // En segundo plano o en silencio el motor de audio se duerme y no gasta batería.
+  clearTimeout(siesta)
+  if (document.hidden || a.silencio) siesta = window.setTimeout(() => { if (ctx?.state === 'running' && (document.hidden || ajustes().silencio)) void ctx.suspend() }, 2500)
+  else if (ctx.state === 'suspended') void ctx.resume()
 }
+const ultimos = new Map<Sonido, number>()
 export function sonar(id: Sonido) {
-  const e = entradas[id], a = ajustes()
-  if (!e || a.silencio || !preparar()) return
+  const e = entradas[id], a = ajustes(), t = performance.now()
+  // El mismo efecto dos veces casi a la vez solo ensucia.
+  if (!e || a.silencio || document.hidden || t - (ultimos.get(id) ?? -99) < 45 || !preparar()) return
+  ultimos.set(id, t)
   if (e.archivo) {
     const hecho = muestras.get(e.archivo)
     if (hecho) { const s = ctx!.createBufferSource(); s.buffer = hecho; s.connect(cuadro(e.ganancia).salida); s.start(); return }
     if (hecho === undefined) {
       muestras.set(e.archivo, null)
-      fetch(e.archivo).then((r) => r.arrayBuffer()).then((b) => ctx!.decodeAudioData(b)).then((b) => muestras.set(e.archivo!, b)).catch(() => {})
+      fetch(e.archivo).then((r) => { if (!r.ok) throw new Error(`Falta ${e.archivo}`); return r.arrayBuffer() }).then((b) => ctx!.decodeAudioData(b)).then((b) => muestras.set(e.archivo!, b)).catch(() => {})
     }
   }
   recetas[e.sintesis]?.(cuadro(e.ganancia))
 }
 export const listaSonidos = Object.entries(entradas).filter(([k]) => k !== '_ayuda' && k !== 'ambiente') as [Sonido, Entrada][]
+/** Efectos sin receta y archivos propios que no responden. */
+export async function revisarSonidos(): Promise<{ total: number; mal: string[] }> {
+  const xs = Object.entries(entradas).filter(([k]) => k !== '_ayuda'), mal: string[] = []
+  await Promise.all(xs.map(async ([k, e]) => {
+    if (e.archivo) { try { const r = await fetch(e.archivo, { method: 'HEAD' }); if (r.ok) return } catch { /* se apunta abajo */ } mal.push(e.nombre) }
+    else if (k !== 'ambiente' && !recetas[e.sintesis]) mal.push(e.nombre)
+  }))
+  return { total: xs.length, mal }
+}
 export function iniciarSonido() {
-  window.addEventListener('pointerdown', () => preparar(), { once: true })
+  // Cualquier primer gesto vale: ratón, dedo o teclado.
+  const despertar = () => { if (preparar()) for (const x of ['pointerdown', 'keydown'] as const) window.removeEventListener(x, despertar) }
+  for (const x of ['pointerdown', 'keydown'] as const) window.addEventListener(x, despertar)
   document.addEventListener('visibilitychange', ajustar)
   alCambiarAjustes(ajustar)
 }

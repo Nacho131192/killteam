@@ -1,20 +1,25 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import misiones from '../data/misiones.json'
 import type { AccionUnica, Lado, Orden } from '../tipos'
-import { archivar, descargar, hacer, terminarInstruccion } from '../estado/partida'
+import { archivar, descargar, encadenar, hacer, terminarInstruccion } from '../estado/partida'
 import { ir } from '../estado/ruta'
 import { mando } from '../red/sesion'
 import { sonar } from '../audio/sonido'
 import { d3, d6 } from '../motor/dados'
 import { radioPeana, separacion } from '../motor/geometria'
 import { normal } from '../motor/reglasArma'
-import { agenteDe, basicas, controlDe, disco, enemigosEncima, fuenteGranada, gradoBajas, listas, lpaDe, marcador, movDe, objetosDisponibles, otro, propuestaCritica, puede, puedenReaccionar, umbralesBajas, unidad, vivas, type Operacion, type Partida, type Suceso, type Unidad } from '../motor/partida'
+import { GUIADAS } from '../motor/unicas'
+import { accionMarcador } from '../motor/resolver'
+import { esDeIA } from '../ia/piloto'
+import { agenteDe, basicas, disco, enemigosEncima, fuenteGranada, gradoBajas, listas, lpaDe, marcador, movDe, objetosDisponibles, otro, propuestaCritica, propuestaTactica, puede, puedenReaccionar, umbralesBajas, unidad, vivas, type Operacion, type Partida, type Suceso, type Unidad } from '../motor/partida'
 import type { Colocable, Intencion } from '../tablero/intencion'
 import { estiloTema } from '../ui/emblemas'
 import { Icono, type NombreIcono } from '../ui/iconos'
 import { Boton, Contador, Dado, Dialogo } from '../ui/piezas'
 import { apuntarVacio, PanelApuntar, PanelTrabar, trabarVacio } from './Apuntar'
 import { Cara } from './Cara'
+import { BotonesResumen } from './Resumen'
+import { PanelIA } from './PanelIA'
 
 export interface PropsMuelle { p: Partida; sel: Unidad | null; elegida: string | null; intencion: Intencion; setIntencion: (i: Intencion) => void; onFicha: (id: string) => void; onElegir: (id: string | null) => void }
 export function Muelle(m: PropsMuelle) {
@@ -32,7 +37,7 @@ export function Muelle(m: PropsMuelle) {
     case 'fin': return <Final p={p} />
   }
 }
-const Espera = ({ p, l, que }: { p: Partida; l: Lado; que: string }) => <div className="pila espera" role="status" style={estiloTema(p.equipos[l].familia)}><h2>Turno de {p.bandos[l].nombre}</h2><p>{que}</p></div>
+const Espera = ({ p, l, que }: { p: Partida; l: Lado; que: string }) => esDeIA(p, l) ? <PanelIA p={p} /> : <div className="pila espera" role="status" style={estiloTema(p.equipos[l].familia)}><h2>Turno de {p.bandos[l].nombre}</h2><p>{que}</p></div>
 
 /** Piezas de equipo que se colocan antes de la batalla, con cuántas quedan por poner. */
 function porColocar(p: Partida, l: Lado): { que: Colocable; quedan: number }[] {
@@ -45,8 +50,8 @@ function porColocar(p: Partida, l: Lado): { que: Colocable; quedan: number }[] {
 function Despliegue({ p, setIntencion }: PropsMuelle) {
   const faltan = p.unidades.filter((u) => !u.pos).length, piezas = ([0, 1] as Lado[]).filter(mando).flatMap((l) => porColocar(p, l))
   return (
-    <div className="pila"><h2>Desplegad los comandos</h2><p>Por turnos, un tercio cada vez, dentro de vuestra franja de color. Todos empiezan ocultos. Arrastra los medallones para colocarlos.</p>
-      <div className="fila envuelve">{([0, 1] as Lado[]).filter(mando).map((l) => <Boton key={l} disabled={!vivas(p, l).some((u) => !u.pos)} style={estiloTema(p.equipos[l].familia)} onClick={() => hacer({ t: 'autodesplegar', lado: l })} mudo>Colocar a {p.bandos[l].nombre}</Boton>)}<Boton mudo tono="fuerte" disabled={faltan > 0} onClick={() => hacer({ t: 'terminarDespliegue' })}>{faltan ? `Faltan ${faltan} por colocar` : 'Terminar despliegue'}</Boton></div>
+    <div className="pila"><h2>{p.ias ? 'Despliega tu comando' : 'Desplegad los comandos'}</h2><p>{p.ias ? 'Coloca un tercio de tus agentes en tu franja de color y la IA responderá con el suyo, y así hasta terminar. Todos empiezan ocultos.' : 'Por turnos, un tercio cada vez, dentro de vuestra franja de color. Todos empiezan ocultos.'} Arrastra los medallones para colocarlos.</p>
+      <div className="fila envuelve">{([0, 1] as Lado[]).filter(mando).map((l) => { const us = vivas(p, l), hay = us.some((u) => !u.pos); return <Fragment key={l}>{p.ias && <Boton mudo tono={hay ? 'fuerte' : undefined} disabled={!hay} data-guia="tercio" onClick={() => hacer({ t: 'autodesplegar', lado: l, cuantos: Math.ceil(us.length / 3) })}>Colocar un tercio</Boton>}<Boton disabled={!hay} style={estiloTema(p.equipos[l].familia)} onClick={() => hacer({ t: 'autodesplegar', lado: l })} mudo>{p.ias ? 'Colocarlos todos' : `Colocar a ${p.bandos[l].nombre}`}</Boton></Fragment> })}<Boton mudo tono={faltan ? undefined : 'fuerte'} disabled={faltan > 0} onClick={() => hacer({ t: 'terminarDespliegue' })}>{faltan ? `Faltan ${faltan} por colocar` : 'Terminar despliegue'}</Boton></div>
       {piezas.length > 0 && <div className="losa pila"><h3>Equipo por colocar</h3><div className="fila envuelve">{piezas.map(({ que, quedan }) => <Boton key={`${que.lado}${que.nombre}`} chico icono="mas" title={que.ayuda} style={estiloTema(p.equipos[que.lado].familia)} onClick={() => setIntencion({ t: 'colocar', que, punto: null })}>{que.nombre}{quedan > 1 ? ` (${quedan})` : ''}</Boton>)}</div></div>}
     </div>
   )
@@ -54,13 +59,14 @@ function Despliegue({ p, setIntencion }: PropsMuelle) {
 function Iniciativa({ p }: { p: Partida }) {
   const t = p.tirada, empate = t && t[0] === t[1], gana = t && !empate ? ((t[0] > t[1] ? 0 : 1) as Lado) : null
   const decide = empate ? (p.iniciativa === null ? null : otro(p.iniciativa)) : gana
+  const elige = decide !== null && esDeIA(p, decide)
   const tirar = () => hacer({ t: 'tirada', valores: [d6(), d6()] })
   const elegir = (l: Lado) => hacer({ t: 'iniciativa', ganador: l, humos: p.marcadores.filter((m) => m.tipo === 'humo').map(() => d3()) })
   return (
     <div className="pila"><h2>¿Quién toma la iniciativa?</h2>
       {!t ? <><p>Cada jugador tira un dado. El más alto decide quién empieza.</p><div className="fila envuelve"><Boton mudo tono="fuerte" icono="dados" data-guia="tirar-iniciativa" onClick={tirar}>Tirar por los dos</Boton>{([0, 1] as Lado[]).filter(() => mando(0) && mando(1)).map((l) => <Boton key={l} mudo onClick={() => elegir(l)}>Empieza {p.bandos[l].nombre}</Boton>)}</div></>
         : <><div className="fila envuelve duelo-dados">{([0, 1] as Lado[]).map((l) => <span key={l} className="fila"><Dado key={`${l}-${p.rev}`} dado={{ valor: t[l], repetido: false }} objetivo={2} retraso={l * 120} etiqueta={p.bandos[l].nombre} /><strong>{p.bandos[l].nombre}</strong></span>)}</div>
-          <p>{decide === null ? 'Empate en el primer punto: repetid la tirada.' : `${empate ? 'Empate. ' : ''}Decide ${p.bandos[decide].nombre}.`}</p>
+          <p>{decide === null ? 'Empate en el primer punto: repetid la tirada.' : `${empate ? 'Empate. ' : ''}${elige ? `${p.bandos[decide].nombre} está decidiendo…` : `Decide ${p.bandos[decide].nombre}.`}`}</p>
           <div className="fila envuelve">{decide === null ? <Boton mudo tono="fuerte" icono="dados" onClick={tirar}>Repetir</Boton> : ([0, 1] as Lado[]).map((l) => <Boton key={l} mudo disabled={!mando(decide)} tono={l === decide ? 'fuerte' : undefined} onClick={() => elegir(l)}>Empieza {p.bandos[l].nombre}</Boton>)}</div></>}
     </div>
   )
@@ -104,6 +110,7 @@ function Turno({ p, sel, onFicha, onElegir, setIntencion }: PropsMuelle) {
         <div className="fila envuelve" data-guia="ordenes"><Boton mudo tono="fuerte" icono="trabar" onClick={() => hacer({ t: 'activar', unidad: suya.id, orden: 'trabar' as Orden })}>Trabarse</Boton><Boton mudo icono="ocultar" onClick={() => hacer({ t: 'activar', unidad: suya.id, orden: 'ocultar' as Orden })}>Ocultarse</Boton><Boton icono="ojo" aria-label="Ver ficha" onClick={() => onFicha(suya.id)} /></div></div>
         : <><p>{suya ? `${suya.nombre} ya se ha activado. Elige a otro.` : 'Elige a un agente listo, aquí o en el tablero.'}</p><div className="tira" data-guia="listos">{quedan.map((u) => <button key={u.id} type="button" onClick={() => { sonar('seleccionar'); onElegir(u.id) }}><Cara p={p} u={u} tam={62} /><span>{u.nombre}</span></button>)}</div></>}
       {ardides}
+      {p.ias && <PanelIA p={p} />}
     </div>
   )
 }
@@ -117,24 +124,10 @@ export function usarAccion(p: Partida, id: string, intencion: Intencion, setInte
   if (id === 'combatir') { sonar('pulsar'); setIntencion(trabarVacio()); return }
   if (b.mueve && !mesa && u.pos) { sonar('pulsar'); setIntencion(intencion?.t === 'mover' && intencion.accion === id ? null : { t: 'mover', accion: id, ruta: [u.pos] }); return }
   setIntencion(null)
-  const cerca = (o: { x: number; y: number }) => (u.pos ? Math.hypot(o.x - u.pos.x, o.y - u.pos.y) - radioPeana(agenteDe(p, u).peana) - 0.79 <= 1 : false), paso: Suceso = { t: 'accion', id, nombre: b.nombre, pa: b.pa }, n = (o: { id: string }) => p.objetivos.findIndex((q) => q.id === o.id) + 1
-  if (id === 'recoger') { const o = p.objetivos.find((q) => !q.portador && (mesa ? controlDe(p, q) === u.lado : cerca(q) && controlDe(p, q) === u.lado)); if (!o && !mesa) { sonar('error'); return } if (hacer(paso) && o) hacer({ t: 'objetivo', id: o.id, cambio: { portador: u.id, ...(u.pos ? { x: u.pos.x, y: u.pos.y } : {}) }, texto: `${u.nombre} recoge el objetivo ${n(o)}` }, { agrupar: true, mudo: true }); return }
-  if (id === 'colocar') { const o = p.objetivos.find((q) => q.portador === u.id); if (hacer(paso) && o) hacer({ t: 'objetivo', id: o.id, cambio: { portador: null }, texto: `${u.nombre} suelta el objetivo ${n(o)}` }, { agrupar: true, mudo: true }); return }
-  if (id === 'mision' && p.critica === 'ceniza') { const o = p.objetivos.find((q) => controlDe(p, q) === u.lado && (mesa || cerca(q))); if (hacer(paso) && o) hacer({ t: 'objetivo', id: o.id, cambio: { marca: u.lado }, texto: `${u.nombre} marca el objetivo ${n(o)}` }, { agrupar: true }); return }
-  if (hacer(paso) && b.mueve) sonar('mover')
+  if (id === 'recoger' || id === 'colocar' || id === 'mision') { const xs = accionMarcador(p, id); if (xs) encadenar(xs); else sonar('error'); return }
+  if (hacer({ t: 'accion', id, nombre: b.nombre, pa: b.pa }) && b.mueve) sonar('mover')
 }
 
-/* ── acciones únicas con su efecto ya resuelto ── */
-interface Guia { quien: 'amigo' | 'enemigo' | 'cerca' | 'si'; rango: number | null; otro?: boolean; opciones?: (p: Partida, l: Lado) => { id: string; nombre: string }[]; hace: (p: Partida, u: Unidad, o: Unidad[], opcion: string) => Suceso[] }
-const GUIADAS: Record<string, Guia> = {
-  botiquin: { quien: 'amigo', rango: 1, hace: (_p, _u, [o]) => [{ t: 'curar', unidad: o.id, heridas: d3() + d3(), fuente: 'botiquín' }] },
-  'comunicaciones de batalla': { quien: 'amigo', rango: null, otro: true, hace: (_p, _u, [o]) => [{ t: 'efecto', unidad: o.id, efecto: { id: 'lpa+', nombre: '+1 LPA', lpa: 1, caduca: 'activacion' } }] },
-  'escaneo auspex': { quien: 'si', rango: 8, hace: (_p, u) => [{ t: 'efecto', unidad: u.id, efecto: { id: 'auspex', nombre: 'Auspex activo (8")', caduca: 'propia' } }] },
-  'miasma venenoso': { quien: 'enemigo', rango: 7, hace: (_p, _u, [o]) => [o.fichas.veneno ? { t: 'dano', unidad: o.id, dano: 3, fuente: 'miasma venenoso' } : { t: 'ficha', unidad: o.id, ficha: 'veneno', cambio: 1 }] },
-  'vitalidad putrida': { quien: 'amigo', rango: 3, hace: (_p, _u, [o]) => { const a = d6(), b = d6(); return [{ t: 'curar', unidad: o.id, heridas: a + b === 7 ? 7 : Math.max(a, b), fuente: `vitalidad pútrida, ${a} y ${b}` }] } },
-  'mayal giratorio': { quien: 'cerca', rango: 2, hace: (_p, u, os) => os.flatMap((o) => { const t = d3(), xs: Suceso[] = [{ t: 'dano', unidad: o.id, dano: t + 2, fuente: 'mayal giratorio' }]; if (t === 3 && o.lado !== u.lado && !o.fichas.veneno && o.heridas > t + 2) xs.push({ t: 'ficha', unidad: o.id, ficha: 'veneno', cambio: 1 }); return xs }) },
-  'orden tactica': { quien: 'amigo', rango: null, opciones: (p, l) => p.equipos[l].gambitos?.opciones.filter((g) => !p.bandos[l].gambitos.includes(g.id)) ?? [], hace: (p, u, [o], id) => [{ t: 'efecto', unidad: o.id, efecto: { id: `g-${id}`, nombre: p.equipos[u.lado].gambitos!.opciones.find((g) => g.id === id)!.nombre, caduca: 'punto' } }] },
-}
 function AccionGuiada({ p, u, c, onCerrar }: { p: Partida; u: Unidad; c: AccionUnica; onCerrar: () => void }) {
   const g = GUIADAS[normal(c.nombre)], [opcion, setOpcion] = useState(''), d = disco(p, u), ops = g.opciones?.(p, u.lado) ?? []
   const candidatos = p.unidades.filter((o) => !o.caida && (g.quien === 'amigo' ? o.lado === u.lado && !(g.otro && o.id === u.id) : g.quien === 'enemigo' ? o.lado !== u.lado : g.quien === 'cerca' ? o.id !== u.id : false)).filter((o) => { const e = disco(p, o); return g.rango === null || p.modo === 'mesa' || !d || !e || separacion(d, e) <= g.rango }), [marcados, setMarcados] = useState<string[]>(() => (g.quien === 'cerca' && p.modo === 'tablero' ? candidatos.map((x) => x.id) : []))
@@ -153,6 +146,7 @@ function Activacion({ p, intencion, setIntencion, onFicha }: PropsMuelle) {
   const a = p.activa!, u = unidad(p, a.unidad), ag = agenteDe(p, u), lpa = a.reaccion ? 1 : lpaDe(p, u), encima = enemigosEncima(p, u), [guiada, setGuiada] = useState<AccionUnica | null>(null), [aturde, setAturde] = useState(false)
   const cabecera = <div className="crece"><h2>{u.nombre}</h2><p className="fila envuelve"><span>{a.reaccion ? 'Reacciona' : u.orden === 'trabar' ? 'Trabado' : 'Oculto'}</span><span className="cifra">{u.heridas}/{ag.heridas} heridas</span><span className="cifra">{movDe(p, u)}" mov.</span>{!!encima?.length && <span className="alerta">Enemigo encima</span>}</p>
     <span className="pas" role="img" aria-label={`${Math.max(0, lpa - a.pa)} de ${lpa} puntos de acción`}>{Array.from({ length: Math.max(lpa, a.pa) }, (_, i) => <i key={i} data-gastado={i < a.pa || undefined} />)}<small>PA</small></span></div>
+  if (esDeIA(p, u.lado)) return <PanelIA p={p}>{cabecera}</PanelIA>
   if (!mando(u.lado)) return <div className="pila" style={estiloTema(p.equipos[u.lado].familia)}><div className="activa-cab fila envuelve"><Cara p={p} u={u} tam={78} />{cabecera}<Boton icono="ojo" onClick={() => onFicha(u.id)}>Ficha</Boton></div><p className="apagado">Juega {p.bandos[u.lado].nombre}. Verás cada acción en cuanto la haga.</p><Ardides p={p} l={otro(u.lado)} fase="tiroteo" setIntencion={setIntencion} /></div>
   const humo = fuenteGranada(p, u, 'humo'), aturdidora = fuenteGranada(p, u, 'aturdidora'), libre = !encima?.length, granada = puede(p, 'granada', 1), motivo = (x: { ok: boolean; motivo?: string }) => (!libre ? 'Tiene un enemigo encima' : x.motivo ?? '1 PA')
   const lanzarHumo = () => { const s: Suceso[] = [{ t: 'accion', id: 'granada', nombre: 'Granada de humo', pa: 1 }, { t: 'usarObjeto', lado: u.lado, ...humo! }]; if (p.modo === 'mesa') s.forEach((x, k) => hacer(x, { agrupar: k > 0 })); else setIntencion({ t: 'colocar', punto: null, que: { nombre: 'Humo', tipo: 'humo', lado: u.lado, radio: 1, max: 6 + radioPeana(ag.peana), desde: u.pos, antes: s, ayuda: 'Toca un punto a 6" o menos: el humo ocupará 1" alrededor.' } }) }
@@ -187,16 +181,22 @@ function Aturdidora({ p, u, fuente, onCerrar }: { p: Partida; u: Unidad; fuente:
 }
 export function Puntuacion({ p }: { p: Partida }) {
   const mision = misiones.criticas.find((c) => c.id === p.critica)!, i = p.punto - 1
+  // Antes de cerrar se apunta lo que le corresponda a la IA, aunque la persona vaya más deprisa que ella.
+  const cerrar = () => {
+    const l = ([0, 1] as Lado[]).find((x) => esDeIA(p, x)), t = l === undefined ? null : propuestaTactica(p, l), apunta = l !== undefined && t !== null && p.bandos[l].pv.tactica[i] !== t
+    if (apunta) hacer({ t: 'puntuar', lado: l!, op: 'tactica', punto: p.punto, pv: t! }, { ia: true, mudo: true })
+    hacer({ t: 'cerrarPunto' }, { agrupar: apunta })
+  }
   return (
     <div className="pila"><h2>Puntuad el punto {p.punto}</h2><p>{p.punto < 2 ? 'En el primer punto casi nada puntúa. Revisadlo y seguid.' : `${mision.nombre}: ${mision.texto}`}</p>
       <div className="puntuar">{([0, 1] as Lado[]).map((l) => { const b = p.bandos[l], t = misiones.tacticas.find((x) => x.id === b.tactica)!; return (
         <section key={l} className="losa pila" style={estiloTema(p.equipos[l].familia)}><h3>{b.nombre}</h3>
           <div className="fila entre"><span>Operación crítica{p.punto > 1 && mision.auto !== 'manual' && <small className="ayuda"> (propuesta: {propuestaCritica(p, l)})</small>}</span><Contador etiqueta={`PV críticos de ${b.nombre}`} valor={b.pv.critica[i]} max={mando(l) ? 6 : b.pv.critica[i]} min={mando(l) ? 0 : b.pv.critica[i]} onCambio={(v) => hacer({ t: 'puntuar', lado: l, op: 'critica', punto: p.punto, pv: v })} /></div>
-          <div className="fila entre"><span>Operación táctica</span><Contador etiqueta={`PV tácticos de ${b.nombre}`} valor={b.pv.tactica[i]} max={mando(l) ? 6 : b.pv.tactica[i]} min={mando(l) ? 0 : b.pv.tactica[i]} onCambio={(v) => hacer({ t: 'puntuar', lado: l, op: 'tactica', punto: p.punto, pv: v })} /></div>
+          <div className="fila entre"><span>Operación táctica{mando(l) && propuestaTactica(p, l) !== null && <small className="ayuda"> (propuesta: {propuestaTactica(p, l)})</small>}</span><Contador etiqueta={`PV tácticos de ${b.nombre}`} valor={b.pv.tactica[i]} max={mando(l) ? 6 : b.pv.tactica[i]} min={mando(l) ? 0 : b.pv.tactica[i]} onCambio={(v) => hacer({ t: 'puntuar', lado: l, op: 'tactica', punto: p.punto, pv: v })} /></div>
           {mando(l) && <details><summary>Ver mi táctica secreta</summary><p><strong>{t.nombre}.</strong> {t.texto}</p></details>}
           <p className="ayuda">Bajas: grado {gradoBajas(p, l)}. Umbrales: {umbralesBajas(p.bandos[otro(l)].inicial).join(', ')}.</p>
         </section>) })}</div>
-      <Boton mudo tono="fuerte" onClick={() => hacer({ t: 'cerrarPunto' })}>{p.punto >= 4 ? 'Terminar la batalla' : `Empezar el punto ${p.punto + 1}`}</Boton></div>
+      <Boton mudo tono="fuerte" onClick={cerrar}>{p.punto >= 4 ? 'Terminar la batalla' : `Empezar el punto ${p.punto + 1}`}</Boton></div>
   )
 }
 export function Final({ p }: { p: Partida }) {
@@ -205,6 +205,6 @@ export function Final({ p }: { p: Partida }) {
   return (
     <div className="vitela final"><h2>{g === null ? 'Empate: la ceniza no elige' : `Victoria de ${p.bandos[g].nombre}`}</h2>
       <table><thead><tr><th scope="col">Operación</th>{p.bandos.map((b, l) => <th key={l} scope="col">{b.nombre}</th>)}</tr></thead><tbody>{([['critica', 'Crítica'], ['tactica', 'Táctica'], ['bajas', 'Bajas'], ['primaria', 'Primaria'], ['total', 'Total']] as const).map(([k, t]) => <tr key={k} data-total={k === 'total' || undefined}><th scope="row">{t}</th>{m.map((x, l) => <td key={l} className="cifra">{x[k]}{k === 'primaria' && p.bandos[l].primaria && <small> ({nombres[p.bandos[l].primaria!]})</small>}</td>)}</tr>)}</tbody></table>
-      <div className="fila envuelve"><Boton mudo icono="guardar" onClick={() => archivar(p)}>Archivar</Boton><Boton icono="exportar" onClick={() => descargar(p.nombre, p)}>Exportar</Boton><Boton tono="fuerte" onClick={() => { if (p.instruccion) terminarInstruccion(); ir('crear') }}>Otra batalla</Boton></div></div>
+      <div className="fila envuelve"><Boton mudo icono="guardar" onClick={() => archivar(p)}>Archivar</Boton><Boton icono="exportar" onClick={() => descargar(p.nombre, p)}>Exportar batalla</Boton><Boton tono="fuerte" onClick={() => { const a = p.ias ? 'solo' : 'crear'; if (p.instruccion) terminarInstruccion(); ir(a) }}>Otra batalla</Boton></div><h3>Llévate el resumen</h3><BotonesResumen p={p} /></div>
   )
 }

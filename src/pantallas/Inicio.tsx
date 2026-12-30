@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { catalogo, useEquipos } from '../estado/equipos'
-import { useAjustes } from '../estado/ajustes'
+import { calidadReal, useAjustes } from '../estado/ajustes'
 import { usePartida } from '../estado/partida'
 import { ir } from '../estado/ruta'
 import { sonar } from '../audio/sonido'
@@ -25,7 +25,7 @@ export function Inicio({ onAjustes, onTutorial }: { onAjustes: () => void; onTut
         <div className="hoja izq" /><div className="hoja der" />
         <div className="inicio-velo" />
       </div>
-      {a.particulas && <Particulas cantidad={74} chispas={0.62} />}
+      {a.particulas && calidadReal(a.calidad) !== 'baja' && <Particulas cantidad={74} chispas={0.62} />}
       <div className="inicio-util fila">
         <Boton icono={a.silencio ? 'silencio' : 'volumen'} aria-label="Sonido y ajustes" onClick={onAjustes} />
       </div>
@@ -35,6 +35,7 @@ export function Inicio({ onAjustes, onTutorial }: { onAjustes: () => void; onTut
         <button type="button" className="lingote" data-guia="crear" onClick={() => crear()}>Crear partida</button>
         <div className="fila envuelve inicio-otros">
           {partida && !partida.instruccion && <Boton tono="fuerte" icono="siguiente" onClick={() => ir('partida')}>Continuar «{partida.nombre}»</Boton>}
+          <Boton tono="fuerte" icono="disparar" data-guia="solo" onClick={() => ir('solo')}>Un jugador contra la IA</Boton>
           <Boton icono="enlace" data-guia="dos" onClick={() => ir('sala')}>Dos jugadores</Boton>
           <Boton icono="ayuda" onClick={onTutorial}>Tutorial</Boton>
           <Boton icono="registro" onClick={() => ir('batallas')}>Batallas</Boton>

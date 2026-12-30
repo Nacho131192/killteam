@@ -8,11 +8,13 @@ import './estilos/base.css'
 import './estilos/pantallas.css'
 import './estilos/partida.css'
 import { App } from './App'
+import { iniciarIA } from './ia/piloto'
 import { iniciarSonido } from './audio/sonido'
 import { cargarEquipos } from './estado/equipos'
 import { cargarRetratos } from './estado/retratos'
 
 iniciarSonido()
+iniciarIA()
 void cargarEquipos()
 void cargarRetratos()
 createRoot(document.getElementById('raiz')!).render(<App />)

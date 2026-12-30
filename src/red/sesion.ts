@@ -2,7 +2,8 @@ import { useSyncExternalStore } from 'react'
 import type { Equipo, Lado } from '../tipos'
 import { ajustes, cambiarAjustes } from '../estado/ajustes'
 import { equipos } from '../estado/equipos'
-import { avisar, empezar, enlazar, partidaActual, recibir } from '../estado/partida'
+import { aparcadaActual, avisar, empezar, enlazar, partidaActual, recibir } from '../estado/partida'
+import { ladoHumano } from '../ia/piloto'
 import { crearPartida, otro, unidad, type AltaBando, type Partida, type Suceso } from '../motor/partida'
 import { aligerar, conEquipos, hidratar, sinEquipos } from './ligero'
 import { Sincronia, type Fase } from './sincronia'
@@ -20,8 +21,12 @@ export const sesionActual = () => sesion
 export const transporte: Transporte = transporteSupabase()
 
 /** Bando que maneja este dispositivo, o null si se juega con uno solo. */
-export const miLado = (): Lado | null => (sesion.tipo === 'jugando' || sesion.tipo === 'paquetes' ? sesion.lado : null)
-export const mando = (l: Lado) => miLado() === null || miLado() === l
+export const miLado = (): Lado | null => {
+  const p = partidaActual(), ia = ladoHumano(p)
+  if (ia !== null) return ia
+  return (sesion.tipo === 'jugando' || sesion.tipo === 'paquetes') && !p?.instruccion ? sesion.lado : null
+}
+export const mando = (l: Lado) => { const p = partidaActual(); return p?.ias?.[0] && p.ias[1] ? false : miLado() === null || miLado() === l }
 
 /** De quién es cada decisión. Devuelve null cuando vale para los dos. */
 export function dueno(s: Suceso, p: Partida): Lado | null {
@@ -37,19 +42,23 @@ export function dueno(s: Suceso, p: Partida): Lado | null {
 }
 const permiso = (s: Suceso, p: Partida): string | null => { const l = miLado(), d = dueno(s, p); return l === null || d === null || d === l ? null : `Eso lo decide ${p.bandos[d].nombre}` }
 
+/** La batalla de la sala, aunque la persona esté a medias del tutorial. */
+const batallaDe = (id: string) => { const p = partidaActual(); return p?.id === id ? p : aparcadaActual()?.id === id ? aparcadaActual() : null }
+
 function conectar(codigo: string, testigo: string, lado: Lado, version: number, eqs: [Equipo, Equipo], pid: string) {
   desconectar(false)
   cambiarAjustes({ sala: { codigo, testigo, lado, partida: pid } })
   poner({ ...vacia, tipo: 'jugando', codigo, lado })
-  sinc = new Sincronia(transporte, codigo, testigo, version, eqs, { actual: partidaActual, recibir, fase: (fase) => { if (sesion.fase !== fase) poner({ fase }) }, error: (error) => { poner({ error }); avisar(error) } })
+  sinc = new Sincronia(transporte, codigo, testigo, version, eqs, { actual: () => batallaDe(pid), recibir, fase: (fase) => { if (sesion.fase !== fase) poner({ fase }) }, error: (error) => { poner({ error }); avisar(error) } })
   canal = transporte.escuchar(codigo, lado, { cambio: () => void sinc?.tirar(), rival: () => poner({ rival: Date.now() }), linea: (linea) => poner({ linea }) })
   sinc.alAvisar(() => canal?.avisar())
-  enlazar({ jugada: (s) => sinc?.encolar(s), deshecho: () => sinc?.forzar(), puede: permiso })
+  enlazar({ partida: pid, jugada: (s) => sinc?.encolar(s), deshecho: () => sinc?.forzar(), puede: permiso })
   // Red de seguridad por si se pierde un aviso: consulta periódica, más pausada si el canal está vivo.
   let n = 0
   reloj = window.setInterval(() => { n++; if (!sesion.linea || n % 4 === 0) void sinc?.tirar(); if (sesion.rival && Date.now() - sesion.rival > 40000) poner({ rival: 0 }) }, 3000)
 }
-const alVolver = () => { if (!document.hidden) void sinc?.tirar() }
+const alVolver = () => { if (document.hidden) return; if (sinc) void sinc.tirar(); else if (porReconectar) void reconectar() }
+let porReconectar = false
 addEventListener('online', alVolver)
 document.addEventListener('visibilitychange', alVolver)
 export function desconectar(olvidar = true) {
@@ -101,17 +110,24 @@ export async function unirse(codigo: string, o: Oferta, mio: AltaBando) {
   entrar(codigo.toUpperCase(), r.testigo, 1, r.version, sinEquipos(p), eqs)
   canal?.avisar()
 }
-/** Vuelve a la sala guardada en este dispositivo tras recargar o perder la conexión. */
-export async function reconectar(): Promise<boolean> {
-  const s = ajustes().sala
+/** Sala guardada a la que se puede volver. */
+export const salaPendiente = () => (sesion.tipo === 'nada' ? (ajustes().sala ?? null) : null)
+/**
+ * Vuelve a la sala guardada tras recargar o perder la conexión. Si mientras tanto se ha empezado otra batalla
+ * en este dispositivo, no la pisa: se ofrece volver desde «Dos jugadores».
+ */
+export async function reconectar(aPeticion = false): Promise<boolean> {
+  const s = ajustes().sala, local = partidaActual()
   if (!s || sesion.tipo !== 'nada') return false
+  if (!aPeticion && s.partida && local && local.id !== s.partida && local.fase !== 'fin') return false
   if (!s.partida) { esperar(s.codigo, s.testigo); return false }
   try {
     const r = await transporte.leer(s.codigo, s.testigo, 0)
     entrar(s.codigo, s.testigo, r.lado, r.version, r.estado, r.equipos as [Equipo, Equipo])
+    porReconectar = false
     return true
   } catch (e) {
-    if (e instanceof ErrorRed && e.tipo === 'sala') { cambiarAjustes({ sala: null }); avisar(e.message) } else avisar('No se ha podido volver a la sala. Se intentará otra vez al recuperar la conexión.')
+    if (e instanceof ErrorRed && e.tipo === 'sala') { cambiarAjustes({ sala: null }); porReconectar = false; avisar(e.message) } else { if (!porReconectar) avisar('No se ha podido volver a la sala. Se intentará otra vez al recuperar la conexión.'); porReconectar = true; setTimeout(() => { if (porReconectar) void reconectar() }, 8000) }
     return false
   }
 }
@@ -126,4 +142,4 @@ export async function cerrarSala() {
 }
 
 /* ── por paquetes, sin servidor ── */
-export function jugarPorPaquetes(lado: Lado) { desconectar(); poner({ ...vacia, tipo: 'paquetes', lado }); enlazar({ jugada: () => {}, deshecho: () => {}, puede: permiso }) }
+export function jugarPorPaquetes(lado: Lado) { desconectar(); poner({ ...vacia, tipo: 'paquetes', lado }); enlazar({ partida: partidaActual()?.id ?? '', jugada: () => {}, deshecho: () => {}, puede: permiso }) }

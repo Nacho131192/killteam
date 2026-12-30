@@ -8,7 +8,7 @@ import { ContenidoRetrato } from '../ui/Retrato'
 import type { PropsVista } from './Tablero'
 
 const COLOR: Record<string, [string, string]> = { muro: ['#6f6a62', '#2b2825'], pilar: ['#7d7468', '#2f2b26'], contenedor: ['#74503a', '#2d1c12'], plataforma: ['#5c6167', '#25282b'], ruina: ['#8a8171', '#3a352d'], barricada: ['#7c7a52', '#34331f'], 'barricada-pesada': ['#5b5f49', '#23251a'], alambre: ['#8d8d8d', '#444'] }
-const TINTA: Record<Estilo, string> = { mov: '#a9e87a', movmal: '#ff6a4c', alcance: '#8fc7ea', tiro: '#ffc06a', bloqueo: '#a7adb3', area: '#ff7a3d', rafaga: '#ffa63d', llama: '#ff7a1f', control: '#f4e3b4', amenaza: '#ff5a5a', apoyo: '#8fd0ff', rastro: '#d8c690', regla: '#9fe0ff', granada: '#d6e6ee' }
+const TINTA: Record<Estilo, string> = { mov: '#a9e87a', movmal: '#ff6a4c', alcance: '#8fc7ea', tiro: '#ffc06a', bloqueo: '#a7adb3', area: '#ff7a3d', rafaga: '#ffa63d', llama: '#ff7a1f', control: '#f4e3b4', amenaza: '#ff5a5a', apoyo: '#8fd0ff', rastro: '#d8c690', regla: '#9fe0ff', granada: '#d6e6ee', ia: '#d9a2ff', vida: '#ffffff' }
 export const PiezaTerreno = memo(function PiezaTerreno({ z, activa }: { z: Pieza; activa?: boolean }) {
   const [a, b] = COLOR[z.tipo] ?? COLOR.muro, c = clases[z.tipo], ho = z.an >= z.al, l = Math.max(z.an, z.al)
   return (
@@ -45,7 +45,7 @@ const Capas = memo(function Capas({ ps, vert }: { ps: Primitiva[]; vert: boolean
     if (x.t === 'linea') return <g key={i}><path d={`M${x.pts.map((q) => `${q.x} ${q.y}`).join('L')}`} fill="none" stroke={c} strokeWidth={(x.ancho ?? 0.09) * 1.4} strokeDasharray={x.trazos ? '.35 .27' : x.fluye ? '.9 .3' : undefined} className={x.fluye ? 'fluye' : undefined} />{x.flecha && x.pts.length > 1 && (() => { const f = x.pts[x.pts.length - 1], a = x.pts[x.pts.length - 2]; return <path d="M0 0-.62-.3-.62.3Z" fill={c} transform={`translate(${f.x} ${f.y}) rotate(${(Math.atan2(f.y - a.y, f.x - a.x) * 180) / Math.PI})`} /> })()}</g>
     if (x.t === 'franja') { const d = Math.hypot(x.a.x - x.de.x, x.a.y - x.de.y) || 1, nx = -(x.a.y - x.de.y) / d, ny = (x.a.x - x.de.x) / d; return <path key={i} d={`M${x.de.x + nx * 0.16} ${x.de.y + ny * 0.16}L${x.a.x + nx * x.an} ${x.a.y + ny * x.an}L${x.a.x - nx * x.an} ${x.a.y - ny * x.an}L${x.de.x - nx * 0.16} ${x.de.y - ny * 0.16}Z`} fill={c} opacity=".34" /> }
     if (x.t === 'cruz') return <path key={i} d="M-.24-.24.24.24M.24-.24-.24.24" stroke={c} strokeWidth=".12" transform={`translate(${x.x} ${x.y})`} />
-    return <g key={i} transform={`translate(${x.x} ${x.y}) ${vert ? 'rotate(-90)' : ''}`}><text textAnchor="middle" fontSize=".78" fontWeight="700" className="cifra" fill="#fff" stroke="#000" strokeWidth=".2" paintOrder="stroke">{x.s}</text></g>
+    return <g key={i} transform={`translate(${x.x} ${x.y}) ${vert ? 'rotate(-90)' : ''}`}><text textAnchor="middle" fontSize={x.e === 'vida' ? '1.15' : '.78'} fontWeight="700" className="cifra" fill="#fff" stroke="#000" strokeWidth=".2" paintOrder="stroke">{x.s}</text></g>
   })}</g>
 })
 const Peana = memo(function Peana({ p, u, pos, elegida, vert, libre, onTecla }: { p: Partida; u: Unidad; pos: Punto; elegida: boolean; vert: boolean; libre: boolean; onTecla: (id: string) => void }) {
@@ -104,6 +104,7 @@ export default function Plano({ p, ps, mascara, elegida, arrastre, pieza, oyente
   const baja = (e: React.PointerEvent) => { if (e.button) return; const t = toque(e), agarra = oy.current.agarrable(t); inicio.current = { x: e.clientX, y: e.clientY, movido: false, agarra, t }; if (agarra) e.currentTarget.setPointerCapture(e.pointerId) }
   const mueve = (e: React.PointerEvent) => { const i = inicio.current; if (i && Math.hypot(e.clientX - i.x, e.clientY - i.y) > 6) i.movido = true; if (i?.agarra) { if (i.movido) oy.current.onArrastre(i.agarra, toque(e).punto) } else if (e.pointerType === 'mouse' && !e.buttons) { const t = toque(e); oy.current.onCursor(t.punto, t.unidad) } }
   const sube = () => { const i = inicio.current; inicio.current = null; if (!i) return; if (i.agarra && i.movido) oy.current.onArrastre(i.agarra, { x: NaN, y: NaN }); else if (!i.movido) oy.current.onToque(i.t) }
+  const lineas = useMemo(() => ps.filter((x) => x.t !== 'texto'), [ps]), textos = useMemo(() => ps.filter((x) => x.t === 'texto'), [ps])
   const [w, h] = vert ? [ALTO, ANCHO] : [ANCHO, ALTO], lado = (l: 0 | 1) => temaDe(p.equipos[l].familia).acento, puesto = (tipo: string, id: string, q: Punto) => (arrastre?.tipo === tipo && arrastre.id === id ? arrastre.pos : q)
   return (
     <div className="plano" ref={caja} style={{ ['--prop' as string]: `${w} / ${h}` }}>
@@ -114,11 +115,13 @@ export default function Plano({ p, ps, mascara, elegida, arrastre, pieza, oyente
           <path d="M15 0V22" stroke="#f0e3c0" strokeWidth=".05" strokeDasharray=".5 .4" opacity=".55" /><path d="M3 0V22M27 0V22" stroke="#f0e3c0" strokeWidth=".06" strokeDasharray=".3 .25" opacity=".6" />
           {mascara && <CapaMascara m={mascara} />}
           {p.terreno.map((z) => <PiezaTerreno key={z.id} z={puesto('z', z.id, z) === z ? z : { ...z, ...arrastre!.pos }} activa={pieza === z.id} />)}
+          {/* Las áreas y los vectores van por debajo de los objetivos: nunca los tapan. */}
+          <Capas ps={lineas} vert={vert} />
           {p.objetivos.map((o, i) => { const c = controlDe(p, o), q = puesto('o', o.id, o); return (
             <g key={o.id} data-objetivo={o.id} transform={`translate(${q.x} ${q.y}) ${vert ? 'rotate(-90)' : ''}`} opacity={o.portador ? 0.55 : 1}><title>{`Objetivo ${i + 1}: ${c === null ? 'sin dueño' : p.bandos[c].nombre}`}</title><circle r=".79" fill="#15110c" stroke={c === null ? '#efe3c4' : lado(c)} strokeWidth=".17" /><path d="M0-.52.42.3H-.42Z" fill={o.marca === null ? '#efe3c4' : lado(o.marca)} /><text y=".22" textAnchor="middle" fontSize=".52" fontWeight="700" fill="#15110c" className="cifra">{i + 1}</text></g>) })}
           {p.marcadores.map((m) => <g key={m.id} transform={`translate(${m.x} ${m.y})`} pointerEvents="none"><title>{m.tipo}</title>{m.tipo === 'humo' && <circle r="1" fill="#c9cdd0" opacity=".5" />}{m.tipo === 'barrer' && <circle r="5" fill="none" stroke={lado(m.lado)} strokeWidth=".07" strokeDasharray=".4 .3" />}{m.tipo === 'moscas' && <circle r="1" fill="#6b7a2c" opacity=".5" />}<rect x="-.35" y="-.35" width=".7" height=".7" transform="rotate(45)" fill={lado(m.lado)} stroke="#0b0a09" strokeWidth=".08" /></g>)}
-          <Capas ps={ps} vert={vert} />
           {p.unidades.map((u) => !u.caida && u.pos && <Peana key={u.id} p={p} u={u} pos={puesto('u', u.id, u.pos)} elegida={elegida === u.id} vert={vert} libre={arrastre?.id === u.id} onTecla={(id) => oy.current.onToque({ punto: u.pos!, unidad: id, pieza: null, objetivo: null })} />)}
+          <Capas ps={textos} vert={vert} />
           {flotan.map((f) => <g key={f.k} transform={`translate(${f.x} ${f.y}) ${vert ? 'rotate(-90)' : ''}`} pointerEvents="none"><text className="flota-svg cifra" textAnchor="middle" fontSize="1.3" fontWeight="700" fill={f.c} stroke="#000" strokeWidth=".24" paintOrder="stroke">{f.s}</text></g>)}
         </g>
       </svg>

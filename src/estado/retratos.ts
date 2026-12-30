@@ -20,5 +20,6 @@ export async function reducirImagen(f: Blob, lado = 320): Promise<Blob> {
   c.width = c.height = lado
   // Las fotos de miniaturas suelen tener la cara en el tercio superior.
   c.getContext('2d')!.drawImage(b, (b.width - m) / 2, (b.height - m) * 0.25, m, m, 0, 0, lado, lado)
+  b.close()
   return new Promise((ok, mal) => c.toBlob((x) => (x ? ok(x) : mal(new Error('Imagen no válida'))), 'image/webp', 0.85))
 }

@@ -61,6 +61,14 @@ describe('plantillas de arma', () => {
     expect(A.vetoBlanco(p, M.unidad(p, '0-0'), arma(p, /Rifle/), M.unidad(p, '1-0'))).toBe('No se le ve')
   })
 })
+describe('cobertura', () => {
+  it('el terreno que queda detrás del blanco no lo cubre', () => {
+    const p = escena('soldado', [[12, 11]], [{ id: 'r', tipo: 'ruina', x: 13, y: 11, an: 0.6, al: 3, g: 0 }]), v = A.visionDe(p, M.unidad(p, '0-0'), M.unidad(p, '1-0'))!
+    expect(v).toMatchObject({ visible: true, cubierto: false })
+    const q = escena('soldado', [[12, 11]], [{ id: 'r', tipo: 'ruina', x: 11, y: 11, an: 0.6, al: 3, g: 0 }])
+    expect(A.visionDe(q, M.unidad(q, '0-0'), M.unidad(q, '1-0'))!.cubierto).toBe(true)
+  })
+})
 describe('asaltos dentro del motor', () => {
   it('sobreviven a guardar y cargar, y bloquean otras acciones', () => {
     let p = escena('soldado', [[12, 11]])
