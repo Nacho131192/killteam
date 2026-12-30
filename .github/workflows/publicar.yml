@@ -6,8 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+# El despliegue interno de Pages usa el grupo «pages»: compartirlo haría que se cancelaran entre sí.
 concurrency:
-  group: pages
+  group: compilar-web
   cancel-in-progress: true
 jobs:
   publicar:
