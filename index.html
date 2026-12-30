@@ -14,5 +14,17 @@
     <div id="raiz"></div>
     <noscript>Esta mesa de guerra necesita JavaScript para funcionar.</noscript>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- Si la app no llega a arrancar, se explica qué hacer en vez de dejar la página en blanco. -->
+    <script>
+      setTimeout(function () {
+        var r = document.getElementById('raiz')
+        if (!r || r.childElementCount) return
+        var crudo = !!document.querySelector('script[src$="/src/main.tsx"]') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname), d = document.createElement('div'), t = document.createElement('h1'), p = document.createElement('p')
+        d.style.cssText = 'max-width:34rem;margin:18vh auto;padding:0 1.2rem;font:18px/1.5 system-ui,sans-serif;color:#ece4d2'
+        t.textContent = 'Hierro y Ceniza no ha podido arrancar'
+        p.textContent = crudo ? 'Esta dirección está sirviendo el código sin compilar. En GitHub, abre Settings, Pages, y elige la rama gh-pages con la carpeta / (root).' : 'Recarga la página. Si sigue igual, comprueba la conexión o prueba con otro navegador. Tus batallas guardadas no se han tocado.'
+        d.append(t, p); r.append(d)
+      }, 9000)
+    </script>
   </body>
 </html>

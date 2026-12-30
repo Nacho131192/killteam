@@ -140,6 +140,7 @@ Cada `git push` a `main` prueba, compila y actualiza la rama `gh-pages`. En **Se
 
 | Qué pasa | Qué hacer |
 | --- | --- |
+| La web sale en blanco o avisa de que sirve el código sin compilar | En *Settings → Pages* la rama debe ser `gh-pages`, no `main` |
 | La web da 404 | Mira la pestaña *Actions* del repositorio y [githubstatus.com](https://www.githubstatus.com). Si la publicación está en cola, aparecerá sola |
 | Veo una versión antigua | Recarga dos veces: la primera descarga la nueva y la segunda la usa. La versión está al final de *Ajustes* |
 | No llega el correo de confirmación | Revisa el correo no deseado y espera: el envío incluido en Supabase está muy limitado por hora |
