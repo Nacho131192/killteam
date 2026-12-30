@@ -29,6 +29,10 @@ npm run dev
 | `npm run build` | Compila la web en `dist/` |
 | `node herramientas/forjar-texturas.mjs` | Regenera las texturas |
 
+## Publicación
+
+Cada `git push` a `main` prueba, compila y actualiza la rama `gh-pages`. En **Settings → Pages** la fuente debe ser *Deploy from a branch*, rama `gh-pages`, carpeta `/ (root)`. La web queda en <https://nacho131192.github.io/killteam/>.
+
 ## Dónde está cada cosa
 
 | Ruta | Contenido |
