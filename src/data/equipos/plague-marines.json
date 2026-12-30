@@ -21,7 +21,15 @@
   "reglas": [
     {
       "nombre": "Astartes",
-      "texto": "En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si dispara dos veces, al menos una será con bólter, pistola bólter o arma Psíquica, y no puede repetir la misma arma Psíquica. Pueden reaccionar con cualquier orden."
+      "texto": "En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si dispara dos veces, al menos una será con bólter, pistola bólter o arma Psíquica, y no puede repetir la misma arma Psíquica. Pueden reaccionar con cualquier orden.",
+      "reacciona": true,
+      "doble": {
+        "combatir": true,
+        "disparar": {
+          "arma": "bolter|psiquica",
+          "distintas": "psiquica"
+        }
+      }
     },
     {
       "nombre": "Veneno",

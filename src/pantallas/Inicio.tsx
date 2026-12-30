@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useEquipos, catalogo } from '../estado/equipos'
+import { catalogo, equiposCompletos, useEquipos } from '../estado/equipos'
 import { calidadReal, useAjustes } from '../estado/ajustes'
 import { usePartida } from '../estado/partida'
 import { ir } from '../estado/ruta'
@@ -29,8 +29,8 @@ export function Inicio({ onAjustes, onTutorial }: { onAjustes: () => void; onTut
         </ul></nav>
       </div>
       <section className="inicio-equipos" aria-label="Elige tu equipo" data-guia="selector"><ul>
-        {listos.map((e) => <li key={e.id} style={estiloTema(e.familia)}><button type="button" onClick={() => cruzar(`crear/${e.id}`)}><Emblema familia={e.familia} carga={e.emblema} tam={50} /><span>{e.nombre}</span><small>Listo</small></button></li>)}
-        {resto.map((e) => <li key={e.id} data-falta style={estiloTema(e.familia)}><button type="button" onClick={() => ir(`equipos/${e.id}`)}><Emblema familia={e.familia} carga={e.emblema} tam={50} /><span>{e.nombre}</span><small>Necesita su PDF</small></button></li>)}
+        {listos.map((e) => <li key={e.id} style={estiloTema(e.familia)}><button type="button" onClick={() => cruzar(`crear/${e.id}`)}><Emblema familia={e.familia} carga={e.emblema} tam={50} /><span>{e.nombre}</span>{resto.length > 0 && equiposCompletos() && <small>Listo</small>}</button></li>)}
+        {resto.map((e) => <li key={e.id} data-falta style={estiloTema(e.familia)}><button type="button" onClick={() => ir(`equipos/${e.id}`)}><Emblema familia={e.familia} carga={e.emblema} tam={50} /><span>{e.nombre}</span><small>{equiposCompletos() ? 'Necesita su PDF' : 'Preparando…'}</small></button></li>)}
       </ul></section>
     </main>
   )

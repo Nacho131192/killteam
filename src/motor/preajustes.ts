@@ -1,6 +1,6 @@
 /** Listas rápidas de cada equipo: siempre legales, con un reparto de agentes y armas distinto. */
 import type { Agente, Arma, Equipo } from '../tipos'
-import { listaSugerida, maximoObjetos, objetosDisponibles, type Alta, type AltaBando, type Partida, type SeleccionAgente } from './partida'
+import { efectosDe, armarComando, listaSugerida, maximoObjetos, objetosDisponibles, type Alta, type AltaBando, type Partida, type SeleccionAgente } from './partida'
 import { interpretarReglas, normal } from './reglasArma'
 import { terrenoAlAzar } from './azar'
 import type { Azar } from './dados'
@@ -12,17 +12,11 @@ const pegada = (w: Arma) => { const r = interpretarReglas(w.reglas); return (w.a
 const mejor = (a: Agente, tipo: Arma['tipo'], opcion: string | null) => { const o = a.opciones?.find((x) => x.id === opcion); return Math.max(0, ...a.armas.filter((w) => w.tipo === tipo && (!o || o.armas.includes(w.id) || !a.opciones!.some((x) => x.armas.includes(w.id)))).map(pegada)) }
 /** Elige agentes por nota, respetando líder, copias, cupos y tamaño. */
 function armar(e: Equipo, nota: (a: Agente, opcion: string | null) => number): SeleccionAgente[] {
-  const total = e.composicion.total || Math.min(10, e.agentes.length), r: SeleccionAgente[] = []
-  const opcion = (a: Agente) => (a.opciones?.length ? [...a.opciones].sort((x, y) => nota(a, y.id) - nota(a, x.id))[0].id : null), n = (a: Agente) => nota(a, opcion(a))
-  const cabe = (a: Agente) => { const q = e.composicion.cupos?.find((x) => x.id === a.cupo); return r.filter((s) => s.agente === a.id).length < a.max && (!q || r.filter((s) => e.agentes.find((x) => x.id === s.agente)?.cupo === q.id).length < q.max) }
-  const lider = e.agentes.filter((a) => a.lider).sort((a, b) => n(b) - n(a))[0], orden = e.agentes.filter((a) => !a.lider).sort((a, b) => n(b) - n(a))
-  if (lider) r.push({ agente: lider.id, opcion: opcion(lider) })
-  // Primero uno de cada, y luego se repite a los mejores: variedad sin renunciar al plan.
-  for (let v = 0; v < total && r.length < total; v++) for (const a of orden) if (r.length < total && cabe(a)) r.push({ agente: a.id, opcion: opcion(a) })
-  return r
+  const mejores = (a: Agente) => [...(a.opciones ?? [])].sort((x, y) => nota(a, y.id) - nota(a, x.id)), n = (a: Agente) => nota(a, mejores(a)[0]?.id ?? null)
+  return armarComando(e, [...e.agentes].sort((a, b) => n(b) - n(a)), mejores)
 }
 export function preajustes(e: Equipo): Preajuste[] {
-  const objetos = (en: string) => objetosDisponibles(e).map((o) => ({ id: o.id, v: (o.efecto?.en === en ? 3 : 0) + (e.equipo.some((x) => x.id === o.id) ? 1 : 0) + (o.armas ? 0.5 : 0) + (o.efecto?.en === 'defender' ? 0.8 : 0) })).sort((a, b) => b.v - a.v).slice(0, maximoObjetos).map((o) => o.id)
+  const objetos = (en: string) => objetosDisponibles(e).map((o) => ({ id: o.id, v: (efectosDe(o).some((f) => f.en === en) ? 3 : 0) + (e.equipo.some((x) => x.id === o.id) ? 1 : 0) + (o.armas ? 0.5 : 0) + (o.efecto?.en === 'defender' ? 0.8 : 0) })).sort((a, b) => b.v - a.v).slice(0, maximoObjetos).map((o) => o.id)
   const afin = (n: string) => e.arquetipos.some((a) => normal(a) === n), tactica = (...xs: string[]) => xs.find((t) => ({ muralla: 'seguridad', cabeza: 'buscar y destruir', cuna: 'infiltracion', ojos: 'reconocimiento' })[t] && afin(({ muralla: 'seguridad', cabeza: 'buscar y destruir', cuna: 'infiltracion', ojos: 'reconocimiento' } as Record<string, string>)[t])) ?? 'cuna'
   return [
     { id: 'equilibrado', nombre: 'Equilibrado', texto: 'Uno de cada especialista. Sirve para cualquier misión.', agentes: listaSugerida(e), objetos: objetos('defender'), tactica: tactica('muralla', 'ojos', 'cuna', 'cabeza') },

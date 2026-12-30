@@ -1,0 +1,290 @@
+{
+ "id": "xv26-stealth-battlesuits",
+ "arquetipos": ["Infiltración", "Reconocimiento"],
+ "composicion": {
+  "total": 7,
+  "lideres": 1,
+  "cupos": [
+   { "id": "fundidores", "nombre": "Blásteres fundidores", "max": 2, "de": ["shas-vre-xv26/fundidor", "designador-xv26/fundidor", "infiltrador-xv26/fundidor", "liberador-xv26/fundidor", "faro-celeste-xv26/fundidor", "neutralizador-xv26/fundidor"] }
+  ],
+  "notas": [
+   "El Shas'vre y los dos drones son fijos; eliges cuatro exoarmaduras más. Solo el Infiltrador puede repetirse.",
+   "Dos blásteres fundidores como máximo en todo el comando, contando el del Shas'vre."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Kauyon",
+   "texto": "Tus disparos ganan Certera según lo cerca que esté el blanco de tu lado: Certera 1 a 3\" o menos de tu territorio, Certera 2 si está dentro de él, y Certera 3 a 3\" o menos de tu propia zona de descenso. Solo se aplica la más alta.",
+   "efectos": [
+    { "en": "disparar", "tipo": "distancia", "reglas": ["Certera 1"], "condicion": "El blanco está cerca de tu territorio (3\")" },
+    { "en": "disparar", "tipo": "distancia", "reglas": ["Certera 2"], "condicion": "El blanco está en tu territorio" },
+    { "en": "disparar", "tipo": "distancia", "reglas": ["Certera 3"], "condicion": "El blanco está cerca de tu zona de descenso (3\")" }
+   ]
+  },
+  {
+   "nombre": "Marcador telemétrico",
+   "texto": "Los disparos de todo el comando ganan Severa contra los enemigos que tengan marcados el Designador o el dron MV75; en sus fichas se explica cómo los marcan.",
+   "claves": ["!Designador"],
+   "efecto": { "en": "disparar", "tipo": "distancia", "reglas": ["Severa"], "condicion": "El Designador o el dron MV75 tienen marcado al blanco" }
+  },
+  {
+   "nombre": "Campos de sigilo",
+   "texto": "Mientras uno de los tuyos esté Oculto, los enemigos a más de 3\" no pueden verlo, por encima de cualquier otra regla. Además, estando Oculto, Retroceder le cuesta 1 PA menos."
+  }
+ ],
+ "agentes": {
+  "shas-vre-xv26": {
+   "nombre": "Shas'vre",
+   "cabeza": "casco",
+   "atributo": "mando",
+   "lider": true,
+   "armas": [
+    { "id": "blaster-fundidor-corto-alcance", "nombre": "Bláster fundidor (corto alcance)", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [6, 3], "reglas": ["Alcance 6\"", "Devastadora 4", "Penetración 2"] },
+    { "id": "blaster-fundidor-largo-alcance", "nombre": "Bláster fundidor (largo alcance)", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [4, 5], "reglas": ["Alcance 12\"", "Penetración 1"] },
+    { "id": "canon-rotativo-concentrado", "nombre": "Cañón rotativo (concentrado)", "tipo": "distancia", "ataques": 5, "impactar": 4, "dano": [3, 4], "reglas": ["Incesante"] },
+    { "id": "canon-rotativo-barrido", "nombre": "Cañón rotativo (barrido)", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [3, 4], "reglas": ["Incesante", "Ráfaga 1\""] },
+    { "id": "pistola-de-induccion-a-distancia", "nombre": "Pistola de inducción (a distancia)", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [4, 5], "reglas": ["Alcance 8\""] },
+    { "id": "pistola-de-induccion-a-bocajarro", "nombre": "Pistola de inducción (a bocajarro)", "tipo": "cuerpo", "ataques": 3, "impactar": 4, "dano": [4, 5], "reglas": ["Certera 1"] }
+   ],
+   "opciones": [
+    { "id": "canon", "nombre": "Cañón rotativo y pistola de inducción", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "pistola-de-induccion-a-distancia", "pistola-de-induccion-a-bocajarro"] },
+    { "id": "fundidor", "nombre": "Bláster fundidor y pistola de inducción", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "pistola-de-induccion-a-distancia", "pistola-de-induccion-a-bocajarro"], "max": 1 }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Controlador de Dron XV26",
+     "texto": "Gambito estratégico, siempre que esté en la mesa: elige a uno de tus drones. Hasta acabar su próxima activación puede hacer cualquier acción y controla marcadores con su LPA completa."
+    },
+    {
+     "nombre": "Por el Bien Supremo",
+     "texto": "Con él en la mesa y al menos dos de los tuyos caídos, sin contar drones, la Certera de Kauyon sube 1, hasta Certera 3. Solo si el blanco ya te daba Certera 1 como mínimo."
+    }
+   ]
+  },
+  "designador-xv26": {
+   "nombre": "Designador",
+   "cabeza": "casco",
+   "atributo": "ojo",
+   "opciones": [
+    { "id": "canon", "nombre": "Cañón rotativo y puños", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "punos"] },
+    { "id": "fundidor", "nombre": "Bláster fundidor y puños", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "punos"] }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Marcador telemétrico",
+     "texto": "Un enemigo queda marcado si es blanco válido para el Designador, aunque no sea su activación, o si lo ve y tu marcador de Emboscada está a 2\" o menos de ese enemigo. Los disparos de todo tu comando contra los marcados ganan Severa.",
+     "efecto": { "en": "disparar", "reglas": ["Severa"] }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Marcador telemétrico concentrado",
+     "pa": 1,
+     "texto": "Elige a un enemigo visible. Una vez en este punto, cuando uno de los tuyos le dispare, las armas a distancia de su ficha impactan 1 mejor hasta acabar la acción. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "infiltrador-xv26": {
+   "nombre": "Infiltrador",
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "max": 4,
+   "opciones": [
+    { "id": "canon", "nombre": "Cañón rotativo y puños", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "punos"] },
+    { "id": "fundidor", "nombre": "Bláster fundidor y puños", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "punos"] }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Protocolos de encubrimiento",
+     "texto": "Puede reaccionar con cualquier orden, pero si está Oculto solo para Recoger o Colocar un marcador o para hacer una acción de misión.",
+     "reacciona": true
+    }
+   ]
+  },
+  "liberador-xv26": {
+   "nombre": "Liberador",
+   "cabeza": "casco",
+   "atributo": "bomba",
+   "opciones": [
+    { "id": "canon", "nombre": "Cañón rotativo, bomba PEM y puños", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "bomba-pem", "punos"] },
+    { "id": "fundidor", "nombre": "Bláster fundidor, bomba PEM y puños", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "bomba-pem", "punos"] }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Granadero",
+     "texto": "Usa granadas frag, perforantes, de humo y aturdidoras del equipo universal aunque no las lleves, y sin gastar las tuyas si las llevas. En sus manos, las frag y las perforantes impactan 1 mejor."
+    }
+   ]
+  },
+  "faro-celeste-xv26": {
+   "nombre": "Faro celeste",
+   "cabeza": "casco",
+   "atributo": "voz",
+   "opciones": [
+    { "id": "canon", "nombre": "Cañón rotativo y puños", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "punos"] },
+    { "id": "fundidor", "nombre": "Bláster fundidor y puños", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "punos"] }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Lanzador de electrobengalas",
+     "texto": "Una vez por punto, cuando un enemigo Dispare a alguien que no sea un dron y el Faro no tenga enemigos encima: durante esa acción, los tuyos que el Faro vea a 3\" o menos y que estén a más de 2\" del tirador quedan ofuscados e ignoran la Penetración."
+    },
+    {
+     "nombre": "Baliza",
+     "texto": "Lleva tu marcador de baliza. Cualquiera menos los drones puede Recogerlo; en cuanto lo hace un enemigo, se pierde. En cada preparación, al ganar los PM, si la baliza está colocada en la mesa tira 1D6 y súmale 1 por cada objetivo a 6\" o menos de ella: con 5+ ganas 1 PM."
+    }
+   ]
+  },
+  "neutralizador-xv26": {
+   "nombre": "Neutralizador",
+   "cabeza": "casco",
+   "atributo": "engranaje",
+   "opciones": [
+    { "id": "canon", "nombre": "Cañón rotativo y puños", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "punos"] },
+    { "id": "fundidor", "nombre": "Bláster fundidor y puños", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "punos"] }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Pack de sensores multiespectro",
+     "texto": "Apoyo. Una vez por punto, cuando el rival vaya a activar a un agente a 8\" o menos del Neutralizador: cada uno de los tuyos a 3\" o menos de él puede Correr gratis, sin acabar a 3\" o menos de un enemigo, o cambiar de orden. El aparato de comunicaciones solo alarga la distancia hasta los tuyos."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Interferir sistemas",
+     "pa": 1,
+     "texto": "Un enemigo visible pierde 1 LPA hasta que acabe su próxima activación. Si el Neutralizador está Oculto, la acción cuesta 2 PA. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "dron-de-combate-mv15": {
+   "nombre": "Dron de combate MV15",
+   "cabeza": "automata",
+   "atributo": "fuego",
+   "min": 1,
+   "max": 1,
+   "habilidades": [
+    {
+     "nombre": "Dron",
+     "texto": "Solo puede Cargar, Correr, Reposicionarse, Retroceder, Combatir, Disparar y lanzar su granada de fotones, con las armas de su ficha. Controla objetivos con 1 LPA menos y ve desde su disco superior. Para el rival no cuenta en las operaciones de bajas (ni en tu tamaño inicial), ni para ganar o puntuar por agentes que escapen, sobrevivan o caigan ante él."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Lanzador de granada de fotones",
+     "pa": 1,
+     "texto": "Elige a un enemigo visible y tira 1D6: con 3+ pierde 2\" de Movimiento hasta que acabe su próxima activación. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "dron-telemetrico-mv75": {
+   "nombre": "Dron telemétrico MV75",
+   "cabeza": "automata",
+   "atributo": "mira",
+   "min": 1,
+   "max": 1,
+   "habilidades": [
+    {
+     "nombre": "Marcador telemétrico",
+     "texto": "Un enemigo queda marcado si es blanco válido para el dron, aunque no sea su activación, o si lo ve y tu marcador de Emboscada está a 2\" o menos de ese enemigo. Los disparos de todo tu comando contra los marcados ganan Severa."
+    },
+    {
+     "nombre": "Dron",
+     "texto": "Solo puede Cargar, Correr, Reposicionarse, Retroceder, Combatir y Disparar, con las armas de su ficha. Controla objetivos con 1 LPA menos y ve desde su disco superior. Para el rival no cuenta en las operaciones de bajas (ni en tu tamaño inicial), ni para ganar o puntuar por agentes que escapen, sobrevivan o caigan ante él."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "cazadores-pacientes",
+   "nombre": "Cazadores pacientes",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Contra un enemigo que ya se haya activado en este punto, los tuyos ganan Equilibrada al Disparar y al Combatir, y sus disparos además Saturación.",
+   "efectos": [
+    { "en": "disparar", "reglas": ["Equilibrada", "Saturación"], "condicion": "El blanco ya se ha activado en este punto" },
+    { "en": "combatir", "reglas": ["Equilibrada"], "condicion": "Combate contra un enemigo ya activado en este punto" }
+   ]
+  },
+  {
+   "id": "preparar-emboscada",
+   "nombre": "Preparar emboscada",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Pon un marcador de Emboscada entero dentro de tu territorio, a más de 2\" de todo enemigo. Una vez, cuando uno de los tuyos dispare a alguien a 2\" o menos del marcador, sus armas a distancia ganan Buscadora durante esa acción y luego lo retiras. Si no lo aprovechas, se retira en la próxima preparación."
+  },
+  {
+   "id": "vinculos-de-unidad",
+   "nombre": "Vínculos de unidad",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al activar a uno de los tuyos que tenga a otro visible a 6\" o menos (los drones no cuentan), ignora los cambios de su LPA y una penalización por estar lesionado, a elegir: la de Movimiento o la de impactar. Dura esa activación."
+  },
+  {
+   "id": "contramedidas-de-oleada-holografica",
+   "nombre": "Contramedidas de oleada holográfica",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Quien dispare a uno de los tuyos desde más de 6\" descarta uno de sus éxitos normales o, si no tiene ninguno, un crítico. No se suma a lo que ya quita estar ofuscado."
+  },
+  {
+   "id": "retropropulsores-vectorizados",
+   "nombre": "Retropropulsores vectorizados",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo acabe de Cargar contra uno de los tuyos que no sea un dron: el tuyo puede Retroceder gratis hasta 3\", y ninguna regla del rival lo evita. Después ese enemigo puede Reposicionarse gratis con el movimiento que no gastó en la carga."
+  },
+  {
+   "id": "camuflaje-fantasmal",
+   "nombre": "Camuflaje fantasmal",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando acabe la activación de uno de los tuyos que esté Trabado: pasa a estar Oculto. Solo una vez por batalla con cada agente."
+  },
+  {
+   "id": "propulsores-al-maximo",
+   "nombre": "Propulsores al máximo",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a uno de los tuyos o al reaccionar con él, si no es un dron: hasta que acabe, una sola vez al trepar o al dejarse caer, la distancia vertical no le gasta movimiento."
+  },
+  {
+   "id": "protocolos-de-salvamento",
+   "nombre": "Protocolos de salvamento",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando elijan como blanco de un disparo a uno de los tuyos que no sea un dron: uno de tus drones que él vea a 3\" o menos lo recibe en su lugar, aunque no fuera un objetivo legal. Solo está a cubierto u ofuscado si lo estaba el original. No sirve contra armas de Área o Ráfaga."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "multiapuntadores-xv26",
+   "nombre": "Multiapuntadores XV26",
+   "texto": "Una vez por punto, al Disparar con el barrido de un cañón rotativo, elige: Ráfaga 2\", o Ráfaga 3\" pero con un solo blanco secundario como máximo.",
+   "efecto": { "en": "disparar", "arma": "canon rotativo \\(barrido\\)", "reglas": ["Ráfaga 2\""], "condicion": "Usas los multiapuntadores en este disparo" }
+  },
+  {
+   "id": "interferidores-de-redes",
+   "nombre": "Interferidores de redes",
+   "texto": "Gambito estratégico: elige un marcador de objetivo o de misión. Durante todo el punto, los enemigos que se lo disputen suman en total 1 LPA menos si al menos uno de ellos tiene a 3\" o menos a uno de los tuyos. Se acumula con cualquier cambio de LPA."
+  },
+  {
+   "id": "filtros-solnegro-avanzados",
+   "nombre": "Filtros solnegro avanzados",
+   "texto": "Cuando los tuyos disparen a un blanco ofuscado no descartan ningún éxito por ello. El resto de lo que supone estar ofuscado se mantiene."
+  },
+  {
+   "id": "selectores-de-objetivo-integrados",
+   "nombre": "Selectores de objetivo integrados",
+   "texto": "Puedes reaccionar con uno de los tuyos que esté Oculto y a más de 3\" de todo enemigo. Antes tiene que pasar a Trabado, y en esa reacción solo puede Disparar."
+  }
+ ],
+ "correcciones": [
+  "Shas'vre: se añade el perfil «a bocajarro» de la pistola de inducción, su única arma de combate, que el lector no recogió."
+ ],
+ "dudas": [
+  "La lista de equipo del Liberador solo dice cañón o fundidor y puños, pero su ficha trae la bomba PEM: se da por hecho que la lleva siempre."
+ ]
+}

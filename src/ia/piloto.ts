@@ -3,7 +3,7 @@ import type { Lado } from '../tipos'
 import { ajustes } from '../estado/ajustes'
 import { hacer, partidaActual, ponerVetoIA, suscribir } from '../estado/partida'
 import { rutaActual } from '../estado/ruta'
-import { rechazo, unidad, type Partida, type Suceso } from '../motor/partida'
+import { activar, rechazo, unidad, type Partida, type Suceso } from '../motor/partida'
 import { sonar } from '../audio/sonido'
 import { decidir, type Decision } from './decidir'
 import type { Motivo, Plan } from './planes'
@@ -88,7 +88,7 @@ function desatascar() {
   const p = partidaActual()!, l = (p.activa ? unidad(p, p.activa.unidad).lado : p.turno) as Lado, s: Suceso = p.fase === 'gambitos' ? { t: 'pasar', lado: l } : p.activa ? { t: 'terminarActivacion' } : { t: 'sinReaccion' }
   fallos = 0
   if (!rechazo(p, s) && p.unidades.every((u) => u.lado !== l || !u.lista || p.activa)) { hacer(s, { ia: true }); programar() }
-  else { const u = p.unidades.find((x) => x.lado === l && x.lista && !x.caida); if (u && hacer({ t: 'activar', unidad: u.id, orden: 'ocultar' }, { ia: true })) programar() }
+  else { const u = p.unidades.find((x) => x.lado === l && x.lista && !x.caida); if (u && hacer(activar(p, u, 'ocultar'), { ia: true })) programar() }
 }
 export function pausarIA(pausada: boolean) { poner({ pausada }); if (!pausada) programar() }
 /** Vuelve a calcular desde cero lo que esté pensando. */

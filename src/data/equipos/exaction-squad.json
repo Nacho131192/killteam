@@ -1,0 +1,1169 @@
+{
+ "schemaVersion": 1,
+ "id": "exaction-squad",
+ "nombre": "Escuadra de Exacción",
+ "familia": "leal",
+ "emblema": "llave",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [],
+ "composicion": {
+  "total": 11,
+  "lideres": 1,
+  "notas": [
+   "1 Proctojuez y 10 agentes más.",
+   "Se repiten el Vigilante (sin tope), el Sojuzgador (hasta 4) y el Tirador (hasta 2, cada uno con un arma distinta)."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Marcado para hacer justicia",
+   "texto": "Gambito estratégico: señala a un enemigo como tu marca de este punto. Tus agentes ganan Castigadora al disparar, combatir o contraatacar contra él. Cada vez que la marca caiga puedes nombrar otra en el acto; si cayó en un ataque a varios blancos, al acabar esa acción.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Castigadora"
+     ],
+     "condicion": "El blanco es tu marca"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Castigadora"
+     ],
+     "condicion": "El enemigo es tu marca"
+    }
+   ]
+  },
+  {
+   "nombre": "Eficiencia despiadada",
+   "texto": "Al elegir a quién Disparar, puedes apuntar a un enemigo aunque tenga compañeros tuyos en su zona de control. No vale con granadas frag ni perforantes."
+  },
+  {
+   "nombre": "Represor",
+   "texto": "Con un arma que lleve esta regla, cada bloqueo puede anular dos éxitos rivales sin resolver en vez de uno. Además, si el agente está contraatacando, el primer dado lo resuelve él."
+  },
+  {
+   "nombre": "Lentes de guía",
+   "texto": "Contra el enemigo que haya señalado tu doctoforense con esa acción, todos tus agentes tienen Letal 5+ y Severa.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Letal 5+",
+      "Severa"
+     ],
+     "condicion": "El blanco está señalado por el doctoforense"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Letal 5+",
+      "Severa"
+     ],
+     "condicion": "El enemigo está señalado por el doctoforense"
+    }
+   ]
+  }
+ ],
+ "agentes": [
+  {
+   "id": "arbites-proctojuez",
+   "nombre": "Arbites proctojuez",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "mando",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Líder",
+    "Proctojuez"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-combate-corto-alcance",
+     "nombre": "Escopeta de combate (corto alcance)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-combate-largo-alcance",
+     "nombre": "Escopeta de combate (largo alcance)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistolon",
+     "nombre": "Pistolón",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "porra-de-supresion",
+     "nombre": "Porra de supresión",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "mazo-dominador-y-escudo-de-asalto",
+     "nombre": "Mazo dominador y escudo de asalto",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Choque",
+      "Letal 5+",
+      "Represor"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Escudo de asalto",
+     "texto": "Si lleva el mazo dominador y el escudo de asalto, su Salvación es 3+."
+    },
+    {
+     "nombre": "Nuncio Aquila",
+     "texto": "Actúa alrededor de tu marcador de Nuncio o, si no está en la mesa, del propio Proctojuez. Los enemigos a 3\" o menos pagan 1 PA más por Recoger marcador y por las acciones de misión. Y si alguno de los que disputan un marcador está así de cerca, la LPA enemiga total para controlarlo cuenta 1 menos (no es un cambio de atributo: se suma a otros)."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Desplegar Nuncio Aquila",
+     "pa": 0,
+     "texto": "Pone el marcador a 6\" o menos de él en horizontal o, si ya estaba en la mesa, lo desplaza hasta 6\" en horizontal. Se quita cuando cae el Proctojuez. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "escopeta",
+     "nombre": "Escopeta de combate y porra de supresión",
+     "armas": [
+      "escopeta-de-combate-corto-alcance",
+      "escopeta-de-combate-largo-alcance",
+      "porra-de-supresion"
+     ]
+    },
+    {
+     "id": "mazo",
+     "nombre": "Pistolón, mazo dominador y escudo de asalto",
+     "armas": [
+      "pistolon",
+      "mazo-dominador-y-escudo-de-asalto"
+     ],
+     "atributos": {
+      "salv": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "arbites-castigador",
+   "nombre": "Arbites castigador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "hoja",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Castigador"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-combate-corto-alcance",
+     "nombre": "Escopeta de combate (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-combate-largo-alcance",
+     "nombre": "Escopeta de combate (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "mazo-excruciador",
+     "nombre": "Mazo excruciador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      5
+     ],
+     "reglas": [
+      "Choque",
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ni una distracción",
+     "texto": "Puedes pasar por alto los cambios que quieras en sus atributos y en los de sus armas, salvo en su Salvación."
+    },
+    {
+     "nombre": "Arresto de Castigador",
+     "texto": "Un enemigo que esté en su zona de control no puede Retroceder, siempre que sea el único que hay en ella."
+    },
+    {
+     "nombre": "Dedicación fanática",
+     "texto": "Por cada dado de ataque que le haga 3 o más de daño, tira 1D6: con 5+ ese daño baja 1."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "arbites-martirizador",
+   "nombre": "Arbites martirizador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "medico",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Médico",
+    "Martirizador"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-combate-corto-alcance",
+     "nombre": "Escopeta de combate (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-combate-largo-alcance",
+     "nombre": "Escopeta de combate (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "porra-de-supresion",
+     "nombre": "Porra de supresión",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "¡Sanitario!",
+     "texto": "Una vez por punto, si va a caer un compañero visible a 3\" o menos y ninguno de los dos tiene enemigos en su zona de control, aguanta con 1 herida y no cae en lo que queda de acción. Luego puede Correr gratis, pero acabando junto al Martirizador. Ambos pierden 1 LPA hasta terminar su próxima activación; si era la del herido, acaba ya. No sirve si también cae el Martirizador ni si él iba a ser blanco, primario o secundario, de ese disparo."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Botiquín",
+     "pa": 1,
+     "texto": "Un compañero en su zona de control recupera 2D3 heridas, salvo que ya se le aplicara ¡Sanitario! en este punto. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "arbites-amo-adiestrador",
+   "nombre": "Arbites amo adiestrador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "garra",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Amo adiestrador"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-combate-corto-alcance",
+     "nombre": "Escopeta de combate (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-combate-largo-alcance",
+     "nombre": "Escopeta de combate (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistolon",
+     "nombre": "Pistolón",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "porra-de-supresion",
+     "nombre": "Porra de supresión",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Instructor",
+     "texto": "Al activarlo puedes activar con él a un cibermastín listo e ir alternando las acciones de ambos como quieras."
+    },
+    {
+     "nombre": "Pauta de ataque",
+     "texto": "Gambito estratégico del primer punto de inflexión: un cibermastín recibe dos de estas pautas para toda la batalla. Agresivo: sus armas de combate tienen Implacable. Ágil: +2\" de Movimiento. Defensivo: su Salvación mejora en 1."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Orden R-VR",
+     "pa": 0,
+     "cercaDeEnemigo": true,
+     "texto": "Sustituye una de las pautas de ataque del cibermastín por otra. Puede hacerlo aunque tenga enemigos encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "r-vr-cibermastin",
+   "nombre": "Cibermastín R-VR",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "R-vr cibermastín"
+   ],
+   "armas": [
+    {
+     "id": "mordisco-mecanico",
+     "nombre": "Mordisco mecánico",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Bestia",
+     "texto": "Puede moverse de cualquier forma, Combatir, Apresar, ponerse en guardia y recoger o colocar marcadores, pero ninguna otra acción: ni las de misión. Tampoco usa armas ajenas a su ficha."
+    },
+    {
+     "nombre": "Pauta de ataque",
+     "texto": "Lleva las dos que le dé el amo adiestrador en el primer punto: Agresivo (Implacable en combate), Ágil (+2\" de Movimiento) o Defensivo (Salvación 1 mejor).",
+     "efecto": {
+      "en": "combatir",
+      "tipo": "cuerpo",
+      "reglas": [
+       "Implacable"
+      ],
+      "condicion": "Tiene la pauta Agresivo"
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Apresar",
+     "pa": 0,
+     "cercaDeEnemigo": true,
+     "texto": "Agarra a un enemigo de su zona de control: no puede Retroceder y sus armas impactan 1 peor (no se suma a las lesiones). Dura mientras siga en esa zona o hasta que el cibermastín vuelva a Apresar. No puede hacerlo si lo tiene encima algún otro enemigo."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "arbites-doctoforense",
+   "nombre": "Arbites doctoforense",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "engranaje",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Doctoforense"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-combate-corto-alcance",
+     "nombre": "Escopeta de combate (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-combate-largo-alcance",
+     "nombre": "Escopeta de combate (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "porra-de-supresion",
+     "nombre": "Porra de supresión",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Atento a todo",
+     "texto": "Una vez por activación paga 1 PA menos por una de estas acciones: Lentes de guía, Recoger marcador, Colocar marcador o una de misión."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Lentes de guía",
+     "pa": 1,
+     "texto": "Señala a un enemigo visible. Tus agentes ganan Letal 5+ y Severa al disparar, combatir o contraatacar contra él. Dura hasta que el doctoforense se active de nuevo, caiga o repita la acción. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "arbites-ojo-preciso",
+   "nombre": "Arbites ojo preciso",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "mira",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Ojo preciso"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-verdugo-oculta",
+     "nombre": "Escopeta de verdugo (oculta)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      4,
+      0
+     ],
+     "reglas": [
+      "Devastadora 4",
+      "Pesada",
+      "Posición oculta",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-verdugo-movil",
+     "nombre": "Escopeta de verdugo (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-verdugo-inmovil",
+     "nombre": "Escopeta de verdugo (inmóvil)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      4,
+      0
+     ],
+     "reglas": [
+      "Devastadora 4",
+      "Pesada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "porra-de-supresion",
+     "nombre": "Porra de supresión",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Posición oculta",
+     "texto": "El perfil oculto de su escopeta solo sirve en su primer disparo de toda la batalla."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Óptica",
+     "pa": 1,
+     "texto": "Hasta su próxima activación, la escopeta de verdugo gana Letal 5+ en los perfiles oculto e inmóvil, y ningún enemigo al que dispare con ella cuenta como ofuscado. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "arbites-revelatum",
+   "nombre": "Arbites revelatum",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "ojo",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Revelatum"
+   ],
+   "armas": [
+    {
+     "id": "pistolon-con-mira-laser-largo-alcance",
+     "nombre": "Pistolón con mira láser (largo alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistolon-con-mira-laser-corto-alcance",
+     "nombre": "Pistolón con mira láser (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "porra-de-supresion",
+     "nombre": "Porra de supresión",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "El primero en llegar",
+     "texto": "Gambito estratégico del primer punto de inflexión: si está por completo en tu zona de descenso, se Reposiciona gratis en ese momento."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Avistar",
+     "pa": 1,
+     "texto": "Señala a un enemigo visible a 8\" o menos hasta que acabe el punto. Cuando le dispare cualquiera de los tuyos, puedes hacer que las armas de ese agente ganen Buscadora (ligera) y que el enemigo no cuente como ofuscado. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "arbites-sojuzgador",
+   "nombre": "Arbites sojuzgador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "escudo",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Sojuzgador"
+   ],
+   "armas": [
+    {
+     "id": "pistolon",
+     "nombre": "Pistolón",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "mazo-de-choque-y-escudo-de-asalto",
+     "nombre": "Mazo de choque y escudo de asalto",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Choque",
+      "Represor"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Subyugatercos",
+     "texto": "Puedes pasar por alto lo que empeore (o mejore) el Impactar de sus armas de combate."
+    }
+   ],
+   "acciones": [],
+   "max": 4
+  },
+  {
+   "id": "arbites-tirador",
+   "nombre": "Arbites tirador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "bomba",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "lanzagranadas",
+     "nombre": "Lanzagranadas",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "ametralladora-pesada-concentrada",
+     "nombre": "Ametralladora pesada (concentrada)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "ametralladora-pesada-barrido",
+     "nombre": "Ametralladora pesada (barrido)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Pesada (solo Correr)",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzarredes",
+     "nombre": "Lanzarredes",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 12\"",
+      "Aturdidora",
+      "Severa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "porra-de-supresion",
+     "nombre": "Porra de supresión",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 2,
+   "opciones": [
+    {
+     "id": "lanzagranadas",
+     "nombre": "Lanzagranadas y porra de supresión",
+     "armas": [
+      "lanzagranadas",
+      "porra-de-supresion"
+     ],
+     "max": 1
+    },
+    {
+     "id": "ametralladora",
+     "nombre": "Ametralladora pesada y porra de supresión",
+     "armas": [
+      "ametralladora-pesada-concentrada",
+      "ametralladora-pesada-barrido",
+      "porra-de-supresion"
+     ],
+     "max": 1
+    },
+    {
+     "id": "lanzarredes",
+     "nombre": "Lanzarredes y porra de supresión",
+     "armas": [
+      "lanzarredes",
+      "porra-de-supresion"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "arbites-vocotransmisor",
+   "nombre": "Arbites vocotransmisor",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "voz",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Vocotransmisor"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-combate-corto-alcance",
+     "nombre": "Escopeta de combate (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-combate-largo-alcance",
+     "nombre": "Escopeta de combate (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "porra-de-supresion",
+     "nombre": "Porra de supresión",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Señal",
+     "pa": 1,
+     "texto": "Otro compañero al que vea gana 1 LPA hasta que termine su próxima activación. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "arbites-vigilante",
+   "nombre": "Arbites vigilante",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "palabras": [
+    "Escuadra de exacción",
+    "Imperium",
+    "Adeptus arbites",
+    "Vigilante"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-combate-corto-alcance",
+     "nombre": "Escopeta de combate (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-combate-largo-alcance",
+     "nombre": "Escopeta de combate (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "porra-de-supresion",
+     "nombre": "Porra de supresión",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Vigilancia en combate cerrado",
+     "texto": "Puede Disparar con enemigos encima si no ha Cargado en esa activación o si está reaccionando, pero no desde En guardia. Haber Disparado no le impide Cargar después."
+    }
+   ],
+   "acciones": [],
+   "max": 10
+  }
+ ],
+ "ardides": [
+  {
+   "id": "la-culpa-se-ve-de-lejos",
+   "nombre": "La culpa se ve de lejos",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al elegir blanco, los enemigos a 4\" o menos de tu agente no cuentan como a cubierto (lo normal son 2\"). Así puedes apuntar a un Oculto al que veas, aunque mantiene su salvación por cobertura salvo que esté a 2\" o menos."
+  },
+  {
+   "id": "jurisdiccion-protegida",
+   "nombre": "Jurisdicción protegida",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Si disparan a uno de los tuyos que tenga un objetivo o un enemigo a 2\" o menos, repites un dado de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "Está a 2\" o menos de un objetivo o de un enemigo"
+   }
+  },
+  {
+   "id": "impartir-justicia",
+   "nombre": "Impartir justicia",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al combatir o contraatacar, las armas de combate ganan Incesante si el agente no ha recorrido en esa activación más que su Movimiento, o si está reaccionando.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Incesante"
+    ],
+    "condicion": "No ha recorrido más que su Movimiento, o está reaccionando"
+   }
+  },
+  {
+   "id": "decreto-terminal",
+   "nombre": "Decreto terminal",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas a distancia ganan Equilibrada contra enemigos a 6\" o menos. Las de los Tiradores la tienen a cualquier distancia.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "tipo": "distancia",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Blanco a 6\" o menos"
+    },
+    {
+     "en": "disparar",
+     "arma": "lanzagranadas|ametralladora pesada|lanzarredes",
+     "reglas": [
+      "Equilibrada"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "la-implacable-ley-del-emperador",
+   "nombre": "La implacable ley del Emperador",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al Disparar con un arma que tenga Alcance, ese límite crece 3\" durante la acción. No vale con granadas frag ni perforantes."
+  },
+  {
+   "id": "ejecutar-castigo",
+   "nombre": "Ejecutar castigo",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Después de que un enemigo dispare o combata contra uno de los tuyos a 6\" o menos de él sin tumbarlo, este responde en el acto con un Combatir o un Disparar gratis, solo contra ese enemigo (los secundarios de Área sí se eligen como siempre)."
+  },
+  {
+   "id": "refuerzos-brutales",
+   "nombre": "Refuerzos brutales",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de uno de los tuyos, antes o después de una acción, señala a un enemigo de su zona de control: otro compañero Combate gratis contra él, y solo contra él."
+  },
+  {
+   "id": "orden-de-ejecucion",
+   "nombre": "Orden de ejecución",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo hace una acción de misión (no cuentan Operar portillo ni Abrir brecha) o, al acabar el tiroteo, si controla un objetivo. La próxima vez que lo vayan a activar, te adelantas con un agente listo, que tiene que dispararle o combatirle antes que a nadie; si no puede, pierde la activación. Después sigue el enemigo. No repites el ardid hasta que ese enemigo se active o caiga."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "visor-de-espejo-reforzado",
+   "nombre": "Visor de espejo reforzado",
+   "texto": "Puedes pasar por alto cualquier cambio en la LPA de tus agentes, y el Choque enemigo no les afecta."
+  },
+  {
+   "id": "esposas",
+   "nombre": "Esposas",
+   "texto": "Si un enemigo va a Retroceder desde la zona de control de uno de los tuyos y es el único que hay en ella, puedes tirar 2D6, o 1D6 si él tiene más Heridas. Con algún 4+ no puede hacerlo en esa activación o reacción, aunque no gasta los PA, y las esposas quedan usadas hasta el próximo punto."
+  },
+  {
+   "id": "bengala-estroboscopica",
+   "nombre": "Bengala estroboscópica",
+   "texto": "Si un enemigo ataca o contraataca a uno de los tuyos que esté a 2\" o menos de él, no puede repetir los dados de ataque que hayan sacado un 1."
+  },
+  {
+   "id": "proyectiles-especiales",
+   "nombre": "Proyectiles especiales",
+   "texto": "Hasta dos veces por punto, al Disparar con cualquier escopeta o pistolón, elige para esa acción: Saturación; Penetración 1, solo si el blanco tiene Salvación 3+ o mejor; o Ráfaga 1\" con un único blanco secundario.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "arma": "escopeta|pistolon",
+     "reglas": [
+      "Saturación"
+     ],
+     "condicion": "Gastas un proyectil: Saturación"
+    },
+    {
+     "en": "disparar",
+     "arma": "escopeta|pistolon",
+     "reglas": [
+      "Penetración 1"
+     ],
+     "condicion": "Gastas un proyectil: Penetración 1, contra Salvación 3+ o mejor"
+    }
+   ]
+  }
+ ]
+}

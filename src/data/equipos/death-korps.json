@@ -1,0 +1,1255 @@
+{
+ "schemaVersion": 1,
+ "id": "death-korps",
+ "nombre": "Korps de la Muerte",
+ "familia": "leal",
+ "emblema": "pala",
+ "origen": "integrado",
+ "actualizado": "29/04/2026",
+ "arquetipos": [
+  "Seguridad",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 14,
+  "lideres": 1,
+  "notas": [
+   "1 Vigía, 4 Soldados y 9 Korps más de la lista; entre esos 9, solo el Soldado puede repetirse. Los cuatro tiradores posibles llevan armas distintas.",
+   "Hasta cuatro veces puedes renunciar a uno de los Soldados de esos 9: a cambio, un ardid del equipo te cuesta 0 PM toda la batalla. La app aún no lo contempla y pide siempre 14 agentes."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Órdenes de guardia",
+   "texto": "Gambito estratégico y Apoyo: el Vigía da una orden, la misma para todos los Korps a 6\" o menos de él. Dura hasta acabar el punto y nadie acumula dos: solo vale la última que haya recibido. Sin Vigía en la mesa (ni Sólido al mando) no hay gambito."
+  }
+ ],
+ "gambitos": {
+  "nombre": "Órdenes de guardia",
+  "opciones": [
+   {
+    "id": "apunten",
+    "nombre": "¡Apunten!",
+    "texto": "Quien la recibe tiene Incesante en sus armas a distancia, menos en la andanada de mortero y el detonador remoto.",
+    "efecto": {
+     "en": "disparar",
+     "arma": "^(?!andanada|detonador)",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Ha recibido la orden"
+    }
+   },
+   {
+    "id": "fijen-bayonetas",
+    "nombre": "¡Fijen bayonetas!",
+    "texto": "Quien la recibe tiene Incesante en sus armas de combate.",
+    "efecto": {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Ha recibido la orden"
+    }
+   },
+   {
+    "id": "atrincherense",
+    "nombre": "¡Atrinchérense!",
+    "texto": "Cuando disparan a quien la ha recibido, si puede guardar alguna salvación por cobertura, elige un resultado y repite todos los dados de defensa que lo muestren."
+   },
+   {
+    "id": "vamos-vamos-muevanse",
+    "nombre": "¡Vamos, vamos, muévanse!",
+    "texto": "Quien la recibe tiene 1\" más de Movimiento cada vez que se Reposiciona."
+   }
+  ]
+ },
+ "agentes": [
+  {
+   "id": "vigia-de-los-korps",
+   "nombre": "Vigía de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "mando",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Líder",
+    "Vigía"
+   ],
+   "armas": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-laser-reliquia",
+     "nombre": "Pistola láser reliquia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta",
+     "nombre": "Bayoneta",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Órdenes adaptativas",
+     "texto": "Si en la fase de estrategia no da ninguna Orden de guardia, durante su activación Liderazgo inspirador te cuesta 0 PM."
+    },
+    {
+     "nombre": "¡Abajo con él!",
+     "texto": "Gambito estratégico mientras el Vigía siga en la mesa: señala a un enemigo. Las armas de todos tus Korps tienen Castigadora al disparar, combatir o contraatacar contra él."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "rifle",
+     "nombre": "Bólter y bayoneta",
+     "armas": [
+      "bolter",
+      "bayoneta"
+     ]
+    },
+    {
+     "id": "bolter-sierra",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "bolter-energia",
+     "nombre": "Pistola bólter y arma de energía",
+     "armas": [
+      "pistola-bolter",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "plasma-sierra",
+     "nombre": "Pistola de plasma y espada sierra",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "plasma-energia",
+     "nombre": "Pistola de plasma y arma de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "laser-sierra",
+     "nombre": "Pistola láser reliquia y espada sierra",
+     "armas": [
+      "pistola-laser-reliquia",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "laser-energia",
+     "nombre": "Pistola láser reliquia y arma de energía",
+     "armas": [
+      "pistola-laser-reliquia",
+      "arma-de-energia"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "solido-de-los-korps",
+   "nombre": "Sólido de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "estandarte",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Sólido"
+   ],
+   "armas": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-laser-reliquia",
+     "nombre": "Pistola láser reliquia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-laser",
+     "nombre": "Rifle láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta",
+     "nombre": "Bayoneta",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Segundo al mando",
+     "texto": "Cuando el Vigía cae y sale de la mesa, puedes ponerlo en su lugar: desde entonces y hasta el final, el Sólido da la Orden de guardia como gambito estratégico."
+    },
+    {
+     "nombre": "Directiva",
+     "texto": "Al activarlo, si no has usado Segundo al mando en la batalla, puedes elegir a otro Korps listo y visible a 6\" o menos: lo activas justo después del Sólido, antes que el rival. Si es un Soldado, esa vez no aplica su Activación en grupo."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter y bayoneta",
+     "armas": [
+      "bolter",
+      "bayoneta"
+     ]
+    },
+    {
+     "id": "rifle",
+     "nombre": "Rifle láser y bayoneta",
+     "armas": [
+      "rifle-laser",
+      "bayoneta"
+     ]
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "pistola-laser",
+     "nombre": "Pistola láser reliquia y espada sierra",
+     "armas": [
+      "pistola-laser-reliquia",
+      "espada-sierra"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "maton-de-los-korps",
+   "nombre": "Matón de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "garra",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Matón"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser",
+     "nombre": "Rifle láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garrote-de-trinchera",
+     "nombre": "Garrote de trinchera",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Matón",
+     "texto": "Una vez por punto, al combatir o contraatacar, anula el daño de un éxito normal que lo haya golpeado. Además, si cae durante un Combatir, antes de retirarlo golpea al rival con uno de los éxitos que le quedaban."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "tirador-de-los-korps",
+   "nombre": "Tirador de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "fuego",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Ráfaga 2\"",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzagranadas-frag",
+     "nombre": "Lanzagranadas (frag)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Área 2\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzagranadas-perforante",
+     "nombre": "Lanzagranadas (perforante)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-fusion",
+     "nombre": "Rifle de fusión",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      6,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Devastadora 4",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-normal",
+     "nombre": "Rifle de plasma (normal)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-sobrecarga",
+     "nombre": "Rifle de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta",
+     "nombre": "Bayoneta",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 4,
+   "opciones": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas y bayoneta",
+     "armas": [
+      "lanzallamas",
+      "bayoneta"
+     ],
+     "max": 1
+    },
+    {
+     "id": "lanzagranadas",
+     "nombre": "Lanzagranadas y bayoneta",
+     "armas": [
+      "lanzagranadas-frag",
+      "lanzagranadas-perforante",
+      "bayoneta"
+     ],
+     "max": 1
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión y bayoneta",
+     "armas": [
+      "rifle-de-fusion",
+      "bayoneta"
+     ],
+     "max": 1
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma y bayoneta",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "bayoneta"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "medico-de-los-korps",
+   "nombre": "Médico de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "medico",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Médico"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser",
+     "nombre": "Rifle láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta",
+     "nombre": "Bayoneta",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "¡Sanitario!",
+     "texto": "Una vez por punto, si otro Korps visible a 3\" o menos fuera a caer y ninguno de los dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que quede de acción. Luego Corre gratis hasta la zona de control del Médico. Los dos pierden 1 LPA hasta acabar su próxima activación y, si era la activación del salvado, termina ahí. No vale si el Médico cae, ni en un disparo del que él fuera blanco primario o secundario."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Botiquín",
+     "pa": 1,
+     "texto": "Un Korps en su zona de control cura 2D3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "zapador-de-los-korps",
+   "nombre": "Zapador de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "bomba",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Zapador"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser",
+     "nombre": "Rifle láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "detonador-remoto",
+     "nombre": "Detonador remoto",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Limitada 1",
+      "Penetración 1",
+      "Pesada (solo Correr)",
+      "Silenciosa",
+      "Detonar"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta",
+     "nombre": "Bayoneta",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Plantar minas",
+     "texto": "Empieza con tu marcador de Mina encima. Puede volver a recogerlo, y siempre que lo coloca Corre gratis en el acto."
+    },
+    {
+     "nombre": "Detonar",
+     "texto": "No se elige blanco: el detonador ataca por separado, en el orden que quieras, a todos los agentes a 2\" o menos de la Mina, también a los tuyos, salvo que terreno Pesado los tape por completo. Nadie cuenta como a cubierto ni ofuscado. Hace falta que la Mina esté en la mesa, y se retira al acabar. En combate cerrado gana Letal 5+."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "francotirador-de-los-korps",
+   "nombre": "Francotirador de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Francotirador"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser-telescopico-oculto",
+     "nombre": "Rifle láser telescópico (oculto)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada",
+      "Silenciosa",
+      "Posición oculta"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-laser-telescopico-movil",
+     "nombre": "Rifle láser telescópico (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-laser-telescopico-inmovil",
+     "nombre": "Rifle láser telescópico (inmóvil)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta",
+     "nombre": "Bayoneta",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Posición oculta",
+     "texto": "El perfil «oculto» de su rifle solo vale para el primer Disparar que haga en toda la batalla."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "ojeador-de-los-korps",
+   "nombre": "Ojeador de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "ojo",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Ojeador"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser",
+     "nombre": "Rifle láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "andanada-de-mortero",
+     "nombre": "Andanada de mortero",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Área 2\"",
+      "Pesada (solo Correr)",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta",
+     "nombre": "Bayoneta",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Ojear",
+     "pa": 1,
+     "texto": "Apoyo. Señala a un enemigo visible. Hasta acabar el punto, cuando le dispare un Korps que esté a 3\" o menos del Ojeador, ese enemigo no puede estar ofuscado y el arma gana Buscadora (ligero). No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "vocooperador-de-los-korps",
+   "nombre": "Vocooperador de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "voz",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Vocooperador"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser",
+     "nombre": "Rifle láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta",
+     "nombre": "Bayoneta",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Transmitir órdenes",
+     "texto": "Una vez por punto, al recibir una Orden de guardia sin enemigos encima, puede hacer que la reciba todo el comando, esté donde esté. Después pierde 1 LPA hasta acabar su próxima activación."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Señal",
+     "pa": 1,
+     "texto": "Apoyo. Otro Korps visible a 6\" o menos tiene 1 LPA más hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "veterano-de-los-korps",
+   "nombre": "Veterano de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "engranaje",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Veterano"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser",
+     "nombre": "Rifle láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "brazo-bionico",
+     "nombre": "Brazo biónico",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Guardia Veterano",
+     "texto": "Cada vez que lo activas puede recibir la Orden de guardia que quieras, sin que nadie se la dé."
+    },
+    {
+     "nombre": "Biónico",
+     "texto": "Cada golpe de Daño normal de 3 o más le hace 1 menos."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "fanatico-de-los-korps",
+   "nombre": "Fanático de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "arcano",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Fanático"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser",
+     "nombre": "Rifle láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta",
+     "nombre": "Bayoneta",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "El Emperador protege",
+     "texto": "Cuando le disparan, puede repetir los dados de defensa que quiera.",
+     "efecto": {
+      "en": "defender",
+      "repetirDefensa": 3
+     }
+    },
+    {
+     "nombre": "Manual de campaña",
+     "texto": "Apoyo. Los Korps que estén a 3\" o menos de él tienen Severa en todas sus armas."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "soldado-de-los-korps",
+   "nombre": "Soldado de los Korps",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "fusil",
+   "palabras": [
+    "Korps de la muerte",
+    "Imperium",
+    "Astra militarum",
+    "Soldado"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser",
+     "nombre": "Rifle láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta",
+     "nombre": "Bayoneta",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Activación en grupo",
+     "texto": "Al acabar su activación estás obligado a activar enseguida a otro Soldado listo, si lo hay, sin esperar al rival. Después de ese segundo ya le toca al rival: nunca encadenas a más de dos."
+    }
+   ],
+   "acciones": [],
+   "max": 13,
+   "min": 4
+  }
+ ],
+ "ardides": [
+  {
+   "id": "tacticas-de-asedio",
+   "nombre": "Tácticas de asedio",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Todas las armas a distancia del comando ganan Saturación y Certera 1.",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Saturación",
+     "Certera 1"
+    ]
+   }
+  },
+  {
+   "id": "ponerse-a-cubierto",
+   "nombre": "Ponerse a cubierto",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparan a un Korps que puede guardar alguna salvación por cobertura, su Salvación mejora en 1."
+  },
+  {
+   "id": "acabad-con-ellos",
+   "nombre": "¡Acabad con ellos!",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de combate del comando ganan Certera 1. Además ganan Severa siempre que contraataquen, y también al combatir si el Korps está por completo en tu territorio.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Certera 1"
+    ]
+   }
+  },
+  {
+   "id": "reagruparse",
+   "nombre": "Reagruparse",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Apoyo. Elige a un Korps que tenga a todos los enemigos a más de 3\". Los demás que estén a 5\" o menos de él y sin enemigos encima pueden Correr gratis, siempre que acaben más cerca de él. El Aparato de comunicaciones solo alarga los 5\". No se puede usar en el mismo punto que el gambito del Cronómetro."
+  },
+  {
+   "id": "liderazgo-inspirador",
+   "nombre": "Liderazgo inspirador",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Apoyo. En la activación del Vigía o del Sólido, antes o después de una de sus acciones: ese agente da una Orden de guardia."
+  },
+  {
+   "id": "disparos-combinados",
+   "nombre": "Disparos combinados",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras tirar los dados de un disparo contra un enemigo al que ya haya disparado otro Korps en este punto: repite todos los que quieras.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Implacable"
+    ],
+    "condicion": "Otro Korps ya le ha disparado en este punto"
+   }
+  },
+  {
+   "id": "verguenza-en-vida",
+   "nombre": "Vergüenza en vida",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un Korps con orden de Trabarse: recibe las cuatro Órdenes de guardia a la vez y se beneficia de todas."
+  },
+  {
+   "id": "expiacion-en-la-muerte",
+   "nombre": "Expiación en la muerte",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando cae un Korps que estaba listo y sin enemigos encima, antes de retirarlo hace una acción gratis, y puede cambiar de orden para ella. Durante esa acción cuenta como lesionado."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "cronometro",
+   "nombre": "Cronómetro",
+   "texto": "Gambito estratégico, una vez por batalla y solo en el punto 1 o en el 2: los Korps que estén por completo en tu territorio pueden Correr gratis, siempre que así se acerquen al borde de mesa del rival o a su zona de descenso. No se puede usar en el mismo punto que Reagruparse.",
+   "usos": 1
+  },
+  {
+   "id": "comunicador-portatil",
+   "nombre": "Comunicador portátil",
+   "texto": "Cuando el Vigía o el Sólido dan una Orden de guardia puedes cambiar el reparto: en lugar de recibirla los que están a 6\" o menos, la recibe un solo Korps, esté donde esté."
+  },
+  {
+   "id": "hachas-de-mano",
+   "nombre": "Hachas de mano",
+   "texto": "Todos los Korps suman a su ficha un hacha de mano para el cuerpo a cuerpo.",
+   "armas": [
+    {
+     "id": "hacha-de-mano",
+     "nombre": "Hacha de mano",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    }
+   ]
+  },
+  {
+   "id": "bombardeo-con-gas",
+   "nombre": "Bombardeo con gas",
+   "texto": "Gambito estratégico, solo una vez en la batalla: pones el marcador de Gas donde quieras, menos bajo terreno Aventajado. Cualquier agente, también los tuyos, tiene 1 LPA menos solo mientras esté a 3\" o menos de él. Se retira en la siguiente preparación.",
+   "usos": 1
+  }
+ ]
+}

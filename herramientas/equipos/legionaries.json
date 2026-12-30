@@ -1,0 +1,535 @@
+{
+ "id": "legionaries",
+ "composicion": {
+  "total": 6,
+  "lideres": 1,
+  "notas": [
+   "1 líder, Campeón aspirante o Elegido, y 5 Legionarios más.",
+   "Solo el Combatiente puede repetirse.",
+   "Al armar la lista, apunta qué marca del Caos lleva cada uno: la app no la guarda."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Marcas del Caos",
+   "texto": "Al elegir a cada Legionario le das una marca para toda la batalla: Khorne, Nurgle, Slaanesh, Tzeentch o Absoluto. Cada uno puede llevar la que quieras, menos el Acólito Fuegoimpío, que no admite la de Khorne. La marca da una ventaja propia y mejora algunos ardides."
+  },
+  {
+   "nombre": "Marcas del Caos: Khorne",
+   "texto": "Acometida iracunda: sus armas cuerpo a cuerpo ganan Severa.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Severa"
+    ],
+    "condicion": "Lleva la marca de Khorne"
+   }
+  },
+  {
+   "nombre": "Marcas del Caos: Nurgle",
+   "texto": "Vigor repugnante: por cada golpe de Daño normal de 3 o más, tira 1D6; con 5+ le hace 1 menos."
+  },
+  {
+   "nombre": "Marcas del Caos: Slaanesh",
+   "texto": "Agilidad antinatural: +1\" de Movimiento."
+  },
+  {
+   "nombre": "Marcas del Caos: Tzeentch",
+   "texto": "Guía empírea: sus armas a distancia ganan Severa.",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Severa"
+    ],
+    "condicion": "Lleva la marca de Tzeentch"
+   }
+  },
+  {
+   "nombre": "Marcas del Caos: Absoluto",
+   "texto": "Incursores feroces: al disparar, combatir o contraatacar contra enemigos a 6\" o menos, sus armas ganan Incesante.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Lleva la marca del Absoluto y el blanco está a 6\" como mucho"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Lleva la marca del Absoluto"
+    }
+   ]
+  },
+  {
+   "nombre": "Astartes",
+   "texto": "En su activación, cada Legionario puede Combatir dos veces o Disparar dos veces. Si dispara dos, al menos una tiene que ser con bólter, pistola bólter o pistola bólter corrompida. Reaccionan tanto Trabados como Ocultos.",
+   "reacciona": true,
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "arma": "^(pistola )?bolter( corrompida)? \\["
+    }
+   }
+  },
+  {
+   "nombre": "Drenar vida",
+   "texto": "Al usar el drenaje vital o la daga impía puedes señalar a un compañero Legionario visible a 6\" o menos del Acólito. Recupera 1 herida por cada dado tuyo que haga daño, o 1D3 si ese dado es crítico. Una vez por punto entre las dos armas."
+  }
+ ],
+ "agentes": {
+  "legionario-campeon-aspirante": {
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "lider": true,
+   "opciones": [
+    {
+     "id": "plasma-arma",
+     "nombre": "Pistola de plasma y arma de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "plasma-espada",
+     "nombre": "Pistola de plasma y espada sierra corrompida",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "espada-sierra-corrompida"
+     ]
+    },
+    {
+     "id": "plasma-maza",
+     "nombre": "Pistola de plasma y maza de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "maza-de-energia"
+     ]
+    },
+    {
+     "id": "plasma-puno",
+     "nombre": "Pistola de plasma y puño de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-arma",
+     "nombre": "Pistola bólter corrompida y arma de energía",
+     "armas": [
+      "pistola-bolter-corrompida",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-espada",
+     "nombre": "Pistola bólter corrompida y espada sierra corrompida",
+     "armas": [
+      "pistola-bolter-corrompida",
+      "espada-sierra-corrompida"
+     ]
+    },
+    {
+     "id": "bolter-maza",
+     "nombre": "Pistola bólter corrompida y maza de energía",
+     "armas": [
+      "pistola-bolter-corrompida",
+      "maza-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-puno",
+     "nombre": "Pistola bólter corrompida y puño de energía",
+     "armas": [
+      "pistola-bolter-corrompida",
+      "puno-de-energia"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "A ojos de los dioses",
+     "texto": "Una vez en cada activación suya, si deja fuera de combate a un enemigo gana +1 LPA hasta que la termine."
+    }
+   ]
+  },
+  "legionario-elegido": {
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "lider": true,
+   "opciones": [
+    {
+     "id": "plasma",
+     "nombre": "Pistola de plasma y filo daemónico",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "filo-daemonico"
+     ]
+    },
+    {
+     "id": "bolter",
+     "nombre": "Pistola bólter corrompida y filo daemónico",
+     "armas": [
+      "pistola-bolter-corrompida",
+      "filo-daemonico"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Aura daemónica",
+     "texto": "Cuando un enemigo vaya a Retroceder desde su zona de control, puedes tirar 1D6: con 3+ no puede hacerlo en esta activación o reacción, aunque recupera los PA."
+    },
+    {
+     "nombre": "Engullir alma",
+     "texto": "Si sigue en pie después de combatir o contraatacar, recupera 1D3+1 heridas siempre que en esa secuencia haya tumbado a su rival."
+    }
+   ]
+  },
+  "legionario-ungido": {
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Liberar daemon",
+     "texto": "Una vez por batalla, al activarlo, y ya hasta el final: cada dado que le haga 4 o más de daño, normal o crítico, hace 1 menos (no se suma a la marca de Nurgle), y su garra gana Incesante y Letal 5+. A cambio no puede Recoger marcadores ni hacer acciones de misión, excepto Operar portillo y Abrir brecha; si lleva un marcador, lo suelta en el acto por 0 PA.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "garra daemonica",
+      "reglas": [
+       "Incesante",
+       "Letal 5+"
+      ],
+      "condicion": "Ya ha liberado al daemon"
+     }
+    }
+   ]
+  },
+  "legionario-acolito-fuegoimpio": {
+   "cabeza": "capucha",
+   "atributo": "arcano",
+   "nombre": "Legionario acólito Fuegoimpío"
+  },
+  "legionario-carnicero": {
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Acometida devastadora",
+     "texto": "En sus combates, ataque o contraataque, los enemigos no pueden apoyar. Además, cuando acabe la activación o reacción de cualquier enemigo, puede Cargar gratis hasta 2\" contra uno que esté a 2\" o menos, y tiene que acabar en su zona de control. Si estaba Oculto, puede pasar a Trabado para hacerlo."
+    }
+   ]
+  },
+  "legionario-tirador": {
+   "cabeza": "yelmo",
+   "atributo": "mira",
+   "opciones": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas, pistola bólter y puños",
+     "armas": [
+      "lanzallamas",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión, pistola bólter y puños",
+     "armas": [
+      "rifle-de-fusion",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma, pistola bólter y puños",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "pistola-bolter",
+      "punos"
+     ]
+    }
+   ]
+  },
+  "legionario-tirador-pesado": {
+   "cabeza": "yelmo",
+   "atributo": "fuego",
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter pesado, pistola bólter y puños",
+     "armas": [
+      "bolter-pesado-concentrado",
+      "bolter-pesado-barrido",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "misiles",
+     "nombre": "Lanzamisiles, pistola bólter y puños",
+     "armas": [
+      "lanzamisiles-frag",
+      "lanzamisiles-perforante",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "segador",
+     "nombre": "Cañón ametrallador Segador, pistola bólter y puños",
+     "armas": [
+      "canon-ametrallador-segador-concentrado",
+      "canon-ametrallador-segador-barrido",
+      "pistola-bolter",
+      "punos"
+     ]
+    }
+   ]
+  },
+  "legionario-portador-del-icono": {
+   "cabeza": "yelmo",
+   "atributo": "estandarte",
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter y puños",
+     "armas": [
+      "bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "espada",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Portador del icono",
+     "texto": "Al decidir quién controla un marcador cuenta con 1 LPA más. No es un cambio de LPA, así que se suma a cualquier otro."
+    },
+    {
+     "nombre": "Favor de los Dioses Oscuros",
+     "texto": "En cada preparación, si controla un marcador de objetivo que nadie haya mancillado aún, lo mancilla para el resto de la batalla y ganas 1 PM. Un marcador solo se mancilla una vez, lo haga quien lo haga."
+    }
+   ]
+  },
+  "legionario-lacerador": {
+   "cabeza": "mascara",
+   "atributo": "ojo",
+   "habilidades": [
+    {
+     "nombre": "Reflejos feroces",
+     "texto": "Cuando contraataca, el primer dado lo resuelves tú y no el atacante."
+    },
+    {
+     "nombre": "Desmembramiento horripilante",
+     "texto": "Cuando deje fuera de combate a un enemigo combatiendo o contraatacando, elige a otro que esté a 3\" o menos del Lacerador y a su vista, o a 3\" o menos del caído: pierde 1 LPA hasta que acabe su próxima activación."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Marca macabra",
+     "pa": 2,
+     "texto": "Una vez por batalla y sin enemigos encima, deja su marcador en su zona de control. Los enemigos a 3\" o menos del marcador pagan 1 PA más por Recoger marcadores y por las acciones de misión. Y si alguno de ellos disputa un marcador, su bando cuenta 1 LPA menos en total para controlarlo."
+    }
+   ]
+  },
+  "legionario-combatiente": {
+   "cabeza": "yelmo",
+   "atributo": "fusil",
+   "max": 5,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter y puños",
+     "armas": [
+      "bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "espada",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Pacto infernal",
+     "texto": "Una vez por batalla, al activar a un Combatiente, puedes cambiarle la marca del Caos por otra."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "sangre-para-el-dios-de-la-sangre",
+   "nombre": "Sangre para el Dios de la Sangre",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando combatan (no al contraatacar), tus Legionarios sin la marca de Khorne hacen 1 de daño más con su primer golpe de la secuencia. Los de Khorne hacen 1 más con todos sus golpes cuerpo a cuerpo, normales y críticos, también contraatacando. En ambos casos, el tope es 7.",
+   "efectos": [
+    {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "arma": "^(puno de energia|filo daemonico|hacha sierra)",
+     "dano": [
+      1,
+      0
+     ],
+     "condicion": "Lleva la marca de Khorne"
+    },
+    {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "arma": "^(?!pu[nñ]o de energ|filo daem|hacha sierra)",
+     "dano": [
+      1,
+      1
+     ],
+     "condicion": "Lleva la marca de Khorne"
+    }
+   ]
+  },
+  {
+   "id": "implacable",
+   "nombre": "Implacable",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a cualquiera de tus Legionarios, la Penetración 1 del arma se queda en Críticos de penetración 1. La Penetración 2 no cambia."
+  },
+  {
+   "id": "velocidad-mercurial",
+   "nombre": "Velocidad mercurial",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Vale para quien se haya movido en este punto. Si uno de tus Legionarios Combate (contraatacando no vale), el arma cuerpo a cuerpo de su rival impacta 1 peor. Si es de Slaanesh, los disparos desde más de 6\" también le impactan 1 peor. No se suma a estar lesionado."
+  },
+  {
+   "id": "hados-caprichosos",
+   "nombre": "Hados caprichosos",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al disparar a un enemigo que siga listo, tus Legionarios ganan Equilibrada. Y cuando disparen a uno de Tzeentch que siga listo, si guardas algún crítico de defensa, uno de tus fallos pasa a éxito normal.",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "El blanco sigue listo"
+   }
+  },
+  {
+   "id": "masacre-sin-fin",
+   "nombre": "Masacre sin fin",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un Legionario de Khorne caiga combatiendo o contraatacando, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran."
+  },
+  {
+   "id": "mutabilidad-y-cambio",
+   "nombre": "Mutabilidad y cambio",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un Legionario de Tzeentch: tiene +1 LPA en esta activación, pero no puede repetir en ella ninguna acción, ni siquiera gracias a Astartes. Si es un Combatiente, su marca ya no puede cambiar en este punto."
+  },
+  {
+   "id": "aura-maligna",
+   "nombre": "Aura maligna",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un Legionario de Nurgle vaya a Disparar, al elegir blanco: en esa acción sus armas a distancia ganan Penetración 1 contra todo enemigo a 3\" o menos de él, secundarios incluidos.",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Penetración 1"
+    ],
+    "condicion": "Dispara uno de Nurgle y el blanco está a 3\" como mucho"
+   }
+  },
+  {
+   "id": "fascinacion-enfermiza",
+   "nombre": "Fascinación enfermiza",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un Legionario de Slaanesh, antes o después de una de sus acciones: un enemigo que vea a 4\" o menos pierde 1 LPA hasta que acabe su próxima activación."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "armadura-con-salvaguardas",
+   "nombre": "Armadura con salvaguardas",
+   "texto": "Gambito estratégico: elige a uno de tus Legionarios. Su Salvación es 2+ hasta la próxima preparación."
+  },
+  {
+   "id": "balas-corrompidas",
+   "nombre": "Balas corrompidas",
+   "texto": "Una vez por punto, cuando uno de los tuyos Dispare con bólter o pistola bólter, esa arma gana Desgarradora en esa acción.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "^(pistola )?bolter$",
+    "reglas": [
+     "Desgarradora"
+    ],
+    "condicion": "Gastas las balas corrompidas en este disparo"
+   }
+  },
+  {
+   "id": "talismanes-del-caos",
+   "nombre": "Talismanes del Caos",
+   "texto": "Gambito estratégico: elige una marca. Una vez en cada una de sus activaciones, si un Legionario con ella falla dos o más dados al disparar, combatir o contraatacar, puedes hacerle 1D3 de daño para descartar un fallo y convertir otro en éxito normal. Si eso lo tumba mientras Dispara, el ataque se resuelve igualmente."
+  },
+  {
+   "id": "filos-maleficos",
+   "nombre": "Filos maléficos",
+   "texto": "Todos tus Legionarios llevan además esta arma cuerpo a cuerpo.",
+   "armas": [
+    {
+     "id": "filo-malefico",
+     "nombre": "Filo maléfico",
+     "tipo": "cuerpo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    }
+   ]
+  }
+ ],
+ "dudas": [
+  "La app no guarda la marca del Caos de cada agente: sus bonos de dados salen como interruptor, y el +1\" de Slaanesh y la tirada de Nurgle van a mano.",
+  "Implacable: el PDF repite para Nurgle la misma ventaja que da a todos; puede faltar una mejora por errata."
+ ],
+ "correcciones": [
+  "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ]
+}

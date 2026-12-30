@@ -7,7 +7,7 @@ export type Gravedad = 'grave' | 'aviso' | 'nota'
 export type Asunto = 'retratos' | 'armas' | 'fichas' | 'ardides' | 'comando' | 'pdf'
 export interface Hallazgo { gravedad: Gravedad; asunto: Asunto; donde: string; que: string; /** Qué hace la app mientras tanto */ entretanto?: string; agente?: string }
 export const ASUNTOS: Record<Asunto, string> = { retratos: 'Retratos', armas: 'Armas, alcances y plantillas', fichas: 'Fichas de agente', ardides: 'Ardides y equipo', comando: 'Composición del comando', pdf: 'Diferencias con el PDF' }
-const PEANAS = [25, 28, 28.5, 32, 35, 40, 50, 60, 65], entre = (n: unknown, a: number, b: number) => typeof n === 'number' && Number.isFinite(n) && n >= a && n <= b
+const PEANAS = [25, 28, 28.5, 30, 32, 35, 40, 50, 60, 65, 75, 80, 90, 100], entre = (n: unknown, a: number, b: number) => typeof n === 'number' && Number.isFinite(n) && n >= a && n <= b
 
 /** Una regla con medida (Alcance, Área, Ráfaga) sin número se quedaría sin plantilla fiable. */
 export function revisarArma(w: Arma, donde: string): Hallazgo[] {
@@ -21,7 +21,7 @@ export function revisarArma(w: Arma, donde: string): Hallazgo[] {
     if (!m) continue
     const n = Number(t.match(/\d+/)?.[0]), alcance = /^(alcance|range)$/.test(m[1])
     if (!Number.isFinite(n)) mal('grave', `«${crudo}» no lleva medida, así que no tiene ${alcance ? 'alcance' : 'plantilla'} válida.`, `Se usa 1" hasta que lo corrijas.`)
-    else if (!entre(n, 1, alcance ? 24 : 6)) mal('aviso', `«${crudo}» tiene una medida poco habitual.`)
+    else if (!entre(n, alcance ? 1 : 0, alcance ? 24 : 6)) mal('aviso', `«${crudo}» tiene una medida poco habitual.`)
   }
   const r = interpretarReglas(w.reglas ?? [])
   if (w.tipo === 'cuerpo' && (r.alcance || r.area || r.rafaga)) mal('aviso', 'Es de cuerpo a cuerpo, pero tiene alcance o plantilla.')
@@ -33,10 +33,11 @@ function revisarAgente(a: Agente, retrato: (agente: string) => boolean): Hallazg
   const xs: Hallazgo[] = [], pon = (gravedad: Gravedad, que: string, entretanto?: string, asunto: Asunto = 'fichas') => xs.push({ gravedad, asunto, donde: a.nombre || a.id, que, entretanto, agente: a.id })
   if (!retrato(a.id)) pon('nota', 'No tiene retrato propio.', 'Se muestra su busto dibujado.', 'retratos')
   if (!a.nombre?.trim()) pon('grave', 'No tiene nombre.')
-  for (const [k, n, min, max] of [['LPA', a.lpa, 1, 4], ['Movimiento', a.mov, 1, 12], ['Salvación', a.salv, 2, 6], ['Heridas', a.heridas, 1, 40]] as const) if (!entre(n, min, max)) pon('grave', `${k} no válido: ${n ?? 'vacío'}.`)
+  for (const [k, n, min, max] of [['LPA', a.lpa, 1, 4], ['Movimiento', a.mov, 0, 12], ['Salvación', a.salv, 2, 6], ['Heridas', a.heridas, 1, 40]] as const) if (!entre(n, min, max)) pon('grave', `${k} no válido: ${n ?? 'vacío'}.`)
   if (!entre(a.peana, 20, 130)) pon('grave', 'Le falta el tamaño de peana.', 'Las distancias pueden fallar.')
   else if (!PEANAS.includes(a.peana)) pon('aviso', `Peana de ${a.peana} mm: no es una medida habitual.`)
-  if (!a.armas?.length) pon('grave', 'No tiene armas.', 'Puede mover y controlar objetivos, pero no atacar.')
+  if (a.mov === 0) pon('aviso', 'Movimiento 0: no puede moverse.')
+  if (!a.armas?.length) pon(a.desarmado ? 'nota' : 'grave', a.desarmado ? 'Su ficha oficial no trae armas.' : 'No tiene armas.', 'Puede mover y controlar objetivos, pero no atacar.')
   else if (!a.armas.some((w) => w.tipo === 'cuerpo')) pon('aviso', 'No tiene arma de cuerpo a cuerpo.', 'No puede combatir ni contraatacar.')
   const ids = a.armas.map((w) => w.id), rep = ids.find((x, i) => ids.indexOf(x) !== i)
   if (rep) pon('grave', `Dos armas comparten el identificador «${rep}».`)

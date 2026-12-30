@@ -1,0 +1,391 @@
+{
+ "id": "scout-squad",
+ "composicion": {
+  "total": 9,
+  "lideres": 1,
+  "notas": [
+   "1 Sargento y 8 exploradores más.",
+   "Solo se repiten el Combatiente (los que quieras) y el Tirador pesado (uno con bólter pesado y otro con lanzamisiles)."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Exploración adelantada",
+   "texto": "Al terminar el despliegue eliges y resuelves hasta 6 opciones; el número entre paréntesis es cuántas veces puedes coger cada una. Si los dos jugadores tenéis esta regla, os alternáis opción a opción empezando por quien tenga la iniciativa."
+  },
+  {
+   "nombre": "Redesplegar (1)",
+   "texto": "Vuelves a desplegar un tercio de tu comando, redondeando hacia arriba."
+  },
+  {
+   "nombre": "Reposicionar (2)",
+   "texto": "Un compañero que esté completamente en tu zona de descenso se Reposiciona gratis, pero tiene que acabar completamente a 3\" o menos de ella."
+  },
+  {
+   "nombre": "Cable alarma (2)",
+   "texto": "Coloca el marcador lejos de la zona de descenso rival, a más de 6\". Durante los puntos de inflexión 1 y 2, los disparos de tus exploradores contra enemigos a 2\" o menos de él ganan Buscadora. Se retira en la preparación del tercero."
+  },
+  {
+   "nombre": "Bomba de proximidad (1)",
+   "texto": "Coloca el marcador lejos de la zona de descenso rival (más de 6\") y a más de 2\" de otros marcadores, puntos de acceso y terreno Accesible. El primer enemigo que lo tenga en su zona de control sufre 2D3 y, si sobrevive, termina ahí su acción; el marcador se retira. Si no cabe donde toca, muévelo lo mínimo."
+  },
+  {
+   "nombre": "Maniobra táctica (1)",
+   "texto": "Gambito estratégico, dos veces por batalla: un compañero gana +1 LPA hasta acabar su próxima activación."
+  },
+  {
+   "nombre": "Crear distracción (1)",
+   "texto": "Gambito estratégico, una vez por batalla: un enemigo a 6\" o menos de un borde del tablero pierde 1 LPA hasta acabar su próxima activación."
+  },
+  {
+   "nombre": "Trazar plan (1)",
+   "texto": "Te llevas 1 PM en ese momento."
+  },
+  {
+   "nombre": "Designar blanco (1)",
+   "texto": "Pon tu ficha de Blanco a un enemigo. Cuando uno de los tuyos dispare, Combata o contraataque contra él, repites un dado de ataque.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El enemigo lleva tu ficha de Blanco"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El enemigo lleva tu ficha de Blanco"
+    }
+   ]
+  },
+  {
+   "nombre": "Espiar (1)",
+   "texto": "Solo en Operaciones Aprobadas: el rival te enseña la operación táctica que ha elegido."
+  }
+ ],
+ "agentes": {
+  "sargento-explorador": {
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "lider": true,
+   "min": 1,
+   "max": 1,
+   "opciones": [
+    {
+     "id": "escopeta",
+     "nombre": "Escopeta Astartes y puños",
+     "armas": [
+      "escopeta-astartes",
+      "punos"
+     ]
+    },
+    {
+     "id": "bolter",
+     "nombre": "Bólter y puños",
+     "armas": [
+      "bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "pistola",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Astartes",
+     "texto": "En su activación puede Combatir dos veces o Disparar dos veces; en este caso, al menos una con escopeta Astartes, pistola bólter o bólter. Puede reaccionar con cualquier orden.",
+     "reacciona": true,
+     "doble": {
+      "combatir": true,
+      "disparar": {
+       "arma": "escopeta astartes|bolter"
+      }
+     }
+    },
+    {
+     "nombre": "Guía y experiencia",
+     "texto": "Una vez en cada una de sus activaciones, elige a un compañero que esté en la mesa: gana +1 LPA hasta acabar su próxima activación."
+    }
+   ]
+  },
+  "tirador-pesado-explorador": {
+   "cabeza": "casco",
+   "atributo": "bomba",
+   "max": 2,
+   "opciones": [
+    {
+     "id": "bolter-pesado",
+     "nombre": "Bólter pesado, pistola bólter y puños",
+     "armas": [
+      "bolter-pesado-concentrado",
+      "bolter-pesado-barrido",
+      "pistola-bolter",
+      "punos"
+     ],
+     "max": 1
+    },
+    {
+     "id": "lanzamisiles",
+     "nombre": "Lanzamisiles, pistola bólter y puños",
+     "armas": [
+      "lanzamisiles-frag",
+      "lanzamisiles-perforante",
+      "pistola-bolter",
+      "punos"
+     ],
+     "max": 1
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Bípode de armas pesadas",
+     "texto": "Si no se ha movido en la activación, o si está reaccionando, las armas de su ficha ganan Incesante al disparar; la que ya la tenga por otra regla pasa a Implacable. Moverse después de disparar sí está permitido.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "b[oó]lter|lanzamisiles",
+      "reglas": [
+       "Incesante"
+      ],
+      "condicion": "Aún no se ha movido en esta activación"
+     }
+    }
+   ]
+  },
+  "francotirador-explorador": {
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "habilidades": [
+    {
+     "nombre": "Capa de camuflaje",
+     "texto": "Los disparos contra él no aplican Saturación. Si tiene salvación por cobertura, guarda una más o convierte una en crítica; no se suma a la mejora por terreno Aventajado."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Óptica",
+     "pa": 1,
+     "texto": "Hasta que empiece su próxima activación, ningún enemigo cuenta como ofuscado cuando él dispara. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "cazador-explorador": {
+   "cabeza": "mascara",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Lanzagarfios",
+     "texto": "Al trepar puede contar la subida como 2\", sea cual sea la altura real."
+    },
+    {
+     "nombre": "Asalto con lanzagarfios",
+     "texto": "Si al Cargar en su activación trepa, se deja caer, salta o pasa con la peana bajo terreno Aventajado, sus armas de combate ganan Letal 3+ hasta que la termine.",
+     "efecto": {
+      "en": "combatir",
+      "reglas": [
+       "Letal 3+"
+      ],
+      "condicion": "Ha Cargado trepando, saltando, cayendo o bajo terreno Aventajado"
+     }
+    }
+   ]
+  },
+  "rastreador-explorador": {
+   "cabeza": "casco",
+   "atributo": "ojo",
+   "acciones": [
+    {
+     "nombre": "Rastrear enemigo",
+     "pa": 1,
+     "texto": "Elige un enemigo a 8\" o menos: hasta que acabe el punto de inflexión, los disparos de tus exploradores contra él ganan Buscadora (Ligero). No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Escaneo auspex",
+     "pa": 1,
+     "texto": "Hasta su próxima activación, o hasta que caiga, los enemigos a 8\" o menos de él no cuentan como ofuscados cuando les disparan tus exploradores. Si dispara el Francotirador con la Óptica activa, además gana Buscadora (Ligero). No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "combatiente-explorador": {
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "max": 8,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter y puños",
+     "armas": [
+      "bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "escopeta",
+     "nombre": "Escopeta Astartes y puños",
+     "armas": [
+      "escopeta-astartes",
+      "punos"
+     ]
+    },
+    {
+     "id": "pistola",
+     "nombre": "Pistola bólter y filopuñal",
+     "armas": [
+      "pistola-bolter",
+      "filopunal"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Equipo adaptable",
+     "texto": "Una vez por punto de inflexión un Combatiente puede lanzar una granada de humo, y otra vez una aturdidora, con las reglas del equipo universal. No gastan las que hayas elegido como equipo."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "enfrentamiento-de-guerrilla",
+   "nombre": "Enfrentamiento de guerrilla",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de tus exploradores a cubierto y ningún enemigo que lo vea esté a 6\" o menos de él, repite uno de sus dados de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "Con cobertura y a más de 6\" de todo enemigo que lo vea"
+   }
+  },
+  {
+   "id": "entrenamiento-adaptativo",
+   "nombre": "Entrenamiento adaptativo",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cambia la orden de hasta 1D3 compañeros que estén a más de 4\" de todos los enemigos."
+  },
+  {
+   "id": "emboscada",
+   "nombre": "Emboscada",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Si uno de los tuyos pasa de Oculto a Trabado al activarse, o ningún enemigo lo veía en ese momento, sus armas ganan Equilibrada al Disparar o Combatir en esa activación. Contra un blanco ya usado ganan Incesante en su lugar.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Salió de Oculto o nadie lo veía, y el blanco sigue listo"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Es su activación, salió de Oculto o nadie lo veía, y el enemigo sigue listo"
+    }
+   ]
+  },
+  {
+   "id": "reubicacion-sigilosa",
+   "nombre": "Reubicación sigilosa",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Hasta 1D3 compañeros Ocultos que estén a más de 4\" de todos los enemigos pueden Correr gratis. No en el primer punto de inflexión."
+  },
+  {
+   "id": "entrenamiento-astartes",
+   "nombre": "Entrenamiento Astartes",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un explorador, elige: Combate dos veces; o Dispara dos veces, al menos una con bólter, escopeta Astartes o pistola bólter; o Dispara dos veces con bólter pesado, lanzamisiles o rifle de francotirador, y la segunda cuesta 1 PA más."
+  },
+  {
+   "id": "fisiologia-excepcional",
+   "nombre": "Fisiología excepcional",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un explorador, antes o después de una acción: hasta su próxima activación mueve 1\" más y puedes ignorar lo que le quita estar lesionado, también en sus armas."
+  },
+  {
+   "id": "aspirante-envalentonado",
+   "nombre": "Aspirante envalentonado",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un explorador Dispare o Combata, tras las repeticiones, guarda un éxito normal como crítico. Tiene que ser el primero de los tuyos en Disparar o Combatir en este punto de inflexión, o su enemigo (el blanco principal) tener más Heridas en su ficha que él."
+  },
+  {
+   "id": "posicion-encubierta",
+   "nombre": "Posición encubierta",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un explorador: hasta que empiece la siguiente, mientras siga Oculto y a cubierto, nadie a más de 2\" puede tomarlo como blanco, ni con Buscadora ni desde terreno Aventajado."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "capa-de-camuflaje",
+   "nombre": "Capa de camuflaje",
+   "texto": "Cuando disparen a uno de los tuyos, menos el Francotirador, que tenga salvación por cobertura, guarda una más. No se suma a la mejora por terreno Aventajado.",
+   "efecto": {
+    "en": "defender",
+    "cobertura": "extra"
+   }
+  },
+  {
+   "id": "oculares-trazablancos",
+   "nombre": "Oculares trazablancos",
+   "texto": "Hasta dos veces por punto de inflexión, al elegir blanco para Disparar: las armas a distancia de ese explorador ganan Letal 5+ y Saturación durante esa acción.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Letal 5+",
+     "Saturación"
+    ],
+    "condicion": "Gastas uno de los dos usos de este punto"
+   }
+  },
+  {
+   "id": "filopunales",
+   "nombre": "Filopuñales",
+   "texto": "Todos ganan un filopuñal de combate: 3 ataques, impacta a 3+, daño 4/5. El Cazador y los Combatientes que ya traen uno en su ficha usan el suyo, que tiene un ataque más.",
+   "claves": [
+    "!CAZADOR"
+   ],
+   "armas": [
+    {
+     "id": "filopunal-de-equipo",
+     "nombre": "Filopuñal (equipo)",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": []
+    }
+   ]
+  },
+  {
+   "id": "vocoenlace-tactico",
+   "nombre": "Vocoenlace táctico",
+   "texto": "Una vez por punto de inflexión, mientras el Sargento siga en la mesa, Entrenamiento Astartes o Aspirante envalentonado te cuesta 0 PM."
+  }
+ ],
+ "dudas": [
+  "Emboscada: la errata habla de armas a distancia, pero también vale al Combatir (absorbió la emboscada a cuchillo). Se sigue la carta."
+ ],
+ "correcciones": [
+  "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ]
+}

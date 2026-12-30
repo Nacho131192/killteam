@@ -34,7 +34,7 @@ export function terminarDisparo(p: Partida, a: AsaltoDisparo, hechos = a.hechos,
 export const exitosLucha = (p: Partida, a: AsaltoLucha, i: 0 | 1, dados: Dado[] = a.dados[i]!) => { const c = calcularLucha(p, a, i); return guardarAtaque(dados, c.impactar, c.reglas).exitos }
 /** Cierra las repeticiones y deja los éxitos listos para resolverse por turnos. */
 export function abrirLucha(p: Partida, a: AsaltoLucha): Suceso {
-  const uno = (i: 0 | 1): Luchador => { const c = calcularLucha(p, a, i); return { exitos: exitosLucha(p, a, i), dano: c.dano, reglas: c.reglas, heridas: c.u.heridas, extraPrimero: i === 0 && c.on.some((m) => m.id === 'por-cadia') ? 1 : 0, aguante: mejorasDe(p, c.u, 'defender').reduce((s, m) => s + (m.efecto.condicion ? 0 : (m.efecto.aguante ?? 0)), 0) } }
+  const uno = (i: 0 | 1): Luchador => { const c = calcularLucha(p, a, i); return { exitos: exitosLucha(p, a, i), dano: c.dano, reglas: c.reglas, heridas: c.u.heridas, extraPrimero: i === 0 && c.on.some((m) => m.id === 'por-cadia') ? 1 : 0, aguante: mejorasDe(p, c.u, 'defender').reduce((s, m) => s + (m.efecto.condicion ? 0 : (m.efecto.aguante ?? 0)), 0), cada: mejorasDe(p, c.u, 'defender').some((m) => !m.efecto.condicion && m.efecto.cada) } }
   const b: [Luchador, Luchador] = [uno(0), uno(1)], n = (x: Luchador) => x.exitos.criticos + x.exitos.normales
   return { t: 'asalto', cambio: { lucha: { bandos: b, turno: n(b[0]) ? 0 : 1, acabada: n(b[0]) + n(b[1]) === 0 } } }
 }

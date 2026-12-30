@@ -3,7 +3,7 @@ import type { Punto } from '../motor/geometria'
 import type { Suceso } from '../motor/partida'
 
 /** Algo que se va a colocar en el tablero: marcadores de equipo, granadas, ardides o terreno propio. */
-export interface Colocable { nombre: string; tipo: string; lado: 0 | 1; radio: number; max: number | null; desde: Punto | null; terreno?: { an: number; al: number }; unico?: boolean; antes?: Suceso[]; ayuda?: string }
+export interface Colocable { nombre: string; tipo: string; lado: 0 | 1; radio: number; max: number | null; desde: Punto | null; terreno?: { an: number; al: number }; unico?: boolean; antes?: Suceso[]; ayuda?: string; /** Agente que vuelve a la mesa, en lugar de un marcador */ unidad?: string }
 /** Lo que la persona está preparando. Todavía no ha cambiado la partida. */
 export type Intencion =
   | { t: 'mover'; accion: string; ruta: Punto[] }

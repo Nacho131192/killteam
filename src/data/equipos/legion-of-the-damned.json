@@ -1,0 +1,700 @@
+{
+ "schemaVersion": 1,
+ "id": "legion-of-the-damned",
+ "nombre": "Legión de los Condenados",
+ "familia": "fe",
+ "emblema": "antorcha",
+ "origen": "integrado",
+ "actualizado": "09/12/2026",
+ "arquetipos": [
+  "Buscar y destruir",
+  "Seguridad"
+ ],
+ "composicion": {
+  "total": 8,
+  "lideres": 1,
+  "notas": [
+   "1 Sargento y 7 agentes más.",
+   "Solo el Espectro puede repetirse; de Tirador, Anciano e Incinerador, uno de cada como mucho."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Llegar en momentos de necesidad",
+   "texto": "Antes de la batalla despliegas al Sargento y a otro agente; el resto aguarda en reserva. En los puntos 1, 2 y 3 tienes un gambito estratégico: colocar dos marcadores de Manifestación, enteros, a no más de 2\", 4\" o 6\" en horizontal de tu zona de descenso (el doble del número de punto). Esa distancia es tu alcance de manifestación."
+  },
+  {
+   "nombre": "Llegar en momentos de necesidad (materializarse)",
+   "texto": "Activas a uno en reserva cuando ya no te queda nadie listo en la mesa; máximo dos por punto, y entonces los demás en reserva quedan usados. Aparece dentro de tu zona de descenso, o dentro del alcance de manifestación disputando un marcador. Fuera de tu zona o con un enemigo encima, entra Trabado; si no, eliges orden. Le cuesta los PA de Reposicionarse y cuenta como tal. Retiras el marcador que disputa (uno cualquiera si entró por tu zona) y sigue su activación."
+  },
+  {
+   "nombre": "Piromortis",
+   "texto": "Cada agente tiene un nivel igual al punto de inflexión en curso, nunca por encima de 4, y suma las ventajas de todos los niveles alcanzados. El nivel 1 no da nada. El Sargento va un nivel por delante."
+  },
+  {
+   "nombre": "Piromortis (nivel 2)",
+   "texto": "Su LPA pasa de 2 a 3, y los cambios que tenga o reciba se aplican sobre ese 3. Además, puede reaccionar tanto Trabado como Oculto.",
+   "desde": 2,
+   "claves": [
+    "!SARGENTO"
+   ],
+   "lpa": 1,
+   "reacciona": true
+  },
+  {
+   "nombre": "Piromortis (nivel 3)",
+   "texto": "En su activación puede Combatir dos veces o Disparar dos veces. Si dispara dos, al menos una tiene que ser con bólter o pistola bólter.",
+   "desde": 3,
+   "claves": [
+    "!SARGENTO"
+   ],
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "arma": "^(pistola )?bolter \\["
+    }
+   }
+  },
+  {
+   "nombre": "Piromortis (nivel 4)",
+   "texto": "Sus armas hacen 1 más de daño normal y crítico. A cambio, si ha dejado a alguien fuera de combate, al acabar esa activación o reacción tira 1D3 por cada enemigo caído. Con algún 1, cada enemigo visible a 2\" o menos sufre 1D3 (tirada aparte para cada uno, daño psíquico) y él también cae.",
+   "desde": 4,
+   "claves": [
+    "!SARGENTO"
+   ],
+   "efectos": [
+    {
+     "en": "disparar",
+     "dano": [
+      1,
+      1
+     ]
+    },
+    {
+     "en": "combatir",
+     "dano": [
+      1,
+      1
+     ]
+    }
+   ]
+  }
+ ],
+ "reserva": {
+  "nombre": "En reserva",
+  "enMesa": 2,
+  "de": [
+   "tirador-de-la-legion",
+   "anciano-de-la-legion",
+   "incinerador-de-la-legion",
+   "espectro-de-la-legion"
+  ],
+  "obligatoria": true,
+  "porPunto": 2,
+  "alFinal": true,
+  "pa": 1,
+  "como": "reposicionarse",
+  "entrada": "zona"
+ },
+ "agentes": [
+  {
+   "id": "sargento-de-la-legion",
+   "nombre": "Sargento de la Legión",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "palabras": [
+    "Legión de los condenados",
+    "Imperium",
+    "Adeptus astartes",
+    "Líder",
+    "Sargento"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "filo-llameante",
+     "nombre": "Filo llameante",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Anclado en la realidad",
+     "texto": "Va un nivel de Piromortis por delante de sus compañeros, sin pasar de 4: empieza la batalla en el 2, con LPA 3 y reaccionando en cualquier orden. Además, al reaccionar puede cambiar antes de orden.",
+     "lpa": 1,
+     "reacciona": true
+    },
+    {
+     "nombre": "Anclado en la realidad (nivel 3)",
+     "texto": "Desde el segundo punto de inflexión. En su activación puede Combatir dos veces o Disparar dos veces. Si dispara dos, al menos una tiene que ser con bólter o pistola bólter.",
+     "desde": 2,
+     "doble": {
+      "combatir": true,
+      "disparar": {
+       "arma": "^(pistola )?bolter \\["
+      }
+     }
+    },
+    {
+     "nombre": "Anclado en la realidad (nivel 4)",
+     "texto": "Desde el tercer punto de inflexión. Sus armas hacen 1 más de daño normal y crítico. A cambio, si ha dejado a alguien fuera de combate, al acabar esa activación o reacción tira 1D3 por cada enemigo caído. Con algún 1, cada enemigo visible a 2\" o menos sufre 1D3 (tirada aparte para cada uno, daño psíquico) y él también cae.",
+     "desde": 3,
+     "efectos": [
+      {
+       "en": "disparar",
+       "dano": [
+        1,
+        1
+       ]
+      },
+      {
+       "en": "combatir",
+       "dano": [
+        1,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "nombre": "Aura de hierro",
+     "texto": "Una vez por batalla, cuando un dado le haga Daño normal, anulas todo el daño de ese dado."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Pistola bólter y filo llameante",
+     "armas": [
+      "pistola-bolter",
+      "filo-llameante"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Pistola de plasma y espada sierra",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "espada-sierra"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tirador-de-la-legion",
+   "nombre": "Tirador de la Legión",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "mira",
+   "palabras": [
+    "Legión de los condenados",
+    "Imperium",
+    "Adeptus astartes",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-fusion",
+     "nombre": "Rifle de fusión",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      6,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Devastadora 4",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-normal",
+     "nombre": "Rifle de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-sobrecarga",
+     "nombre": "Rifle de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "armas-espectrales",
+     "nombre": "Armas espectrales",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión, pistola bólter y armas espectrales",
+     "armas": [
+      "rifle-de-fusion",
+      "pistola-bolter",
+      "armas-espectrales"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma, pistola bólter y armas espectrales",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "pistola-bolter",
+      "armas-espectrales"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "anciano-de-la-legion",
+   "nombre": "Anciano de la Legión",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "estandarte",
+   "palabras": [
+    "Legión de los condenados",
+    "Imperium",
+    "Adeptus astartes",
+    "Anciano"
+   ],
+   "armas": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "armas-espectrales",
+     "nombre": "Armas espectrales",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Vexila Mortis",
+     "texto": "Una vez por punto, cuando un compañero a 6\" o menos y a la vista del Anciano se active o se materialice, le subes 1 el nivel de Piromortis hasta que acabe el punto."
+    },
+    {
+     "nombre": "Portador del icono",
+     "texto": "Al decidir quién controla un marcador cuenta con 1 LPA más. No es un cambio de LPA, así que se suma a cualquier otro."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "incinerador-de-la-legion",
+   "nombre": "Incinerador de la Legión",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "fuego",
+   "palabras": [
+    "Legión de los condenados",
+    "Imperium",
+    "Adeptus astartes",
+    "Incinerador"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzallamas-pesado-normal",
+     "nombre": "Lanzallamas pesado (normal)",
+     "ataques": 5,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Pesada (solo Reposicionarse)",
+      "Ráfaga 2\"",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzallamas-pesado-tromba",
+     "nombre": "Lanzallamas pesado (tromba)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 4\"",
+      "Buscadora (Ligero)",
+      "Pesada (solo Reposicionarse)",
+      "Saturación",
+      "Ráfaga 0\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "armas-espectrales",
+     "nombre": "Armas espectrales",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Vanguardia llameante",
+     "texto": "En la activación en que se materializa, sus armas no sufren la regla Pesada: puede moverse como quiera y disparar el lanzallamas."
+    },
+    {
+     "nombre": "Ráfaga 0\"",
+     "texto": "La tromba no alcanza a nadie más que al blanco elegido, pero sigue contando como arma con Ráfaga para cualquier regla que lo pregunte."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "espectro-de-la-legion",
+   "nombre": "Espectro de la Legión",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "fusil",
+   "palabras": [
+    "Legión de los condenados",
+    "Imperium",
+    "Adeptus astartes",
+    "Espectro"
+   ],
+   "armas": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "armas-espectrales",
+     "nombre": "Armas espectrales",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Venganza llameante",
+     "texto": "Al materializarse eliges una ventaja: que su llegada cuente como Correr y no como Reposicionarse, o tener 1 nivel más de Piromortis durante esa activación."
+    }
+   ],
+   "acciones": [],
+   "max": 7
+  }
+ ],
+ "ardides": [
+  {
+   "id": "proyectiles-de-condenacion",
+   "nombre": "Proyectiles de condenación",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Quien dispare con bólter o pistola bólter gana Letal 5+ si su nivel de Piromortis iguala o supera la LPA del blanco.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "bolter",
+    "reglas": [
+     "Letal 5+"
+    ],
+    "condicion": "Su Piromortis iguala o supera la LPA del blanco"
+   }
+  },
+  {
+   "id": "rencor-ardiente",
+   "nombre": "Rencor ardiente",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Ganas Rencor: 1 punto en el primer punto de inflexión, 2 en el segundo y así hasta 4. Cuando uno de los tuyos dispare o combata (no al contraatacar) y saque menos éxitos que su nivel de Piromortis, puedes gastar 1 para repetir un dado, antes de cualquier otra repetición. Los que sobren se pierden al acabar el punto."
+  },
+  {
+   "id": "apariciones-inmortales",
+   "nombre": "Apariciones inmortales",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Uno de tus agentes se cura en el acto tantas heridas como su nivel de Piromortis, como mucho."
+  },
+  {
+   "id": "fuerza-sobrenatural",
+   "nombre": "Fuerza sobrenatural",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Tus agentes tiran 1 dado de ataque más cuando combaten, hasta un tope de 5. Al contraatacar no.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "ataques": 1,
+    "tope": 5,
+    "condicion": "Combate, no contraataca"
+   }
+  },
+  {
+   "id": "sembrar-el-miedo",
+   "nombre": "Sembrar el miedo",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos deje fuera de combate a un enemigo, elige a otro que esté a 3\" o menos del caído, si alguno de los dos ve al otro: pierde 1 LPA hasta que acabe su próxima activación."
+  },
+  {
+   "id": "martires-eternos",
+   "nombre": "Mártires eternos",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al terminar la activación de un agente Trabado que no se haya desmaterializado (si le toca chequeo, va antes): él y cada enemigo visible a 2\" o menos sufren 1D3 de daño psíquico, con una tirada por cabeza."
+  },
+  {
+   "id": "formas-espectrales",
+   "nombre": "Formas espectrales",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos se mueva en su activación: hasta que esta acabe pierde 2\" de Movimiento, pero atraviesa el terreno. Tiene que terminar cada desplazamiento en un hueco donde quepa."
+  },
+  {
+   "id": "la-ira-del-emperador",
+   "nombre": "La ira del Emperador",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras tirar los dados de ataque contra un enemigo que esté en tu territorio, ya sea al disparar, al combatir o al contraatacar: ganas Incesante en esa secuencia, o Implacable si tu agente se ha materializado en esta activación.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "El enemigo está en tu territorio"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "El enemigo está en tu territorio"
+    }
+   ]
+  }
+ ],
+ "equipo": [
+  {
+   "id": "proyectiles-aparicion",
+   "nombre": "Proyectiles aparición",
+   "texto": "Una vez por punto, al disparar con bólter o pistola bólter: esa arma gana Saturación y 1\" Devastadora 1 hasta que acabe el punto.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "bolter",
+    "reglas": [
+     "Saturación",
+     "1\" Devastadora 1"
+    ],
+    "condicion": "Este bólter lleva los proyectiles este punto"
+   }
+  },
+  {
+   "id": "lector-del-tarot-imperial",
+   "nombre": "Lector del Tarot imperial",
+   "texto": "En cada preparación tira 3D6: si se repite algún número, ganas 1 PM. Se agota para el resto de la batalla si salen los tres iguales o cuando ya te haya dado 2 PM en total."
+  },
+  {
+   "id": "sellos-de-execracion",
+   "nombre": "Sellos de execración",
+   "texto": "Una vez por punto, si uno de los tuyos falla dos o más dados al disparar, combatir o contraatacar, descartas uno de esos fallos y otro pasa a ser éxito normal."
+  },
+  {
+   "id": "llamas-fantasmales",
+   "nombre": "Llamas fantasmales",
+   "texto": "Una vez por punto, el enemigo que acabe una Carga pegado a uno de los tuyos sufre 1D3 de daño."
+  }
+ ]
+}

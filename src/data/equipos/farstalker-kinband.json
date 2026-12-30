@@ -1,0 +1,996 @@
+{
+ "schemaVersion": 1,
+ "id": "farstalker-kinband",
+ "nombre": "Bandaestirpe Acechante",
+ "familia": "casta",
+ "emblema": "colmillo",
+ "origen": "integrado",
+ "actualizado": "22/07/2026",
+ "arquetipos": [
+  "Infiltración",
+  "Reconocimiento"
+ ],
+ "composicion": {
+  "total": 12,
+  "lideres": 1,
+  "notas": [
+   "1 Negociamuertes y 11 agentes más.",
+   "Solo se repiten el Combatiente (sin tope) y el Mastín de guerra (hasta 2)."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Acechante",
+   "texto": "En la preparación de cada fase de estrategia, hasta tres agentes tuyos con enemigos encima pueden cambiar de orden. Y cuando te toque reaccionar puedes, en vez de eso, cambiar la orden de uno que no los tenga: gastas el turno y le toca al rival, pero ese agente aún podrá reaccionar en este punto."
+  },
+  {
+   "nombre": "Ordenar la muerte",
+   "texto": "Contra la presa que haya marcado tu Negociamuertes en este punto, todos tus agentes tienen Equilibrada.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El blanco es tu presa marcada"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El enemigo es tu presa marcada"
+    }
+   ]
+  }
+ ],
+ "agentes": [
+  {
+   "id": "negociamuertes-kroot",
+   "nombre": "Negociamuertes Kroot",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 9,
+   "peana": 32,
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Líder",
+    "Kroot",
+    "Negociamuertes"
+   ],
+   "armas": [
+    {
+     "id": "rifle-kroot",
+     "nombre": "Rifle Kroot",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-induccion",
+     "nombre": "Arma de inducción",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "filo-ritual",
+     "nombre": "Filo ritual",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ordenar la muerte",
+     "texto": "Gambito estratégico mientras siga en la mesa: señala a un enemigo como presa de este punto. Todos tus agentes ganan Equilibrada al disparar, combatir o contraatacar contra ella. Si cae, puedes señalar otra, cuantas veces haga falta (tras un ataque a varios blancos, al acabar la acción)."
+    },
+    {
+     "nombre": "Chillido de victoria",
+     "texto": "Cada vez que caiga tu presa puedes elegir a uno de los tuyos a 6\" o menos del Negociamuertes: todas sus armas tienen Equilibrada el resto de la batalla. A cada agente, una sola vez."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "rifle",
+     "nombre": "Rifle Kroot y filo ritual",
+     "armas": [
+      "rifle-kroot",
+      "filo-ritual"
+     ]
+    },
+    {
+     "id": "induccion",
+     "nombre": "Arma de inducción y filo ritual",
+     "armas": [
+      "arma-de-induccion",
+      "filo-ritual"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cazaarquero-kroot",
+   "nombre": "Cazaarquero Kroot",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "fuego",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Kroot",
+    "Cazaarquero"
+   ],
+   "armas": [
+    {
+     "id": "arco-acelerador-flecha-detonante",
+     "nombre": "Arco acelerador (flecha detonante)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "arco-acelerador-flecha-planeadora",
+     "nombre": "Arco acelerador (flecha planeadora)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Silenciosa"
+     ]
+    },
+    {
+     "id": "arco-acelerador-flecha-voltaica",
+     "nombre": "Arco acelerador (flecha voltaica)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Área 1\""
+     ]
+    },
+    {
+     "id": "arma-de-filo",
+     "nombre": "Arma de filo",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Energizar",
+     "pa": 1,
+     "texto": "Su arco acelerador gana Letal 5+ en todos los perfiles hasta que dispare con él o acabe el punto. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sangrefria-kroot",
+   "nombre": "Sangrefría Kroot",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "escudo",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Kroot",
+    "Sangrefría"
+   ],
+   "armas": [
+    {
+     "id": "rifle-kroot",
+     "nombre": "Rifle Kroot",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    },
+    {
+     "id": "arma-de-filo",
+     "nombre": "Arma de filo",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Robusto",
+     "texto": "Cuando un dado de ataque vaya a hacerle daño crítico, puedes dejarlo en daño normal."
+    },
+    {
+     "nombre": "Sangre fría",
+     "texto": "Al disparar, combatir o contraatacar contra un enemigo herido, sus armas ganan Letal 5+. Si además está lesionado, también Desgarradora.",
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Letal 5+"
+       ],
+       "condicion": "El blanco está herido"
+      },
+      {
+       "en": "disparar",
+       "reglas": [
+        "Desgarradora"
+       ],
+       "condicion": "El blanco está lesionado"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Letal 5+"
+       ],
+       "condicion": "El blanco está herido"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Desgarradora"
+       ],
+       "condicion": "El blanco está lesionado"
+      }
+     ]
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "cortapieles-kroot",
+   "nombre": "Cortapieles Kroot",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "hoja",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Kroot",
+    "Cortapieles"
+   ],
+   "armas": [
+    {
+     "id": "filos-de-cortapieles",
+     "nombre": "Filos de Cortapieles",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Incesante",
+      "Letal 5+"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Duelista feroz",
+     "texto": "Cuando combate o contraataca, el enemigo sufre 1 de daño por cada dado de ataque que descarte por fallo."
+    },
+    {
+     "nombre": "Asalto salvaje",
+     "texto": "Tras Combatir por primera vez en cada activación, si los dos siguen en pie puede Combatir de nuevo gratis, pero solo contra ese mismo enemigo.",
+     "doble": {
+      "combatir": true
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "largavista-kroot",
+   "nombre": "Largavista Kroot",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "mira",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Kroot",
+    "Largavista"
+   ],
+   "armas": [
+    {
+     "id": "rifle-de-caza-kroot-oculto",
+     "nombre": "Rifle de caza Kroot (oculto)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada",
+      "Silenciosa",
+      "Posición oculta"
+     ]
+    },
+    {
+     "id": "rifle-de-caza-kroot-movil",
+     "nombre": "Rifle de caza Kroot (móvil)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    },
+    {
+     "id": "rifle-de-caza-kroot-inmovil",
+     "nombre": "Rifle de caza Kroot (inmóvil)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada"
+     ]
+    },
+    {
+     "id": "arma-de-filo",
+     "nombre": "Arma de filo",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Posición oculta",
+     "texto": "El perfil oculto de su rifle solo sirve en su primer disparo de toda la batalla."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Larga vista",
+     "pa": 1,
+     "texto": "Hasta su próxima activación, el rifle de caza gana Letal 5+ en los perfiles oculto e inmóvil, y ningún enemigo al que dispare con él cuenta como ofuscado. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "pistolero-kroot",
+   "nombre": "Pistolero Kroot",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "fusil",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Kroot",
+    "Pistolero"
+   ],
+   "armas": [
+    {
+     "id": "pistolas-kroot-dobles-concentradas",
+     "nombre": "Pistolas Kroot dobles (concentradas)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Incesante",
+      "Letal 5+"
+     ]
+    },
+    {
+     "id": "pistolas-kroot-dobles-salva",
+     "nombre": "Pistolas Kroot dobles (salva)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Salva"
+     ]
+    },
+    {
+     "id": "arma-de-filo",
+     "nombre": "Arma de filo",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Desenfundado rápido",
+     "texto": "Una vez por punto, si está listo y un enemigo que Dispara lo elige como blanco (o iba a alcanzarlo con Área), se adelanta: antes Dispara él gratis a ese enemigo con las pistolas dobles (concentradas), si es un blanco válido. Puede pasar a Trabado para hacerlo."
+    },
+    {
+     "nombre": "Salva",
+     "texto": "Con este perfil elige uno o dos blancos válidos que no tengan encima a ninguno de los tuyos y dispara a cada uno, en el orden que quieras y con tiradas aparte."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "acechador-kroot",
+   "nombre": "Acechador Kroot",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "garra",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Kroot",
+    "Acechador"
+   ],
+   "armas": [
+    {
+     "id": "trabuco-kroot",
+     "nombre": "Trabuco Kroot",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ]
+    },
+    {
+     "id": "filo-de-acechador",
+     "nombre": "Filo de Acechador",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Equilibrada"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Acechador",
+     "texto": "Puede Cargar estando Oculto."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Ataque furtivo",
+     "pa": 2,
+     "texto": "Solo Oculto, sin enemigos encima y con terreno Ligero o Pesado a 1\" o menos. Carga gratis sin pasar de su Movimiento (no suma los 2\") y después Combate gratis. Con su primer golpe de esa pelea puede resolver en el acto otro éxito como golpe, antes que el rival."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "rastreador-kroot",
+   "nombre": "Rastreador Kroot",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "ojo",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Kroot",
+    "Rastreador"
+   ],
+   "armas": [
+    {
+     "id": "rifle-kroot",
+     "nombre": "Rifle Kroot",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    },
+    {
+     "id": "arma-de-filo",
+     "nombre": "Arma de filo",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Marcado para la caza",
+     "pa": 1,
+     "texto": "Pon tu marcador de Pech’ra (retirando el anterior) donde lo vea o sobre terreno Aventajado visible. Tus armas a distancia ganan Buscadora (ligera) contra enemigos que lo tengan en su zona de control. Se quita al empezar su próxima activación o si cae. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Ojos en las alturas",
+     "pa": 1,
+     "texto": "Otro compañero visible a 6\" o menos gana 1 LPA hasta que termine su próxima activación. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "tirador-pesado-kroot",
+   "nombre": "Tirador pesado Kroot",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "bomba",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Kroot",
+    "Tirador pesado"
+   ],
+   "armas": [
+    {
+     "id": "desollador-dvorgita",
+     "nombre": "Desollador dvorgita",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Penetración 2",
+      "Pesada (solo Reposicionarse)",
+      "Ráfaga 2\""
+     ]
+    },
+    {
+     "id": "triballesta-londaxi",
+     "nombre": "Triballesta londaxi",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Penetración 1",
+      "Pesada (solo Reposicionarse)"
+     ]
+    },
+    {
+     "id": "arma-de-filo",
+     "nombre": "Arma de filo",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "desollador",
+     "nombre": "Desollador dvorgita y arma de filo",
+     "armas": [
+      "desollador-dvorgita",
+      "arma-de-filo"
+     ]
+    },
+    {
+     "id": "triballesta",
+     "nombre": "Triballesta londaxi y arma de filo",
+     "armas": [
+      "triballesta-londaxi",
+      "arma-de-filo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mastin-de-guerra-kroot",
+   "nombre": "Mastín de guerra Kroot",
+   "lpa": 2,
+   "mov": 8,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Kroot",
+    "Mastín de guerra"
+   ],
+   "armas": [
+    {
+     "id": "colmillos-destripadores",
+     "nombre": "Colmillos destripadores",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Bestia",
+     "texto": "Puede moverse de cualquier forma, Combatir, Traer, ponerse en guardia y recoger o colocar marcadores, pero nada más: ni acciones de misión ni armas ajenas a su ficha."
+    },
+    {
+     "nombre": "Malhumorado",
+     "texto": "Si un enemigo va a Combatir y el mastín es una opción válida, puedes obligarlo a elegirlo. Si un enemigo Carga contra otro compañero a 3\" o menos del mastín y este no tiene a nadie encima, puede Cargar gratis contra ese enemigo, pasando a Trabado si hace falta."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Traer",
+     "pa": 1,
+     "texto": "Corre o se Reposiciona gratis y, a mitad de camino, puede Recoger o Colocar un marcador también gratis (mira ahí si lo controla) y seguir con el movimiento que le quede."
+    }
+   ],
+   "max": 2
+  },
+  {
+   "id": "combatiente-kroot",
+   "nombre": "Combatiente Kroot",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "fusil",
+   "palabras": [
+    "Bandaestirpe acechante",
+    "Imperio t’au",
+    "Kroot",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "rifle-kroot",
+     "nombre": "Rifle Kroot",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    },
+    {
+     "id": "trabuco-kroot",
+     "nombre": "Trabuco Kroot",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ]
+    },
+    {
+     "id": "arma-de-filo",
+     "nombre": "Arma de filo",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Listo para cualquier cosa",
+     "texto": "Una vez por punto, en la activación de uno de tus Combatientes, puedes aplicarle Carne, Bala perforante o Bala de toxinas sin que cuente para el límite de esos objetos."
+    }
+   ],
+   "acciones": [],
+   "max": 11,
+   "opciones": [
+    {
+     "id": "rifle",
+     "nombre": "Rifle Kroot y arma de filo",
+     "armas": [
+      "rifle-kroot",
+      "arma-de-filo"
+     ]
+    },
+    {
+     "id": "trabuco",
+     "nombre": "Trabuco Kroot y arma de filo",
+     "armas": [
+      "trabuco-kroot",
+      "arma-de-filo"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "degolladores",
+   "nombre": "Degolladores",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Tus armas de combate tiran un dado de ataque más, con un tope de 5.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "ataques": 1,
+    "tope": 5
+   }
+  },
+  {
+   "id": "picaro",
+   "nombre": "Pícaro",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos, la Saturación no le afecta. Y si tiene salvación por cobertura, guarda una más o convierte una en crítica (no se suma a la mejora que da el terreno Aventajado)."
+  },
+  {
+   "id": "tomar-como-presa",
+   "nombre": "Tomar como presa",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "En una activación sin Cargar, Retroceder ni Reposicionarse, las armas a distancia del agente ganan Equilibrada y Severa. Si el arma ya traía Equilibrada, gana Incesante y Severa.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "tipo": "distancia",
+     "reglas": [
+      "Equilibrada",
+      "Severa"
+     ],
+     "condicion": "No ha Cargado, Retrocedido ni se ha Reposicionado en esta activación"
+    },
+    {
+     "en": "disparar",
+     "tipo": "distancia",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Además, el arma ya tenía Equilibrada"
+    }
+   ]
+  },
+  {
+   "id": "brincar",
+   "nombre": "Brincar",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "En la activación de cada uno de los tuyos, los primeros 2\" en vertical que trepe no le gastan movimiento (en una sola trepada)."
+  },
+  {
+   "id": "emboscada-salvaje",
+   "nombre": "Emboscada salvaje",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo elige para Combatir a un agente tuyo listo, con terreno Ligero o Pesado dentro de su propia zona de control: el primer dado lo resuelves tú, aunque seas quien se defiende."
+  },
+  {
+   "id": "escabullirse",
+   "nombre": "Escabullirse",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de uno de los tuyos, antes o después de una acción: Retroceder le cuesta 1 PA menos en esa activación."
+  },
+  {
+   "id": "hurtar",
+   "nombre": "Hurtar",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de uno de los tuyos: hasta que acabe, para Recoger marcador y para las acciones de misión que exigen controlar un marcador le basta con disputarlo."
+  },
+  {
+   "id": "vengar-la-bandaestirpe",
+   "nombre": "Vengar la bandaestirpe",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo tumbe a uno de los tuyos: los demás ganan Implacable al disparar, combatir o contraatacar contra ese enemigo durante el resto de la batalla. No puedes repetirlo hasta que él caiga.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "El blanco es el enemigo del que te vengas"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "Lucha contra el enemigo del que te vengas"
+    }
+   ]
+  }
+ ],
+ "equipo": [
+  {
+   "id": "bala-perforante",
+   "nombre": "Bala perforante",
+   "texto": "Una vez por punto, al Disparar con un rifle Kroot, un trabuco Kroot o las pistolas dobles (concentradas), el arma gana Penetración 1 en esa acción. No se combina con la Bala de toxinas.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "^(rifle kroot|trabuco kroot|pistolas kroot dobles .concentradas)",
+    "reglas": [
+     "Penetración 1"
+    ],
+    "condicion": "Gastas la bala perforante en este disparo"
+   }
+  },
+  {
+   "id": "bala-de-toxinas",
+   "nombre": "Bala de toxinas",
+   "texto": "Una vez por punto, al Disparar con un rifle Kroot, un trabuco Kroot o las pistolas dobles (concentradas), el arma gana Letal 5+ y Aturdidora en esa acción, pero pierde 1 en sus dos daños. No se combina con la Bala perforante.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "^(rifle kroot|trabuco kroot|pistolas kroot dobles .concentradas)",
+    "reglas": [
+     "Letal 5+",
+     "Aturdidora"
+    ],
+    "dano": [
+     -1,
+     -1
+    ],
+    "condicion": "Gastas la bala de toxinas en este disparo"
+   }
+  },
+  {
+   "id": "carne",
+   "nombre": "Carne",
+   "texto": "Una vez por punto, al activar a uno de los tuyos sin enemigos encima (nunca a un mastín), recupera 1D3+1 heridas."
+  },
+  {
+   "id": "trofeo",
+   "nombre": "Trofeo",
+   "usos": 1,
+   "texto": "Una vez por batalla, en la activación de uno de los tuyos (nunca un mastín), antes o después de una acción y sin enemigos encima: gana 1 LPA hasta que la termine."
+  }
+ ]
+}

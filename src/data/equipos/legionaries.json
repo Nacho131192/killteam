@@ -1,0 +1,1330 @@
+{
+ "schemaVersion": 1,
+ "id": "legionaries",
+ "nombre": "Legionarios",
+ "familia": "caos",
+ "emblema": "corona",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [
+  "Seguridad",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 6,
+  "lideres": 1,
+  "notas": [
+   "1 líder, Campeón aspirante o Elegido, y 5 Legionarios más.",
+   "Solo el Combatiente puede repetirse.",
+   "Al armar la lista, apunta qué marca del Caos lleva cada uno: la app no la guarda."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Marcas del Caos",
+   "texto": "Al elegir a cada Legionario le das una marca para toda la batalla: Khorne, Nurgle, Slaanesh, Tzeentch o Absoluto. Cada uno puede llevar la que quieras, menos el Acólito Fuegoimpío, que no admite la de Khorne. La marca da una ventaja propia y mejora algunos ardides."
+  },
+  {
+   "nombre": "Marcas del Caos: Khorne",
+   "texto": "Acometida iracunda: sus armas cuerpo a cuerpo ganan Severa.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Severa"
+    ],
+    "condicion": "Lleva la marca de Khorne"
+   }
+  },
+  {
+   "nombre": "Marcas del Caos: Nurgle",
+   "texto": "Vigor repugnante: por cada golpe de Daño normal de 3 o más, tira 1D6; con 5+ le hace 1 menos."
+  },
+  {
+   "nombre": "Marcas del Caos: Slaanesh",
+   "texto": "Agilidad antinatural: +1\" de Movimiento."
+  },
+  {
+   "nombre": "Marcas del Caos: Tzeentch",
+   "texto": "Guía empírea: sus armas a distancia ganan Severa.",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Severa"
+    ],
+    "condicion": "Lleva la marca de Tzeentch"
+   }
+  },
+  {
+   "nombre": "Marcas del Caos: Absoluto",
+   "texto": "Incursores feroces: al disparar, combatir o contraatacar contra enemigos a 6\" o menos, sus armas ganan Incesante.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Lleva la marca del Absoluto y el blanco está a 6\" como mucho"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Lleva la marca del Absoluto"
+    }
+   ]
+  },
+  {
+   "nombre": "Astartes",
+   "texto": "En su activación, cada Legionario puede Combatir dos veces o Disparar dos veces. Si dispara dos, al menos una tiene que ser con bólter, pistola bólter o pistola bólter corrompida. Reaccionan tanto Trabados como Ocultos.",
+   "reacciona": true,
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "arma": "^(pistola )?bolter( corrompida)? \\["
+    }
+   }
+  },
+  {
+   "nombre": "Drenar vida",
+   "texto": "Al usar el drenaje vital o la daga impía puedes señalar a un compañero Legionario visible a 6\" o menos del Acólito. Recupera 1 herida por cada dado tuyo que haga daño, o 1D3 si ese dado es crítico. Una vez por punto entre las dos armas."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "legionario-campeon-aspirante",
+   "nombre": "Legionario campeón aspirante",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "palabras": [
+    "Legionario",
+    "Caos",
+    "Astartes herejes",
+    "Líder",
+    "Campeón aspirante"
+   ],
+   "armas": [
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter-corrompida",
+     "nombre": "Pistola bólter corrompida",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "puno-de-energia",
+     "nombre": "Puño de energía",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "maza-de-energia",
+     "nombre": "Maza de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "espada-sierra-corrompida",
+     "nombre": "Espada sierra corrompida",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "A ojos de los dioses",
+     "texto": "Una vez en cada activación suya, si deja fuera de combate a un enemigo gana +1 LPA hasta que la termine."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "plasma-arma",
+     "nombre": "Pistola de plasma y arma de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "plasma-espada",
+     "nombre": "Pistola de plasma y espada sierra corrompida",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "espada-sierra-corrompida"
+     ]
+    },
+    {
+     "id": "plasma-maza",
+     "nombre": "Pistola de plasma y maza de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "maza-de-energia"
+     ]
+    },
+    {
+     "id": "plasma-puno",
+     "nombre": "Pistola de plasma y puño de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-arma",
+     "nombre": "Pistola bólter corrompida y arma de energía",
+     "armas": [
+      "pistola-bolter-corrompida",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-espada",
+     "nombre": "Pistola bólter corrompida y espada sierra corrompida",
+     "armas": [
+      "pistola-bolter-corrompida",
+      "espada-sierra-corrompida"
+     ]
+    },
+    {
+     "id": "bolter-maza",
+     "nombre": "Pistola bólter corrompida y maza de energía",
+     "armas": [
+      "pistola-bolter-corrompida",
+      "maza-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-puno",
+     "nombre": "Pistola bólter corrompida y puño de energía",
+     "armas": [
+      "pistola-bolter-corrompida",
+      "puno-de-energia"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legionario-elegido",
+   "nombre": "Legionario elegido",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "palabras": [
+    "Legionario",
+    "Caos",
+    "Astartes herejes",
+    "Líder",
+    "Elegido"
+   ],
+   "armas": [
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter-corrompida",
+     "nombre": "Pistola bólter corrompida",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "filo-daemonico",
+     "nombre": "Filo daemónico",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      7
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Aura daemónica",
+     "texto": "Cuando un enemigo vaya a Retroceder desde su zona de control, puedes tirar 1D6: con 3+ no puede hacerlo en esta activación o reacción, aunque recupera los PA."
+    },
+    {
+     "nombre": "Engullir alma",
+     "texto": "Si sigue en pie después de combatir o contraatacar, recupera 1D3+1 heridas siempre que en esa secuencia haya tumbado a su rival."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "plasma",
+     "nombre": "Pistola de plasma y filo daemónico",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "filo-daemonico"
+     ]
+    },
+    {
+     "id": "bolter",
+     "nombre": "Pistola bólter corrompida y filo daemónico",
+     "armas": [
+      "pistola-bolter-corrompida",
+      "filo-daemonico"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legionario-ungido",
+   "nombre": "Legionario ungido",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Legionario",
+    "Caos",
+    "Astartes herejes",
+    "Ungido"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garra-daemonica",
+     "nombre": "Garra daemónica",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Liberar daemon",
+     "texto": "Una vez por batalla, al activarlo, y ya hasta el final: cada dado que le haga 4 o más de daño, normal o crítico, hace 1 menos (no se suma a la marca de Nurgle), y su garra gana Incesante y Letal 5+. A cambio no puede Recoger marcadores ni hacer acciones de misión, excepto Operar portillo y Abrir brecha; si lleva un marcador, lo suelta en el acto por 0 PA.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "garra daemonica",
+      "reglas": [
+       "Incesante",
+       "Letal 5+"
+      ],
+      "condicion": "Ya ha liberado al daemon"
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "legionario-acolito-fuegoimpio",
+   "nombre": "Legionario acólito Fuegoimpío",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "capucha",
+   "atributo": "arcano",
+   "palabras": [
+    "Legionario",
+    "Caos",
+    "Astartes herejes",
+    "Psíquico",
+    "Acólito fuegoimpío"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "estallido-igneo",
+     "nombre": "Estallido ígneo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Área 2\"",
+      "1\" Devastadora 1",
+      "Saturación",
+      "Psíquica"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "drenaje-vital",
+     "nombre": "Drenaje vital",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Saturación",
+      "Psíquica",
+      "Drenar vida"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "daga-impia",
+     "nombre": "Daga impía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Psíquica",
+      "Drenar vida"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "legionario-carnicero",
+   "nombre": "Legionario carnicero",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "palabras": [
+    "Legionario",
+    "Caos",
+    "Astartes herejes",
+    "Carnicero"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "hacha-sierra-a-dos-manos",
+     "nombre": "Hacha sierra a dos manos",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Acometida devastadora",
+     "texto": "En sus combates, ataque o contraataque, los enemigos no pueden apoyar. Además, cuando acabe la activación o reacción de cualquier enemigo, puede Cargar gratis hasta 2\" contra uno que esté a 2\" o menos, y tiene que acabar en su zona de control. Si estaba Oculto, puede pasar a Trabado para hacerlo."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "legionario-tirador",
+   "nombre": "Legionario tirador",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "mira",
+   "palabras": [
+    "Legionario",
+    "Caos",
+    "Astartes herejes",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8”",
+      "Ráfaga 2”",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8”"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-fusion",
+     "nombre": "Rifle de fusión",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      6,
+      3
+     ],
+     "reglas": [
+      "Alcance 6”",
+      "Devastadora 4",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-normal",
+     "nombre": "Rifle de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-sobrecarga",
+     "nombre": "Rifle de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas, pistola bólter y puños",
+     "armas": [
+      "lanzallamas",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión, pistola bólter y puños",
+     "armas": [
+      "rifle-de-fusion",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma, pistola bólter y puños",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "pistola-bolter",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legionario-tirador-pesado",
+   "nombre": "Legionario tirador pesado",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "fuego",
+   "palabras": [
+    "Legionario",
+    "Caos",
+    "Astartes herejes",
+    "Tirador pesado"
+   ],
+   "armas": [
+    {
+     "id": "bolter-pesado-concentrado",
+     "nombre": "Bólter pesado (concentrado)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bolter-pesado-barrido",
+     "nombre": "Bólter pesado (barrido)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Reposicionarse)",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzamisiles-frag",
+     "nombre": "Lanzamisiles (frag)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Área 2”",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzamisiles-perforante",
+     "nombre": "Lanzamisiles (perforante)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Penetración 1",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "canon-ametrallador-segador-concentrado",
+     "nombre": "Cañón ametrallador Segador (concentrado)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Castigadora",
+      "Incesante",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "canon-ametrallador-segador-barrido",
+     "nombre": "Cañón ametrallador Segador (barrido)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Castigadora",
+      "Incesante",
+      "Pesada (solo Reposicionarse)",
+      "Ráfaga 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter pesado, pistola bólter y puños",
+     "armas": [
+      "bolter-pesado-concentrado",
+      "bolter-pesado-barrido",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "misiles",
+     "nombre": "Lanzamisiles, pistola bólter y puños",
+     "armas": [
+      "lanzamisiles-frag",
+      "lanzamisiles-perforante",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "segador",
+     "nombre": "Cañón ametrallador Segador, pistola bólter y puños",
+     "armas": [
+      "canon-ametrallador-segador-concentrado",
+      "canon-ametrallador-segador-barrido",
+      "pistola-bolter",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legionario-portador-del-icono",
+   "nombre": "Legionario portador del icono",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "estandarte",
+   "palabras": [
+    "Legionario",
+    "Caos",
+    "Astartes herejes",
+    "Portador del icono"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bolter",
+     "nombre": "Bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Portador del icono",
+     "texto": "Al decidir quién controla un marcador cuenta con 1 LPA más. No es un cambio de LPA, así que se suma a cualquier otro."
+    },
+    {
+     "nombre": "Favor de los Dioses Oscuros",
+     "texto": "En cada preparación, si controla un marcador de objetivo que nadie haya mancillado aún, lo mancilla para el resto de la batalla y ganas 1 PM. Un marcador solo se mancilla una vez, lo haga quien lo haga."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter y puños",
+     "armas": [
+      "bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "espada",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "legionario-lacerador",
+   "nombre": "Legionario lacerador",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 16,
+   "peana": 32,
+   "cabeza": "mascara",
+   "atributo": "ojo",
+   "palabras": [
+    "Legionario",
+    "Caos",
+    "Astartes herejes",
+    "Lacerador"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "filos-de-desollar",
+     "nombre": "Filos de desollar",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Reflejos feroces",
+     "texto": "Cuando contraataca, el primer dado lo resuelves tú y no el atacante."
+    },
+    {
+     "nombre": "Desmembramiento horripilante",
+     "texto": "Cuando deje fuera de combate a un enemigo combatiendo o contraatacando, elige a otro que esté a 3\" o menos del Lacerador y a su vista, o a 3\" o menos del caído: pierde 1 LPA hasta que acabe su próxima activación."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Marca macabra",
+     "pa": 2,
+     "texto": "Una vez por batalla y sin enemigos encima, deja su marcador en su zona de control. Los enemigos a 3\" o menos del marcador pagan 1 PA más por Recoger marcadores y por las acciones de misión. Y si alguno de ellos disputa un marcador, su bando cuenta 1 LPA menos en total para controlarlo."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "legionario-combatiente",
+   "nombre": "Legionario combatiente",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "fusil",
+   "palabras": [
+    "Legionario",
+    "Caos",
+    "Astartes herejes",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bolter",
+     "nombre": "Bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Pacto infernal",
+     "texto": "Una vez por batalla, al activar a un Combatiente, puedes cambiarle la marca del Caos por otra."
+    }
+   ],
+   "acciones": [],
+   "max": 5,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter y puños",
+     "armas": [
+      "bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "espada",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "sangre-para-el-dios-de-la-sangre",
+   "nombre": "Sangre para el Dios de la Sangre",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando combatan (no al contraatacar), tus Legionarios sin la marca de Khorne hacen 1 de daño más con su primer golpe de la secuencia. Los de Khorne hacen 1 más con todos sus golpes cuerpo a cuerpo, normales y críticos, también contraatacando. En ambos casos, el tope es 7.",
+   "efectos": [
+    {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "arma": "^(puno de energia|filo daemonico|hacha sierra)",
+     "dano": [
+      1,
+      0
+     ],
+     "condicion": "Lleva la marca de Khorne"
+    },
+    {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "arma": "^(?!pu[nñ]o de energ|filo daem|hacha sierra)",
+     "dano": [
+      1,
+      1
+     ],
+     "condicion": "Lleva la marca de Khorne"
+    }
+   ]
+  },
+  {
+   "id": "implacable",
+   "nombre": "Implacable",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a cualquiera de tus Legionarios, la Penetración 1 del arma se queda en Críticos de penetración 1. La Penetración 2 no cambia."
+  },
+  {
+   "id": "velocidad-mercurial",
+   "nombre": "Velocidad mercurial",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Vale para quien se haya movido en este punto. Si uno de tus Legionarios Combate (contraatacando no vale), el arma cuerpo a cuerpo de su rival impacta 1 peor. Si es de Slaanesh, los disparos desde más de 6\" también le impactan 1 peor. No se suma a estar lesionado."
+  },
+  {
+   "id": "hados-caprichosos",
+   "nombre": "Hados caprichosos",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al disparar a un enemigo que siga listo, tus Legionarios ganan Equilibrada. Y cuando disparen a uno de Tzeentch que siga listo, si guardas algún crítico de defensa, uno de tus fallos pasa a éxito normal.",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "El blanco sigue listo"
+   }
+  },
+  {
+   "id": "masacre-sin-fin",
+   "nombre": "Masacre sin fin",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un Legionario de Khorne caiga combatiendo o contraatacando, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran."
+  },
+  {
+   "id": "mutabilidad-y-cambio",
+   "nombre": "Mutabilidad y cambio",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un Legionario de Tzeentch: tiene +1 LPA en esta activación, pero no puede repetir en ella ninguna acción, ni siquiera gracias a Astartes. Si es un Combatiente, su marca ya no puede cambiar en este punto."
+  },
+  {
+   "id": "aura-maligna",
+   "nombre": "Aura maligna",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un Legionario de Nurgle vaya a Disparar, al elegir blanco: en esa acción sus armas a distancia ganan Penetración 1 contra todo enemigo a 3\" o menos de él, secundarios incluidos.",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Penetración 1"
+    ],
+    "condicion": "Dispara uno de Nurgle y el blanco está a 3\" como mucho"
+   }
+  },
+  {
+   "id": "fascinacion-enfermiza",
+   "nombre": "Fascinación enfermiza",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un Legionario de Slaanesh, antes o después de una de sus acciones: un enemigo que vea a 4\" o menos pierde 1 LPA hasta que acabe su próxima activación."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "armadura-con-salvaguardas",
+   "nombre": "Armadura con salvaguardas",
+   "texto": "Gambito estratégico: elige a uno de tus Legionarios. Su Salvación es 2+ hasta la próxima preparación."
+  },
+  {
+   "id": "balas-corrompidas",
+   "nombre": "Balas corrompidas",
+   "texto": "Una vez por punto, cuando uno de los tuyos Dispare con bólter o pistola bólter, esa arma gana Desgarradora en esa acción.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "^(pistola )?bolter$",
+    "reglas": [
+     "Desgarradora"
+    ],
+    "condicion": "Gastas las balas corrompidas en este disparo"
+   }
+  },
+  {
+   "id": "talismanes-del-caos",
+   "nombre": "Talismanes del Caos",
+   "texto": "Gambito estratégico: elige una marca. Una vez en cada una de sus activaciones, si un Legionario con ella falla dos o más dados al disparar, combatir o contraatacar, puedes hacerle 1D3 de daño para descartar un fallo y convertir otro en éxito normal. Si eso lo tumba mientras Dispara, el ataque se resuelve igualmente."
+  },
+  {
+   "id": "filos-maleficos",
+   "nombre": "Filos maléficos",
+   "texto": "Todos tus Legionarios llevan además esta arma cuerpo a cuerpo.",
+   "armas": [
+    {
+     "id": "filo-malefico",
+     "nombre": "Filo maléfico",
+     "tipo": "cuerpo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    }
+   ]
+  }
+ ]
+}

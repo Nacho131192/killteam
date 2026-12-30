@@ -1,0 +1,730 @@
+{
+ "schemaVersion": 1,
+ "id": "wolf-scouts",
+ "nombre": "Exploradores Lobo",
+ "familia": "leal",
+ "emblema": "colmillo",
+ "origen": "integrado",
+ "actualizado": "02/12/2026",
+ "arquetipos": [
+  "Reconocimiento",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 6,
+  "lideres": 0,
+  "notas": [
+   "El Lobo fenrisiano es fijo y eliges a los otros cinco. No hace falta líder: el Jefe de manada es opcional.",
+   "Solo el Cazador puede repetirse."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Tormenta elemental",
+   "texto": "Gambito estratégico: pon tu marcador de Tormenta donde quieras (si ya estaba en la mesa, lo mueves). Está dentro de tu tormenta quien se encuentre por completo a 6\" o menos de él en horizontal, sin medir a través de Muros en combate cerrado. Los tuyos pueden Cargar estando Ocultos si acaban la carga completamente dentro."
+  },
+  {
+   "nombre": "Astartes a la caza",
+   "texto": "En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si los dos disparos son con rifle o pistola de plasma, el segundo cuesta 1 PA más, y no valen dos armas psíquicas. Reaccionan con cualquier orden; completamente dentro de tu tormenta pueden además cambiarla antes de actuar, o en vez de actuar (cuenta como su reacción).",
+   "reacciona": true,
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "paExtra": "(rifle|pistola) de plasma",
+     "arma": "^(?!.*psiquica)"
+    }
+   }
+  }
+ ],
+ "agentes": [
+  {
+   "id": "jefe-de-manada-explorador-lobo",
+   "nombre": "Jefe de manada",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "mando",
+   "palabras": [
+    "Explorador lobo",
+    "Imperium",
+    "Adeptus astartes",
+    "Lobos espaciales",
+    "Jefe de manada"
+   ],
+   "armas": [
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Astucia lupina",
+     "texto": "Una vez por batalla, si está en la mesa cuando se tira la iniciativa, puedes repetir tu D6 después de ver el resultado."
+    },
+    {
+     "nombre": "Rudo veterano",
+     "texto": "La primera vez en la batalla que fuera a caer, se queda con 1 herida y no puede caer en lo que resta de acción; los dados de ataque aún sin resolver se descartan, incluidos los suyos si pelea. Al acabar esa acción no puedes usar con él Devolver el ataque ni el daño de Luchadores salvajes."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "portacolmillos-explorador-lobo",
+   "nombre": "Portacolmillos",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "medico",
+   "palabras": [
+    "Explorador lobo",
+    "Imperium",
+    "Adeptus astartes",
+    "Lobos espaciales",
+    "Portacolmillos"
+   ],
+   "armas": [
+    {
+     "id": "filopunal",
+     "nombre": "Filopuñal",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "pistola-bolter-absolvor",
+     "nombre": "Pistola bólter absolvor",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cirugía espiritual",
+     "texto": "Si lo incluyes en la batalla, y aunque luego caiga, los tuyos no sufren las penalizaciones de estar lesionados, ni en sus atributos ni en sus armas. El Lobo fenrisiano no se beneficia."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Bálsamos curativos",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Un compañero dentro de su zona de control recupera hasta 1D3+3 heridas. Una vez por punto, y nunca con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "ojogelido-explorador-lobo",
+   "nombre": "Ojogélido",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "mira",
+   "palabras": [
+    "Explorador lobo",
+    "Imperium",
+    "Adeptus astartes",
+    "Lobos espaciales",
+    "Ojogélido"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-instigador",
+     "nombre": "Carabina bólter instigador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "filopunal",
+     "nombre": "Filopuñal",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Tormenta ejecutora",
+     "texto": "Completamente dentro de tu tormenta puede Ponerse en guardia en cualquier tipo de mesa, no solo en combate cerrado, y también si está Oculto."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Sentidos de cazador",
+     "pa": 1,
+     "texto": "Hasta que vuelva a activarse, su carabina gana lo que elijas: o Severa, o Saturación y que sus blancos no puedan estar ofuscados. No puede hacerla con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "tirador-explorador-lobo",
+   "nombre": "Tirador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "palabras": [
+    "Explorador lobo",
+    "Imperium",
+    "Adeptus astartes",
+    "Lobos espaciales",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "filopunal",
+     "nombre": "Filopuñal",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "rifle-de-plasma-normal",
+     "nombre": "Rifle de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-sobrecarga",
+     "nombre": "Rifle de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Furia de la tempestad",
+     "texto": "Completamente dentro de tu tormenta, su rifle de plasma gana Castigadora en los dos perfiles y el de sobrecarga pierde Sobrecalentamiento.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "rifle de plasma",
+      "reglas": [
+       "Castigadora"
+      ],
+      "condicion": "Está completamente dentro de tu tormenta"
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "maestro-trampero-explorador-lobo",
+   "nombre": "Maestro trampero",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "bomba",
+   "palabras": [
+    "Explorador lobo",
+    "Imperium",
+    "Adeptus astartes",
+    "Lobos espaciales",
+    "Maestro trampero"
+   ],
+   "armas": [
+    {
+     "id": "filopunal",
+     "nombre": "Filopuñal",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Mina de disrupción",
+     "texto": "Empieza con tu marcador de Mina encima. Puede Colocarlo y volver a Recogerlo, pero nunca dejarlo en la zona de control de un enemigo. Si cae con la mina y no hay dónde ponerla, desaparece con él."
+    },
+    {
+     "nombre": "Mina de proximidad",
+     "texto": "Estalla la primera vez que otro agente, amigo o enemigo, tenga la mina en su zona de control. Le quita 1 LPA hasta acabar su próxima activación y le hace 2D3+3 de daño, o 1D3+6 si la mina estaba completamente a 6\" o menos en horizontal del marcador de Tormenta. Si sobrevive, la acción que estuviera haciendo termina ahí. El Trampero ni la activa ni la sufre."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "sacerdote-runico-escaldo-explorador-lobo",
+   "nombre": "Sacerdote rúnico escaldo",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "capucha",
+   "atributo": "arcano",
+   "palabras": [
+    "Explorador lobo",
+    "Imperium",
+    "Adeptus astartes",
+    "Lobos espaciales",
+    "Psíquico",
+    "Sacerdote rúnico escaldo"
+   ],
+   "armas": [
+    {
+     "id": "fauces-del-mundo-lobo",
+     "nombre": "Fauces del Mundo Lobo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "PSÍQUICA",
+      "Área 2”",
+      "Severa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "golpe-de-trueno",
+     "nombre": "Golpe de trueno",
+     "ataques": 5,
+     "impactar": 2,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [
+      "PSÍQUICA",
+      "Alcance 6”",
+      "Aturdidora",
+      "Buscadora (Ligero)",
+      "Ráfaga 2”",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "baculo-runico",
+     "nombre": "Báculo rúnico",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "PSÍQUICA",
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Lanzar las runas",
+     "texto": "Antes de la batalla, tira tres D6 y guárdalos. Cada resultado de 1-4 te da un uso de Repetición de mando por 0 PM en el punto de inflexión de ese número. Si sale algún 5-6, ganas 1 PM, uno solo aunque salgan varios."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Llamar a la tormenta",
+     "pa": 1,
+     "texto": "Psíquica. Elige una: lleva tu marcador de Tormenta a cualquier punto de la mesa; o escoge a un compañero, que estará ofuscado mientras siga completamente dentro de la tormenta y a más de 3\" de quien esté activo. Lo segundo dura hasta la próxima activación del Sacerdote, hasta que caiga o hasta que repita la acción. No puede hacerla con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "cazador-explorador-lobo",
+   "nombre": "Cazador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "hoja",
+   "palabras": [
+    "Explorador lobo",
+    "Imperium",
+    "Adeptus astartes",
+    "Lobos espaciales",
+    "Cazador"
+   ],
+   "armas": [
+    {
+     "id": "filopunal",
+     "nombre": "Filopuñal",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Temperamento fiero",
+     "texto": "Completamente dentro de tu tormenta, todas sus armas ganan Severa, tanto a distancia como cuerpo a cuerpo.",
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Severa"
+       ],
+       "condicion": "Está completamente dentro de tu tormenta"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Severa"
+       ],
+       "condicion": "Está completamente dentro de tu tormenta"
+      }
+     ]
+    }
+   ],
+   "acciones": [],
+   "max": 5
+  },
+  {
+   "id": "lobo-fenrisiano-explorador-lobo",
+   "nombre": "Lobo fenrisiano",
+   "lpa": 2,
+   "mov": 8,
+   "salv": 5,
+   "heridas": 9,
+   "peana": 50,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Explorador lobo",
+    "Imperium",
+    "Adeptus astartes",
+    "Lobos espaciales",
+    "Lobo fenrisiano"
+   ],
+   "armas": [
+    {
+     "id": "colmillos",
+     "nombre": "Colmillos",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Depredador instintivo",
+     "texto": "Solo puede Cargar, Correr, Reposicionarse, Retroceder, Combatir y Ponerse en guardia, y no usa más arma que sus colmillos. Puede Cargar aunque esté Oculto."
+    },
+    {
+     "nombre": "Sin parar",
+     "texto": "Gambito estratégico, una vez por batalla: si tiene 2 LPA o más, puede Cargar, Retroceder o Reposicionarse gratis. A cambio, hasta acabar su próxima activación tiene 1 LPA menos y no puede hacer ninguna de esas tres acciones."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "min": 1
+  }
+ ],
+ "ardides": [
+  {
+   "id": "ocultos-en-la-tormenta",
+   "nombre": "Ocultos en la tormenta",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos que esté completamente dentro de la tormenta, repites uno de tus dados de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "El blanco está completamente dentro de tu tormenta"
+   }
+  },
+  {
+   "id": "mordisco-de-la-tormenta",
+   "nombre": "Mordisco de la tormenta",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos Combata contra un enemigo que esté completamente dentro de la tormenta, ese enemigo contraataca con 1 dado de ataque menos, sin bajar de 3."
+  },
+  {
+   "id": "ira-tempestuosa",
+   "nombre": "Ira tempestuosa",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de combate de los tuyos ganan Equilibrada, al Combatir y al contraatacar, si están completamente dentro de la tormenta o lo estaban cuando empezó la activación.",
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Está completamente dentro de tu tormenta, o lo estaba al empezar la activación"
+   }
+  },
+  {
+   "id": "luchadores-salvajes",
+   "nombre": "Luchadores salvajes",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos acabe de contraatacar, si sigue en pie y continúa en la zona de control de ese enemigo, puedes hacerle 1D3+1 de daño."
+  },
+  {
+   "id": "sentidos-aguzados",
+   "nombre": "Sentidos aguzados",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al Disparar con uno de los tuyos, cuando elijas blanco: durante esa acción sus armas a distancia tienen Alcance 6\" y Buscadora (Ligero), y nadie puede estar ofuscado para él."
+  },
+  {
+   "id": "devolver-el-ataque",
+   "nombre": "Devolver el ataque",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo acabe su activación o una acción de Combatir: uno de los tuyos puede Combatir gratis en ese momento, pero únicamente contra él."
+  },
+  {
+   "id": "tocado-por-lokyar",
+   "nombre": "Tocado por Lokyar",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras tirar el ataque de uno de los tuyos que esté Combatiendo a más de 5\" de todos sus compañeros: repite los dados que quieras. No vale para el Lobo fenrisiano."
+  },
+  {
+   "id": "fisiologia-transhumana",
+   "nombre": "Fisiología transhumana",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos, al tirar la defensa: uno de tus éxitos normales pasa a ser crítico. No vale para el Lobo fenrisiano."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "armas-gelidas",
+   "nombre": "Armas gélidas",
+   "texto": "Los filopuñales ganan Letal 5+ mientras quien los lleva esté completamente dentro de tu tormenta.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "filopunal",
+    "reglas": [
+     "Letal 5+"
+    ],
+    "condicion": "Está completamente dentro de tu tormenta"
+   }
+  },
+  {
+   "id": "colgantes-runicos",
+   "nombre": "Colgantes rúnicos",
+   "texto": "Una vez por punto, cuando disparen a uno de los tuyos que esté completamente dentro de la tormenta, antes de tirar la defensa: la Penetración del arma baja en 1 durante ese disparo, así que Penetración 1 desaparece. No vale para el Lobo fenrisiano."
+  },
+  {
+   "id": "collares-de-dientes-de-lobo",
+   "nombre": "Collares de dientes de lobo",
+   "texto": "Una vez por punto, si uno de los tuyos saca dos fallos o más al Disparar, Combatir o contraatacar, descarta uno de ellos y guarda otro como éxito normal. No vale para el Lobo fenrisiano."
+  },
+  {
+   "id": "trofeos-y-talismanes",
+   "nombre": "Trofeos y talismanes",
+   "texto": "En cada combate de uno de los tuyos completamente dentro de la tormenta, ataque o contraataque, puedes restar 1 al daño de uno de los éxitos normales que reciba. No vale para el Lobo fenrisiano."
+  }
+ ]
+}

@@ -1,0 +1,1351 @@
+{
+ "schemaVersion": 1,
+ "id": "angels-of-death",
+ "nombre": "Ángeles de la Muerte",
+ "familia": "leal",
+ "emblema": "espada",
+ "origen": "integrado",
+ "actualizado": "26/08/2026",
+ "arquetipos": [
+  "Seguridad",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 6,
+  "lideres": 1,
+  "notas": [
+   "1 líder a elegir (Capitán, Sargento intercesor o Sargento intercesor de asalto) y 5 agentes más.",
+   "De esos cinco solo pueden repetirse los dos Combatientes; de los demás, uno de cada como mucho.",
+   "Al montar el comando elige también tu Táctica de Capítulo primaria y la secundaria."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Astartes",
+   "reacciona": true,
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "arma": "bolter",
+     "paExtra": "^(bolter pesado|rifle bolter de francotirador)"
+    }
+   },
+   "texto": "Cada Ángel puede Combatir dos veces o Disparar dos veces en su activación. Si Dispara dos veces, al menos una será con un arma bólter; y si usa en ambas el bólter pesado, o en ambas el rifle bólter de francotirador, la segunda cuesta 1 PA más. Además, todos pueden reaccionar tengan la orden que tengan."
+  },
+  {
+   "nombre": "Armas bólter",
+   "texto": "Lo son todas las armas a distancia que lleven «bólter» en el nombre, sean pistolas, rifles o el bólter pesado."
+  },
+  {
+   "nombre": "Tácticas de Capítulo",
+   "texto": "Al montar el comando eliges dos de las ocho Tácticas, una primaria y una secundaria, y las tienen todos tus Ángeles esa batalla. Tener dos veces la misma no suma. En una campaña o torneo se mantienen de una partida a otra."
+  },
+  {
+   "nombre": "Agresivos",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Desgarradora"
+    ],
+    "condicion": "Tu Táctica es Agresivos"
+   },
+   "texto": "Táctica de Capítulo: sus armas de cuerpo a cuerpo ganan Desgarradora."
+  },
+  {
+   "nombre": "Duelistas",
+   "texto": "Táctica de Capítulo: al combatir o contraatacar, un éxito normal tuyo puede bloquear uno crítico del rival, salvo que el arma de este sea Brutal."
+  },
+  {
+   "nombre": "Resueltos",
+   "texto": "Táctica de Capítulo: puedes ignorar cualquier cambio en su LPA, y el Choque de las armas enemigas no les afecta."
+  },
+  {
+   "nombre": "Sigilosos",
+   "texto": "Táctica de Capítulo: cuando les disparen y puedan guardar alguna salvación por cobertura, guardan una más o, si lo prefieres, una de ellas cuenta como crítica. No se suma a la mejora que da el terreno Aventajado."
+  },
+  {
+   "nombre": "Móviles",
+   "texto": "Táctica de Capítulo: Retroceder les cuesta 1 PA menos. También pueden Cargar con un enemigo encima y salir así de su zona de control, siempre que el movimiento acabe como exige cualquier Carga."
+  },
+  {
+   "nombre": "Robustos",
+   "texto": "Táctica de Capítulo: cuando les disparan, sus defensas de 5+ son críticas. Y al contraatacar, el primer dado que les haga 3 o más de Daño normal en esa secuencia quita 1 menos."
+  },
+  {
+   "nombre": "Tiradores certeros",
+   "efecto": {
+    "en": "disparar",
+    "arma": "bolter",
+    "reglas": [
+     "Certera 1",
+     "Severa"
+    ],
+    "condicion": "Tu Táctica es Tiradores certeros y, como mucho, ha Corrido"
+   },
+   "texto": "Táctica de Capítulo: al Disparar en una activación en la que no hayan Cargado, ni se hayan Reposicionado, ni hayan Retrocedido, sus armas bólter ganan Certera 1 y Severa."
+  },
+  {
+   "nombre": "Especialistas en asedios",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Saturación"
+    ],
+    "condicion": "Tu Táctica es Especialistas en asedios"
+   },
+   "texto": "Táctica de Capítulo: sus armas a distancia ganan Saturación. Además, cuando combaten o contraatacan, el rival no recibe ayuda de sus compañeros."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "capitan-marine-espacial",
+   "nombre": "Capitán marine espacial",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 40,
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "palabras": [
+    "Ángel de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Líder",
+    "Capitán marine espacial"
+   ],
+   "armas": [
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "puno-de-energia",
+     "nombre": "Puño de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Líder heroico",
+     "texto": "Una vez por punto, una de estas tres: aplicarle a él un ardid de tiroteo por 0 PM (menos la repetición de mando); usar Doctrina de combate al activar a un Ángel, pagándola y solo si no la has usado ya en este punto; o usar Ajustar doctrina por 0 PM. Las dos últimas piden que esté en mesa y sin enemigos encima."
+    },
+    {
+     "nombre": "Aura de hierro",
+     "texto": "Una vez por batalla, anula por completo el Daño normal de un dado que le haya impactado."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true
+  },
+  {
+   "id": "sargento-intercesor-de-asalto",
+   "nombre": "Sargento intercesor de asalto",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "palabras": [
+    "Ángel de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Líder",
+    "Intercesor de asalto",
+    "Sargento"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter-pesada",
+     "nombre": "Pistola bólter pesada",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-lanzallamas",
+     "nombre": "Pistola lanzallamas",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Ráfaga 1\"",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "martillo-de-trueno",
+     "nombre": "Martillo de trueno",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Aturdidora",
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "puno-de-energia",
+     "nombre": "Puño de energía",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Guerra según las doctrinas",
+     "texto": "Mientras esté en mesa, Doctrina de combate te sale por 0 PM una vez por batalla si eliges la de asalto, y otra vez por batalla si eliges la táctica."
+    },
+    {
+     "nombre": "Veterano del Capítulo",
+     "texto": "Si lo despliegas, al elegir agentes le das una Táctica de Capítulo más, solo para él y para esta batalla. Aunque juegues campaña o torneo, puedes cambiarla en cada partida."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "bolter-energia",
+     "nombre": "Pistola bólter pesada y arma de energía",
+     "armas": [
+      "pistola-bolter-pesada",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-sierra",
+     "nombre": "Pistola bólter pesada y espada sierra",
+     "armas": [
+      "pistola-bolter-pesada",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "bolter-martillo",
+     "nombre": "Pistola bólter pesada y martillo de trueno",
+     "armas": [
+      "pistola-bolter-pesada",
+      "martillo-de-trueno"
+     ]
+    },
+    {
+     "id": "bolter-puno",
+     "nombre": "Pistola bólter pesada y puño de energía",
+     "armas": [
+      "pistola-bolter-pesada",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "lanzallamas-energia",
+     "nombre": "Pistola lanzallamas y arma de energía",
+     "armas": [
+      "pistola-lanzallamas",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "lanzallamas-sierra",
+     "nombre": "Pistola lanzallamas y espada sierra",
+     "armas": [
+      "pistola-lanzallamas",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "lanzallamas-martillo",
+     "nombre": "Pistola lanzallamas y martillo de trueno",
+     "armas": [
+      "pistola-lanzallamas",
+      "martillo-de-trueno"
+     ]
+    },
+    {
+     "id": "lanzallamas-puno",
+     "nombre": "Pistola lanzallamas y puño de energía",
+     "armas": [
+      "pistola-lanzallamas",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "plasma-sierra",
+     "nombre": "Pistola de plasma y espada sierra",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "espada-sierra"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sargento-intercesor",
+   "nombre": "Sargento intercesor",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "mando",
+   "palabras": [
+    "Ángel de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Líder",
+    "Intercesor",
+    "Sargento"
+   ],
+   "armas": [
+    {
+     "id": "rifle-bolter-automatico",
+     "nombre": "Rifle bólter automático",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter",
+     "nombre": "Rifle bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-silencio-pesado",
+     "nombre": "Rifle bólter silencio (pesado)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Letal 5+",
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-silencio-movil",
+     "nombre": "Rifle bólter silencio (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "martillo-de-trueno",
+     "nombre": "Martillo de trueno",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Aturdidora",
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "puno-de-energia",
+     "nombre": "Puño de energía",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Guerra según las doctrinas",
+     "texto": "Mientras esté en mesa, Doctrina de combate te sale por 0 PM una vez por batalla si eliges la devastadora, y otra vez por batalla si eliges la táctica."
+    },
+    {
+     "nombre": "Veterano del Capítulo",
+     "texto": "Si lo despliegas, al elegir agentes le das una Táctica de Capítulo más, solo para él y para esta batalla. Aunque juegues campaña o torneo, puedes cambiarla en cada partida."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "automatico-energia",
+     "nombre": "Rifle bólter automático y arma de energía",
+     "armas": [
+      "rifle-bolter-automatico",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "automatico-sierra",
+     "nombre": "Rifle bólter automático y espada sierra",
+     "armas": [
+      "rifle-bolter-automatico",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "automatico-martillo",
+     "nombre": "Rifle bólter automático y martillo de trueno",
+     "armas": [
+      "rifle-bolter-automatico",
+      "martillo-de-trueno"
+     ]
+    },
+    {
+     "id": "automatico-puno",
+     "nombre": "Rifle bólter automático y puño de energía",
+     "armas": [
+      "rifle-bolter-automatico",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "automatico-punos",
+     "nombre": "Rifle bólter automático y puños",
+     "armas": [
+      "rifle-bolter-automatico",
+      "punos"
+     ]
+    },
+    {
+     "id": "bolter-energia",
+     "nombre": "Rifle bólter y arma de energía",
+     "armas": [
+      "rifle-bolter",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-sierra",
+     "nombre": "Rifle bólter y espada sierra",
+     "armas": [
+      "rifle-bolter",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "bolter-martillo",
+     "nombre": "Rifle bólter y martillo de trueno",
+     "armas": [
+      "rifle-bolter",
+      "martillo-de-trueno"
+     ]
+    },
+    {
+     "id": "bolter-puno",
+     "nombre": "Rifle bólter y puño de energía",
+     "armas": [
+      "rifle-bolter",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-punos",
+     "nombre": "Rifle bólter y puños",
+     "armas": [
+      "rifle-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "silencio-energia",
+     "nombre": "Rifle bólter silencio y arma de energía",
+     "armas": [
+      "rifle-bolter-silencio-pesado",
+      "rifle-bolter-silencio-movil",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "silencio-sierra",
+     "nombre": "Rifle bólter silencio y espada sierra",
+     "armas": [
+      "rifle-bolter-silencio-pesado",
+      "rifle-bolter-silencio-movil",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "silencio-martillo",
+     "nombre": "Rifle bólter silencio y martillo de trueno",
+     "armas": [
+      "rifle-bolter-silencio-pesado",
+      "rifle-bolter-silencio-movil",
+      "martillo-de-trueno"
+     ]
+    },
+    {
+     "id": "silencio-puno",
+     "nombre": "Rifle bólter silencio y puño de energía",
+     "armas": [
+      "rifle-bolter-silencio-pesado",
+      "rifle-bolter-silencio-movil",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "silencio-punos",
+     "nombre": "Rifle bólter silencio y puños",
+     "armas": [
+      "rifle-bolter-silencio-pesado",
+      "rifle-bolter-silencio-movil",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "granadero-intercesor-de-asalto",
+   "nombre": "Granadero intercesor de asalto",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "mascara",
+   "atributo": "bomba",
+   "palabras": [
+    "Ángel de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Intercesor de asalto",
+    "Granadero"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter-pesada",
+     "nombre": "Pistola bólter pesada",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Granadero",
+     "texto": "Lanza granadas frag y perforantes del equipo universal aunque no las hayas elegido, y sin gastar las que lleve el resto del comando. En sus manos impactan 1 mejor."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "tirador-intercesor-pesado",
+   "nombre": "Tirador intercesor pesado",
+   "lpa": 3,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 18,
+   "peana": 40,
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "palabras": [
+    "Ángel de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Intercesor pesado",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "bolter-pesado-concentrado",
+     "nombre": "Bólter pesado (concentrado)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bolter-pesado-barrido",
+     "nombre": "Bólter pesado (barrido)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "tirador-intercesor",
+   "nombre": "Tirador intercesor",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "palabras": [
+    "Ángel de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Intercesor",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "lanzagranadas-auxiliar-frag",
+     "nombre": "Lanzagranadas auxiliar (frag)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Área 2\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzagranadas-auxiliar-perforante",
+     "nombre": "Lanzagranadas auxiliar (perforante)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter",
+     "nombre": "Rifle bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-automatico",
+     "nombre": "Rifle bólter automático",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-silencio-pesado",
+     "nombre": "Rifle bólter silencio (pesado)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Letal 5+",
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-silencio-movil",
+     "nombre": "Rifle bólter silencio (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "automatico",
+     "nombre": "Rifle bólter automático con lanzagranadas auxiliar",
+     "armas": [
+      "lanzagranadas-auxiliar-frag",
+      "lanzagranadas-auxiliar-perforante",
+      "rifle-bolter-automatico",
+      "punos"
+     ]
+    },
+    {
+     "id": "bolter",
+     "nombre": "Rifle bólter con lanzagranadas auxiliar",
+     "armas": [
+      "lanzagranadas-auxiliar-frag",
+      "lanzagranadas-auxiliar-perforante",
+      "rifle-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "silencio",
+     "nombre": "Rifle bólter silencio con lanzagranadas auxiliar",
+     "armas": [
+      "lanzagranadas-auxiliar-frag",
+      "lanzagranadas-auxiliar-perforante",
+      "rifle-bolter-silencio-pesado",
+      "rifle-bolter-silencio-movil",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "francotirador-eliminador",
+   "nombre": "Francotirador eliminador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 40,
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "palabras": [
+    "Ángel de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Eliminador",
+    "Francotirador"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-de-francotirador-ejecutor",
+     "nombre": "Rifle bólter de francotirador (ejecutor)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Buscadora (Ligero)",
+      "Pesada (solo Correr)",
+      "Saturación",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-de-francotirador-hiperfrag",
+     "nombre": "Rifle bólter de francotirador (hiperfrag)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Área 1\"",
+      "Pesada (solo Correr)",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-de-francotirador-mortis",
+     "nombre": "Rifle bólter de francotirador (mortis)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Penetración 1",
+      "Pesada (solo Correr)",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Capa de camuflaje",
+     "texto": "Los disparos contra él no aplican Saturación y siempre tiene la Táctica Sigilosos. Si además es una de las que elegiste, disfruta de las dos ventajas a la vez: guarda dos salvaciones por cobertura, una normal y una crítica."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Óptica",
+     "pa": 1,
+     "texto": "Hasta que vuelva a activarse, ningún enemigo cuenta como ofuscado cuando dispara él. No puede hacerla con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "combatiente-intercesor-de-asalto",
+   "nombre": "Combatiente intercesor de asalto",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "palabras": [
+    "Ángel de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Intercesor de asalto",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter-pesada",
+     "nombre": "Pistola bólter pesada",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 5
+  },
+  {
+   "id": "combatiente-intercesor",
+   "nombre": "Combatiente intercesor",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "palabras": [
+    "Ángel de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Intercesor",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "rifle-bolter-automatico",
+     "nombre": "Rifle bólter automático",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter",
+     "nombre": "Rifle bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-silencio-pesado",
+     "nombre": "Rifle bólter silencio (pesado)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Letal 5+",
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-silencio-movil",
+     "nombre": "Rifle bólter silencio (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 5,
+   "opciones": [
+    {
+     "id": "automatico",
+     "nombre": "Rifle bólter automático",
+     "armas": [
+      "rifle-bolter-automatico",
+      "punos"
+     ]
+    },
+    {
+     "id": "bolter",
+     "nombre": "Rifle bólter",
+     "armas": [
+      "rifle-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "silencio",
+     "nombre": "Rifle bólter silencio",
+     "armas": [
+      "rifle-bolter-silencio-pesado",
+      "rifle-bolter-silencio-movil",
+      "punos"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "doctrina-de-combate",
+   "nombre": "Doctrina de combate",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige una doctrina: con ella, tus Ángeles tienen Equilibrada. Devastadora, al disparar a más de 6\"; táctica, al disparar a 6\" o menos; de asalto, al combatir y contraatacar.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "La doctrina elegida cubre esta distancia"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Elegiste la doctrina de asalto"
+    }
+   ]
+  },
+  {
+   "id": "y-no-conoceran-el-miedo",
+   "nombre": "Y no conocerán el miedo",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Estar lesionado no penaliza a tus Ángeles: puedes ignorar lo que les reste, también en sus armas."
+  },
+  {
+   "id": "tacticas-flexibles",
+   "nombre": "Tácticas flexibles",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cambia tu Táctica de Capítulo secundaria por otra. Al acabar el punto de inflexión vuelves a la que tenías."
+  },
+  {
+   "id": "indomitus",
+   "nombre": "Indomitus",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de tus Ángeles y falles dos o más dados de defensa, pierdes uno de esos fallos y otro pasa a ser un éxito normal."
+  },
+  {
+   "id": "ajustar-doctrina",
+   "nombre": "Ajustar doctrina",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un Ángel, antes o después de una de sus acciones: si en este punto usaste Doctrina de combate, cambia la doctrina que elegiste."
+  },
+  {
+   "id": "fisiologia-transhumana",
+   "nombre": "Fisiología transhumana",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al tirar la defensa de un Ángel contra un disparo, uno de tus éxitos normales pasa a crítico."
+  },
+  {
+   "id": "asalto-de-choque",
+   "nombre": "Asalto de choque",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Si un Ángel que ha Cargado en esta activación Combate, antes de resolver los dados: hasta que acabe esa acción su arma gana Choque y el primer golpe que dé hace 1 de daño más, sin pasar de 7."
+  },
+  {
+   "id": "ira-de-venganza",
+   "nombre": "Ira de venganza",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un Ángel reaccione, hace además otra acción de 1 PA gratis en esa misma reacción. Tienen que ser dos acciones distintas."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "sellos-de-pureza",
+   "nombre": "Sellos de pureza",
+   "texto": "Una vez por punto, al disparar, combatir o contraatacar con dos o más fallos, un Ángel pierde uno de ellos y otro cuenta como éxito normal."
+  },
+  {
+   "id": "relicarios-del-capitulo",
+   "nombre": "Relicarios del Capítulo",
+   "texto": "Ira de venganza te cuesta 0 PM si el Ángel que reacciona está Trabado."
+  },
+  {
+   "id": "auspex",
+   "nombre": "Auspex",
+   "texto": "Una vez por punto, al elegir blanco para el disparo de un Ángel: ningún enemigo a 8\" o menos de él cuenta como ofuscado hasta que acabe su activación o reacción."
+  },
+  {
+   "id": "escudos-decorativos",
+   "nombre": "Escudos decorativos",
+   "texto": "Una vez por punto, cuando un Ángel combata o contraataque, justo tras la tirada del rival y antes de que repita nada: en esa secuencia solo sus 6 pueden ser críticos, aunque tenga Letal, Desgarradora o Severa."
+  }
+ ]
+}

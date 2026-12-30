@@ -1,0 +1,582 @@
+{
+ "id": "ratlings",
+ "composicion": {
+  "total": 11,
+  "lideres": 1,
+  "cupos": [
+   {
+    "id": "ogretes",
+    "nombre": "Ogretes y Torogretes",
+    "max": 3,
+    "de": [
+     "ogrete",
+     "torogrete"
+    ]
+   }
+  ],
+  "notas": [
+   "1 Conseguidor y otros 10 agentes: como mucho 3 entre Ogretes y Torogretes, los Francotiradores que quieras y uno de cada uno de los demás.",
+   "Por cada Ogrete o Torogrete que dejes de llevar, hasta tres, eliges un ardid Rátido que te costará 0 PM toda la batalla; su hueco lo ocupa otro Rátido, así que siempre sois 11. La app no descuenta esos ardides: apuntad cuáles son antes de empezar."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Escabullirse",
+   "texto": "Cada vez que un enemigo termine su activación, antes de la siguiente, uno de tus Rátidos puede Correr gratis. No puede acabar a 3\" o menos de un enemigo, salvo que ninguno lo vea. Cada agente, una vez por punto, y nunca tras la última activación del punto. No vale para Ogretes, Torogretes ni el Sigiloso."
+  },
+  {
+   "nombre": "Rifle",
+   "texto": "Cuando una regla pida un rifle, sirve cualquier arma a distancia que lleve esa palabra en el nombre, en todos sus perfiles: el de batalla, el frenatanques y los de francotirador, con o sin silenciador."
+  }
+ ],
+ "agentes": {
+  "conseguidor-ratido": {
+   "cabeza": "casco",
+   "atributo": "mando",
+   "lider": true,
+   "min": 1,
+   "max": 1,
+   "opciones": [
+    {
+     "id": "francotirador",
+     "nombre": "Rifle de francotirador y puños",
+     "armas": [
+      "rifle-de-francotirador-movil",
+      "rifle-de-francotirador-inmovil",
+      "punos"
+     ]
+    },
+    {
+     "id": "batalla",
+     "nombre": "Rifle de batalla y puños",
+     "armas": [
+      "rifle-de-batalla",
+      "punos"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Contactos Munitorum",
+     "texto": "Con él en el comando puedes llevar una opción de equipo más de lo normal."
+    },
+    {
+     "nombre": "Designación de blanco",
+     "texto": "Gambito estratégico: marca a un enemigo. Hasta que acabe el punto, los rifles de todos tus Rátidos ganan Letal 5+ contra ese enemigo.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "rifle",
+      "reglas": [
+       "Letal 5+"
+      ],
+      "condicion": "El blanco es el enemigo designado"
+     }
+    }
+   ]
+  },
+  "francotirador-ratido": {
+   "cabeza": "casco",
+   "atributo": "mira",
+   "max": 10
+  },
+  "chucho-de-batalla-ratido": {
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Alerta temprana",
+     "texto": "Una vez por punto, cuando un enemigo acabe una acción en la que se mueva o lo coloquen, interrumpes: cada Rátido (no Ogretes ni Torogretes) a 6\" o menos del Chucho y a 2\" o menos de ese enemigo puede Correr o Retroceder gratis hasta 3\". Tiene que acabar a más de 2\" de todo enemigo o sin que ninguno lo vea; si no puede, no se mueve. Vale también fuera de la fase de tiroteo."
+    },
+    {
+     "nombre": "Bestia",
+     "texto": "Solo puede Reposicionarse, Correr, Cargar, Retroceder y Combatir, y no usa más armas que su mordisco."
+    }
+   ]
+  },
+  "dinamitero-ratido": {
+   "cabeza": "casco",
+   "atributo": "bomba",
+   "armas": [
+    {
+     "id": "arsenal-explosivo",
+     "nombre": "Arsenal explosivo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 3\"",
+      "Área 1\"",
+      "Pesada (solo Reposicionarse)",
+      "Limitada 1",
+      "Penetración 1",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-francotirador-movil",
+     "nombre": "Rifle de francotirador (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-francotirador-inmovil",
+     "nombre": "Rifle de francotirador (inmóvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "brazo-bionico",
+     "nombre": "Brazo biónico",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cable trampa",
+     "texto": "Al colocar el equipo pon hasta dos marcadores de cable trampa completamente en tu territorio, a más de 2\" de otros marcadores, accesos y terreno Accesible. El primer enemigo que tenga uno en su zona de control lo hace saltar: se acaba la acción que estuviera haciendo, pierde 1 LPA hasta que termine su próxima activación y el marcador se retira."
+    },
+    {
+     "nombre": "Mina",
+     "texto": "Tus minas del equipo universal hacen 2D3+3 en lugar de 1D3+3, y tus Rátidos (no Ogretes ni Torogretes) ni las activan ni sufren su daño."
+    }
+   ]
+  },
+  "pellejoduro-ratido": {
+   "cabeza": "capucha",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Cazador",
+     "texto": "Puede Cargar estando Oculto. Si lo hace en su activación, hasta que esta acabe su filoarma tiene 1 ataque más y gana Brutal.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "filoarma",
+      "ataques": 1,
+      "reglas": [
+       "Brutal"
+      ],
+      "condicion": "Ha Cargado estando Oculto en esta activación"
+     }
+    },
+    {
+     "nombre": "A la espera",
+     "texto": "Si contraataca teniendo en su zona de control terreno Pesado o Ligero, resuelves tú el primer dado, por delante del atacante."
+    }
+   ]
+  },
+  "pez-gordo-ratido": {
+   "cabeza": "casco",
+   "atributo": "fusil"
+  },
+  "incursor-ratido": {
+   "cabeza": "capucha",
+   "atributo": "engranaje",
+   "habilidades": [
+    {
+     "nombre": "Gancho",
+     "texto": "Al trepar puede contar cualquier altura como 2\"."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Hondazo",
+     "pa": 1,
+     "como": "reposicionarse",
+     "texto": "Elige un punto de un elemento de terreno que vea a 6\" o menos. Lo levantas y lo vuelves a poner completamente a 6\" o menos en horizontal de ese punto, sin perderlo de vista y fuera de zonas de control enemigas. Cuenta como Reposicionarse. No puede hacerlo con un enemigo encima ni combinarlo con Cargar, Retroceder o Disparar en la misma activación."
+    }
+   ]
+  },
+  "sigiloso-ratido": {
+   "cabeza": "capucha",
+   "atributo": "ojo",
+   "armas": [
+    {
+     "id": "rifle-de-francotirador-con-silenciador-movil",
+     "nombre": "Rifle de francotirador con silenciador (móvil)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-francotirador-con-silenciador-inmovil",
+     "nombre": "Rifle de francotirador con silenciador (inmóvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 2",
+      "Pesada",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Escapar",
+     "texto": "Una vez por punto, cuando un enemigo acabe una acción, interrumpes su activación o reacción y el Sigiloso Corre gratis. Es su versión de Escabullirse, que no puede usar."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Óptica",
+     "pa": 1,
+     "texto": "Cuando dispare, nadie puede estar ofuscado para él y el perfil inmóvil de su rifle gana Letal 5+. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "ojeador-ratido": {
+   "cabeza": "casco",
+   "atributo": "arcano",
+   "armas": [
+    {
+     "id": "rifle-de-francotirador-movil",
+     "nombre": "Rifle de francotirador (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-francotirador-inmovil",
+     "nombre": "Rifle de francotirador (inmóvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Avistar",
+     "pa": 1,
+     "texto": "Apoyo. Elige a un enemigo visible: hasta que acabe el punto, cuando le dispare un Rátido situado a 3\" o menos del Ojeador, el arma puede ganar Buscadora (ligero) y el blanco no está ofuscado. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "furriel-ratido": {
+   "cabeza": "casco",
+   "atributo": "escudo",
+   "habilidades": [
+    {
+     "nombre": "Dedos largos",
+     "texto": "Una vez en cada activación suya, una acción de misión, Recoger marcador o Colocar marcador le cuesta 1 PA menos."
+    },
+    {
+     "nombre": "Bien abastecido",
+     "texto": "Si eliges el Depósito de munición del equipo universal, colocas dos en lugar de uno."
+    }
+   ]
+  },
+  "vocoladron-ratido": {
+   "cabeza": "casco",
+   "atributo": "voz",
+   "armas": [
+    {
+     "id": "rifle-de-francotirador-movil",
+     "nombre": "Rifle de francotirador (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-francotirador-inmovil",
+     "nombre": "Rifle de francotirador (inmóvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Interceptar comunicaciones",
+     "pa": 1,
+     "texto": "Apoyo. Otro Rátido visible a 6\" o menos gana 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "ogrete": {
+   "cabeza": "bestia",
+   "atributo": "fuego",
+   "max": 3,
+   "habilidades": [
+    {
+     "nombre": "Carga de bayoneta",
+     "texto": "Al acabar el movimiento de una Carga puede hacer 1D3+1 de daño a un enemigo que tenga en su zona de control."
+    },
+    {
+     "nombre": "Lento de entendederas",
+     "texto": "Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo."
+    },
+    {
+     "nombre": "Bruto",
+     "texto": "Estando Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. La salvación por cobertura que le dé ese terreno la conserva."
+    }
+   ]
+  },
+  "torogrete": {
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "max": 3,
+   "opciones": [
+    {
+     "id": "maza-paves",
+     "nombre": "Maza de energía y pavés blindado (Salvación 3+)",
+     "armas": [
+      "maza-de-energia",
+      "paves-blindado"
+     ]
+    },
+    {
+     "id": "maza-escudo",
+     "nombre": "Maza de energía y escudo burdo",
+     "armas": [
+      "maza-de-energia",
+      "escudo-burdo"
+     ]
+    },
+    {
+     "id": "guantelete-paves",
+     "nombre": "Guantelete granadero y pavés blindado (Salvación 3+)",
+     "armas": [
+      "guantelete-granadero",
+      "paves-blindado"
+     ]
+    },
+    {
+     "id": "guantelete-escudo",
+     "nombre": "Guantelete granadero y escudo burdo",
+     "armas": [
+      "guantelete-granadero",
+      "escudo-burdo"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Escudo",
+     "texto": "Con pavés blindado, su Salvación es 3+. Con escudo burdo, al combatir y contraatacar cada bloqueo suyo puede anular dos éxitos sin resolver, en vez de uno."
+    },
+    {
+     "nombre": "Lento de entendederas",
+     "texto": "Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo."
+    },
+    {
+     "nombre": "Bruto",
+     "texto": "Estando Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. La salvación por cobertura que le dé ese terreno la conserva."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "posiciones-de-francotirador",
+   "nombre": "Posiciones de francotirador",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Mientras un Rátido esté a más de 6\" de todos los enemigos y tenga terreno Pesado a 1\" o menos, su rifle gana Silenciosa en el perfil inmóvil: puede Disparar Oculto."
+  },
+  {
+   "id": "tiradores-expertos",
+   "nombre": "Tiradores expertos",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "El rifle de un Rátido gana Equilibrada contra blancos a más de 6\", siempre que no haya Cargado, Retrocedido ni se haya Reposicionado en esa activación, o si está reaccionando.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "rifle",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Blanco lejos (más de 6 pulgadas) y sin haberse movido (Correr sí vale), o reaccionando"
+   }
+  },
+  {
+   "id": "artero",
+   "nombre": "Artero",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Un Rátido Oculto y a cubierto no puede ser blanco de nadie, por encima de cualquier otra regla, incluido el terreno Aventajado. No vale para Ogretes ni Torogretes."
+  },
+  {
+   "id": "asalto-de-vanguardia",
+   "nombre": "Asalto de vanguardia",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de tus Ogretes y Torogretes ganan Equilibrada, al disparar, combatir y contraatacar, mientras estén en territorio rival o a 3\" o menos de un objetivo.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "bayoneta|maza|escudo|paves",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "El Ogrete o Torogrete está en territorio rival o a 3\" de un objetivo"
+   }
+  },
+  {
+   "id": "instinto-de-supervivencia",
+   "nombre": "Instinto de supervivencia",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo dispare o combata contra un Rátido (no Ogretes ni Torogretes) y vayas a bloquear: ese dado vale más. Si es normal, puede parar un crítico; si es crítico, para dos éxitos cualesquiera."
+  },
+  {
+   "id": "tirador-de-primera",
+   "nombre": "Tirador de primera",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un Rátido Dispare con un rifle, puede elegir a un enemigo aunque tenga encima a otros Rátidos tuyos."
+  },
+  {
+   "id": "latrocinio",
+   "nombre": "Latrocinio",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Hasta acabar su activación, a un Rátido (no Ogretes ni Torogretes) le basta con disputar un marcador, sin controlarlo, para Recogerlo o hacer con él acciones de misión, y puede hacerlo aunque tenga un enemigo encima."
+  },
+  {
+   "id": "disparar-y-esconderse",
+   "nombre": "Disparar y esconderse",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Dos usos posibles. Tras Disparar con un rifle estando Trabado, un Rátido pasa a Oculto si tiene a todos los enemigos a más de 3\" o si ninguno lo ve. O bien, mientras dispara desde terreno Aventajado, ignora al trazar la visibilidad los parapetos de menos de 2\" de alto que estén en su zona de control."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "raciones-afanadas",
+   "nombre": "Raciones afanadas",
+   "texto": "Una vez por punto, cuando un Rátido haya tirado los dados de ataque de un rifle: impacta 1 mejor durante esa secuencia."
+  },
+  {
+   "id": "bala-de-la-suerte",
+   "nombre": "Bala de la suerte",
+   "texto": "Una vez por punto, tras tirar los dados de ataque del rifle de un Rátido: el arma gana Severa en esa secuencia, así que sin críticos un éxito normal pasa a serlo.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "rifle",
+    "reglas": [
+     "Severa"
+    ],
+    "condicion": "Gastas la bala en este disparo"
+   }
+  },
+  {
+   "id": "articulos-robados",
+   "nombre": "Artículos robados",
+   "usos": 1,
+   "texto": "Al terminar de elegir agentes, tira 1D3. Con 1 pierdes 1 PM, con 2 ganas 1 PM y con 3 es el rival quien pierde 1 PM."
+  },
+  {
+   "id": "armadura-improvisada",
+   "nombre": "Armadura improvisada",
+   "texto": "Cuando disparen a un Ogrete o Torogrete tuyo, sus dados de defensa de 5 y 6 son éxitos críticos."
+  }
+ ],
+ "correcciones": [
+  "Dinamitero, Ojeador y Vocoladrón: el rifle de francotirador (móvil) impacta a 3+, como dice la errata; la carta conserva 4+.",
+  "Sigiloso: el lector recorta el nombre de su arma a «Silenciador»; se restituye «Rifle de francotirador con silenciador», del que dependen las reglas que piden un rifle. Las cifras no cambian.",
+  "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ],
+ "dudas": [
+  "Rifle móvil de Dinamitero, Ojeador y Vocoladrón: la carta dice 4+ y la errata 3+ (el Furriel, casi igual, sigue a 4+); se aplica la errata.",
+  "Óptica: el PDF no dice cuánto dura el efecto.",
+  "El Torogrete con pavés debería tener Salvación 3+ y el esquema no admite atributos por opción: lo dicen el nombre de la opción y la habilidad Escudo."
+ ]
+}

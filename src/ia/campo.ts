@@ -2,8 +2,8 @@ import type { Agente, Arma, Lado } from '../tipos'
 import { dentro, distanciaPieza, esquinas, radioPeana, type Punto } from '../motor/geometria'
 import { interpretarReglas, normal, type Reglas } from '../motor/reglasArma'
 import { ajustarImpactar } from '../motor/dados'
-import { mejorasDe, resistenciaDe, sirve } from '../motor/asalto'
-import { agenteDe, armasDe, clases, controlDe, disco, lpaDe, movDe, otro, penalizaImpactar, propuestaTactica, vivas, type Partida, type Unidad } from '../motor/partida'
+import { conMejoras, mejorasDe, resistenciaDe, sirve } from '../motor/asalto'
+import { agenteDe, agotada, armasDe, clases, controlDe, disco, movDe, otro, paDe, penalizaImpactar, propuestaTactica, vivas, type Partida, type Unidad } from '../motor/partida'
 import type { Ajuste } from './niveles'
 import type { PerfilAtaque } from './expectativa'
 
@@ -18,16 +18,16 @@ export interface Campo { p: Partida; yo: Lado; n: Ajuste; mias: FichaIA[]; suyas
 const armaIA = (p: Partida, u: Unidad, w: Arma, en: 'disparar' | 'combatir', peor: number): ArmaIA => {
   // Solo se cuentan los efectos que valen siempre; los condicionales se deciden al apuntar de verdad.
   const extra = mejorasDe(p, u, en).filter((m) => sirve(m, w) && !m.efecto.condicion), r = interpretarReglas([...w.reglas, ...extra.flatMap((m) => m.efecto.reglas ?? [])])
-  const n = Math.max(w.ataques, Math.min(4, w.ataques + extra.reduce((s, m) => s + (m.efecto.ataques ?? 0), 0)))
-  return { w, r, perfil: { n, imp: ajustarImpactar(w.impactar, peor), reglas: r, dano: w.dano }, alcance: r.alcance ?? 60, radio: r.area ?? r.rafaga ?? 0, silenciosa: r.silenciosa, pesada: !!r.pesada }
+  const { ataques: n, dano } = conMejoras(w, extra)
+  return { w, r, perfil: { n, imp: ajustarImpactar(w.impactar, peor), reglas: r, dano }, alcance: r.alcance ?? 60, radio: r.area ?? r.rafaga ?? 0, silenciosa: r.silenciosa, pesada: !!r.pesada }
 }
 export function fichaIA(p: Partida, u: Unidad): FichaIA | null {
   const d = disco(p, u), a = agenteDe(p, u)
   if (!d) return null
-  const peor = penalizaImpactar(p, u) ? 1 : 0, ws = armasDe(p, u).filter((w) => { const l = interpretarReglas(w.reglas).limitada; return !l || (u.usos[w.id] ?? 0) < l })
-  const tiro = ws.filter((w) => w.tipo === 'distancia').map((w) => armaIA(p, u, w, 'disparar', peor)), mele = ws.filter((w) => w.tipo === 'cuerpo').map((w) => armaIA(p, u, w, 'combatir', peor))
+  const peor = penalizaImpactar(p, u) ? 1 : 0, ws = armasDe(p, u).filter((w) => { const l = interpretarReglas(w.reglas).limitada; return (!l || (u.usos[w.id] ?? 0) < l) && !agotada(p, u, w) })
+  const tiro = ws.filter((w) => w.tipo === 'distancia').map((w) => armaIA(p, u, w, 'disparar', peor)), mele = ws.filter((w) => w.tipo === 'cuerpo' && w.ataques > 0).map((w) => armaIA(p, u, w, 'combatir', peor))
   const fuerza = Math.max(0, ...[...tiro, ...mele].map((w) => (w.perfil.n * (7 - w.perfil.imp) * (w.w.dano[0] + w.w.dano[1])) / 12))
-  return { u, a, id: u.id, lado: u.lado, x: d.x, y: d.y, r: d.r, h: u.heridas, salv: a.salv, crit: a.habilidades.some((h) => /^fortaleza repugnante/.test(normal(h.nombre))) ? 5 : 6, resiste: !!resistenciaDe(p, u), lpa: lpaDe(p, u), mov: movDe(p, u), tiro, mele, lista: u.lista, oculta: u.orden === 'ocultar', camuflada: a.habilidades.some((h) => /^capa de camuflaje/.test(normal(h.nombre))), valor: 5 + a.heridas * 0.45 + a.lpa * 1.2 + fuerza * 0.5 + (a.lider ? 3 : 0) }
+  return { u, a, id: u.id, lado: u.lado, x: d.x, y: d.y, r: d.r, h: u.heridas, salv: Math.max(2, Math.min(6, a.salv - mejorasDe(p, u, 'defender').reduce((s, m) => s + (m.efecto.condicion ? 0 : (m.efecto.salvMas ?? 0)), 0))), crit: a.habilidades.some((h) => /^fortaleza repugnante/.test(normal(h.nombre))) ? 5 : 6, resiste: !!resistenciaDe(p, u), lpa: paDe(p, u), mov: movDe(p, u), tiro, mele, lista: u.lista, oculta: u.orden === 'ocultar', camuflada: a.habilidades.some((h) => /^capa de camuflaje/.test(normal(h.nombre))), valor: 5 + a.heridas * 0.45 + a.lpa * 1.2 + fuerza * 0.5 + (a.lider ? 3 : 0) }
 }
 export function crearCampo(p: Partida, yo: Lado, n: Ajuste, azar: () => number): Campo {
   const f = (l: Lado) => vivas(p, l).map((u) => fichaIA(p, u)).filter((x): x is FichaIA => !!x)

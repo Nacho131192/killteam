@@ -1,0 +1,532 @@
+{
+ "id": "blooded",
+ "composicion": {
+  "total": 14,
+  "lideres": 1,
+  "cupos": [
+   {
+    "id": "tiradores",
+    "nombre": "Tiradores y francotirador",
+    "max": 3,
+    "de": [
+     "tirador-traidor",
+     "francotirador-traidor"
+    ]
+   },
+   {
+    "id": "plasma",
+    "nombre": "Armas de plasma",
+    "max": 1,
+    "de": [
+     "cabecilla-traidor/plasma",
+     "tirador-traidor/plasma"
+    ]
+   },
+   {
+    "id": "especialistas",
+    "nombre": "Especialistas, sin contar Ejecutor ni Ogrete",
+    "max": 9,
+    "de": [
+     "granadero-de-azufre-traidor",
+     "carnicero-traidor",
+     "comunicador-traidor",
+     "desollador-traidor",
+     "tirador-traidor",
+     "francotirador-traidor",
+     "maton-traidor",
+     "limpiatrincheras-traidor",
+     "matasanos-traidor"
+    ]
+   }
+  ],
+  "notas": [
+   "1 Cabecilla y 13 plazas más: 9 para especialistas o Soldados y 4 para el Ejecutor, el Ogrete (ocupan 2 cada uno) o más Soldados.",
+   "Solo el Soldado puede repetirse. Como mucho 3 entre Tiradores y Francotirador, y una única arma de plasma contando la del Cabecilla."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Ungidos",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "Lleva una ficha de Ungido"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "Lleva una ficha de Ungido"
+    }
+   ],
+   "texto": "Ganas una ficha de Ungido en cada paso de preparación, otra la primera vez que en cada punto cae un enemigo y otra la primera que cae uno de los tuyos con un enemigo a 6\" o menos. Como gambito estratégico repartes las que tengas libres, una por agente como máximo. Quien lleva una tiene Certera 1 en todas sus armas."
+  },
+  {
+   "nombre": "Mirada de los dioses",
+   "texto": "Si tras repartir las fichas hay en mesa cuatro o más de los tuyos con una, elige a uno de ellos: hasta que acabe el punto, el éxito normal que guarda gracias a Certera 1 puede contar como crítico."
+  }
+ ],
+ "agentes": {
+  "cabecilla-traidor": {
+   "cabeza": "mascara",
+   "atributo": "mando",
+   "lider": true,
+   "opciones": [
+    {
+     "id": "automatica-sierra",
+     "nombre": "Pistola automática y espada sierra",
+     "armas": [
+      "pistola-automatica",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "automatica-energia",
+     "nombre": "Pistola automática y arma de energía",
+     "armas": [
+      "pistola-automatica",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "laser-sierra",
+     "nombre": "Pistola láser y espada sierra",
+     "armas": [
+      "pistola-laser",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "laser-energia",
+     "nombre": "Pistola láser y arma de energía",
+     "armas": [
+      "pistola-laser",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-sierra",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "bolter-bayoneta",
+     "nombre": "Bólter y bayoneta",
+     "armas": [
+      "bolter",
+      "bayoneta"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Pistola de plasma y hoja improvisada",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "hoja-improvisada"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Icono Ungido",
+     "texto": "Una vez por punto, si cae a 6\" o menos de él uno de los tuyos con ficha de Ungido, recuperas esa ficha."
+    },
+    {
+     "nombre": "Liderar por la fuerza",
+     "texto": "Cuenta como si estuviera bajo la mirada de los dioses mientras lleve una ficha de Ungido o esté completamente en territorio enemigo."
+    }
+   ]
+  },
+  "granadero-de-azufre-traidor": {
+   "cabeza": "mascara",
+   "atributo": "bomba",
+   "habilidades": [
+    {
+     "nombre": "Granadero",
+     "texto": "Lanza granadas frag y perforantes del equipo universal aunque no las hayas elegido, y sin gastar las que lleve el resto del comando. En sus manos impactan 1 mejor."
+    },
+    {
+     "nombre": "Deceso explosivo",
+     "texto": "Al caer, antes de retirarlo, puedes tirar 2D6, o 1D6 si tiene un enemigo encima. Con algún 4+, cada agente visible a 2\" o menos, sea de quien sea, sufre 1D3+2 (una tirada por cada uno). Si no había gastado la bomba diabólyka, sufre 1D6+2."
+    }
+   ]
+  },
+  "carnicero-traidor": {
+   "cabeza": "bestia",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Alimento impío",
+     "texto": "Si hace caer a su rival al combatir o contraatacar, recupera 1D3 heridas. Se suma a los Símbolos de adoración sangrienta."
+    },
+    {
+     "nombre": "Ofrenda de sangre",
+     "texto": "Cada vez que combate o contraataca con su arma, el primer golpe crítico de la secuencia te da una ficha de Ungido."
+    }
+   ]
+  },
+  "comunicador-traidor": {
+   "cabeza": "casco",
+   "atributo": "voz",
+   "acciones": [
+    {
+     "nombre": "Señal",
+     "pa": 1,
+     "texto": "Apoyo. Otro de los tuyos visible a 6\" o menos, que no sea el Ogrete, gana 1 LPA hasta que acabe su próxima activación. No puede hacerla con un enemigo encima."
+    },
+    {
+     "nombre": "Actuación sacrílega",
+     "pa": 1,
+     "texto": "Ganas una ficha de Ungido. Tiene que llevar él una y no tener enemigos encima."
+    }
+   ]
+  },
+  "desollador-traidor": {
+   "cabeza": "capucha",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Acechar",
+     "efecto": {
+      "en": "combatir",
+      "arma": "cuchillas de desollar",
+      "reglas": [
+       "Letal 5+"
+      ],
+      "condicion": "Hay terreno Ligero o Pesado en su zona de control"
+     },
+     "texto": "Si pelea pegado a terreno Ligero o Pesado (que lo tenga dentro de su zona de control), sus cuchillas ganan Letal 5+, ataque él o se defienda."
+    },
+    {
+     "nombre": "Mezquino",
+     "texto": "Puede Cargar estando Oculto. Y si cae durante una acción de Combatir, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran por usar."
+    }
+   ]
+  },
+  "tirador-traidor": {
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "max": 4,
+   "opciones": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas y bayoneta",
+     "armas": [
+      "lanzallamas",
+      "bayoneta"
+     ],
+     "max": 1
+    },
+    {
+     "id": "lanzagranadas",
+     "nombre": "Lanzagranadas y bayoneta",
+     "armas": [
+      "lanzagranadas-frag",
+      "lanzagranadas-perforante",
+      "bayoneta"
+     ],
+     "max": 1
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión y bayoneta",
+     "armas": [
+      "rifle-de-fusion",
+      "bayoneta"
+     ],
+     "max": 1
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma y bayoneta",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "bayoneta"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  "francotirador-traidor": {
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "habilidades": [
+    {
+     "nombre": "Capa de camuflaje",
+     "texto": "Cuando le disparen y pueda guardar alguna salvación por cobertura, guarda una más. No se suma a la mejora que da el terreno Aventajado."
+    },
+    {
+     "nombre": "Un nombre susurrado en sangre",
+     "texto": "Gambito estratégico, solo en el primer punto: elige a un enemigo. Siempre que le dispare a él, cuenta como si llevara una ficha de Ungido y estuviera bajo la mirada de los dioses."
+    }
+   ]
+  },
+  "maton-traidor": {
+   "cabeza": "yelmo",
+   "atributo": "fusil",
+   "habilidades": [
+    {
+     "nombre": "Robusto",
+     "texto": "Todos los dados de Daño normal de 3 o más, le disparen, combata o contraataque, le quitan 1 menos. No se acumula con los Estimulantes."
+    }
+   ]
+  },
+  "limpiatrincheras-traidor": {
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "habilidades": [
+    {
+     "nombre": "Escudo",
+     "texto": "Con su bayoneta y escudo, cada bloqueo que haga puede anular dos éxitos del rival en lugar de uno."
+    },
+    {
+     "nombre": "Escudarse",
+     "efecto": {
+      "en": "defender",
+      "repetirDefensa": 3,
+      "condicion": "Se escudó en su última activación"
+     },
+     "texto": "Puedes elegirlo cada vez que lo actives: hasta que empiece su próxima activación pierde 2\" de Movimiento y, cuando le disparen, repite los dados de defensa que quieras."
+    }
+   ]
+  },
+  "matasanos-traidor": {
+   "cabeza": "mascara",
+   "atributo": "medico",
+   "habilidades": [
+    {
+     "nombre": "Dosis regulares",
+     "texto": "Si lo despliegas, al elegir agentes otro de los tuyos recibe ya un Estimulante para toda la batalla, que no puede ser Revitalizado."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Estimulantes",
+     "pa": 1,
+     "texto": "Da uno a alguien de los tuyos en su zona de control. Revitalizado: recupera 2D3 heridas. Enfurecido: Implacable en sus armas de cuerpo a cuerpo toda la batalla. Fortificado: toda la batalla, tira 1D6 por cada dado que le haga 3 o más de daño y con 5+ hace 1 menos. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "ejecutor-traidor": {
+   "cabeza": "cresta",
+   "atributo": "estandarte",
+   "plazas": 2,
+   "habilidades": [
+    {
+     "nombre": "Disciplina rigurosa",
+     "texto": "Mientras estén a 6\" o menos de él, los tuyos pueden ignorar lo que les reste estar lesionados, también en sus armas. A quien se active dentro de esa distancia le dura toda la activación, aunque se aleje."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Imponer orden",
+     "pa": 1,
+     "texto": "Otro de los tuyos visible a 3\" o menos hace gratis una acción de 1 PA, sin moverse más de 2\". Si es el Comunicador, no puede ser Señal ni Actuación sacrílega. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "ogrete-traidor": {
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "plazas": 2,
+   "habilidades": [
+    {
+     "nombre": "Avalancha de músculo",
+     "texto": "Al acabar el movimiento de una Carga puede hacer 1D3 de daño a un enemigo de su zona de control."
+    },
+    {
+     "nombre": "Potenciación química",
+     "texto": "Puede ignorar cualquier cambio en su LPA, y no le afectan ni Aturdidora ni Choque de las armas enemigas."
+    },
+    {
+     "nombre": "Grandote",
+     "texto": "Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. Sí conserva su salvación por cobertura."
+    },
+    {
+     "nombre": "Zoquete",
+     "texto": "Recoger un marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo."
+    }
+   ]
+  },
+  "soldado-traidor": {
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "max": 13,
+   "habilidades": [
+    {
+     "nombre": "Activación en grupo",
+     "texto": "Al terminar su activación tienes que activar enseguida a otro Soldado listo, si queda alguno, antes de que juegue el rival. Nunca más de dos seguidos."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "ejecucion-gloriosa",
+   "nombre": "Ejecución gloriosa",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige a un enemigo cualquiera. Hasta que acabe el punto, tus armas ganan Incesante al disparar, combatir o contraatacar contra él; Implacable si el agente lleva ficha de Ungido.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Contra el enemigo elegido, sin ficha de Ungido"
+    },
+    {
+     "en": "disparar",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "Contra el enemigo elegido, con ficha de Ungido"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Contra el enemigo elegido, sin ficha de Ungido"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "Contra el enemigo elegido, con ficha de Ungido"
+    }
+   ]
+  },
+  {
+   "id": "aspirante-temerario",
+   "nombre": "Aspirante temerario",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Quien esté completamente en territorio enemigo sin ficha de Ungido gana Certera 1 al disparar y combatir. Quien esté allí con ficha gana Castigadora en todas sus armas.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "Entero en territorio enemigo y sin ficha de Ungido"
+    },
+    {
+     "en": "disparar",
+     "reglas": [
+      "Castigadora"
+     ],
+     "condicion": "Entero en territorio enemigo y con ficha de Ungido"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "Entero en territorio enemigo y sin ficha de Ungido; no al contraatacar"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Castigadora"
+     ],
+     "condicion": "Entero en territorio enemigo y con ficha de Ungido"
+    }
+   ]
+  },
+  {
+   "id": "aguante-malevolo",
+   "nombre": "Aguante malévolo",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos que lleve ficha de Ungido o esté completamente en territorio enemigo, repite uno de sus dados de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "Lleva ficha de Ungido o está entero en territorio enemigo"
+   }
+  },
+  {
+   "id": "final-rencoroso",
+   "nombre": "Final rencoroso",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando caiga uno de los tuyos, antes de retirarlo tira 1D3: con un 3, o con 2+ si llevaba ficha de Ungido, un enemigo visible a 2\" o menos sufre tanto daño como marque el dado."
+  },
+  {
+   "id": "frio-desinteres",
+   "nombre": "Frío desinterés",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al elegir blanco para disparar, no importa que el enemigo tenga encima a otros de los tuyos. A cambio, por cada dado de ataque que descartes como fallo en esa acción, un compañero a tu elección en la zona de control del blanco sufre tanto daño como marque el dado."
+  },
+  {
+   "id": "momento-de-importancia",
+   "nombre": "Momento de importancia",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a quien tenga la mirada de los dioses, en cualquier momento antes o después de una acción suya: gana 1 LPA hasta que termine de actuar."
+  },
+  {
+   "id": "recompensa-merecida",
+   "nombre": "Recompensa merecida",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos con ficha de Ungido haga caer a un enemigo que tenga a 2\" o menos, ganas otra ficha."
+  },
+  {
+   "id": "favor-oscuro",
+   "nombre": "Favor oscuro",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando vayan a disparar o combatir contra uno de los tuyos con ficha de Ungido, otro compañero visible a 3\" o menos ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "sello-del-caos",
+   "nombre": "Sello del Caos",
+   "texto": "El ardid Recompensa merecida te cuesta 0 PM."
+  },
+  {
+   "id": "trofeos-siniestros",
+   "nombre": "Trofeos siniestros",
+   "texto": "Cuando un enemigo dispare, combata o contraataque contra uno de los tuyos con ficha de Ungido y estén a 2\" o menos, no puede repetir los dados de ataque en los que saque un 1."
+  },
+  {
+   "id": "simbolos-de-adoracion-sangrienta",
+   "nombre": "Símbolos de adoración sangrienta",
+   "texto": "Quien haga daño a algún enemigo durante una acción y siga en pie recupera 1 herida al acabarla."
+  },
+  {
+   "id": "cuchillas-viles",
+   "nombre": "Cuchillas viles",
+   "texto": "Toda la batalla, las bayonetas (también la del Limpiatrincheras con su escudo) y la hoja improvisada hacen 1 más de daño normal y 1 más de crítico.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "^(bayoneta|hoja improvisada)",
+    "dano": [
+     1,
+     1
+    ]
+   }
+  }
+ ],
+ "dudas": [
+  "Robusto (Matón): el PDF dice que no se acumula con Revitalizado, que solo cura; parece querer decir Fortificado. El texto habla de los Estimulantes en general.",
+  "La app aplica a toda «Capa de camuflaje» que ignora Saturación; la del Francotirador Ungido no lo hace."
+ ],
+ "correcciones": [
+  "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ]
+}

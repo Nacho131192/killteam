@@ -1,0 +1,470 @@
+{
+ "id": "murderwing",
+ "composicion": {
+  "total": 6,
+  "lideres": 1,
+  "cupos": [
+   {
+    "id": "plasma-y-fusion",
+    "nombre": "Plasma y fusión",
+    "max": 2,
+    "de": [
+     "senor-del-caos-del-ala-asesina/plasma-arma",
+     "senor-del-caos-del-ala-asesina/plasma-garra",
+     "senor-del-caos-del-ala-asesina/plasma-puno",
+     "campeon-del-ala-asesina/plasma-arma",
+     "campeon-del-ala-asesina/plasma-puno",
+     "rapaz-del-ala-asesina/plasma",
+     "ignifero-del-ala-asesina/fusion",
+     "ignifero-del-ala-asesina/plasma"
+    ]
+   }
+  ],
+  "notas": [
+   "1 Señor del Caos y 5 agentes más. Solo el Rapaz puede repetirse.",
+   "Como mucho 2 agentes, contando al Señor, con pistola de plasma, rifle de plasma o rifle de fusión."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Propulsor de salto",
+   "texto": "Al Cargar, Retroceder o Reposicionarse en su activación, tus agentes pueden cambiar un tramo recto por un Impulso: salen de la mesa y reaparecen en horizontal a la distancia que elijas, saltando por encima de todo. Esa distancia, redondeada hacia arriba, gasta movimiento, y pueden seguir moviéndose si les queda. Ni el despegue ni la caída valen bajo terreno Aventajado, y solo al Cargar pueden caer en zona de control enemiga. Una Carga con Impulso no pasa de 7\" en total."
+  },
+  {
+   "nombre": "Propulsor de salto (combate cerrado)",
+   "texto": "En zonas de combate cerrado, el Impulso no pasa por encima ni a través de los muros, ni cruza accesos aunque la escotilla esté abierta."
+  },
+  {
+   "nombre": "Acciones de Impulso",
+   "texto": "Se hacen en mitad de un movimiento, justo al caer de un Impulso; cada agente, solo una por activación. La mayoría afecta a enemigos en su zona de Impulso: el pasillo, del ancho de su peana, que va del despegue a la caída. Quien tenga parte de la peana bajo terreno Aventajado queda a salvo."
+  },
+  {
+   "nombre": "Astartes",
+   "texto": "En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si dispara dos, al menos una tiene que ser con pistola bólter. Reaccionan tanto Trabados como Ocultos.",
+   "reacciona": true,
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "arma": "^pistola bolter \\["
+    }
+   }
+  }
+ ],
+ "agentes": {
+  "senor-del-caos-del-ala-asesina": {
+   "nombre": "Señor del Caos del Ala Asesina",
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "lider": true,
+   "opciones": [
+    {
+     "id": "bolter-arma",
+     "nombre": "Pistola bólter y arma de energía",
+     "armas": [
+      "pistola-bolter",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-garra",
+     "nombre": "Pistola bólter y garra relámpago",
+     "armas": [
+      "pistola-bolter",
+      "garra-relampago"
+     ]
+    },
+    {
+     "id": "bolter-puno",
+     "nombre": "Pistola bólter y puño de energía",
+     "armas": [
+      "pistola-bolter",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "plasma-arma",
+     "nombre": "Pistola de plasma y arma de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "plasma-garra",
+     "nombre": "Pistola de plasma y garra relámpago",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "garra-relampago"
+     ]
+    },
+    {
+     "id": "plasma-puno",
+     "nombre": "Pistola de plasma y puño de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "reliquia",
+     "nombre": "Garras relámpago reliquia",
+     "armas": [
+      "garras-relampago-reliquia"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Senda hacia la condenación",
+     "texto": "Tiene 1 punto de Condenación al empezar la batalla. En cada acción puede intentar, una sola vez, uno de sus Dones: tira 1D6 y compáralo con sus puntos. Si sale más, el Don funciona y gana 1 punto; si sale igual, nada; si sale menos, no funciona y sufre tanto daño como puntos tenga. Con 6 puntos funciona siempre, sin tirar."
+    },
+    {
+     "nombre": "Dones de Condenación",
+     "texto": "Hay dos. Cuando un dado le haga 3 o más de daño, puede restarle tantos puntos como Condenación tenga. Cuando golpee con un dado al combatir o contraatacar, puede sumarle otros tantos."
+    }
+   ]
+  },
+  "campeon-del-ala-asesina": {
+   "nombre": "Campeón del Ala Asesina",
+   "cabeza": "yelmo",
+   "atributo": "estandarte",
+   "opciones": [
+    {
+     "id": "bolter-arma",
+     "nombre": "Pistola bólter y arma de energía",
+     "armas": [
+      "pistola-bolter",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-puno",
+     "nombre": "Pistola bólter y puño de energía",
+     "armas": [
+      "pistola-bolter",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "plasma-arma",
+     "nombre": "Pistola de plasma y arma de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "plasma-puno",
+     "nombre": "Pistola de plasma y puño de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "puno-de-energia"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Campeón del Caos",
+     "texto": "Gambito estratégico: pasa tu ficha de Desafío al enemigo que quieras. Cuando el Campeón combata o contraataque contra él, al elegir armas da a las suyas una de estas reglas para esa secuencia: Brutal, Castigadora, Choque, Equilibrada o Severa."
+    },
+    {
+     "nombre": "Sendero a la gloria",
+     "texto": "Ganas 1 PM si deja fuera de combate al enemigo que lleva la ficha de Desafío."
+    }
+   ]
+  },
+  "garramaldita-del-ala-asesina": {
+   "nombre": "Garramaldita del Ala Asesina",
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Ataque frenético",
+     "texto": "Si cae durante una acción de Combatir, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Atrapar",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Acción de Impulso, solo al Reposicionarse o Retroceder. Elige a un enemigo en su zona de Impulso: cada bando tira 1D6 y suma el atributo Heridas de su agente. Si ganas, recolócalo en esa zona o pegado al Garramaldita, nunca más lejos de él de lo que ya estaba. Si lo dejas en su zona de control, el movimiento termina ahí y vale acabar así."
+    }
+   ]
+  },
+  "depredador-del-ala-asesina": {
+   "nombre": "Depredador del Ala Asesina",
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Desmembramiento horripilante",
+     "texto": "Cuando deje fuera de combate a un enemigo combatiendo o contraatacando, elige a otro a 3\" o menos del Depredador o del caído, y a la vista de ese mismo: pierde 1 LPA hasta que acabe su próxima activación."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Golpe cercenador",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Todos los demás agentes que vea a 2\" o menos, también los tuyos, sufren 2D3, con una tirada para cada uno y en el orden que elijas. Exige estar Trabado. No puede coincidir en la activación con Rebanar desde lo alto, con Cargar con garras ni con dos acciones de Combatir."
+    }
+   ]
+  },
+  "maestro-cazador-del-ala-asesina": {
+   "nombre": "Maestro Cazador del Ala Asesina",
+   "cabeza": "yelmo",
+   "atributo": "mira",
+   "habilidades": [
+    {
+     "nombre": "Presa acorralada",
+     "texto": "Si un enemigo va a Retroceder desde su zona de control y es el único que hay en ella, tira 2D6, o solo 1D6 si tiene más Heridas de atributo que el Maestro Cazador. Con algún 4+ no puede hacerlo en esta activación o reacción, y conserva los PA."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Golpear desde lo alto",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Acción de Impulso, solo al Reposicionarse o Retroceder: un enemigo en su zona de Impulso sufre 2D3+1 de daño."
+    }
+   ]
+  },
+  "rapaz-del-ala-asesina": {
+   "nombre": "Rapaz del Ala Asesina",
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "max": 5,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Pistola de plasma y espada sierra",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "espada-sierra"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "La excitación del vuelo",
+     "texto": "Cuando se dé un Impulso en su activación, puede borrar los cambios que tenga en la LPA e ignorar, hasta que la termine, todo lo que le quite estar lesionado, también en sus armas."
+    }
+   ]
+  },
+  "estridente-del-ala-asesina": {
+   "nombre": "Estridente del Ala Asesina",
+   "cabeza": "mascara",
+   "atributo": "voz",
+   "habilidades": [
+    {
+     "nombre": "Vocoemisores modificados",
+     "texto": "Los enemigos a 3\" o menos pagan 1 PA más por Recoger marcadores y por las acciones de misión. Si alguno de ellos disputa un marcador, su bando cuenta 1 LPA menos en total para controlarlo; no es un cambio de LPA y se suma a los que haya."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Alarido",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Un enemigo visible a 6\" o menos sufre 1D3 de daño y pierde 1 LPA hasta que acabe su próxima activación. Con enemigos en su zona de control, tiene que elegir a uno de ellos. También puede hacerse como acción de Impulso, al Reposicionarse o Retroceder, contra un enemigo en su zona de Impulso. Exige estar Trabado."
+    }
+   ]
+  },
+  "ignifero-del-ala-asesina": {
+   "nombre": "Ignífero del Ala Asesina",
+   "cabeza": "yelmo",
+   "atributo": "fuego",
+   "opciones": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas, pistola bólter y puños",
+     "armas": [
+      "lanzallamas",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión, pistola bólter y puños",
+     "armas": [
+      "rifle-de-fusion",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma, pistola bólter y puños",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "pistola-bolter",
+      "punos"
+     ]
+    }
+   ]
+  },
+  "espolon-de-la-disformidad-del-ala-asesina": {
+   "nombre": "Espolón de la Disformidad del Ala Asesina",
+   "cabeza": "mascara",
+   "atributo": "arcano",
+   "habilidades": [
+    {
+     "nombre": "Rajar el velo",
+     "texto": "Puedes dejarlo fuera de la mesa al desplegar. Al activarlo en el punto 1, pones un marcador de Disformidad entero en tu territorio y queda usado. Al activarlo en el 2, entra con la orden que elijas dentro de tu zona de descenso, o en tu territorio disputando ese marcador; esa activación gasta 2 PA y mueve 4\" como máximo, también si usas Alas de oscuridad. Mientras siga fuera no sirve para usar Narcisismo malicioso."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "depredadores-aereos",
+   "nombre": "Depredadores aéreos",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de quien esté 2\" o más por encima del suelo ganan Equilibrada. También las de quien se dé un Impulso, hasta que acabe esa activación.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Está 2\" o más por encima del suelo, o se ha dado un Impulso"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Está 2\" o más por encima del suelo, o se ha dado un Impulso"
+    }
+   ]
+  },
+  {
+   "id": "masacrar-a-los-debiles",
+   "nombre": "Masacrar a los débiles",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al disparar o combatir (no al contraatacar), tus agentes ganan Castigadora si su rival está al menos 2\" más abajo que ellos, tiene la LPA por debajo de lo normal o ya estaba herido al empezar la activación o reacción.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Castigadora"
+     ],
+     "condicion": "Dispara o combate (no contraataca) contra alguien 2\" más abajo, con menos LPA o ya herido al empezar"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Castigadora"
+     ],
+     "condicion": "Dispara o combate (no contraataca) contra alguien 2\" más abajo, con menos LPA o ya herido al empezar"
+    }
+   ]
+  },
+  {
+   "id": "pesadilla-en-las-alturas",
+   "nombre": "Pesadilla en las alturas",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos que esté 2\" o más por encima del suelo, o que se haya dado un Impulso en este punto, repites uno de sus dados de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "Está 2\" o más por encima del suelo, o se ha dado un Impulso este punto"
+   }
+  },
+  {
+   "id": "instilar-miedo",
+   "nombre": "Instilar miedo",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos combata, cada golpe de Daño normal de 3 o más le hace 1 menos. Al contraatacar no."
+  },
+  {
+   "id": "narcisismo-malicioso",
+   "nombre": "Narcisismo malicioso",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando te toque activar y solo te quede un agente listo: hasta que acabe el punto puedes pasar mientras tengas menos agentes listos que el rival, es decir, retrasarlo hasta que a él también le quede uno."
+  },
+  {
+   "id": "descenso-asesino",
+   "nombre": "Descenso asesino",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo termine cualquier movimiento (Reposicionarse, Correr, Cargar o Retroceder) a 3\" o menos en horizontal de uno de los tuyos y más de 2\" por debajo, interrumpes su activación y el tuyo Carga gratis contra él; tiene que acabar en su zona de control. En combate cerrado hacen falta 2\" o menos y que el enemigo haya cambiado de estancia. Si no puedes llegar, el ardid no se gasta."
+  },
+  {
+   "id": "luchar-sin-honor",
+   "nombre": "Luchar sin honor",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al resolver un crítico combatiendo o contraatacando, en vez de golpear o bloquear puedes dar por acabado el combate: se descartan los dados que queden y tu agente Retrocede gratis hasta 3\", aunque ya hubiera hecho algo que se lo impidiera. Si otra regla frena esa retirada, no recuperas el PM."
+  },
+  {
+   "id": "alas-de-oscuridad",
+   "nombre": "Alas de oscuridad",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos se dé un Impulso al Retroceder o Reposicionarse, puede llegar hasta 3\" más lejos. A cambio no puede Disparar, Combatir ni dar el Golpe cercenador hasta el punto siguiente. No vale en el primer punto de inflexión."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "filoaletas",
+   "nombre": "Filoaletas",
+   "texto": "Todos ganan una acción de Impulso, Rebanar desde lo alto (1 PA), solo al Retroceder o Reposicionarse: un enemigo en su zona de Impulso sufre 1D3+1. El Depredador no puede hacerla en la misma activación que el Golpe cercenador."
+  },
+  {
+   "id": "armadura-con-garras",
+   "nombre": "Armadura con garras",
+   "texto": "Todos ganan una acción de Impulso, Cargar con garras (0 PA), solo al Cargar: tras caer, un enemigo en su zona de control sufre 1 de daño y la Carga termina ahí."
+  },
+  {
+   "id": "combustible-disforme",
+   "nombre": "Combustible disforme",
+   "texto": "Una vez por punto, cuando un enemigo acabe de Retroceder en su propia activación, uno de los tuyos que lo tuviera en su zona de control al empezar puede Reposicionarse o Cargar gratis, moviendo 3\" como máximo."
+  },
+  {
+   "id": "vocoemisores",
+   "nombre": "Vocoemisores",
+   "texto": "Una vez por punto, uno de los tuyos que esté Trabado puede gastar 1 PA en el Vocogrito: tira 1D6 por cada enemigo a 2\" o menos; con 3+ pierde 1 LPA hasta que acabe su próxima activación."
+  }
+ ],
+ "dudas": [
+  "El Espolón se despliega normal en la app: la reserva no sabe expresar que solo entra a partir del segundo punto.",
+  "La app no sabe mover con Impulso: no salta terreno ni mide la zona de Impulso, así que esos movimientos y sus acciones se resuelven a mano.",
+  "Las acciones que dan Filoaletas, Armadura con garras y Vocoemisores no tienen botón: el equipo solo puede dar armas o efectos de dados.",
+  "El límite de Astartes con el Golpe cercenador se respeta, pero no el veto cruzado con Rebanar desde lo alto y Cargar con garras."
+ ],
+ "correcciones": [
+  "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ],
+ "reserva": {
+  "nombre": "En la disformidad",
+  "enMesa": 5,
+  "de": [
+   "espolon-de-la-disformidad-del-ala-asesina"
+  ],
+  "pa": 0,
+  "entrada": "zona"
+ }
+}

@@ -1,0 +1,305 @@
+{
+ "id": "raveners",
+ "composicion": {
+  "total": 5,
+  "lideres": 1,
+  "notas": [
+   "1 Primus y otros 4 Mántifex.",
+   "Solo el Combatiente puede repetirse."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Instintos de depredador",
+   "reacciona": true,
+   "doble": {
+    "combatir": true
+   },
+   "texto": "Cada Mántifex puede Combatir dos veces en su activación y reaccionar con cualquier orden. Al reaccionar puede cambiar antes su orden, o cambiarla en vez de actuar (y ya ha reaccionado). En esa reacción también puede Excavar gratis, salvo que haga una acción de misión."
+  },
+  {
+   "nombre": "Excavar",
+   "texto": "Tus dos primeros Mántifex se despliegan de la forma habitual; los demás pueden empezar bajo tierra, fuera de la mesa. Se activan y reaccionan igual, pero ahí abajo no pueden hacer nada salvo Excavar. Los que sigan enterrados cuando acabe la batalla cuentan como bajas."
+  },
+  {
+   "nombre": "Túnel",
+   "texto": "Acabado el despliegue, pon el marcador 0 en el suelo de tu zona de descenso, sin salirse de ella y pegado a tu borde del tablero. En cada uno de los cuatro primeros puntos, como gambito estratégico, añade el siguiente en el suelo, completamente a 5\" o menos del anterior. Tu Túnel son los marcadores y la franja entre cada par de números seguidos. En combate cerrado se mide a través de los Muros."
+  },
+  {
+   "nombre": "Veneno",
+   "texto": "Si un arma con esta regla hiere, el enemigo recibe una ficha de Veneno, si no la tenía. Cada vez que se active alguien con ficha, sufre 1D3.",
+   "veneno": "1D3"
+  },
+  {
+   "nombre": "Machacar",
+   "texto": "Con cada golpe, tirad 1D6 cada uno, el tuyo con +1 si el atributo Heridas del enemigo es 9 o menos. Si ganas, sufre además la diferencia, hasta 3 de daño extra por golpe."
+  }
+ ],
+ "agentes": {
+  "mantifex-primus": {
+   "cabeza": "enjambre",
+   "atributo": "mando",
+   "lider": true,
+   "min": 1,
+   "max": 1,
+   "habilidades": [
+    {
+     "nombre": "Cresta neurodepredadora",
+     "texto": "Un enemigo a 3\" o menos del Primus no repite dados de ataque ni de defensa y paga 1 PA más por Recoger marcador y por las acciones de misión. Si alguno de los que disputan un marcador está así, la LPA conjunta del rival cuenta como 1 menos para controlarlo (se suma a otros cambios)."
+    },
+    {
+     "nombre": "Enlace sináptico",
+     "texto": "Gambito estratégico mientras el Primus viva: tira 1D6 y compáralo con el número del punto. Si es el doble o más, ganas 1 PM; si es menor, el Primus sufre ese resultado como daño; en otro caso no pasa nada."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Excavar",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+    }
+   ]
+  },
+  "mantifex-combatiente": {
+   "cabeza": "enjambre",
+   "atributo": "ojo",
+   "max": 4,
+   "habilidades": [
+    {
+     "nombre": "Comportamiento instintivo",
+     "texto": "Sus armas ganan Letal 5+ contra un enemigo herido o que haya Retrocedido en este punto, al disparar, combatir y contraatacar.",
+     "efecto": {
+      "en": "combatir",
+      "reglas": [
+       "Letal 5+"
+      ],
+      "condicion": "El enemigo está herido o ha Retrocedido en este punto"
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Excavar",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+    }
+   ]
+  },
+  "mantifex-garravil": {
+   "cabeza": "enjambre",
+   "atributo": "garra",
+   "acciones": [
+    {
+     "nombre": "Embestida tóxica",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Un enemigo visible a 2\" o menos sufre 1D3+2 y gana dos fichas de Veneno si no tenía ninguna; con enemigos en su zona de control, tiene que ser uno de ellos. También puede hacerla bajo tierra, contra un enemigo situado en tu Túnel."
+    },
+    {
+     "nombre": "Excavar",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+    }
+   ]
+  },
+  "mantifex-guadana-tremula": {
+   "cabeza": "enjambre",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Emboscada subterránea",
+     "texto": "Una vez por punto, en la fase de tiroteo: si un enemigo acaba a 2\" o menos de tu Túnel una acción en la que se ha movido más de 2\" (no si lo retiran y recolocan), y ella está bajo tierra y lista o sin haber reaccionado, interrumpes y la activas o reaccionas. Debe Combatir o Disparar contra él antes que contra nadie; si no le es posible, se cancela sin gastar la regla. Luego el enemigo sigue, si puede."
+    },
+    {
+     "nombre": "Cazador hipersensorial",
+     "texto": "Puede Cargar estando Oculta si ha Excavado en esa misma activación o reacción."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Excavar",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+    }
+   ]
+  },
+  "mantifex-escupeveneno": {
+   "cabeza": "enjambre",
+   "atributo": "fuego",
+   "acciones": [
+    {
+     "nombre": "Saco dorsal distendido",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Los dos perfiles de su proyectil venenoso ganan 1 ataque y Letal 5+, y pierden el límite de alcance de 8\". Dura hasta que lo dispare, Excave o repita esta acción."
+    },
+    {
+     "nombre": "Excavar",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+    }
+   ]
+  },
+  "mantifex-demoledor": {
+   "cabeza": "enjambre",
+   "atributo": "escudo",
+   "armas": [
+    {
+     "id": "mazahueso",
+     "nombre": "Mazahueso",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 3\"",
+      "Penetración 1",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espolones-afilados-y-garras-aplastadoras",
+     "nombre": "Espolones afilados y garras aplastadoras",
+     "tipo": "cuerpo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Machacar*"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cascarón reforzado",
+     "texto": "Todo daño de 4 o más que reciba, sea normal o crítico, le hace 1 menos."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Excavar",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "muerte-desde-abajo",
+   "nombre": "Muerte desde abajo",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al Combatir (no al contraatacar), las armas de un Mántifex ganan Equilibrada si ha Excavado en esa activación o reacción, e Incesante si está en tu Túnel. Pueden darse las dos a la vez.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Incesante"
+    ],
+    "condicion": "Combate (no contraataca) desde tu Túnel. Si ha Excavado, añade Equilibrada"
+   }
+  },
+  {
+   "id": "emergencia-entrelazada",
+   "nombre": "Emergencia entrelazada",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a un Mántifex: si ha Excavado en este punto, repites uno de sus dados de defensa; si está en tu Túnel, repites todos los que quieras de los que muestren un mismo resultado.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "Ha Excavado en este punto"
+   }
+  },
+  {
+   "id": "acechadores-desde-el-tunel",
+   "nombre": "Acechadores desde el túnel",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Tus Mántifex cuentan como a cubierto mientras estén en tu Túnel, salvo para un agente activo a 2\" o menos. Es cobertura de terreno ligero: Buscadora (ligero) y el terreno Aventajado la afectan como siempre."
+  },
+  {
+   "id": "desaparicion-sibilina",
+   "nombre": "Desaparición sibilina",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Uno de tus Mántifex en mesa puede Excavar gratis ahora mismo. Si tiene tu Túnel a 2\" o menos, antes puede Retroceder o Reposicionarse gratis para llegar a él."
+  },
+  {
+   "id": "evasion-serpenteante",
+   "nombre": "Evasión serpenteante",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación o reacción de un Mántifex, antes o después de una acción: hasta que acabe, Retroceder le cuesta 1 PA menos y puede Cargar aunque tenga un enemigo encima, saliendo de su zona de control. El resto de requisitos de esa Carga no cambia."
+  },
+  {
+   "id": "horror-subterraneo",
+   "nombre": "Horror subterráneo",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo Combata contra un Mántifex que esté en tu Túnel, resuelves tú el primer dado aunque te estés defendiendo."
+  },
+  {
+   "id": "frenesi-de-muerte",
+   "nombre": "Frenesí de muerte",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando caiga un Mántifex, antes de retirarlo: cada enemigo en su zona de control sufre 1D3 (tira por cada uno). Son 2D3 si es un Escupeveneno con el Saco dorsal distendido activo."
+  },
+  {
+   "id": "golpe-cavador",
+   "nombre": "Golpe cavador",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un Mántifex Excave, justo antes de enterrarse o justo después de salir: cada enemigo en su zona de control sufre 1D3+1 (tira por cada uno). No en la fase de estrategia, ni en la misma activación o reacción en la que un Garravil use Embestida tóxica."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "camuflaje-de-cromatoesporas",
+   "nombre": "Camuflaje de cromatoesporas",
+   "texto": "Cuando disparen a un Mántifex que pueda guardar alguna salvación por cobertura, guarda una más. No se suma a la mejora de cobertura que da el terreno Aventajado."
+  },
+  {
+   "id": "sangre-acida",
+   "nombre": "Sangre ácida",
+   "texto": "Cada vez que un dado enemigo hiera a un Mántifex que combate o contraataca, tira 1D6: con 5+ el enemigo sufre 1 de daño."
+  },
+  {
+   "id": "sentidos-agudizados",
+   "nombre": "Sentidos agudizados",
+   "usos": 1,
+   "texto": "Una vez por batalla puedes repetir tu tirada de iniciativa, si tienes algún Mántifex bajo tierra y hay un enemigo a 5\" o menos de tu Túnel."
+  },
+  {
+   "id": "carne-metamorfica",
+   "nombre": "Carne metamórfica",
+   "texto": "Cada Mántifex recupera 1D3 heridas al activarse."
+  }
+ ],
+ "correcciones": [
+  "Demoledor: el lector se salta su arma de combate; se añade «Espolones afilados y garras aplastadoras» con las cifras del PDF (5 ataques, 3+, 4/5, Machacar)."
+ ],
+ "dudas": [
+  "Embestida tóxica: el PDF da dos fichas de Veneno a quien no tenga, pero ninguna regla dice que la segunda haga algo."
+ ],
+ "reserva": {
+  "nombre": "Bajo tierra",
+  "enMesa": 2,
+  "pa": 1,
+  "entrada": "zona"
+ }
+}

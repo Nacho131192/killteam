@@ -1,0 +1,843 @@
+{
+ "schemaVersion": 1,
+ "id": "hernkyn-yaegirs",
+ "nombre": "Yaegirs Hernkyn",
+ "familia": "estirpe",
+ "emblema": "martillo",
+ "origen": "integrado",
+ "actualizado": "02/12/2026",
+ "arquetipos": [
+  "Infiltración",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 10,
+  "lideres": 1,
+  "notas": [
+   "1 Theyn y 9 Yaegirs más.",
+   "Solo el Combatiente puede repetirse, y cada uno elige entre rebóltver con cuchillo de plasma o escopeta bólter con puños."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Habilidosos",
+   "texto": "Desde el segundo punto, en cada preparación ganas puntos según cuántos de los tuyos sigan en la mesa sin enemigos encima: 2 si son 5+, 1 si son de 1 a 4. Los que sobren se pierden al acabar el punto."
+  },
+  {
+   "nombre": "Puntos de Habilidosos",
+   "texto": "Puedes gastar 1 en cada activación de los tuyos, si no tiene enemigos encima: o suma 1 LPA hasta que acabe esa activación, antes o después de una de sus acciones, o al activarse se cura hasta 1D3+1 heridas."
+  },
+  {
+   "nombre": "Exploradores intrépidos",
+   "texto": "Gambito estratégico del primer punto: cada agente que esté entero dentro de tu zona de descenso puede Reposicionarse gratis, siempre que acabe por completo a 4\" o menos de ella."
+  },
+  {
+   "nombre": "Posición oculta",
+   "texto": "El perfil «oculto» del rifle de bobina magnética solo está disponible la primera vez que su portador Dispara en toda la batalla."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "theyn-yaegir",
+   "nombre": "Theyn yaegir",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 4,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "palabras": [
+    "Yaegir hernkyn",
+    "Ligas de los votann",
+    "Líder",
+    "Theyn"
+   ],
+   "armas": [
+    {
+     "id": "reboltver",
+     "nombre": "Rebóltver",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-bolter-corto-alcance",
+     "nombre": "Escopeta bólter (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-bolter-largo-alcance",
+     "nombre": "Escopeta bólter (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "cuchillo-de-plasma",
+     "nombre": "Cuchillo de plasma",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Aventurero veterano",
+     "texto": "En cada preparación, si está en la mesa y no tiene enemigos encima, ganas 1 punto de Habilidosos. Vale también en el primer punto."
+    },
+    {
+     "nombre": "Convicción total",
+     "texto": "La primera vez en la batalla que fuera a caer, se queda con 1 herida y no puede caer durante el resto de esa acción. Los dados de ataque que falten por resolver se descartan, incluidos los suyos si estaba luchando."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true
+  },
+  {
+   "id": "filofamiliar-yaegir",
+   "nombre": "Filofamiliar yaegir",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "hoja",
+   "palabras": [
+    "Yaegir hernkyn",
+    "Ligas de los votann",
+    "Filofamiliar"
+   ],
+   "armas": [
+    {
+     "id": "cuchillo-de-plasma-arrojadizo",
+     "nombre": "Cuchillo de plasma arrojadizo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Letal 5+",
+      "Limitada 1",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "cuchillos-de-plasma-dobles",
+     "nombre": "Cuchillos de plasma dobles",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Incesante",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Acechador",
+     "texto": "Puede Cargar aunque esté Oculto."
+    },
+    {
+     "nombre": "Dureza incontrolable",
+     "texto": "Si cae mientras se Combate, antes de retirarlo golpeas a su rival con uno de tus éxitos pendientes."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "fanfarron-yaegir",
+   "nombre": "Fanfarrón yaegir",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "garra",
+   "palabras": [
+    "Yaegir hernkyn",
+    "Ligas de los votann",
+    "Fanfarrón"
+   ],
+   "armas": [
+    {
+     "id": "revolveres-implacables",
+     "nombre": "Revólveres implacables",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 9\"",
+      "Incesante",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Negociación implacable",
+     "texto": "Gambito estratégico: Dispara gratis en el acto. Si estaba Oculto, puedes pasarlo a Trabado para hacerlo."
+    },
+    {
+     "nombre": "Asesino descarado",
+     "texto": "Cada enemigo que cae por sus revólveres implacables asusta a los que él viera a 2\" o menos: tira 1D6 por cada uno y, si el resultado supera su LPA, pierde 1 LPA hasta el final de su próxima activación."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "tirador-yaegir",
+   "nombre": "Tirador yaegir",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "palabras": [
+    "Yaegir hernkyn",
+    "Ligas de los votann",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "lanza-mca-perforablindaje",
+     "nombre": "Lanza MCA (perforablindaje)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Penetración 1",
+      "Pesada (solo Reposicionarse)",
+      "Bípode"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanza-mca-abrefisuras",
+     "nombre": "Lanza MCA (abrefisuras)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Área 2\"",
+      "Pesada (solo Reposicionarse)",
+      "Bípode"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanza-mca-detonador",
+     "nombre": "Lanza MCA (detonador)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Área 3\"",
+      "Pesada (solo Reposicionarse)",
+      "Bípode"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Bípode",
+     "texto": "La lanza MCA gana Incesante si el Tirador no se ha movido antes en esa activación, o si está reaccionando. Después de disparar puede moverse.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "lanza mca",
+      "reglas": [
+       "Incesante"
+      ],
+      "condicion": "No se ha movido en esta activación, o reacciona"
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "ferrobraek-yaegir",
+   "nombre": "Ferrobraek yaegir",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "bomba",
+   "palabras": [
+    "Yaegir hernkyn",
+    "Ligas de los votann",
+    "Ferrobraek"
+   ],
+   "armas": [
+    {
+     "id": "reboltver",
+     "nombre": "Rebóltver",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pala-de-trinchera",
+     "nombre": "Pala de trinchera",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Campo de minas",
+     "texto": "Junto con el equipo colocas bocabajo 5 marcadores: 3 minas y 2 en blanco. Ninguno puede quedar a 2\" o menos de otro marcador, un acceso o terreno Accesible, ni a 6\" o menos de la zona de descenso rival o de otra de tus minas. Cuando el Ferrobraek queda listo sin enemigos encima, puede volver a ocultar uno ya descubierto en su zona de control."
+    },
+    {
+     "nombre": "Minas AP-Pex",
+     "texto": "Se descubre un marcador cuando entra en la zona de control de un enemigo y no hay ninguno de los tuyos con él en la suya. En blanco no pasa nada. Si es mina, hace 3 de daño y tiras 1D6: si sale menos que su Salvación, sufre también ese resultado. Si sobrevive, su acción acaba ahí mismo. El marcador se queda en la mesa."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "riflefamiliar-yaegir",
+   "nombre": "Riflefamiliar yaegir",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "palabras": [
+    "Yaegir hernkyn",
+    "Ligas de los votann",
+    "Riflefamiliar"
+   ],
+   "armas": [
+    {
+     "id": "rifle-de-bobina-magnetica-oculto",
+     "nombre": "Rifle de bobina magnética (oculto)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Penetración 1",
+      "Pesada",
+      "Silenciosa",
+      "Posición oculta"
+     ]
+    },
+    {
+     "id": "rifle-de-bobina-magnetica-movil",
+     "nombre": "Rifle de bobina magnética (móvil)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Penetración 1",
+      "Pesada (solo Reposicionarse)"
+     ]
+    },
+    {
+     "id": "rifle-de-bobina-magnetica-inmovil",
+     "nombre": "Rifle de bobina magnética (inmóvil)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Penetración 1",
+      "Pesada"
+     ]
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Capa de wërketela",
+     "texto": "Los disparos que recibe pierden Saturación. Y si puede guardar por cobertura, guarda una salvación más o convierte una en crítica. No se suma a la mejora que da el terreno Aventajado.",
+     "efecto": {
+      "en": "defender",
+      "cobertura": "extra"
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "rastreador-yaegir",
+   "nombre": "Rastreador yaegir",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "ojo",
+   "palabras": [
+    "Yaegir hernkyn",
+    "Ligas de los votann",
+    "Rastreador"
+   ],
+   "armas": [
+    {
+     "id": "arco-sinr",
+     "nombre": "Arco SiNR",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "hacha-arrojadiza",
+     "nombre": "Hacha arrojadiza",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Desgarradora",
+      "Limitada 1",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "hacha",
+     "nombre": "Hacha",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Visor panespectral",
+     "texto": "Contra blancos a 6\" o menos, sus disparos ganan Buscadora (ligero) y el blanco no puede contar como ofuscado.",
+     "efecto": {
+      "en": "disparar",
+      "reglas": [
+       "Buscadora (ligero)"
+      ],
+      "condicion": "Blanco a 6\" o menos"
+     }
+    },
+    {
+     "nombre": "Rastreador",
+     "texto": "Gana Castigadora al Disparar o Combatir contra quien ya se haya activado y esté a 6\" o menos.",
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Castigadora"
+       ],
+       "condicion": "Blanco ya activado, a 6\" o menos"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Castigadora"
+       ],
+       "condicion": "Combates (no contraatacas) contra quien ya se ha activado"
+      }
+     ]
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "combatiente-yaegir",
+   "nombre": "Combatiente yaegir",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "palabras": [
+    "Yaegir hernkyn",
+    "Ligas de los votann",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "reboltver",
+     "nombre": "Rebóltver",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-bolter-corto-alcance",
+     "nombre": "Escopeta bólter (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-bolter-largo-alcance",
+     "nombre": "Escopeta bólter (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "cuchillo-de-plasma",
+     "nombre": "Cuchillo de plasma",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Intrépido",
+     "texto": "Aprovecha mejor los puntos de Habilidosos: el +1 LPA le dura hasta que empiece su próxima activación, y al curarse recupera hasta 4 heridas sin tirar."
+    }
+   ],
+   "acciones": [],
+   "max": 9,
+   "opciones": [
+    {
+     "id": "reboltver",
+     "nombre": "Rebóltver y cuchillo de plasma",
+     "armas": [
+      "reboltver",
+      "cuchillo-de-plasma"
+     ]
+    },
+    {
+     "id": "escopeta",
+     "nombre": "Escopeta bólter y puños",
+     "armas": [
+      "escopeta-bolter-corto-alcance",
+      "escopeta-bolter-largo-alcance",
+      "punos"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "enfrentamiento-oculto",
+   "nombre": "Enfrentamiento oculto",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Quien Dispara estando a cubierto desde el punto de vista de su blanco gana Incesante; si el arma ya la tenía, suma también Equilibrada. Las líneas de esa comprobación las traza el rival desde la peana de su agente.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Incesante"
+    ],
+    "condicion": "Estás a cubierto visto desde el blanco"
+   }
+  },
+  {
+   "id": "esgrima-maestra",
+   "nombre": "Esgrima maestra",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Quien Combate, o contraataca estando Oculto, tiene 1 Ataque más con sus armas de combate, hasta 4, y Equilibrada. Si el arma ya tenía Equilibrada, gana Incesante en su lugar.",
+   "efecto": {
+    "en": "combatir",
+    "ataques": 1,
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Combates, o contraatacas estando Oculto"
+   }
+  },
+  {
+   "id": "supervivientes-curtidos",
+   "nombre": "Supervivientes curtidos",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "El primer dado que haga daño a cada uno de los tuyos en este punto hace solo la mitad, si quieres, redondeando hacia arriba y nunca menos de 2."
+  },
+  {
+   "id": "en-posicion",
+   "nombre": "En posición",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Tus agentes Ocultos y a cubierto no son blanco válido digan lo que digan otras reglas, Buscadora y terreno Aventajado incluidos. La única excepción es un atacante a 2\" o menos."
+  },
+  {
+   "id": "recios",
+   "nombre": "Recios",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al ir a tirar la defensa de uno de los tuyos contra un disparo: los críticos que haya guardado el atacante quedan en éxitos normales. No deshace lo que ya hayan provocado, como Críticos de penetración."
+  },
+  {
+   "id": "todo-lo-que-nos-liga",
+   "nombre": "Todo lo que nos liga",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a uno de los tuyos, elige a otro listo que él vea a 3\" o menos: se activa justo después, antes que el rival. Si el Fanfarrón ha usado Negociación implacable en este punto, no puede ser ninguno de los dos."
+  },
+  {
+   "id": "no-se-abandona-a-la-familia",
+   "nombre": "No se abandona a la Familia",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando cae uno de los tuyos, antes de retirarlo pon en su zona de control tu marcador de Familiar caído, quitándolo de donde estuviera. Al Disparar, Combatir o contraatacar a 3\" o menos de él, cada uno de los tuyos puede guardar un fallo como éxito normal o un éxito normal como crítico."
+  },
+  {
+   "id": "defensa-ferrea",
+   "nombre": "Defensa férrea",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Un enemigo acaba de Cargar contra uno de los tuyos. Elige a otro a 6\" o menos del agente cargado, a la vista de este y sin enemigos encima: Dispara gratis, pero solo a ese enemigo, aunque tenga a tu agente encima. No vale con granadas frag o perforantes, Área ni Devastadora con distancia, ni en una activación en la que hayas interrumpido estando en guardia, o al revés."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "cuchillos-de-plasma",
+   "nombre": "Cuchillos de plasma",
+   "texto": "Todo tu comando lleva además un cuchillo de plasma. Quien ya tuviera uno mejor sigue con el suyo, que gana Equilibrada para toda la batalla.",
+   "claves": [
+    "!Theyn",
+    "!Filofamiliar"
+   ],
+   "efecto": {
+    "en": "combatir",
+    "arma": "cuchillos? de plasma",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Es el cuchillo de su ficha, con 4 Ataques"
+   },
+   "armas": [
+    {
+     "id": "cuchillo-de-plasma-equipo",
+     "nombre": "Cuchillo de plasma",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Letal 5+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cartuchos-bolter-estabilizados",
+   "nombre": "Cartuchos bólter estabilizados",
+   "texto": "Dos veces por punto como máximo, al Disparar con la escopeta bólter a largo alcance: hasta acabar la acción su Impactar mejora en 1, ambos daños suben 1 y gana Certera 1.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "escopeta bolter \\(largo",
+    "dano": [
+     1,
+     1
+    ],
+    "reglas": [
+     "Certera 1"
+    ],
+    "condicion": "Gastas un uso. Mejora tú el Impactar en 1"
+   }
+  },
+  {
+   "id": "cartuchos-bolter-tormenta-de-llamas",
+   "nombre": "Cartuchos bólter tormenta de llamas",
+   "texto": "Una vez por punto, al Disparar con la escopeta bólter a corto alcance: gana Área 1\" hasta acabar la acción.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "escopeta bolter \\(corto",
+    "reglas": [
+     "Área 1\""
+    ],
+    "condicion": "Gastas el uso de este punto"
+   }
+  },
+  {
+   "id": "mono-de-ceramida-kv",
+   "nombre": "Mono de Ceramida-KV",
+   "texto": "Contra disparos con Área o Ráfaga repites un dado de defensa. Además, la Devastadora con distancia solo hiere a los tuyos cuando son el blanco de esa secuencia.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "El arma tiene Área o Ráfaga"
+   }
+  }
+ ]
+}

@@ -1,0 +1,346 @@
+{
+ "id": "kommandos",
+ "composicion": {
+  "total": 10,
+  "lideres": 1,
+  "notas": [
+   "1 Noble y 9 selecciones más.",
+   "El Garrapato bomba y el Kanijo valen media selección cada uno: van los dos juntos en un hueco, o ninguno.",
+   "Solo el Orkorraso puede repetirse; de los demás, uno de cada."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Degolladorez",
+   "texto": "Tus Orkomandos pueden Cargar aunque estén Ocultos. El único que no puede es el Garrapato bomba."
+  },
+  {
+   "nombre": "Explosiva",
+   "texto": "El Garrapato bomba puede Disparar los explozivoz aunque tenga enemigos encima. No elige blanco: el primario es siempre él mismo, sin cobertura ni ofuscación, y desde ahí el Área 1\" alcanza a los demás."
+  },
+  {
+   "nombre": "Posición oculta",
+   "texto": "El perfil oculto del akribillador solo sirve la primera vez que el Francotiradork Dispare en toda la batalla."
+  }
+ ],
+ "agentes": {
+  "noble-orkomando": {
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "lider": true,
+   "opciones": [
+    {
+     "id": "garra",
+     "nombre": "Piztola y garra d'energía",
+     "armas": [
+      "piztola",
+      "garra-d-energia"
+     ]
+    },
+    {
+     "id": "rebanadora",
+     "nombre": "Piztola y gran rebanadora",
+     "armas": [
+      "piztola",
+      "gran-rebanadora"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "La hora de laz tortaz",
+     "texto": "En cada activación suya puede Combatir dos veces.",
+     "doble": {
+      "combatir": true
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "¡Manoz a la obra!",
+     "pa": 1,
+     "texto": "Otro Orkomando visible a 6\" o menos, que no sea el Garrapato bomba, gana +1 LPA hasta que acabe su próxima activación. Es una acción de Apoyo. No puede darla al reaccionar ni con un enemigo encima."
+    }
+   ]
+  },
+  "garrapato-bomba": {
+   "cabeza": "bestia",
+   "atributo": "bomba",
+   "plazas": 0.5,
+   "habilidades": [
+    {
+     "nombre": "¡Bum!",
+     "texto": "Si cae sin haber gastado los explozivoz, tira 1D6, o 2D6 si prefieres. Con algún 4+ los hace estallar (Dispara gratis) antes de salir de la mesa. Si cae en un combate a través de una puerta o escotilla, su rival no cuenta como blanco secundario."
+    },
+    {
+     "nombre": "Eztúpido",
+     "texto": "No puede elegir la orden de Ocultarse. Solo sabe Cargar, Combatir, Correr, Disparar y Reposicionarse, y solo usa las armas de su ficha."
+    },
+    {
+     "nombre": "Prescindible",
+     "texto": "No cuenta para la operación de bajas del rival: ni cuando cae ni en el tamaño inicial de tu comando. Tampoco cuenta si una misión pide agentes que escapen, sobrevivan o caigan ante el enemigo."
+    }
+   ]
+  },
+  "kanijo-komando": {
+   "cabeza": "mascara",
+   "atributo": "garra",
+   "plazas": 0.5,
+   "habilidades": [
+    {
+     "nombre": "Ezkurridizo",
+     "texto": "Nunca puede estar Trabado. Si está a cubierto no puede ser blanco, ni con armas Buscadoras ni desde terreno Aventajado; la única excepción es que le disparen desde 2\" o menos."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Gancho pa’ trepar",
+     "pa": 1,
+     "como": "reposicionarse",
+     "texto": "Elige un punto de un elemento de terreno que vea: sale de la mesa y reaparece a 1\" o menos en horizontal, viendo ese punto y fuera de zonas de control enemigas. Cuenta como Reposicionarse: no con un enemigo encima, ni si en la activación Carga o Retrocede. Mientras lo hace no puede Operar portillo."
+    }
+   ]
+  },
+  "orkorraso": {
+   "cabeza": "bestia",
+   "atributo": "escudo",
+   "max": 9,
+   "habilidades": [
+    {
+     "nombre": "Kachivachez táktikoz",
+     "texto": "En cada punto, un Orkorraso puede lanzar una granada de humo y un Orkorraso (el mismo u otro) una aturdidora. Funcionan como las del equipo universal, pero no gastan sus usos."
+    }
+   ]
+  },
+  "orkoriete": {
+   "cabeza": "yelmo",
+   "atributo": "hoja",
+   "acciones": [
+    {
+     "nombre": "Abrir brecha",
+     "pa": 1,
+     "texto": "Pone un marcador de Brecha en su zona de control, pegado a un elemento de terreno que también esté en ella. Quien esté a 1\" o menos del marcador trata como Accesibles las partes de ese terreno de hasta 1\" de grosor. Puede hacerlo a mitad de una Carga o un Reposicionarse por 1 PA menos y seguir moviéndose. No con un enemigo encima."
+    }
+   ]
+  },
+  "achicharrador": {
+   "cabeza": "mascara",
+   "atributo": "fuego",
+   "habilidades": [
+    {
+     "nombre": "Ráfaga 0\"",
+     "texto": "La tromba no tiene blancos secundarios, pero cuenta como arma con Ráfaga para las demás reglas."
+    }
+   ]
+  },
+  "teleko": {
+   "cabeza": "bestia",
+   "atributo": "voz",
+   "habilidades": [
+    {
+     "nombre": "Tengo un plan, chavalez",
+     "texto": "Una vez por activación suya, una de estas le cuesta 1 PA menos: Recoger marcador, Colocar marcador o una acción de misión."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Ezkuchadme",
+     "pa": 1,
+     "texto": "Otro Orkomando visible a 6\" o menos, que no sea el Garrapato bomba, gana +1 LPA hasta que acabe su próxima activación. Es una acción de Apoyo. No con un enemigo encima."
+    }
+   ]
+  },
+  "zueltadakka": {
+   "cabeza": "bestia",
+   "atributo": "fusil",
+   "acciones": [
+    {
+     "nombre": "¡Dakka a toda mecha!",
+     "pa": 1,
+     "texto": "Corre y Dispara gratis, en el orden que quieras; el disparo tiene que ser con la dakkatralladora. Exige estar Trabado y sin enemigos encima."
+    }
+   ]
+  },
+  "chiko-kobete": {
+   "cabeza": "casco",
+   "atributo": "engranaje"
+  },
+  "rajador": {
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "¿Ez lo mejor ke zabez hazer?",
+     "texto": "Si sigue en pie después de combatir o contraatacar, puedes hacerle 1D3 de daño al enemigo con el que ha luchado."
+    }
+   ]
+  },
+  "francotiradork": {
+   "cabeza": "capucha",
+   "atributo": "mira"
+  }
+ },
+ "ardides": [
+  {
+   "id": "dakka-dakka-dakka",
+   "nombre": "¡Dakka! ¡Dakka! ¡Dakka!",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Todas las armas a distancia de tus Orkomandos ganan Castigadora.",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Castigadora"
+    ]
+   }
+  },
+  {
+   "id": "waaagh",
+   "nombre": "¡Waaagh!",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Todas las armas cuerpo a cuerpo de tus Orkomandos ganan Equilibrada.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Equilibrada"
+    ]
+   }
+  },
+  {
+   "id": "ezkondidoz",
+   "nombre": "Ezkondidoz",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a un Orkomando Oculto, guardas un dado de defensa como éxito normal sin lanzarlo, aparte del que ya le dé la cobertura."
+  },
+  {
+   "id": "sssshhhh",
+   "nombre": "¡Sssshhhh!",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Corren gratis ahora mismo los Orkomandos que no sean blanco válido para ningún enemigo y los que estén Ocultos a más de 6\" de todos ellos. No vale en el primer punto de inflexión."
+  },
+  {
+   "id": "zolo-ez-un-razguno",
+   "nombre": "Zolo ez un razguño",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un dado le haga Daño normal a un Orkomando, anulas ese daño. No sirve para el Garrapato bomba ni para el Kanijo."
+  },
+  {
+   "id": "machakazloz",
+   "nombre": "¡Machakazloz!",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al final de la fase de tiroteo, un Orkomando a tu elección Combate gratis."
+  },
+  {
+   "id": "aztutoz-pero-brutoz",
+   "nombre": "Aztutoz pero brutoz",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un Orkomando Oculto combata en la misma activación en que ha Cargado: si su primer dado golpea y es un éxito normal, cuenta como crítico."
+  },
+  {
+   "id": "no-te-parez",
+   "nombre": "No te parez",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un Orkomando, o justo cuando le cambien la LPA: hasta que empiece el siguiente punto puedes ignorar todo lo que se la modifique."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "rebanadoraz",
+   "nombre": "Rebanadoraz",
+   "texto": "Todos llevan además una rebanadora, menos el Garrapato bomba y el Kanijo. El Orkorraso ya tiene una mejor y sigue usando la suya.",
+   "claves": [
+    "!GARRAPATO BOMBA",
+    "!GROT",
+    "!ORKORRASO"
+   ],
+   "armas": [
+    {
+     "id": "rebanadora-de-equipo",
+     "nombre": "Rebanadora",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": []
+    }
+   ]
+  },
+  {
+   "id": "dinamita",
+   "nombre": "Dinamita",
+   "texto": "Una vez por batalla, un Orkomando puede lanzarla. Ni el Garrapato bomba ni el Kanijo pueden.",
+   "usos": 1,
+   "claves": [
+    "!GARRAPATO BOMBA",
+    "!GROT"
+   ],
+   "armas": [
+    {
+     "id": "dinamita",
+     "nombre": "Dinamita",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 4\"",
+      "Área 1\"",
+      "Pesada (solo Reposicionarse)",
+      "Saturación"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arpon",
+   "nombre": "Arpón",
+   "texto": "Una vez por punto, un Orkomando puede dispararlo. Ni el Garrapato bomba ni el Kanijo pueden.",
+   "claves": [
+    "!GARRAPATO BOMBA",
+    "!GROT"
+   ],
+   "armas": [
+    {
+     "id": "arpon",
+     "nombre": "Arpón",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Aturdidora",
+      "Letal 5+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "culata-plegable",
+   "nombre": "Culata plegable",
+   "texto": "Las piztolas y la piztola kalambrazo dejan de tener límite de Alcance."
+  }
+ ],
+ "dudas": [
+  "Culata plegable quita el Alcance de un arma y el efecto automático solo sabe añadir reglas: hay que medirlo a mano.",
+  "El PDF permite llevar solo al Garrapato o solo al Kanijo, pero se pierde media selección; la app exige completar las 10."
+ ]
+}

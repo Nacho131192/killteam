@@ -1,0 +1,864 @@
+{
+ "schemaVersion": 1,
+ "id": "void-dancer-troupe",
+ "nombre": "Bailarines del Vacío",
+ "familia": "arcano",
+ "emblema": "corona",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [
+  "Infiltración",
+  "Reconocimiento"
+ ],
+ "composicion": {
+  "total": 8,
+  "lideres": 1,
+  "cupos": [
+   {
+    "id": "fundidora",
+    "nombre": "Pistola fundidora",
+    "max": 1,
+    "de": [
+     "primadonna/fundidora-energia",
+     "primadonna/fundidora-filo",
+     "primadonna/fundidora-beso",
+     "primadonna/fundidora-caricia",
+     "primadonna/fundidora-abrazo",
+     "interprete/fundidora-filo",
+     "interprete/fundidora-beso",
+     "interprete/fundidora-caricia",
+     "interprete/fundidora-abrazo"
+    ]
+   },
+   {
+    "id": "neurodisruptor",
+    "nombre": "Neurodisruptor",
+    "max": 1,
+    "de": [
+     "primadonna/neurodisruptor-energia",
+     "primadonna/neurodisruptor-filo",
+     "primadonna/neurodisruptor-beso",
+     "primadonna/neurodisruptor-caricia",
+     "primadonna/neurodisruptor-abrazo",
+     "interprete/neurodisruptor-filo",
+     "interprete/neurodisruptor-beso",
+     "interprete/neurodisruptor-caricia",
+     "interprete/neurodisruptor-abrazo",
+     "vidente-de-sombras/neurodisruptor"
+    ]
+   }
+  ],
+  "notas": [
+   "Primadonna y 7 más; solo el Intérprete puede repetirse.",
+   "En todo el comando caben una pistola fundidora y un neurodisruptor como mucho."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Saedath",
+   "texto": "Gambito estratégico del primer punto de inflexión: eliges para toda la batalla una Alegoría (Épica o Melodrama) y a quién le das el Papel central, que tiene su Galardón. En cada punto siguiente, el gambito concede ese Galardón a otro de los tuyos. Además, una vez por punto, cuando el Papel central complete la Interpretación de la Alegoría, se lo das a uno más para el resto de la batalla."
+  },
+  {
+   "nombre": "Épica",
+   "texto": "Interpretación: dejar fuera de combate a un enemigo al Combatir (contraatacando no vale). Galardón: cuando ese agente Combate, sus armas de combate tienen Equilibrada.",
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Alegoría Épica: Combate (no contraataca) y tiene el Galardón"
+   }
+  },
+  {
+   "nombre": "Melodrama",
+   "texto": "Interpretación: dejar fuera de combate a un enemigo al Disparar. Galardón: las armas a distancia de ese agente tienen Equilibrada.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Alegoría Melodrama: tiene el Galardón"
+   }
+  },
+  {
+   "nombre": "Panoplia de Arlequín",
+   "texto": "Si quien dispara a uno de los tuyos no guarda ningún crítico, su Penetración baja en 1 (Penetración 1 desaparece). Al trepar puedes contar la subida como 2\", sea cual sea la altura. Además, los tuyos atraviesan zonas de control enemigas, pero tienen que empezar y acabar el movimiento donde ya estuviera permitido."
+  },
+  {
+   "nombre": "Crueldad humillante",
+   "texto": "Si el cañón aullador hiere al blanco sin derribarlo, le pone una ficha (como mucho una): sus armas impactan 1 peor y pierde 2\" de Movimiento. No se suma a estar lesionado, y se retira cuando acabe su próxima activación."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "primadonna",
+   "nombre": "Primadonna",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 4,
+   "heridas": 9,
+   "peana": 25,
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "palabras": [
+    "Compañía de bailarines del vacío",
+    "Aeldari",
+    "Arlequín",
+    "Líder",
+    "Primadonna"
+   ],
+   "armas": [
+    {
+     "id": "pistola-fundidora",
+     "nombre": "Pistola fundidora",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      3
+     ],
+     "reglas": [
+      "Alcance 3\"",
+      "Devastadora 3",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "neurodisruptor",
+     "nombre": "Neurodisruptor",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Aturdidora",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-shuriken",
+     "nombre": "Pistola shuriken",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-filo",
+     "nombre": "Arma de filo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "caricia",
+     "nombre": "Caricia",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "abrazo",
+     "nombre": "Abrazo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "beso",
+     "nombre": "Beso",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      7
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Liderar la actuación",
+     "texto": "Gambito estratégico, una vez por batalla: si ella está en la mesa, cambias a la otra Alegoría. Todos los Galardones concedidos pasan a ser los de la nueva."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "min": 1,
+   "opciones": [
+    {
+     "id": "fundidora-energia",
+     "nombre": "Pistola fundidora y arma de energía",
+     "armas": [
+      "pistola-fundidora",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "fundidora-filo",
+     "nombre": "Pistola fundidora y arma de filo",
+     "armas": [
+      "pistola-fundidora",
+      "arma-de-filo"
+     ]
+    },
+    {
+     "id": "fundidora-beso",
+     "nombre": "Pistola fundidora y beso",
+     "armas": [
+      "pistola-fundidora",
+      "beso"
+     ]
+    },
+    {
+     "id": "fundidora-caricia",
+     "nombre": "Pistola fundidora y caricia",
+     "armas": [
+      "pistola-fundidora",
+      "caricia"
+     ]
+    },
+    {
+     "id": "fundidora-abrazo",
+     "nombre": "Pistola fundidora y abrazo",
+     "armas": [
+      "pistola-fundidora",
+      "abrazo"
+     ]
+    },
+    {
+     "id": "neurodisruptor-energia",
+     "nombre": "Neurodisruptor y arma de energía",
+     "armas": [
+      "neurodisruptor",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "neurodisruptor-filo",
+     "nombre": "Neurodisruptor y arma de filo",
+     "armas": [
+      "neurodisruptor",
+      "arma-de-filo"
+     ]
+    },
+    {
+     "id": "neurodisruptor-beso",
+     "nombre": "Neurodisruptor y beso",
+     "armas": [
+      "neurodisruptor",
+      "beso"
+     ]
+    },
+    {
+     "id": "neurodisruptor-caricia",
+     "nombre": "Neurodisruptor y caricia",
+     "armas": [
+      "neurodisruptor",
+      "caricia"
+     ]
+    },
+    {
+     "id": "neurodisruptor-abrazo",
+     "nombre": "Neurodisruptor y abrazo",
+     "armas": [
+      "neurodisruptor",
+      "abrazo"
+     ]
+    },
+    {
+     "id": "shuriken-energia",
+     "nombre": "Pistola shuriken y arma de energía",
+     "armas": [
+      "pistola-shuriken",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "shuriken-filo",
+     "nombre": "Pistola shuriken y arma de filo",
+     "armas": [
+      "pistola-shuriken",
+      "arma-de-filo"
+     ]
+    },
+    {
+     "id": "shuriken-beso",
+     "nombre": "Pistola shuriken y beso",
+     "armas": [
+      "pistola-shuriken",
+      "beso"
+     ]
+    },
+    {
+     "id": "shuriken-caricia",
+     "nombre": "Pistola shuriken y caricia",
+     "armas": [
+      "pistola-shuriken",
+      "caricia"
+     ]
+    },
+    {
+     "id": "shuriken-abrazo",
+     "nombre": "Pistola shuriken y abrazo",
+     "armas": [
+      "pistola-shuriken",
+      "abrazo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bufon-de-muerte",
+   "nombre": "Bufón de muerte",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 4,
+   "heridas": 9,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "fusil",
+   "palabras": [
+    "Compañía de bailarines del vacío",
+    "Aeldari",
+    "Arlequín",
+    "Bufón de muerte"
+   ],
+   "armas": [
+    {
+     "id": "canon-aullador-concentrado",
+     "nombre": "Cañón aullador (concentrado)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Pesada (solo Reposicionarse)",
+      "Crueldad humillante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "canon-aullador-barrido",
+     "nombre": "Cañón aullador (barrido)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Pesada (solo Correr)",
+      "Ráfaga 2\"",
+      "Crueldad humillante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "filo-aullador",
+     "nombre": "Filo aullador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "vidente-de-sombras",
+   "nombre": "Vidente de sombras",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 4,
+   "heridas": 9,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "arcano",
+   "palabras": [
+    "Compañía de bailarines del vacío",
+    "Aeldari",
+    "Arlequín",
+    "Psíquico",
+    "Vidente de sombras"
+   ],
+   "armas": [
+    {
+     "id": "granada-alucinogena",
+     "nombre": "Granada alucinógena",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      1,
+      1
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Área 2\"",
+      "Aturdidora",
+      "Buscadora (Ligero)",
+      "Silenciosa",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "neurodisruptor",
+     "nombre": "Neurodisruptor",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Aturdidora",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-shuriken",
+     "nombre": "Pistola shuriken",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "vara-de-bruma",
+     "nombre": "Vara de bruma",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Niebla de sueños",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Psíquica. Elige un enemigo listo y visible y tira 1D6. En este punto de inflexión no puede activarse ni hacer acciones hasta que solo quede él por activar en su bando, o hasta que el rival complete después tantas activaciones de otros como marque el dado. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Espejo de mentes",
+     "pa": 1,
+     "texto": "Psíquica. Contra un enemigo a 8\" o menos que sea blanco válido: cada jugador tira 5D6 y emparejas los dados tuyos y suyos que coincidan. Cada pareja le hace 1D3 de daño, con un máximo de 8 en total. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "neurodisruptor",
+     "nombre": "Granada alucinógena, neurodisruptor y vara de bruma",
+     "armas": [
+      "granada-alucinogena",
+      "neurodisruptor",
+      "vara-de-bruma"
+     ]
+    },
+    {
+     "id": "shuriken",
+     "nombre": "Granada alucinógena, pistola shuriken y vara de bruma",
+     "armas": [
+      "granada-alucinogena",
+      "pistola-shuriken",
+      "vara-de-bruma"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "interprete",
+   "nombre": "Intérprete",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "palabras": [
+    "Compañía de bailarines del vacío",
+    "Aeldari",
+    "Arlequín",
+    "Intérprete"
+   ],
+   "armas": [
+    {
+     "id": "pistola-fundidora",
+     "nombre": "Pistola fundidora",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      3
+     ],
+     "reglas": [
+      "Alcance 3\"",
+      "Devastadora 3",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "neurodisruptor",
+     "nombre": "Neurodisruptor",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Aturdidora",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-shuriken",
+     "nombre": "Pistola shuriken",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-filo",
+     "nombre": "Arma de filo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "caricia",
+     "nombre": "Caricia",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "abrazo",
+     "nombre": "Abrazo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "beso",
+     "nombre": "Beso",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      7
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Suerte del Dios que ríe",
+     "texto": "Una vez por punto de inflexión, entre todos los Intérpretes, un ardid de tiroteo te cuesta 0 PM si lo usas sobre uno de ellos; vale Repetición de mando con sus dados de ataque o defensa. Cada ardid distinto solo puede salirte gratis así una vez por batalla."
+    }
+   ],
+   "acciones": [],
+   "max": 7,
+   "opciones": [
+    {
+     "id": "neurodisruptor-filo",
+     "nombre": "Neurodisruptor y arma de filo",
+     "armas": [
+      "neurodisruptor",
+      "arma-de-filo"
+     ]
+    },
+    {
+     "id": "neurodisruptor-beso",
+     "nombre": "Neurodisruptor y beso",
+     "armas": [
+      "neurodisruptor",
+      "beso"
+     ]
+    },
+    {
+     "id": "neurodisruptor-caricia",
+     "nombre": "Neurodisruptor y caricia",
+     "armas": [
+      "neurodisruptor",
+      "caricia"
+     ]
+    },
+    {
+     "id": "neurodisruptor-abrazo",
+     "nombre": "Neurodisruptor y abrazo",
+     "armas": [
+      "neurodisruptor",
+      "abrazo"
+     ]
+    },
+    {
+     "id": "fundidora-filo",
+     "nombre": "Pistola fundidora y arma de filo",
+     "armas": [
+      "pistola-fundidora",
+      "arma-de-filo"
+     ]
+    },
+    {
+     "id": "fundidora-beso",
+     "nombre": "Pistola fundidora y beso",
+     "armas": [
+      "pistola-fundidora",
+      "beso"
+     ]
+    },
+    {
+     "id": "fundidora-caricia",
+     "nombre": "Pistola fundidora y caricia",
+     "armas": [
+      "pistola-fundidora",
+      "caricia"
+     ]
+    },
+    {
+     "id": "fundidora-abrazo",
+     "nombre": "Pistola fundidora y abrazo",
+     "armas": [
+      "pistola-fundidora",
+      "abrazo"
+     ]
+    },
+    {
+     "id": "shuriken-filo",
+     "nombre": "Pistola shuriken y arma de filo",
+     "armas": [
+      "pistola-shuriken",
+      "arma-de-filo"
+     ]
+    },
+    {
+     "id": "shuriken-beso",
+     "nombre": "Pistola shuriken y beso",
+     "armas": [
+      "pistola-shuriken",
+      "beso"
+     ]
+    },
+    {
+     "id": "shuriken-caricia",
+     "nombre": "Pistola shuriken y caricia",
+     "armas": [
+      "pistola-shuriken",
+      "caricia"
+     ]
+    },
+    {
+     "id": "shuriken-abrazo",
+     "nombre": "Pistola shuriken y abrazo",
+     "armas": [
+      "pistola-shuriken",
+      "abrazo"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "crescendo",
+   "nombre": "Crescendo",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Los tuyos pueden Correr en la misma activación en que hayan Cargado, pero siempre después de la carga, nunca antes."
+  },
+  {
+   "id": "andanada-fugaz",
+   "nombre": "Andanada fugaz",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos se Reposicione en su activación, puede hacer la acción de Disparar a mitad de camino, desde un punto donde quepa, y luego seguir con el movimiento que le quede. El disparo cuesta sus PA normales."
+  },
+  {
+   "id": "borron-prismatico",
+   "nombre": "Borrón prismático",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos que ya se haya movido con alguna acción en este punto de inflexión, repite uno de sus dados de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "Ya se ha movido en este punto de inflexión"
+   }
+  },
+  {
+   "id": "broma-de-cegorach",
+   "nombre": "Broma de Cegorach",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos Combata o contraataque y el rival golpee con un éxito normal, puedes tirar 1D6. Si sale menos que el Impactar del arma rival, ese golpe pasa a bloquear uno de tus dados, aunque tu arma sea Brutal, y ya no repites esta regla en ese combate."
+  },
+  {
+   "id": "entrada-asesina",
+   "nombre": "Entrada asesina",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos Combata tras haber Cargado en esa activación, después de golpear asesta al momento otro golpe con un éxito normal, antes que el rival; si no le quedan normales, con uno crítico."
+  },
+  {
+   "id": "cae-el-telon",
+   "nombre": "Cae el telón",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos Combata y golpee con un crítico sin derribar al enemigo: se descartan los dados restantes, acaba el combate y el tuyo Retrocede gratis hasta 3\", aunque otra acción se lo impidiera."
+  },
+  {
+   "id": "blanco-esquivo",
+   "nombre": "Blanco esquivo",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de uno de los tuyos: hasta que empiece la siguiente, mientras siga Oculto y a cubierto, nadie a más de 2\" puede tomarlo como blanco, ni con Buscadora ni desde terreno Aventajado."
+  },
+  {
+   "id": "campo-antifaz",
+   "nombre": "Campo antifaz",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos, al resolver la defensa: uno de tus dados con éxito bloquea todos los dados de ataque que muestren su mismo número."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "proyectiles-de-toxinas-aulladores",
+   "nombre": "Proyectiles de toxinas aulladores",
+   "texto": "Una vez por punto de inflexión, al Disparar con una pistola shuriken o con el cañón aullador concentrado, esa arma gana Devastadora 1 durante la acción.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "shuriken|aullador \\(concentrado",
+    "reglas": [
+     "Devastadora 1"
+    ],
+    "condicion": "Gastas los proyectiles en este disparo"
+   }
+  },
+  {
+   "id": "talisman-de-hueso-espectral",
+   "nombre": "Talismán de hueso espectral",
+   "texto": "Una vez por punto de inflexión, si uno de los tuyos falla dos dados o más al Disparar, Combatir o contraatacar, descarta uno de esos fallos y convierte otro en éxito normal."
+  },
+  {
+   "id": "mascara-de-la-muerte",
+   "nombre": "Máscara de la muerte",
+   "texto": "Lleva la cuenta de los tuyos que caigan teniendo un Galardón. Al llegar a 3 ganas 1 PM, y ya no se cuentan más."
+  },
+  {
+   "id": "mascara-del-suplente",
+   "nombre": "Máscara del suplente",
+   "texto": "Una vez por batalla, al activar a uno de los tuyos, si quien tenía el Papel central ha caído, lo hereda el que acabas de activar."
+  }
+ ]
+}

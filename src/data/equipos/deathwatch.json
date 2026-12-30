@@ -1,0 +1,969 @@
+{
+ "schemaVersion": 1,
+ "id": "deathwatch",
+ "nombre": "Vigías de la Muerte",
+ "familia": "sombra",
+ "emblema": "farol",
+ "origen": "integrado",
+ "actualizado": "02/12/2026",
+ "arquetipos": [
+  "Buscar y destruir",
+  "Seguridad"
+ ],
+ "composicion": {
+  "total": 5,
+  "lideres": 0,
+  "cupos": [
+   {
+    "id": "gravis",
+    "nombre": "Agentes Gravis",
+    "max": 1,
+    "de": [
+     "veterano-bombardero-de-los-vigias-de-la-muerte",
+     "veterano-irruptor-de-los-vigias-de-la-muerte",
+     "veterano-matahordas-de-los-vigias-de-la-muerte"
+    ]
+   }
+  ],
+  "notas": [
+   "5 agentes a tu elección, sin repetir ninguno. El Sargento vigía es uno más de la lista: no es obligatorio.",
+   "Solo cabe un agente Gravis: el Bombardero, el Irruptor o el Matahordas."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Astartes veteranos",
+   "texto": "En su activación, cada agente puede Disparar dos veces o Combatir dos veces. El segundo Disparar cuesta 1 PA más si alguno de los dos es con bomba de fusión, o si en ambos usa pistola de plasma, rifle bólter silencio, cañón frag, bólter pesado infernus, lanzagranadas auxiliar o incinerador de plasma pesado. Puede reaccionar con cualquier orden y, al hacerlo, suma gratis otra acción de 1 PA que sea distinta, pero nunca Combatir y Disparar en la misma reacción.",
+   "reacciona": true,
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "paExtra": "lanzagranadas auxiliar|canon frag|incinerador de plasma pesado|bolter pesado infernus|pistola de plasma|rifle bolter silencio"
+    }
+   }
+  },
+  {
+   "nombre": "Munición especial",
+   "texto": "Una vez por punto, al elegir arma para un Disparar, las armas a distancia del agente ganan una de estas reglas hasta acabar la acción: Letal 5+, Devastadora 1, Críticos de penetración 1, Severa, Saturación o Área 1\" (esta no, si el perfil lleva Ráfaga). No sirve con granadas explosivas ni con la bomba de fusión."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "sargento-vigia-de-los-vigias-de-la-muerte",
+   "nombre": "Sargento vigía",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Líder",
+    "Sargento vigía"
+   ],
+   "armas": [
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Armería adaptable",
+     "texto": "Si va en el comando, llevas una opción de equipo más de las habituales."
+    },
+    {
+     "nombre": "Mando estratégico",
+     "texto": "Mientras siga en la mesa, tienes dos ardides de los Vigías gratis (0 PM) en toda la batalla: uno de estrategia y otro de tiroteo."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-egida-de-los-vigias-de-la-muerte",
+   "nombre": "Veterano égida",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 2,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Égida"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "maza-de-energia-y-escudo-de-tormenta",
+     "nombre": "Maza de energía y escudo de tormenta",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Choque",
+      "Escudo"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Escudo",
+     "texto": "Al combatir o contraatacar con la maza y el escudo, cada bloqueo suyo puede anular dos éxitos del rival en vez de uno."
+    },
+    {
+     "nombre": "Escudo de tormenta",
+     "texto": "La Penetración de las armas que le disparan baja en 1, así que Penetración 1 no le hace nada."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-espadero-de-los-vigias-de-la-muerte",
+   "nombre": "Veterano espadero",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "capucha",
+   "atributo": "hoja",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Espadero"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter-especial",
+     "nombre": "Pistola bólter especial",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espada-xenofase-duelo",
+     "nombre": "Espada xenofase (duelo)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Brutal",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "espada-xenofase-barrido-de-fase",
+     "nombre": "Espada xenofase (barrido de fase)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Brutal",
+      "Letal 5+",
+      "Barrido de fase"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Esgrimista versátil",
+     "texto": "Puedes ignorar cualquier cambio al Impactar de su espada xenofase. Además, al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear."
+    },
+    {
+     "nombre": "Barrido de fase",
+     "texto": "Tras Combatir con este perfil, si sigue en pie, puede volver a Combatir gratis con él, y así hasta haber luchado contra todos los enemigos de su zona de control. A cada uno, solo una vez por activación o reacción con este perfil. El límite normal de acciones no cuenta aquí."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-demoledor-de-los-vigias-de-la-muerte",
+   "nombre": "Veterano demoledor",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "garra",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Demoledor"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "martillo-de-trueno-pesado",
+     "nombre": "Martillo de trueno pesado",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      6,
+      7
+     ],
+     "reglas": [
+      "Aturdidora",
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Asalto brutal",
+     "texto": "Su martillo de trueno tiene Brutal cuando combate, pero no cuando contraataca. Si Carga, tiene además Incesante hasta acabar esa activación o reacción.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "martillo de trueno",
+      "reglas": [
+       "Brutal"
+      ],
+      "condicion": "Está combatiendo, no contraataca"
+     }
+    },
+    {
+     "nombre": "Fuerza agresiva",
+     "texto": "Al combatir o contraatacar, cada golpe de 3 o más de daño, normal o crítico, le hace 1 menos. No se suma a El escudo que mata."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-cortacabezas-de-los-vigias-de-la-muerte",
+   "nombre": "Veterano cortacabezas",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Cortacabezas"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter-especial",
+     "nombre": "Pistola bólter especial",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "filoarmas",
+     "nombre": "Filoarmas",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Paracaídas gravitatorio y lanzagarfios",
+     "texto": "Al trepar, la distancia vertical le cuenta siempre como 2\", sea la que sea; al dejarse caer, no le cuenta nada."
+    },
+    {
+     "nombre": "Cortacabezas clandestino",
+     "texto": "Puede Cargar estando Oculto. Si combate contra alguien que no lo veía al empezar la activación o reacción, tras su primer golpe de la secuencia puede dar otro seguido, antes de que el rival responda."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-ojo-preciso-de-los-vigias-de-la-muerte",
+   "nombre": "Veterano ojo preciso",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Ojo preciso"
+   ],
+   "armas": [
+    {
+     "id": "rifle-bolter-silencio-movil",
+     "nombre": "Rifle bólter silencio (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-silencio-pesado",
+     "nombre": "Rifle bólter silencio (pesado)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Letal 5+",
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Tirador vigilante",
+     "texto": "Durante su activación puede Ponerse en guardia en cualquier mesa, aunque no se juegue con combate cerrado. Si se juega con él, una vez por punto, tras un Disparar gratis estando en guardia puede volver a Ponerse en guardia gratis. Si lo hace, no podrá reaccionar en ese punto; y si ya ha reaccionado, no puede hacerlo."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-disruptor-de-los-vigias-de-la-muerte",
+   "nombre": "Veterano disruptor",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "voz",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Disruptor"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-de-tirador",
+     "nombre": "Carabina bólter de tirador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Omniinterferidor avanzado",
+     "texto": "Gambito estratégico: elige a un enemigo visible o a 6\" o menos y tira 1D6. En el tiroteo de este punto, ese enemigo no puede activarse ni actuar hasta que el rival haya completado tantas activaciones de otros como el resultado, o hasta que sea el único que le quede por activar."
+    },
+    {
+     "nombre": "Triangulación Auspex",
+     "texto": "Lecturas de áuspex avanzadas te cuesta 0 PM, dispare quien dispare, si el Disruptor no tiene enemigos encima y ve al blanco principal. Los siguientes disparos de esa activación o reacción tienen que cumplir lo mismo; si no, el ardid no les afecta."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-tirador-de-los-vigias-de-la-muerte",
+   "nombre": "Veterano tirador",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "incinerador-de-plasma-pesado-normal",
+     "nombre": "Incinerador de plasma pesado (normal)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "incinerador-de-plasma-pesado-sobrecarga",
+     "nombre": "Incinerador de plasma pesado (sobrecarga)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-bombardero-de-los-vigias-de-la-muerte",
+   "nombre": "Veterano bombardero",
+   "lpa": 3,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 18,
+   "peana": 40,
+   "cabeza": "casco",
+   "atributo": "bomba",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Gravis",
+    "Bombardero"
+   ],
+   "armas": [
+    {
+     "id": "canon-frag-proyectil",
+     "nombre": "Cañón frag (proyectil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Penetración 1",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "canon-frag-metralla",
+     "nombre": "Cañón frag (metralla)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Ráfaga 2\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8”"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-irruptor-de-los-vigias-de-la-muerte",
+   "nombre": "Veterano irruptor",
+   "lpa": 3,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 18,
+   "peana": 40,
+   "cabeza": "casco",
+   "atributo": "engranaje",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Gravis",
+    "Irruptor"
+   ],
+   "armas": [
+    {
+     "id": "lanzagranadas-auxiliar-frag",
+     "nombre": "Lanzagranadas auxiliar (frag)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Área 2\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzagranadas-auxiliar-perforante",
+     "nombre": "Lanzagranadas auxiliar (perforante)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-bolter-tormenta-infernal",
+     "nombre": "Rifle bólter tormenta infernal",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bomba-de-fusion",
+     "nombre": "Bomba de fusión",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      3
+     ],
+     "reglas": [
+      "Alcance 3\"",
+      "Devastadora 3",
+      "Pesada (solo Reposicionarse)",
+      "Limitada 1",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-matahordas-de-los-vigias-de-la-muerte",
+   "nombre": "Veterano matahordas",
+   "lpa": 3,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 18,
+   "peana": 40,
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "palabras": [
+    "Vigías de la muerte",
+    "Imperium",
+    "Adeptus astartes",
+    "Gravis",
+    "Matahordas"
+   ],
+   "armas": [
+    {
+     "id": "bolter-pesado-infernus-llamas",
+     "nombre": "Bólter pesado infernus (llamas)",
+     "ataques": 5,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Ráfaga 2\"",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bolter-pesado-infernus-municion-concentrada",
+     "nombre": "Bólter pesado infernus (munición concentrada)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bolter-pesado-infernus-municion-de-barrido",
+     "nombre": "Bólter pesado infernus (munición de barrido)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  }
+ ],
+ "ardides": [
+  {
+   "id": "tacticas-de-mision",
+   "nombre": "Tácticas de misión",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige una orden, Oculto o Trabado. Las armas de tus agentes tienen Equilibrada al disparar, combatir o contraatacar contra enemigos que estén con ella.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "El enemigo tiene la orden elegida"
+   }
+  },
+  {
+   "id": "la-larga-vigilia",
+   "nombre": "La larga vigilia",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparan a un agente que está por completo en tu territorio, repites uno de sus dados de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "Está por completo en tu territorio"
+   }
+  },
+  {
+   "id": "el-escudo-que-mata",
+   "nombre": "El escudo que mata",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Un agente que esté por completo en territorio rival sufre 1 menos por cada dado de Daño normal de 4 o más. Los críticos no se reducen.",
+   "efecto": {
+    "en": "defender",
+    "aguante": 1,
+    "cada": true,
+    "umbral": 4,
+    "condicion": "Está por completo en territorio rival"
+   }
+  },
+  {
+   "id": "y-no-conoceran-el-miedo",
+   "nombre": "Y no conocerán el miedo",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Tus agentes pueden ignorar, en todo o en parte, las penalizaciones por estar lesionados, también las de sus armas."
+  },
+  {
+   "id": "no-toleres-al-alienigena",
+   "nombre": "No toleres al alienígena",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras tirar tus dados al disparar, combatir o contraatacar contra un enemigo sin la clave Imperium: Implacable durante esa secuencia, o solo Incesante si es de Caos.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Implacable"
+    ],
+    "condicion": "Enemigo sin Imperium ni Caos"
+   }
+  },
+  {
+   "id": "rastreo-auspicator",
+   "nombre": "Rastreo auspicator",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de tus agentes reacciona, antes de su primera acción puede cambiar de orden."
+  },
+  {
+   "id": "lecturas-de-auspex-avanzadas",
+   "nombre": "Lecturas de áuspex avanzadas",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al Disparar con un agente: hasta acabar esa activación o reacción, sus armas a distancia tienen Saturación y ningún enemigo le cuenta como ofuscado."
+  },
+  {
+   "id": "fisiologia-transhumana",
+   "nombre": "Fisiología transhumana",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al tirar la defensa de uno de tus agentes contra un disparo: uno de sus éxitos normales pasa a crítico."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "armas-digitales",
+   "nombre": "Armas digitales",
+   "texto": "Una vez por punto, cuando un agente tuyo hace la acción de Combatir, justo antes de tirar los dados su rival sufre 1 de daño."
+  },
+  {
+   "id": "servosiervo-escrutavoro",
+   "nombre": "Servosiervo escrutavoro",
+   "texto": "Una vez por punto, un agente hace en su activación una acción de misión por 1 PA menos, y puede hacerla aunque tenga enemigos encima. Si los tenía, después hacéis un desempate: si lo gana el rival, pierdes este equipo para el resto de la batalla."
+  },
+  {
+   "id": "brazaletes-de-bioescrutinio-sanctus-v",
+   "nombre": "Brazaletes de bioescrutinio Sanctus-V",
+   "texto": "Una vez en cada activación de un agente, antes o después de una acción y sin enemigos encima, eliges: cura hasta 1D3 heridas, anula los cambios a su LPA, o se quita una ficha de Veneno, de Terrotoxinas o de fragmento de neutrones antes de que surta efecto."
+  },
+  {
+   "id": "reserva-de-municion",
+   "nombre": "Reserva de munición",
+   "texto": "Una vez por batalla, durante un punto puedes aplicar Munición especial a dos acciones de Disparar en vez de a una, con una regla distinta en cada una.",
+   "usos": 1
+  }
+ ]
+}

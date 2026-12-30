@@ -1,0 +1,682 @@
+{
+ "schemaVersion": 1,
+ "id": "exodite-dragon-masters",
+ "nombre": "Señores Dragoneros Exoditas",
+ "familia": "arcano",
+ "emblema": "serpiente",
+ "origen": "integrado",
+ "actualizado": "02/12/2026",
+ "arquetipos": [
+  "Reconocimiento",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 5,
+  "lideres": 0,
+  "notas": [
+   "Comando fijo y sin líder: Filo del Clan, Leyacechador, Cantarroca y 2 dracolitas.",
+   "Al elegir a cada jinete para la batalla, apunta hasta 2 de sus 5 mejoras: solo valen esas."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Agilidad de dracocorcel",
+   "texto": "Los tres jinetes no usan Cargar, Correr, Retroceder ni Reposicionarse: se mueven con Esprintar y Girar, que no valen al reaccionar. Ante reglas del rival, de la misión o de la zona, Esprintar cuenta como Reposicionarse y Girar como Correr; si acaban junto a un enemigo, las dos cuentan como Cargar. Un jinete Oculto no puede terminarlas así. En la app, Esprintar se hace con Reposicionarse, Cargar o Retroceder, gratis y hasta 9\".",
+   "claves": [
+    "Montado"
+   ],
+   "mueve": [
+    {
+     "mas": -3,
+     "en": [
+      "reposicionarse",
+      "retroceder"
+     ]
+    },
+    {
+     "mas": -5,
+     "en": [
+      "cargar"
+     ]
+    }
+   ],
+   "cuesta": {
+    "reposicionarse": 0,
+    "cargar": 0,
+    "retroceder": 0
+   },
+   "veta": [
+    "correr"
+   ]
+  },
+  {
+   "nombre": "Tácticas de dracocaballería",
+   "texto": "Cada jinete se activa dos veces por punto y no cuenta como ya activado hasta acabar la segunda. En cada una gasta 3 PA como mucho, y entre las dos nunca más que su LPA.",
+   "claves": [
+    "Montado"
+   ],
+   "activaciones": {
+    "veces": 2,
+    "pa": 3,
+    "mov": 12
+   }
+  },
+  {
+   "nombre": "Tácticas de dracocaballería (despliegue)",
+   "texto": "Los dracolitas son el primer tercio que despliegas; los jinetes esperan en reserva. En el primer tiroteo, al activar a cada jinete, lo pones en el suelo, donde quepa, con la peana tocando cualquier borde de la zona. Entrar cuenta como hacer Girar (paga su PA) y después sigue su activación."
+  },
+  {
+   "nombre": "Tácticas de dracocaballería (cobertura y combate)",
+   "texto": "A un jinete no lo cubren ni lo ofuscan el terreno Ligero, lo que mida menos de 2\" de alto ni lo que no se interponga del todo. Al Combatir, su zona de control puede medir 1\" en horizontal y 4\" en vertical hasta acabar la acción."
+  },
+  {
+   "nombre": "Veloces cual rayo",
+   "texto": "Todos empiezan con VELOCIDAD 3-. Un jinete sube a 4+ si mueve 4\" o más en un Esprintar y a 7+ si son 7\" o más; baja a 3- si retrocede, mueve menos o acaba su activación sin Esprintar. Cuando les disparan, con 4+ guardas un dado de defensa como éxito normal sin lanzarlo y con 7+ lo guardas como crítico. Los dracolitas la ganan según su ficha."
+  }
+ ],
+ "reserva": {
+  "nombre": "En reserva",
+  "enMesa": 2,
+  "de": [
+   "senor-dragonero-filo-del-clan",
+   "senor-dragonero-leyacechador",
+   "senor-dragonero-cantarroca"
+  ],
+  "obligatoria": true,
+  "pa": 1,
+  "como": "correr",
+  "entrada": "borde"
+ },
+ "agentes": [
+  {
+   "id": "senor-dragonero-filo-del-clan",
+   "nombre": "Filo del Clan",
+   "lpa": 4,
+   "mov": 12,
+   "salv": 3,
+   "heridas": 24,
+   "peana": 60,
+   "cabeza": "yelmo",
+   "atributo": "hoja",
+   "palabras": [
+    "Señor dragonero exodita",
+    "Aeldari",
+    "Montado",
+    "Filo del clan"
+   ],
+   "armas": [
+    {
+     "id": "carabina-solar",
+     "nombre": "Carabina solar",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "colmillos-y-espolones-de-dracocorcel",
+     "nombre": "Colmillos y espolones de dracocorcel",
+     "ataques": 6,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "filos-lunares",
+     "nombre": "Filos lunares",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Escudo de escamas",
+     "texto": "Si el tirador no guarda ningún crítico, la Penetración de su arma baja 1 contra él (Penetración 1 desaparece)."
+    },
+    {
+     "nombre": "Mejoras de Filo del Clan",
+     "texto": "Quédate con hasta 2 distintas para toda la batalla: Canto letal, Nimbo espectral, Ataque reflejado, Punta de lanza del clan o Esgrimista experto. Las que no elijas no existen."
+    },
+    {
+     "nombre": "Canto letal",
+     "texto": "Mejora. Una vez por activación: si Esprinta, luego Combate e incapacita a un enemigo y se queda sin nadie encima, puede Esprintar otra vez gratis con la distancia que le sobrara, sin pivotar. Entre medias no puede haber hecho nada más. Su VELOCIDAD sale de sumar los dos movimientos."
+    },
+    {
+     "nombre": "Nimbo espectral",
+     "texto": "Mejora. Una vez por punto, al combatir o contraatacar, cuando el rival ya ha tirado pero aún no ha repetido dados: en esa secuencia solo le valen como críticos los 6, por mucho que tenga Letal, Severa o Desgarradora."
+    },
+    {
+     "nombre": "Ataque reflejado",
+     "texto": "Mejora. Cuando le dispare un enemigo a 6\" o menos, por cada crítico de defensa que gastes en bloquear ese enemigo sufre 1 de daño al acabar la acción, aunque el Filo del Clan haya caído."
+    },
+    {
+     "nombre": "Punta de lanza del clan",
+     "texto": "Mejora. Solo al combatir, no al contraatacar. Con VELOCIDAD 4+, su primer golpe normal de la secuencia hace 1 de daño más. Con 7+, en cambio, sube 1 el daño normal de todas las armas de combate de su ficha.",
+     "efecto": {
+      "en": "combatir",
+      "tipo": "cuerpo",
+      "dano": [
+       1,
+       0
+      ],
+      "condicion": "Tiene esta mejora y combate, no contraataca, con VELOCIDAD 7+"
+     }
+    },
+    {
+     "nombre": "Esgrimista experto",
+     "texto": "Mejora. Al combatir o contraatacar con los filos lunares, puede adelantar uno de sus éxitos sin esperar turno, pero solo para bloquear."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Esprintar",
+     "pa": 0,
+     "cercaDeEnemigo": true,
+     "texto": "Avanza o retrocede en línea recta (no ambas cosas) en tramos que redondean hacia arriba a 1\": hasta 9\" adelante o 3\" atrás por activación, y 12\" en todo el punto. Junto a uno de los tramos puede pivotar una vez hasta 45° y seguir. Cruza agentes y terreno de menos de 2\" de alto, y retira el terreno de equipo que atraviese. No trepa ni acaba en terreno Aventajado a más de 2\" del suelo."
+    },
+    {
+     "nombre": "Girar",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Pivota hasta 45° sin gastar movimiento."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "senor-dragonero-leyacechador",
+   "nombre": "Leyacechador",
+   "lpa": 4,
+   "mov": 12,
+   "salv": 3,
+   "heridas": 24,
+   "peana": 60,
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "palabras": [
+    "Señor dragonero exodita",
+    "Aeldari",
+    "Montado",
+    "Leyacechador"
+   ],
+   "armas": [
+    {
+     "id": "rifle-largo-inmovil",
+     "nombre": "Rifle largo (inmóvil)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-largo-movil",
+     "nombre": "Rifle largo (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Apuntada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "colmillos-y-espolones-de-dracocorcel",
+     "nombre": "Colmillos y espolones de dracocorcel",
+     "ataques": 6,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "filo-de-caza",
+     "nombre": "Filo de caza",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Apuntada",
+     "texto": "El perfil que la lleva no sirve si ya ha movido más de 3\" en esa activación, y tras usarlo no puede mover más de 3\". No le impide ponerse en guardia."
+    },
+    {
+     "nombre": "Escama oscura implacable",
+     "texto": "Las lesiones no empeoran el Impactar de los colmillos y espolones de su dracocorcel."
+    },
+    {
+     "nombre": "Mejoras de Leyacechador",
+     "texto": "Quédate con hasta 2 distintas para toda la batalla: Verdugo nómada, Fantasma esquivo, Disparo predestinado, Centinela del Nexo o Manto crepuscular. Las que no elijas no existen."
+    },
+    {
+     "nombre": "Verdugo nómada",
+     "texto": "Mejora. Puede Disparar, pagándolo, en mitad de un Esprintar, desde cualquier punto del recorrido donde quepa, y seguir después con la distancia que le quede. Para ese disparo cuenta la VELOCIDAD que tenía antes de arrancar."
+    },
+    {
+     "nombre": "Fantasma esquivo",
+     "texto": "Mejora. Al acabar cada fase de tiroteo, si no tiene enemigos encima, puede Esprintar o Girar gratis: 3\" como máximo, dentro del movimiento que le quede en ese punto, y sin que cambie su VELOCIDAD."
+    },
+    {
+     "nombre": "Disparo predestinado",
+     "texto": "Mejora. Una vez por punto, al Disparar con el rifle largo, elige una ventaja para esa secuencia: los enemigos no cuentan como ofuscados, o puede apuntar a quien tenga compañeros tuyos en su zona de control."
+    },
+    {
+     "nombre": "Centinela del Nexo",
+     "texto": "Mejora. Una vez por punto, si tiene VELOCIDAD 3-, puede Ponerse en guardia en su activación aunque no sea una zona de combate cerrado. Los disparos a bocajarro que haga así no pierden Impactar."
+    },
+    {
+     "nombre": "Manto crepuscular",
+     "texto": "Mejora. Cuando le disparen desde más de 8\": si no tiene salvación por cobertura, guarda un dado de defensa como éxito normal sin tirarlo; si la tiene, puede guardar una de ellas como crítica."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Esprintar",
+     "pa": 0,
+     "cercaDeEnemigo": true,
+     "texto": "Avanza o retrocede en línea recta (no ambas cosas) en tramos que redondean hacia arriba a 1\": hasta 9\" adelante o 3\" atrás por activación, y 12\" en todo el punto. Junto a uno de los tramos puede pivotar una vez hasta 45° y seguir. Cruza agentes y terreno de menos de 2\" de alto, y retira el terreno de equipo que atraviese. No trepa ni acaba en terreno Aventajado a más de 2\" del suelo."
+    },
+    {
+     "nombre": "Girar",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Pivota hasta 45° sin gastar movimiento."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "senor-dragonero-cantarroca",
+   "nombre": "Cantarroca",
+   "lpa": 4,
+   "mov": 12,
+   "salv": 3,
+   "heridas": 24,
+   "peana": 60,
+   "cabeza": "cresta",
+   "atributo": "arcano",
+   "palabras": [
+    "Señor dragonero exodita",
+    "Aeldari",
+    "Montado",
+    "Psíquico",
+    "Cantarroca"
+   ],
+   "armas": [
+    {
+     "id": "carabina-solar",
+     "nombre": "Carabina solar",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 1"
+     ]
+    },
+    {
+     "id": "escupitajo-de-draco-de-cresta-venenosa",
+     "nombre": "Escupitajo de draco de cresta venenosa",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Ráfaga 2\"",
+      "Severa"
+     ]
+    },
+    {
+     "id": "ira-de-la-roca",
+     "nombre": "Ira de la roca",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      3
+     ],
+     "reglas": [
+      "Devastadora 2",
+      "Saturación",
+      "Ira de la roca"
+     ]
+    },
+    {
+     "id": "baculo-petreo",
+     "nombre": "Báculo pétreo",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "PSÍQUICA",
+      "Aturdidora",
+      "Choque",
+      "Letal 5+"
+     ]
+    },
+    {
+     "id": "colmillos-y-espolones-de-dracocorcel",
+     "nombre": "Colmillos y espolones de dracocorcel",
+     "tipo": "cuerpo",
+     "ataques": 6,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Brutal"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Mejoras de Cantarroca",
+     "texto": "Quédate con hasta 2 distintas para toda la batalla: Lamentos del mundo, Purificación de la luna pálida, Sembrar las semillas, Viento protector o Ira de la roca. Las que no elijas no existen, aunque la app muestre sus acciones."
+    },
+    {
+     "nombre": "Sembrar las semillas",
+     "texto": "Mejora. Una vez por punto, antes o después de una de sus acciones, señala un objetivo que controle. Lo disputa con LPA 1 y lo controla desde cualquier sitio, también para puntuar y para acciones de misión, hasta que caiga, señale otro o un enemigo se haga con él."
+    },
+    {
+     "nombre": "Ira de la roca",
+     "texto": "Mejora. Le da el arma a distancia de ese nombre: cuenta como una de las dos y se marca en sus opciones de armas. Contra un blanco a cubierto gana Letal 5+.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "^ira de la roca$",
+      "reglas": [
+       "Letal 5+"
+      ],
+      "condicion": "El blanco tiene cobertura"
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Esprintar",
+     "pa": 0,
+     "cercaDeEnemigo": true,
+     "texto": "Avanza o retrocede en línea recta (no ambas cosas) en tramos que redondean hacia arriba a 1\": hasta 9\" adelante o 3\" atrás por activación, y 12\" en todo el punto. Junto a uno de los tramos puede pivotar una vez hasta 45° y seguir. Cruza agentes y terreno de menos de 2\" de alto, y retira el terreno de equipo que atraviese. No trepa ni acaba en terreno Aventajado a más de 2\" del suelo."
+    },
+    {
+     "nombre": "Girar",
+     "pa": 1,
+     "cercaDeEnemigo": true,
+     "texto": "Pivota hasta 45° sin gastar movimiento."
+    },
+    {
+     "nombre": "Canción de renovación",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Psíquica. Cura 2D3 heridas a un compañero visible o, si lo prefieres, 1D3 a cada uno de tus agentes. Una vez por punto y sin enemigos encima."
+    },
+    {
+     "nombre": "Lamentos del mundo",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Mejora psíquica. Un enemigo visible y los demás enemigos a 2\" o menos de él pierden 2\" de Movimiento hasta acabar su próxima activación (no se suma a las lesiones). Además, tira 2D3 por cada uno: sufre tanto daño como difiera la tirada de su nuevo Movimiento. No afecta a montados. Una vez por punto y sin enemigos encima."
+    },
+    {
+     "nombre": "Purificación de la luna pálida",
+     "pa": 1,
+     "texto": "Mejora psíquica. Libra a un compañero visible de un efecto o cambio de atributos que le haya puesto el rival (veneno, −1 LPA…), con todas sus fichas. No cura, ni quita lesiones, reglas de la misión o efectos ligados a una zona. No puede hacerlo con un enemigo encima; sí en sus dos activaciones del punto."
+    },
+    {
+     "nombre": "Viento protector",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Mejora psíquica. Un compañero visible cuenta con un nivel más de VELOCIDAD: de 3- a 4+, o de 4+ a 7+. Dura hasta la primera activación del Cantarroca en el próximo punto, o hasta que este caiga o la repita. Una vez por punto y sin enemigos encima."
+    }
+   ],
+   "max": 1,
+   "min": 1,
+   "opciones": [
+    {
+     "id": "normal",
+     "nombre": "Armas de su ficha",
+     "armas": [
+      "carabina-solar",
+      "escupitajo-de-draco-de-cresta-venenosa",
+      "baculo-petreo",
+      "colmillos-y-espolones-de-dracocorcel"
+     ]
+    },
+    {
+     "id": "ira",
+     "nombre": "Armas de su ficha y mejora Ira de la roca",
+     "armas": [
+      "carabina-solar",
+      "escupitajo-de-draco-de-cresta-venenosa",
+      "ira-de-la-roca",
+      "baculo-petreo",
+      "colmillos-y-espolones-de-dracocorcel"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dracolita",
+   "nombre": "Dracolita",
+   "lpa": 2,
+   "mov": 8,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 32,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Señor dragonero exodita",
+    "Aeldari",
+    "Dracolita"
+   ],
+   "armas": [
+    {
+     "id": "colmillos-y-espolones",
+     "nombre": "Colmillos y espolones",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Evasión sobrenatural",
+     "texto": "Tras Cargar, Retroceder o Reposicionarse gana VELOCIDAD 4+ si acaba a más de 2\" de donde estaba, o 7+ si acaba a más de 5\". Cuenta la separación entre ambos sitios, no el camino recorrido. Si en su activación no logra ninguna, al terminarla vuelve a 3-."
+    },
+    {
+     "nombre": "Bestia",
+     "texto": "Puede moverse de cualquier forma, Combatir y ponerse en guardia. Recoger o colocar marcadores y las acciones de misión, solo mientras tu Leyacechador siga en pie. No hace nada más ni usa armas ajenas a su ficha."
+    }
+   ],
+   "acciones": [],
+   "max": 2,
+   "min": 2
+  }
+ ],
+ "ardides": [
+  {
+   "id": "precision-veloz",
+   "nombre": "Precisión veloz",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al disparar con VELOCIDAD 4+ (ese nivel exacto, no 7+), tus armas a distancia ganan Equilibrada.",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "El tirador tiene VELOCIDAD 4+"
+   }
+  },
+  {
+   "id": "furia-de-draco",
+   "nombre": "Furia de draco",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos combate (no al contraatacar), sus armas de combate ganan Equilibrada si tiene VELOCIDAD 4+, o Incesante si tiene 7+.",
+   "efectos": [
+    {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Combate, no contraataca, con VELOCIDAD 4+"
+    },
+    {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Combate, no contraataca, con VELOCIDAD 7+"
+    }
+   ]
+  },
+  {
+   "id": "evasion-sinuosa",
+   "nombre": "Evasión sinuosa",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Si un enemigo a más de 6\" dispara a uno de los tuyos con VELOCIDAD 4+ o 7+, no puede repetir dados de ataque."
+  },
+  {
+   "id": "chocar-y-derribar",
+   "nombre": "Chocar y derribar",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Una vez por activación de cada jinete, al acabar de Esprintar, puedes dañar a un enemigo de su zona de control: 1 si ha movido 4\" o más; 1D3 si ha movido 7\" o más, o si es el Filo del Clan."
+  },
+  {
+   "id": "espiritu-de-supervivencia",
+   "nombre": "Espíritu de supervivencia",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación o reacción de un jinete, antes o después de una acción: hasta que empiece su próxima activación, las lesiones no cambian los atributos de sus armas."
+  },
+  {
+   "id": "salto",
+   "nombre": "Salto",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un jinete va a Esprintar, en vez de moverlo levántalo y ponlo, encarado como quieras, a 1\" en horizontal de donde estaba. No puedes medir a través de terreno de más de 2\" de alto ni dejarlo en terreno Aventajado a más de 2\" del suelo. Le gasta 4\" de su movimiento y queda en VELOCIDAD 3-."
+  },
+  {
+   "id": "hambre-feral",
+   "nombre": "Hambre feral",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Después de tirar los ataques de un agente que combate con sus colmillos y espolones contra un enemigo herido, repites los dados que quieras.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "colmillos y espolones",
+    "reglas": [
+     "Implacable"
+    ],
+    "condicion": "Combate, no contraataca, contra un enemigo herido"
+   }
+  },
+  {
+   "id": "jinetes-expertos",
+   "nombre": "Jinetes expertos",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un jinete Esprinta en su activación, puede parar a mitad para Recoger marcador, Colocar marcador o hacer una acción de misión, pagándola y viendo ahí mismo si controla lo que haga falta, y luego acabar de moverse."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "armadura-de-escamas-de-dragon",
+   "nombre": "Armadura de escamas de dragón",
+   "texto": "Una vez por punto, cuando disparen a un jinete, uno de sus éxitos normales de defensa pasa a ser crítico."
+  },
+  {
+   "id": "talismanes-del-clan",
+   "nombre": "Talismanes del clan",
+   "texto": "Una vez por punto, si un jinete saca dos o más fallos al disparar, combatir o contraatacar, descarta uno y otro cuenta como éxito normal."
+  },
+  {
+   "id": "matrices-cristalinas-de-lileath",
+   "nombre": "Matrices cristalinas de Lileath",
+   "texto": "Una vez por punto, al Disparar con una carabina solar o con el rifle largo, esa arma gana Penetración 1 hasta que acabe la activación.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "carabina solar|rifle largo",
+    "reglas": [
+     "Penetración 1"
+    ],
+    "condicion": "Usas las matrices en esta activación"
+   }
+  },
+  {
+   "id": "joyas-espirituales",
+   "nombre": "Joyas espirituales",
+   "texto": "Cada vez que caiga uno de tus jinetes, ganas 1 PM."
+  }
+ ]
+}

@@ -1,0 +1,1096 @@
+{
+ "schemaVersion": 1,
+ "id": "nobz-mob",
+ "nombre": "Peña de Noblez",
+ "familia": "horda",
+ "emblema": "hacha",
+ "origen": "integrado",
+ "actualizado": "09/12/2026",
+ "arquetipos": [
+  "Buscar y destruir",
+  "Seguridad"
+ ],
+ "composicion": {
+  "total": 8,
+  "lideres": 1,
+  "notas": [
+   "1 Jefe Kazike, los tres Kanijoz (Bombaz, Piztolaz y Kuchilloz) y otros 4 Jefez de la lista.",
+   "Solo el Jefe Noble puede repetirse."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Loz fuertez mandan",
+   "claves": [
+    "!GROT"
+   ],
+   "doble": {
+    "combatir": true
+   },
+   "texto": "Tus Noblez (todos salvo los Grots) pueden Combatir dos veces en cada activación. Cada vez que uno sufra daño, o cuando vayas a reunir sus dados de ataque o de defensa, puede pasar de Oculto a Trabado, ganar una ficha de Cabreado si no tiene, o las dos cosas."
+  },
+  {
+   "nombre": "Cabreado",
+   "texto": "Un Noble Trabado puede gastar su ficha de dos maneras: al sufrir daño, para anular 1D6 (no sirve contra Devastadora ni contra el daño de un dado crítico), o al golpear combatiendo o contraatacando, para hacer 1D3 más. No puede ganar y gastar la ficha en la misma acción."
+  },
+  {
+   "nombre": "Kanijo furriel",
+   "texto": "A un Grot Oculto y a cubierto solo se le puede apuntar desde 2\" o menos, diga lo que diga cualquier otra regla (Buscadora, terreno Aventajado…). Además, un Noble con un Grot tuyo a 3\" o menos que lo vea puede Disparar dos veces en su activación, si al menos una es con un arma o perfil que lleve «akribillador» en el nombre (el kobete no cuenta)."
+  },
+  {
+   "nombre": "Rociar",
+   "texto": "Disparas a tantos blancos válidos distintos como quieras, sin amigos tuyos encima. Cada uno se resuelve aparte, en el orden que prefieras."
+  },
+  {
+   "nombre": "Salva",
+   "texto": "Disparas a uno o dos blancos válidos distintos, sin amigos tuyos encima. Cada uno se resuelve aparte, en el orden que prefieras."
+  },
+  {
+   "nombre": "Estrujar",
+   "texto": "Al terminar los dados de un combate en el que nadie haya caído: tu rival tira 1D6 y tú tantos como golpes críticos hayas dado en él, quedándote el más alto. Si le superas, el enemigo sufre la diferencia y repites la tirada, hasta sumar 6 de daño, no superarle o dejarlo fuera de combate."
+  },
+  {
+   "nombre": "Quemar",
+   "texto": "No apunta a nadie: pon un marcador de 40 mm completamente a 6\" o menos y dispara, del más cercano al más lejano, contra todo agente visible (también los tuyos) que esté en él o en la franja que lo une con el Jefe Kema. Nadie cuenta como a cubierto, pero sí puede estar ofuscado, y no hay blancos secundarios fuera de esa zona."
+  },
+  {
+   "nombre": "¡Boom!",
+   "texto": "El bidón no se puede elegir como un arma normal. Cuando el Jefe Kema cae, tira 1D6 o 2D6, lo que prefieras: con algún 4+ explota antes de retirarlo, gratis, aunque esté Oculto o con enemigos encima. El blanco principal es él mismo, nunca a cubierto ni ofuscado, y el Área alcanza a los demás."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "jefe-kazike",
+   "nombre": "Jefe kazike",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 16,
+   "peana": 40,
+   "cabeza": "bestia",
+   "atributo": "mando",
+   "palabras": [
+    "Peña de noblez",
+    "Orko",
+    "Líder",
+    "Jefe kazike"
+   ],
+   "armas": [
+    {
+     "id": "akribillador-ezpezial",
+     "nombre": "Akribillador ezpezial",
+     "ataques": 5,
+     "impactar": 5,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Incesante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "akribillador-pezado-ezpezial-barrido",
+     "nombre": "Akribillador pezado ezpezial (barrido)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Incesante",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "akribillador-pezado-ezpezial-concentrado",
+     "nombre": "Akribillador pezado ezpezial (concentrado)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Incesante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kombikobete-akribillador",
+     "nombre": "Kombikobete (akribillador)",
+     "ataques": 5,
+     "impactar": 5,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Equilibrada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kombikobete-kobete",
+     "nombre": "Kombikobete (kobete)",
+     "ataques": 6,
+     "impactar": 5,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8”",
+      "Área 1\"",
+      "Limitada 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garra-d-energia",
+     "nombre": "Garra d’energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal",
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "pinchapena",
+     "nombre": "Pinchapeña",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "rebanadora-ezpezial",
+     "nombre": "Rebanadora ezpezial",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "¡Bazta d’azer el kateto!",
+     "texto": "Apoyo. Gambito estratégico con el Kazike en mesa: un Noble visible para él y a 6\" o menos gana una ficha de Cabreado, si no la tenía. No vale para Grots."
+    },
+    {
+     "nombre": "Amenaza verde",
+     "texto": "Una vez por batalla, una de las dos. Al Combatir: tras resolver su primer dado resuelve otro seguido, sin poder gastar Cabreado en ninguno de los dos. O al Disparar con un akribillador: antes de repetir dados, tira uno más por cada éxito de la primera tirada; en esa secuencia no puedes repetir dados ni convertir fallos en éxitos (Castigadora, por ejemplo)."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "min": 1,
+   "opciones": [
+    {
+     "id": "garra-akribillador",
+     "nombre": "Akribillador ezpezial y garra d’energía",
+     "armas": [
+      "akribillador-ezpezial",
+      "garra-d-energia"
+     ]
+    },
+    {
+     "id": "garra-kombikobete",
+     "nombre": "Kombikobete y garra d’energía",
+     "armas": [
+      "kombikobete-akribillador",
+      "kombikobete-kobete",
+      "garra-d-energia"
+     ]
+    },
+    {
+     "id": "rebanadora-akribillador",
+     "nombre": "Akribillador ezpezial y rebanadora ezpezial",
+     "armas": [
+      "akribillador-ezpezial",
+      "rebanadora-ezpezial"
+     ]
+    },
+    {
+     "id": "rebanadora-kombikobete",
+     "nombre": "Kombikobete y rebanadora ezpezial",
+     "armas": [
+      "kombikobete-akribillador",
+      "kombikobete-kobete",
+      "rebanadora-ezpezial"
+     ]
+    },
+    {
+     "id": "akribillador-pezado",
+     "nombre": "Akribillador pezado ezpezial y pinchapeña",
+     "armas": [
+      "akribillador-pezado-ezpezial-barrido",
+      "akribillador-pezado-ezpezial-concentrado",
+      "pinchapena"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jefe-noble",
+   "nombre": "Jefe noble",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 15,
+   "peana": 40,
+   "cabeza": "bestia",
+   "atributo": "estandarte",
+   "palabras": [
+    "Peña de noblez",
+    "Orko",
+    "Jefe noble"
+   ],
+   "armas": [
+    {
+     "id": "akribillador-ezpezial",
+     "nombre": "Akribillador ezpezial",
+     "ataques": 5,
+     "impactar": 5,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Incesante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kombikobete-akribillador",
+     "nombre": "Kombikobete (akribillador)",
+     "ataques": 5,
+     "impactar": 5,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Equilibrada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kombikobete-kobete",
+     "nombre": "Kombikobete (kobete)",
+     "ataques": 6,
+     "impactar": 5,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8”",
+      "Área 1”",
+      "Limitada 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garra-d-energia",
+     "nombre": "Garra d’energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal",
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "rebanadora-ezpezial",
+     "nombre": "Rebanadora ezpezial",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Perzonalizá",
+     "texto": "Tras elegir agentes, escoge Brutal, Desgarradora o Letal 5+: la ganan durante toda la batalla las rebanadoras ezpezialez de tus Jefez Noblez. Es la misma para todos ellos y no afecta a la del Kazike."
+    }
+   ],
+   "acciones": [],
+   "max": 4,
+   "opciones": [
+    {
+     "id": "garra-akribillador",
+     "nombre": "Akribillador ezpezial y garra d’energía",
+     "armas": [
+      "akribillador-ezpezial",
+      "garra-d-energia"
+     ]
+    },
+    {
+     "id": "garra-kombikobete",
+     "nombre": "Kombikobete y garra d’energía",
+     "armas": [
+      "kombikobete-akribillador",
+      "kombikobete-kobete",
+      "garra-d-energia"
+     ]
+    },
+    {
+     "id": "rebanadora-akribillador",
+     "nombre": "Akribillador ezpezial y rebanadora ezpezial",
+     "armas": [
+      "akribillador-ezpezial",
+      "rebanadora-ezpezial"
+     ]
+    },
+    {
+     "id": "rebanadora-kombikobete",
+     "nombre": "Kombikobete y rebanadora ezpezial",
+     "armas": [
+      "kombikobete-akribillador",
+      "kombikobete-kobete",
+      "rebanadora-ezpezial"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jefe-dakka",
+   "nombre": "Jefe dakka",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 15,
+   "peana": 40,
+   "cabeza": "bestia",
+   "atributo": "fusil",
+   "palabras": [
+    "Peña de noblez",
+    "Orko",
+    "Jefe dakka"
+   ],
+   "armas": [
+    {
+     "id": "akribilladorez-ezpezialez-concentrado",
+     "nombre": "Akribilladorez ezpezialez (concentrado)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Implacable"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "akribilladorez-ezpezialez-rociar",
+     "nombre": "Akribilladorez ezpezialez (rociar)",
+     "ataques": 5,
+     "impactar": 5,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Pesada (solo Reposicionarse)",
+      "Rociar"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "akribilladorez-ezpezialez-salva",
+     "nombre": "Akribilladorez ezpezialez (salva)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Salva"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "jefe-korta",
+   "nombre": "Jefe korta",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 15,
+   "peana": 40,
+   "cabeza": "bestia",
+   "atributo": "hoja",
+   "palabras": [
+    "Peña de noblez",
+    "Orko",
+    "Jefe korta"
+   ],
+   "armas": [
+    {
+     "id": "piztola",
+     "nombre": "Piztola",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kacho-rebanadora",
+     "nombre": "Kacho rebanadora",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      6,
+      7
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Akorazado",
+     "texto": "Cuando le disparan, y cuando combate o contraataca, el rival solo saca críticos con un 6: Desgarradora, Letal, Severa y similares no le dan ninguno más."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Kortar",
+     "pa": 1,
+     "como": "combatir",
+     "cercaDeEnemigo": true,
+     "texto": "Todos los demás agentes visibles a 2\" o menos, también los tuyos, sufren 2D3 (tira por cada uno, en el orden que quieras). Cuenta como Combatir, incluso para el límite de dos por activación, y no puede hacerlo Oculto."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "jefe-garra",
+   "nombre": "Jefe garra",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 15,
+   "peana": 40,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Peña de noblez",
+    "Orko",
+    "Jefe garra"
+   ],
+   "armas": [
+    {
+     "id": "garraz-d-energia",
+     "nombre": "Garraz d'energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal",
+      "Choque",
+      "Incesante",
+      "Estrujar"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Trínkaloz",
+     "texto": "Si un enemigo va a Retroceder desde su zona de control, puedes tirar 1D6: +1 si su atributo Heridas es 8 o menos y +1 si en esta batalla ya lo ha herido con sus garraz. Con 4+ no puede Retroceder en esa activación o reacción, y pierde los PA."
+    },
+    {
+     "nombre": "Manoz de garraz",
+     "texto": "Solo puede Combatir, Cargar, Reposicionarse, Correr, Retroceder, Operar portillo y Abrir brecha (esta última, en Mundo Necrópolis). Nada de disparar, recoger marcadores, otras acciones de misión ni armas que no sean las de su ficha."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "jefe-machaka",
+   "nombre": "Jefe machaka",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 15,
+   "peana": 40,
+   "cabeza": "bestia",
+   "atributo": "escudo",
+   "palabras": [
+    "Peña de noblez",
+    "Orko",
+    "Jefe machaka"
+   ],
+   "armas": [
+    {
+     "id": "akribillador-ezpezial",
+     "nombre": "Akribillador ezpezial",
+     "ataques": 5,
+     "impactar": 5,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Incesante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kombikobete-akribillador",
+     "nombre": "Kombikobete (akribillador)",
+     "ataques": 5,
+     "impactar": 5,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Equilibrada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kombikobete-kobete",
+     "nombre": "Kombikobete (kobete)",
+     "ataques": 6,
+     "impactar": 5,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Área 1”",
+      "Limitada 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "partebokaz",
+     "nombre": "Partebokaz",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Tiparrako duro",
+     "texto": "Combatiendo o contraatacando, cada golpe normal o crítico de 3 o más le quita 1 herida menos."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Machakar",
+     "pa": 1,
+     "como": "combatir",
+     "cercaDeEnemigo": true,
+     "texto": "Un enemigo en su zona de control sufre 1D3 y, hasta acabar su próxima activación, pierde 1 LPA y queda machakado: los tuyos entran y salen de su zona de control, y tenerlo encima no les impide Cargar, Correr ni Reposicionarse. Cuenta como Combatir, incluso para el límite de dos, y no puede hacerlo Oculto."
+    }
+   ],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "kombikobete",
+     "nombre": "Kombikobete y partebokaz",
+     "armas": [
+      "kombikobete-akribillador",
+      "kombikobete-kobete",
+      "partebokaz"
+     ]
+    },
+    {
+     "id": "akribillador",
+     "nombre": "Akribillador ezpezial y partebokaz",
+     "armas": [
+      "akribillador-ezpezial",
+      "partebokaz"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "jefe-kema",
+   "nombre": "Jefe kema",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 15,
+   "peana": 40,
+   "cabeza": "bestia",
+   "atributo": "fuego",
+   "palabras": [
+    "Peña de noblez",
+    "Orko",
+    "Jefe kema"
+   ],
+   "armas": [
+    {
+     "id": "bidon-de-combustible",
+     "nombre": "Bidón de combustible",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Área 2”",
+      "Saturación",
+      "¡Boom!"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kemakema-pezado-concentrado",
+     "nombre": "Kemakema pezado (concentrado)",
+     "ataques": 5,
+     "impactar": 2,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Pesada (solo Reposicionarse)",
+      "Ráfaga 0\"",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kemakema-pezado-quemar",
+     "nombre": "Kemakema pezado (quemar)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6”",
+      "Pesada (solo Correr)",
+      "Ráfaga 0”",
+      "Saturación",
+      "Quemar"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kemakema-pezado-rafaga",
+     "nombre": "Kemakema pezado (ráfaga)",
+     "ataques": 5,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 12”",
+      "Pesada (solo Reposicionarse)",
+      "Ráfaga 2”",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "piztola",
+     "nombre": "Piztola",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pinchapena",
+     "nombre": "Pinchapeña",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "kanijo-bombaz",
+   "nombre": "Kanijo bombaz",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 5,
+   "peana": 25,
+   "cabeza": "bestia",
+   "atributo": "bomba",
+   "palabras": [
+    "Peña de noblez",
+    "Orko",
+    "Grot",
+    "Bombaz"
+   ],
+   "armas": [
+    {
+     "id": "bolsa-de-bombas",
+     "nombre": "Bolsa de bombas",
+     "ataques": 6,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 2\"",
+      "Área 2\"",
+      "Limitada 1",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "piztola",
+     "nombre": "Piztola",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Bombaz palo",
+     "texto": "Puede lanzar granadas frag y perforantes del equipo universal sin elegirlas ni gastar sus usos, con su Impactar normal. En cuanto Dispara con la bolsa de bombas pierde esta regla para el resto de la batalla."
+    },
+    {
+     "nombre": "¡Boom!",
+     "texto": "Si cae sin haber usado la bolsa en toda la batalla, tira 1D6 o 2D6, a tu elección: con algún 4+ la detona gratis antes de retirarlo, aunque esté Oculto o con enemigos encima. El blanco principal es él, nunca a cubierto ni ofuscado, y el Área alcanza a los demás."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "kanijo-piztolaz",
+   "nombre": "Kanijo piztolaz",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 5,
+   "peana": 25,
+   "cabeza": "bestia",
+   "atributo": "mira",
+   "palabras": [
+    "Peña de noblez",
+    "Orko",
+    "Grot",
+    "Piztolaz"
+   ],
+   "armas": [
+    {
+     "id": "kombikobete-akribillador",
+     "nombre": "Kombikobete (akribillador)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "kombikobete-kobete",
+     "nombre": "Kombikobete (kobete)",
+     "ataques": 6,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8”",
+      "Área 1”",
+      "Limitada 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "¡Eh, ezo ez mío!",
+     "texto": "Si Dispara con un arma de su propia ficha mientras lo ve un Noble tuyo a 6\" o menos, sufre 2D3 al acabar la acción."
+    },
+    {
+     "nombre": "¡Déjame probar ezo!",
+     "texto": "Una vez por punto, cuando un Noble al que ve y tiene a 3\" o menos Dispare sin herir a ningún enemigo, repites esa secuencia con el kombikobete (akribillador) de la ficha del Jefe Noble: 5 ataques, 5+, 3/4, Equilibrada. Se aplica lo que afecte a ese Noble, como estar lesionado, y no cuenta como otra acción de Disparar."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "kanijo-kuchilloz",
+   "nombre": "Kanijo kuchilloz",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 5,
+   "peana": 25,
+   "cabeza": "bestia",
+   "atributo": "ojo",
+   "palabras": [
+    "Peña de noblez",
+    "Orko",
+    "Grot",
+    "Kuchilloz"
+   ],
+   "armas": [
+    {
+     "id": "cuchillo-clavar",
+     "nombre": "Cuchillo (clavar)",
+     "ataques": 1,
+     "impactar": 2,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Letal 4+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "cuchillo-rajar",
+     "nombre": "Cuchillo (rajar)",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      1,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Furtivo",
+     "texto": "Se mueve a través de los enemigos y de sus zonas de control. Puede Cargar estando Oculto, y también salir con esa Carga de una zona de control enemiga, siempre que termine en un sitio permitido."
+    },
+    {
+     "nombre": "Luchador taimado",
+     "texto": "Al Combatir o contraatacar, después de cada golpe suyo puedes dar el combate por terminado: se descartan los dados que queden y Corre o Retrocede gratis hasta 3\", aunque lo que ya haya hecho en la activación no se lo permita."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "min": 1
+  }
+ ],
+ "ardides": [
+  {
+   "id": "dakka-dakka-dakka",
+   "nombre": "¡Dakka! ¡Dakka! ¡Dakka!",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas a distancia de todo tu comando ganan Castigadora: con algún crítico, uno de los fallos pasa a éxito normal.",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Castigadora"
+    ]
+   }
+  },
+  {
+   "id": "waaagh",
+   "nombre": "¡Waaagh!",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de combate de todo tu comando ganan Equilibrada: repites un dado de ataque al Combatir y al contraatacar.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Equilibrada"
+    ]
+   }
+  },
+  {
+   "id": "al-lio-chikoz",
+   "nombre": "¡Al lío, chikoz!",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Un Noble Trabado (no un Grot) puede Combatir gratis en este mismo momento. El Jefe Korta también puede Kortar así, y el Jefe Machaka, Machakar."
+  },
+  {
+   "id": "loz-orkoz-nunka-pierden",
+   "nombre": "Loz orkoz nunka pierden",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a un Noble (no a un Grot), copias lo que haga el rival con sus dados de ataque. Por cada uno que guarde sin tirar, guardas uno de defensa del mismo tipo, normal o crítico (tu cobertura cuenta dentro de ese total, sin pasar de tus dados). Por cada uno que repita, puedes repetir otro. Por cada fallo que convierta en éxito, conviertes uno tuyo en el mismo tipo."
+  },
+  {
+   "id": "kon-ganaz-de-bronka",
+   "nombre": "Kon ganaz de bronka",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo acabe de Combatir o Disparar habiendo herido a un Noble sin tumbarlo: si ese Noble está Trabado, a 2\" o menos del enemigo y a su vista, le devuelve 1D3+1 de daño."
+  },
+  {
+   "id": "kanijo-zuertudo",
+   "nombre": "Kanijo zuertudo",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras tirar los dados de ataque o defensa de un Grot y antes de repetir ninguno: uno de ellos toma el resultado de cualquier otro dado de la secuencia, incluidos los del rival. A cambio descartas todos tus fallos, sin repetirlos ni convertirlos en éxitos."
+  },
+  {
+   "id": "apalizar",
+   "nombre": "Apalizar",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un Noble (no un Grot) Combata, justo después de tirar los dados: en ese combate nadie puede bloquear, ni tú ni el rival."
+  },
+  {
+   "id": "alla-vamoz",
+   "nombre": "¡Allá vamoz!",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Si un Noble ha Cargado, ha tumbado a alguien al Combatir y ya no tiene enemigos encima, Carga otra vez gratis con el movimiento que le sobró de la primera. No puede haber hecho ninguna otra acción antes, aunque sí después. No vale para Grots."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "paloz-de-jefe",
+   "nombre": "Paloz de jefe",
+   "texto": "Tus Noblez (no los Grots) ignoran los cambios a su LPA que quieras, y sus armas nunca impactan peor que a 5+."
+  },
+  {
+   "id": "garrapato-pikon",
+   "nombre": "Garrapato pikón",
+   "texto": "Cuando se active un enemigo visible para un Noble (no un Grot) a 6\" o menos, puedes tirar 1D6. Si superas su LPA, pierde 1 hasta acabar esa activación y el garrapato ya no vuelve a usarse en la batalla; si no, podrás intentarlo con otro."
+  },
+  {
+   "id": "ezpezial-del-mekaniko",
+   "nombre": "Ezpezial del Mekániko",
+   "texto": "Una vez por punto, cuando uno de los tuyos Dispare con un akribillador (no el pezado ezpezial) o una piztola: el arma hace 1 más en ambos daños durante esa acción, pero al acabar el tirador sufre 1 por cada dado de ataque descartado como fallo. No vale para la repetición de ¡Déjame probar ezo!"
+  },
+  {
+   "id": "armadura-pezada",
+   "nombre": "Armadura pezada",
+   "texto": "Tus Noblez (no los Grots) mejoran en 1 su Salvación, de 5+ a 4+, y pierden 1\" de Movimiento."
+  }
+ ]
+}

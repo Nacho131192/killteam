@@ -1,0 +1,958 @@
+{
+ "schemaVersion": 1,
+ "id": "novitiates",
+ "nombre": "Novicias",
+ "familia": "fe",
+ "emblema": "vela",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [
+  "Reconocimiento",
+  "Seguridad"
+ ],
+ "composicion": {
+  "total": 10,
+  "lideres": 1,
+  "notas": [
+   "1 Superiora y 9 Novicias más.",
+   "La Militante puede repetirse las veces que quieras y caben hasta dos Purgatus; de las demás, una de cada."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Actos de fe",
+   "texto": "En cada preparación ganas tantos puntos de fe como la mitad de tus Novicias en pie, redondeando hacia arriba. Al tirar los dados de ataque de una Novicia (dispare, combata o contraataque), o los de defensa cuando le disparen, puedes gastar fe en un Acto: uno como mucho por secuencia."
+  },
+  {
+   "nombre": "Guía (1 punto de fe)",
+   "texto": "Repites uno de los dados de esa tirada."
+  },
+  {
+   "nombre": "Bendición (2 puntos de fe)",
+   "texto": "Uno de tus éxitos normales pasa a ser crítico."
+  },
+  {
+   "nombre": "Intervención (3 puntos de fe)",
+   "texto": "Uno de tus fallos se queda como éxito normal."
+  },
+  {
+   "nombre": "Anti PSÍQUICO",
+   "texto": "Contra un agente Psíquico, el arma hace 1 más en ambos daños y gana Letal 5+."
+  },
+  {
+   "nombre": "Parada y contraataque",
+   "texto": "Cada vez que bloquees con un crítico, puedes además hacer al enemigo el daño crítico del arma. Cuenta como daño de un dado de ataque, así que lo que reduzca o anule ese daño también se aplica."
+  },
+  {
+   "nombre": "Furia fanática",
+   "texto": "El eviscerador gana Incesante cuando la Penitente Combate, pero no cuando contraataca."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "novicia-superiora",
+   "nombre": "Novicia superiora",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 9,
+   "peana": 32,
+   "cabeza": "capucha",
+   "atributo": "mando",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Líder",
+    "Superiora"
+   ],
+   "armas": [
+    {
+     "id": "bolter-reliquia",
+     "nombre": "Bólter reliquia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter-reliquia",
+     "nombre": "Pistola bólter reliquia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ejemplo inspirador",
+     "texto": "Cada enemigo al que deje fuera de combate te da 1 punto de fe, o 2 si su atributo Heridas es 12 o más. No cuenta lo que mate con Martirio glorioso."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "min": 1,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter reliquia y culata",
+     "armas": [
+      "bolter-reliquia",
+      "culata"
+     ]
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter reliquia y arma de energía",
+     "armas": [
+      "pistola-bolter-reliquia",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Pistola de plasma y arma de energía",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "arma-de-energia"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "novicia-condenadora",
+   "nombre": "Novicia condenadora",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "ojo",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Condenadora"
+   ],
+   "armas": [
+    {
+     "id": "lanzaestacas-condenacion",
+     "nombre": "Lanzaestacas condenación",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Anti PSÍQUICO",
+      "Críticos de penetración 1",
+      "Devastadora 2",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "vara-nulificadora",
+     "nombre": "Vara nulificadora",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Anti PSÍQUICO",
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Vara nulificadora",
+     "texto": "Las armas a distancia Psíquicas no la dañan y las acciones Psíquicas no pueden elegirla ni alcanzarla. A 6\" o menos de ella, amigo o enemigo, nadie hace acciones Psíquicas, usa reglas Psíquicas ni se ve afectado por ellas, aunque vengan de fuera; tampoco dispara armas Psíquicas, y las de combate pierden sus reglas y no pasan de 3/4 de daño."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "novicia-dialogante",
+   "nombre": "Novicia dialogante",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "voz",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Dialogante"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "baston-de-dialogante",
+     "nombre": "Bastón de dialogante",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Retórica estimulante",
+     "pa": 1,
+     "texto": "Apoyo. Otra Novicia a 6\" o menos y visible, o a 6\" o menos de tu Autotransmisora, gana 1 LPA hasta acabar su próxima activación, sin pasar nunca de 3 en total. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Autotransmisora",
+     "pa": 0,
+     "texto": "Coloca su marcador a 8\" o menos en horizontal; si ya está en mesa, lo desplaza hasta 8\". Un enemigo a 3\" o menos del marcador no repite dados de ataque al disparar, combatir o contraatacar. Se retira si ella cae. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "novicia-duelista",
+   "nombre": "Novicia duelista",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "hoja",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Duelista"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espadas-de-duelista",
+     "nombre": "Espadas de duelista",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Incesante",
+      "Parada y contraataque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "novicia-exactora",
+   "nombre": "Novicia exactora",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "garra",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Exactora"
+   ],
+   "armas": [
+    {
+     "id": "latigos-neuronales-a-distancia",
+     "nombre": "Látigos neuronales (a distancia)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 3\"",
+      "Aturdidora",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "latigos-neuronales-combate",
+     "nombre": "Látigos neuronales (combate)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Choque",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Inculcar a latigazos",
+     "pa": 1,
+     "texto": "Otra Novicia visible a 3\" o menos, que no sea la Superiora ni esté ya bajo este efecto: hasta acabar su próxima activación tiene +1 LPA y +1\" de Movimiento, y puede Combatir dos veces. La Exactora no puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "novicia-hospitalaria",
+   "nombre": "Novicia hospitalaria",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "medico",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Médico",
+    "Hospitalaria"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "sierra-quirurgica",
+     "nombre": "Sierra quirúrgica",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "¡Sanitaria!",
+     "texto": "Una vez por punto, si va a caer otra Novicia visible a 3\" o menos y ninguna de las dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que resta de acción. Después puede Correr gratis hasta quedar junto a la Hospitalaria. Ambas pierden 1 LPA hasta acabar su próxima activación y, si la salvada estaba activada, su activación termina. No vale si la Hospitalaria cae o es blanco de ese mismo disparo."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Herramientas de cirujana",
+     "pa": 1,
+     "texto": "Una Novicia en su zona de control recupera 2D3 heridas, salvo que en este punto ya la haya salvado con ¡Sanitaria! No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "novicia-penitente",
+   "nombre": "Novicia penitente",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "fuego",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Penitente"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "eviscerador-penitente",
+     "nombre": "Eviscerador penitente",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Brutal",
+      "Furia fanática"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Absolución mediante la destrucción",
+     "doble": {
+      "combatir": true
+     },
+     "texto": "Si sigue en pie después de Combatir, puede Combatir otra vez gratis, dos seguidas como mucho. Con Inculcar a latigazos se aplica a cada una de sus acciones de Combatir: hasta cuatro combates en una activación."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "novicia-preceptora",
+   "nombre": "Novicia preceptora",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "escudo",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Preceptora"
+   ],
+   "armas": [
+    {
+     "id": "maza-de-la-rectitud",
+     "nombre": "Maza de la rectitud",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      5
+     ],
+     "reglas": [
+      "Brutal",
+      "Severa"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ejemplo implacable",
+     "texto": "Cada enemigo listo al que tumbe teniéndolo en su zona de control te da 1 punto de fe, o 2 si su atributo Heridas es 12 o más."
+    },
+    {
+     "nombre": "Himnos gloriosos",
+     "texto": "Apoyo. Las armas de las Novicias que estén a 3\" o menos de ella ganan Severa."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "novicia-pronatus",
+   "nombre": "Novicia pronatus",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "engranaje",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Pronatus"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Buscadora de reliquias",
+     "texto": "Una vez en cada activación suya, una acción de misión, Recoger marcador o Colocar marcador le cuesta 1 PA menos."
+    },
+    {
+     "nombre": "Adquisición divina",
+     "texto": "Una vez por punto, al hacer una acción de misión que exija controlar un objetivo o un marcador de misión, ganas tanta fe como el número del punto de inflexión."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "novicia-purgatus",
+   "nombre": "Novicia purgatus",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "bomba",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Purgatus"
+   ],
+   "armas": [
+    {
+     "id": "lanzallamas-ministorum",
+     "nombre": "Lanzallamas Ministorum",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Ráfaga 2\"",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Purgar con llamas",
+     "texto": "Una vez por punto, el ardid Inmolación ardiente te cuesta 0 PM si lo usas con ella."
+    }
+   ],
+   "acciones": [],
+   "max": 2
+  },
+  {
+   "id": "novicia-relicaria",
+   "nombre": "Novicia relicaria",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "estandarte",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Relicaria"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Portaicono",
+     "texto": "Al decidir quién controla un marcador, cuenta como si tuviera 1 LPA más. No es un cambio de su LPA, así que se suma a cualquier otro.",
+     "control": 1
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Alzar icono",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Ganas 1 punto de fe y, si ella controla un objetivo, tantos más como el número del punto de inflexión. Una sola vez por punto y nunca con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "novicia-militante",
+   "nombre": "Novicia militante",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "fusil",
+   "palabras": [
+    "Novicia",
+    "Imperium",
+    "Adepta sororitas",
+    "Militante"
+   ],
+   "armas": [
+    {
+     "id": "rifle-automatico",
+     "nombre": "Rifle automático",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "espada-de-novicia",
+     "nombre": "Espada de Novicia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Fe militante",
+     "texto": "Si gastas fe en un Acto mientras dispara, combate o contraataca y en esa secuencia cae un enemigo, recuperas los puntos gastados. Si usas dos Actos con el Icono de la fe, solo recuperas los de uno, el que elijas."
+    }
+   ],
+   "acciones": [],
+   "max": 9,
+   "opciones": [
+    {
+     "id": "rifle",
+     "nombre": "Rifle automático y culata",
+     "armas": [
+      "rifle-automatico",
+      "culata"
+     ]
+    },
+    {
+     "id": "espada",
+     "nombre": "Pistola automática y espada de Novicia",
+     "armas": [
+      "pistola-automatica",
+      "espada-de-novicia"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "venganza-ferviente",
+   "nombre": "Venganza ferviente",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de tus Novicias ganan Castigadora contra enemigos que ya se hayan activado en este punto, al disparar, combatir y contraatacar.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Castigadora"
+    ],
+    "condicion": "El blanco ya se ha activado en este punto"
+   }
+  },
+  {
+   "id": "defensoras-de-la-fe",
+   "nombre": "Defensoras de la fe",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando ataquen a una Novicia que dispute un objetivo, puedes dejar en la mitad el daño de un éxito de esa secuencia, normal o crítico, redondeando hacia arriba y con un mínimo de 2."
+  },
+  {
+   "id": "rejuvenecimiento-bendito",
+   "nombre": "Rejuvenecimiento bendito",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cada vez que gastes fe en una Novicia, al acabar esa acción recupera 1D3 heridas. No si ha caído ni si el Acto te salió gratis, como con los Autocastigadores."
+  },
+  {
+   "id": "avance-de-las-justas",
+   "nombre": "Avance de las justas",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Hasta un tercio de tus Novicias en mesa (redondeando hacia abajo, al menos una) Corren gratis. Cada una debe acabar más cerca que antes del enemigo más próximo, del objetivo más próximo o de la zona de descenso rival; lo eliges para cada una. No en el primer punto de inflexión."
+  },
+  {
+   "id": "martirio-glorioso",
+   "nombre": "Martirio glorioso",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando caiga una Novicia, antes de retirarla: por cada enemigo a 2\" o menos que ella vea, ganas 1 punto de fe y ese enemigo sufre 1D3 (tira por cada uno)."
+  },
+  {
+   "id": "inmolacion-ardiente",
+   "nombre": "Inmolación ardiente",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Si un lanzallamas Ministorum hiere con algún crítico, el blanco recibe una ficha de Inmolación (máximo una). Sufre 1D3 cada vez que se active, y antes de que actúe su jugador puede restarle 1 LPA durante esa activación para quitarse la ficha."
+  },
+  {
+   "id": "aura-cegadora",
+   "nombre": "Aura cegadora",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo Dispare y elija como blanco a una Novicia a más de 2\" de él, no podrá apuntarle hasta acabar esa activación o reacción. Si no tiene otro blanco válido, la acción termina y se da por hecha. No protege a los blancos secundarios."
+  },
+  {
+   "id": "guiada-por-la-fe",
+   "nombre": "Guiada por la fe",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al elegir arma para Disparar con una Novicia: durante esa acción su arma gana Buscadora (ligero) contra blancos a 6\" o menos de ella."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "icono-de-la-fe",
+   "nombre": "Icono de la fe",
+   "texto": "Una vez por punto puedes usar dos Actos de fe en la misma secuencia, siempre que sean distintos."
+  },
+  {
+   "id": "autocastigadores",
+   "nombre": "Autocastigadores",
+   "texto": "Una vez por punto, al tirar los dados de ataque de una Novicia que dispare, combata o contraataque, puede hacerse de 1 a 3 de daño (nunca hasta caer) y usar gratis en esa secuencia un Acto de fe que cueste eso o menos."
+  },
+  {
+   "id": "proyectiles-santificados",
+   "nombre": "Proyectiles santificados",
+   "texto": "Si gastas fe al disparar con bólter reliquia, pistola bólter reliquia, pistola automática o rifle automático, el arma gana Críticos de penetración 1 en esa secuencia.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "bolter reliquia|automatic[ao]",
+    "reglas": [
+     "Críticos de penetración 1"
+    ],
+    "condicion": "Has gastado fe en este disparo"
+   }
+  },
+  {
+   "id": "embrocas-sagradas",
+   "nombre": "Émbrocas sagradas",
+   "texto": "Tus Novicias pueden ignorar la pérdida de Movimiento por estar lesionadas. Sus armas siguen impactando peor."
+  }
+ ]
+}

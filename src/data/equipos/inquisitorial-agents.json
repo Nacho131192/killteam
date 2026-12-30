@@ -1,0 +1,1526 @@
+{
+ "schemaVersion": 1,
+ "id": "inquisitorial-agents",
+ "nombre": "Operativos Inquisitoriales",
+ "familia": "fe",
+ "emblema": "ojo",
+ "origen": "integrado",
+ "actualizado": "02/12/2026",
+ "arquetipos": [
+  "Seguridad",
+  "Buscar y destruir",
+  "Infiltración",
+  "Reconocimiento"
+ ],
+ "composicion": {
+  "total": 12,
+  "lideres": 1,
+  "cupos": [
+   {
+    "id": "penetracion",
+    "nombre": "Armas con Penetración",
+    "max": 3,
+    "de": [
+     "operativo-pistolero",
+     "servidor-de-ataque-decomisado/fusion",
+     "servidor-de-ataque-decomisado/plasma",
+     "vastago-tempestus-tirador/lanzagranadas",
+     "vastago-tempestus-tirador/fusion",
+     "vastago-tempestus-tirador/plasma"
+    ]
+   },
+   {
+    "id": "penetracion-2",
+    "nombre": "Armas con Penetración 2",
+    "max": 1,
+    "de": [
+     "servidor-de-ataque-decomisado/fusion",
+     "vastago-tempestus-tirador/fusion"
+    ]
+   }
+  ],
+  "notas": [
+   "Sin decomisar a nadie van los 12: Interrogador, Bibliocráneo, los ocho operativos (uno de cada) y dos Servidores de ataque con armas distintas. Es el comando que arma la app.",
+   "La otra forma es Interrogador, Bibliocráneo, 5 agentes distintos de la lista (con un Servidor como mucho) y un solo grupo decomisado de 5 agentes, o de 6 si son del Korps de la Muerte.",
+   "En total, decomisados incluidos: 3 armas con Penetración como mucho, y solo una con Penetración 2. Los Críticos de penetración no cuentan."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Requisición inquisitorial",
+   "texto": "En vez de cinco de los operativos puedes llevar un grupo decomisado, siempre de una sola procedencia. Pasan a ser Operativos inquisitoriales a todos los efectos: les sirven tus ardides, tu equipo y las acciones que elijan a uno de los tuyos. Pierden los ardides, el equipo y las reglas de facción de su comando de origen, salvo las que se indican en su grupo, que solo les valen a ellos."
+  },
+  {
+   "nombre": "Acusación",
+   "texto": "Cuando uno de los tuyos dispare, combata o contraataque contra un enemigo a 2\" o menos de quien tenga este tomo, tira 1 dado de ataque más.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "ataques": 1,
+     "tope": 9,
+     "condicion": "El enemigo está a 2\" o menos de quien tiene Acusación"
+    },
+    {
+     "en": "combatir",
+     "ataques": 1,
+     "tope": 9,
+     "condicion": "El enemigo está a 2\" o menos de quien tiene Acusación"
+    }
+   ]
+  },
+  {
+   "nombre": "Santificación",
+   "texto": "Cuando un enemigo combata o contraataque contra uno de los tuyos que esté a 2\" o menos de quien tenga este tomo, su arma cuerpo a cuerpo tira 1 dado menos (mínimo 2). Los disparos no pierden nada."
+  },
+  {
+   "nombre": "Korps de la Muerte",
+   "texto": "Seis agentes, sin repetir salvo el Soldado: Matón, Sólido, Médico, Zapador, Soldado, Veterano, Vocooperador, Fanático, Francotirador y Tiradores (lanzallamas, lanzagranadas, fusión o plasma, uno de cada). Entre Tiradores y Francotirador, 3 como máximo. Sus fichas son las de su equipo."
+  },
+  {
+   "nombre": "Escuadra de exacción",
+   "texto": "Cinco agentes, sin repetir salvo el Vigilante y el Sojuzgador (2 como máximo): Castigador, Martirizador, Tirador, Ojo preciso, Doctoforense, Amo adiestrador, R-VR Cibermastín, Revelatum, Sojuzgador, Vigilante y Vocotransmisor. Conservan Eficiencia despiadada y Represor, y solo entre ellos."
+  },
+  {
+   "nombre": "Abordadores de la Armada imperial",
+   "texto": "Cinco agentes, sin repetir salvo el Infante: Infante, Hachero, Defensor, Granadero, Cortahierros, Prospector, Interferidor y Tirador. La Unidad G.A.T.O. exige un Prospector y el Espectrocráneo, un Interferidor; esos dos valen media selección cada uno. Conservan Armadura de vacío."
+  },
+  {
+   "nombre": "Kasrkin",
+   "texto": "Cinco agentes, sin repetir salvo el Soldado: Médico de combate, soldados de Demoliciones y de Reconocimiento, Soldado, Vocosoldado, Francotirador y Tiradores (lanzallamas, lanzagranadas, fusil repetidor, fusión o plasma, uno de cada). Entre Tiradores y Francotirador, 2 como máximo."
+  },
+  {
+   "nombre": "Hermanas del Silencio",
+   "texto": "Cinco en total, repartidas como quieras entre Perseguidoras, Acechadoras y Buscabrujas. Sus fichas están en este equipo."
+  },
+  {
+   "nombre": "Vástagos Tempestus",
+   "texto": "Cinco agentes, sin repetir salvo el Soldado: Médico, Vocooperador, Soldado y hasta dos Tiradores con armas distintas. Sus fichas están en este equipo."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "operativo-interrogador",
+   "nombre": "Operativo interrogador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "mando",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Líder",
+    "Interrogador"
+   ],
+   "armas": [
+    {
+     "id": "pistola-reliquia-con-culata-extendida",
+     "nombre": "Pistola reliquia con culata extendida",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Alcance 12\"",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Tomos inquisitoriales",
+     "texto": "Mientras esté en la mesa, como gambito estratégico: reparte Acusación y Santificación, una para él y la otra para el Bibliocráneo. Cada uno tiene solo la suya."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true
+  },
+  {
+   "id": "bibliocraneo",
+   "nombre": "Bibliocráneo",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 5,
+   "peana": 25,
+   "cabeza": "automata",
+   "atributo": "arcano",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Bibliocráneo"
+   ],
+   "armas": [],
+   "habilidades": [
+    {
+     "nombre": "Tomo consagrado",
+     "texto": "Puede tener uno de los Tomos inquisitoriales del Interrogador, y lo conserva aunque este caiga."
+    },
+    {
+     "nombre": "Máquina",
+     "texto": "Solo puede Cargar, Correr, Retroceder y Reposicionarse. No contraataca ni apoya. Al decidir el control de un marcador cuenta con 1 LPA menos. Oculto y a cubierto no puede ser blanco, ni con armas Buscadoras ni desde terreno Aventajado, salvo a 2\" o menos.",
+     "control": -1
+    },
+    {
+     "nombre": "Prescindible",
+     "texto": "No cuenta para la operación de bajas del rival: ni cuando cae ni en el tamaño inicial de tu comando. Tampoco cuenta si una misión pide agentes que escapen, sobrevivan o caigan ante el enemigo."
+    },
+    {
+     "nombre": "Activación en grupo",
+     "texto": "En cuanto termine su activación activas también al Interrogador, si sigue listo, antes de que le toque al rival. Funciona igual al revés: primero el Interrogador y después él."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "min": 1,
+   "desarmado": true
+  },
+  {
+   "id": "operativo-autosabio",
+   "nombre": "Operativo autosabio",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "ojo",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Autosabio"
+   ],
+   "armas": [
+    {
+     "id": "apendices-mecanicos",
+     "nombre": "Apéndices mecánicos",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Escriba",
+     "texto": "Mientras esté en la mesa, ganas 1 PM cada vez que el rival repita un ardid que ya había usado en la batalla, sin contar la Repetición de mando. Hasta 2 PM por punto."
+    },
+    {
+     "nombre": "Informe irrefutable",
+     "texto": "Todo marcador que dispute, de objetivo o de tu misión, lo controla él, diga lo que diga cualquier otra regla."
+    },
+    {
+     "nombre": "Armamento ligero",
+     "texto": "Solo puede usar las armas de su ficha y no puede hacer acciones únicas."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "operativo-buscainfieles",
+   "nombre": "Operativo buscainfieles",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "yelmo",
+   "atributo": "hoja",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Buscainfieles"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "eviscerador",
+     "nombre": "Eviscerador",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Propósito imparable",
+     "texto": "Si cae durante una acción de Combatir, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran."
+    },
+    {
+     "nombre": "Fanático",
+     "texto": "Por cada dado que le haga 3 o más de daño, tira 1D6: con 5+ hace 1 menos."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "operativo-veterano-de-mundo-letal",
+   "nombre": "Operativo veterano de mundo letal",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Veterano de mundo letal"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "cuchillo",
+     "nombre": "Cuchillo",
+     "ataques": 1,
+     "impactar": 2,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "arma-de-asta",
+     "nombre": "Arma de asta",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cazador",
+     "texto": "Puede Cargar aunque esté Oculto."
+    },
+    {
+     "nombre": "Ahí se las den todas",
+     "texto": "Una vez por punto, al combatir o contraatacar, anula el daño que le haga un éxito normal."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "operativo-iluminador",
+   "nombre": "Operativo iluminador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "fusil",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Iluminador"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espadas-gemelas",
+     "nombre": "Espadas gemelas",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Equilibrada",
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Sin escapatoria",
+     "texto": "Cuando un enemigo vaya a Retroceder desde su zona de control, puedes tirar 1D6: resta 1 si tiene más Heridas de atributo que el Iluminador y suma 1 si está herido. Con 4+ no puede hacerlo en esta activación o reacción y, además, pierde los PA."
+    },
+    {
+     "nombre": "Extraer información",
+     "texto": "Ganas 1 PM cada vez que un enemigo caiga estando en su zona de control."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "operativo-arcanosorcista",
+   "nombre": "Operativo arcanosorcista",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "escudo",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Arcanosorcista"
+   ],
+   "armas": [
+    {
+     "id": "escopeta",
+     "nombre": "Escopeta",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Arcanosorcismo",
+     "texto": "El rival no puede repetir dados de ataque ni de defensa por los enemigos que estén a 6\" o menos del Arcanosorcista y a su vista."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Coaccionar",
+     "pa": 1,
+     "texto": "Elige a un enemigo a 6\" o menos que sea blanco válido, y una regla adicional o acción única de su ficha: hasta que acabe su próxima activación es como si no la tuviera. No valen las reglas de arma ni las que lo excluyen de las bajas. No con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "operativo-mistico",
+   "nombre": "Operativo místico",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "estandarte",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Psíquico",
+    "Místico"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Buscadora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Portaicono",
+     "texto": "Al decidir quién controla un marcador cuenta con 1 LPA más. No es un cambio de LPA, así que se suma a cualquier otro.",
+     "control": 1
+    },
+    {
+     "nombre": "Armamento ligero",
+     "texto": "Solo puede usar las armas de su ficha."
+    },
+    {
+     "nombre": "Guía",
+     "texto": "Psíquica, con Adivinación. Cuando el elegido dispare, combata o contraataque, uno de sus fallos pasa a éxito normal, o bien uno de sus éxitos normales pasa a crítico."
+    },
+    {
+     "nombre": "Protección",
+     "texto": "Psíquica, con Adivinación. Cuando disparen al elegido, uno de sus fallos de defensa pasa a éxito normal, o bien uno de sus éxitos normales pasa a crítico."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Adivinación",
+     "pa": 1,
+     "texto": "Psíquica. Elige a uno de los tuyos a 6\" o menos y dale Guía o Protección. Dura hasta que el Místico vuelva a activarse, caiga o repita la acción. No con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "operativo-legionario-penal",
+   "nombre": "Operativo legionario penal",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "fuego",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Legionario penal"
+   ],
+   "armas": [
+    {
+     "id": "pistola-lanzallamas",
+     "nombre": "Pistola lanzallamas",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Ráfaga 1\"",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Potenciación química",
+     "texto": "Puedes ignorar cualquier cambio en su LPA y todo lo que le quite estar lesionado. Las reglas Aturdidora y Choque de las armas enemigas no le afectan."
+    },
+    {
+     "nombre": "Cruel",
+     "texto": "Al disparar, combatir o contraatacar contra un enemigo herido, sus armas ganan Implacable.",
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Implacable"
+       ],
+       "condicion": "El blanco está herido"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Implacable"
+       ],
+       "condicion": "El blanco está herido"
+      }
+     ]
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "operativo-pistolero",
+   "nombre": "Operativo pistolero",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "cresta",
+   "atributo": "mira",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Pistolero"
+   ],
+   "armas": [
+    {
+     "id": "pistola-de-plasma-con-mirilla-normal",
+     "nombre": "Pistola de plasma con mirilla (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 12\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-con-mirilla-sobrecarga",
+     "nombre": "Pistola de plasma con mirilla (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 12\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-automatica-con-silenciador",
+     "nombre": "Pistola automática con silenciador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Pistolero",
+     "texto": "Puedes ignorar cualquier cambio en el Impactar de sus armas a distancia."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Ráfaga con pistolas",
+     "pa": 1,
+     "como": "disparar",
+     "texto": "Dispara gratis dos veces, en el orden que quieras: una con la pistola de plasma, en cualquiera de sus perfiles, y otra con la automática con silenciador. Exige estar Trabado y no puede coincidir en la activación con una acción normal de Disparar."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "servidor-de-ataque-decomisado",
+   "nombre": "Servidor de ataque",
+   "lpa": 1,
+   "mov": 5,
+   "salv": 4,
+   "heridas": 11,
+   "peana": 32,
+   "cabeza": "automata",
+   "atributo": "engranaje",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Inquisición",
+    "Servidor de ataque"
+   ],
+   "armas": [
+    {
+     "id": "bolter-pesado-concentrado",
+     "nombre": "Bólter pesado (concentrado)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bolter-pesado-barrido",
+     "nombre": "Bólter pesado (barrido)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Correr)",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "canon-de-fusion",
+     "nombre": "Cañón de fusión",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      6,
+      3
+     ],
+     "reglas": [
+      "Devastadora 4",
+      "Penetración 2",
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "canon-de-plasma-normal",
+     "nombre": "Cañón de plasma (normal)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Área 2\"",
+      "Penetración 1",
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "canon-de-plasma-sobrecarga",
+     "nombre": "Cañón de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Área 2\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Pesada (solo Correr)",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "servogarra",
+     "nombre": "Servogarra",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Lobotomizado",
+     "texto": "Al activarlo gana +1 LPA para esa activación si tiene a 3\" o menos a otro de los tuyos que no sea un Servidor y alguno de los dos ve al otro."
+    }
+   ],
+   "acciones": [],
+   "max": 2,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter pesado y servogarra",
+     "armas": [
+      "bolter-pesado-concentrado",
+      "bolter-pesado-barrido",
+      "servogarra"
+     ],
+     "max": 1
+    },
+    {
+     "id": "fusion",
+     "nombre": "Cañón de fusión y servogarra",
+     "armas": [
+      "canon-de-fusion",
+      "servogarra"
+     ],
+     "max": 1
+    },
+    {
+     "id": "plasma",
+     "nombre": "Cañón de plasma y servogarra",
+     "armas": [
+      "canon-de-plasma-normal",
+      "canon-de-plasma-sobrecarga",
+      "servogarra"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "hermana-del-silencio-perseguidora",
+   "nombre": "Hermana del Silencio perseguidora",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 32,
+   "cabeza": "cresta",
+   "atributo": "fusil",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Anathema psykana",
+    "Hermana del silencio",
+    "Perseguidora"
+   ],
+   "armas": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Psíquicamente nula",
+     "texto": "Las armas psíquicas a distancia no le hacen daño y ninguna acción psíquica puede elegirla ni contarla dentro de su alcance. Además, nadie que esté a 6\" o menos de ella, amigo o enemigo, puede usar acciones, reglas ni armas a distancia psíquicas, y sus armas psíquicas cuerpo a cuerpo pierden las reglas y no pasan de Daño 3/4."
+    }
+   ],
+   "acciones": [],
+   "max": 0
+  },
+  {
+   "id": "hermana-del-silencio-acechadora",
+   "nombre": "Hermana del Silencio acechadora",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 32,
+   "cabeza": "cresta",
+   "atributo": "hoja",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Anathema psykana",
+    "Hermana del silencio",
+    "Acechadora"
+   ],
+   "armas": [
+    {
+     "id": "espadon-de-verdugo",
+     "nombre": "Espadón de verdugo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Psíquicamente nula",
+     "texto": "Las armas psíquicas a distancia no le hacen daño y ninguna acción psíquica puede elegirla ni contarla dentro de su alcance. Además, nadie que esté a 6\" o menos de ella, amigo o enemigo, puede usar acciones, reglas ni armas a distancia psíquicas, y sus armas psíquicas cuerpo a cuerpo pierden las reglas y no pasan de Daño 3/4."
+    }
+   ],
+   "acciones": [],
+   "max": 0
+  },
+  {
+   "id": "hermana-del-silencio-buscabrujas",
+   "nombre": "Hermana del Silencio buscabrujas",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 32,
+   "cabeza": "cresta",
+   "atributo": "fuego",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Anathema psykana",
+    "Hermana del silencio",
+    "Buscabrujas"
+   ],
+   "armas": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Ráfaga 2\"",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Psíquicamente nula",
+     "texto": "Las armas psíquicas a distancia no le hacen daño y ninguna acción psíquica puede elegirla ni contarla dentro de su alcance. Además, nadie que esté a 6\" o menos de ella, amigo o enemigo, puede usar acciones, reglas ni armas a distancia psíquicas, y sus armas psíquicas cuerpo a cuerpo pierden las reglas y no pasan de Daño 3/4."
+    }
+   ],
+   "acciones": [],
+   "max": 0
+  },
+  {
+   "id": "vastago-tempestus-tirador",
+   "nombre": "Vástago Tempestus tirador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Astra militarum",
+    "Vástago tempestus",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Ráfaga 2\"",
+      "Saturación"
+     ]
+    },
+    {
+     "id": "lanzagranadas-frag",
+     "nombre": "Lanzagranadas (frag)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Área 2\""
+     ]
+    },
+    {
+     "id": "lanzagranadas-perforante",
+     "nombre": "Lanzagranadas (perforante)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "fusil-repetidor-potenciado-concentrado",
+     "nombre": "Fusil repetidor potenciado (concentrado)",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ]
+    },
+    {
+     "id": "fusil-repetidor-potenciado-barrido",
+     "nombre": "Fusil repetidor potenciado (barrido)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Ráfaga 1\""
+     ]
+    },
+    {
+     "id": "rifle-de-fusion",
+     "nombre": "Rifle de fusión",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      6,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Devastadora 4",
+      "Penetración 2"
+     ]
+    },
+    {
+     "id": "rifle-de-plasma-normal",
+     "nombre": "Rifle de plasma (normal)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "rifle-de-plasma-sobrecarga",
+     "nombre": "Rifle de plasma (sobrecarga)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ]
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 0,
+   "opciones": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas y culata",
+     "armas": [
+      "lanzallamas",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "lanzagranadas",
+     "nombre": "Lanzagranadas y culata",
+     "armas": [
+      "lanzagranadas-frag",
+      "lanzagranadas-perforante",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "repetidor",
+     "nombre": "Fusil repetidor potenciado y culata",
+     "armas": [
+      "fusil-repetidor-potenciado-concentrado",
+      "fusil-repetidor-potenciado-barrido",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión y culata",
+     "armas": [
+      "rifle-de-fusion",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma y culata",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "culata"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "vastago-tempestus-medico",
+   "nombre": "Vástago Tempestus médico",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "medico",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Astra militarum",
+    "Vástago tempestus",
+    "Médico"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser-potenciado",
+     "nombre": "Rifle láser potenciado",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "¡Sanitario!",
+     "texto": "Una vez por punto, si otro de los tuyos a 3\" o menos y a su vista fuera a caer, y ninguno de los dos tiene enemigos encima: sobrevive con 1 herida y no puede caer en lo que quede de acción. Después puede Correr gratis si acaba en la zona de control del médico. Ambos pierden 1 LPA hasta acabar su próxima activación y, si era la activación del salvado, termina. No vale si el médico cae o si iba a ser blanco, primario o secundario, de ese disparo."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Botiquín",
+     "pa": 1,
+     "texto": "Uno de los tuyos en su zona de control recupera 2D3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No con un enemigo encima."
+    }
+   ],
+   "max": 0
+  },
+  {
+   "id": "vastago-tempestus-vocooperador",
+   "nombre": "Vástago Tempestus vocooperador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "voz",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Astra militarum",
+    "Vástago tempestus",
+    "Vocooperador"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser-potenciado",
+     "nombre": "Rifle láser potenciado",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Señal",
+     "pa": 1,
+     "veces": 2,
+     "texto": "Otro de los tuyos, esté donde esté, gana +1 LPA hasta que acabe su próxima activación. Es una acción de Apoyo, y puede hacerla dos veces por activación. No con un enemigo encima."
+    }
+   ],
+   "max": 0
+  },
+  {
+   "id": "vastago-tempestus-soldado",
+   "nombre": "Vástago Tempestus soldado",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "palabras": [
+    "Operativo inquisitorial",
+    "Imperium",
+    "Astra militarum",
+    "Vástago tempestus",
+    "Soldado"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser-potenciado",
+     "nombre": "Rifle láser potenciado",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Equipo adaptable",
+     "texto": "En cada punto, un Soldado puede lanzar una granada de humo y un Soldado (el mismo u otro) una aturdidora. Funcionan como las del equipo universal, pero no gastan sus usos."
+    }
+   ],
+   "acciones": [],
+   "max": 0
+  }
+ ],
+ "ardides": [
+  {
+   "id": "denunciar",
+   "nombre": "Denunciar",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Señala a un enemigo y tira 1D3. Durante el tiroteo de este punto no puede activarse ni actuar hasta que el rival haya completado tantas activaciones como el resultado, o hasta que sea el último que le quede por activar. La primera vez cuesta 1 PM, la segunda 2 PM, y así sucesivamente durante la batalla."
+  },
+  {
+   "id": "escrutinio-intenso",
+   "nombre": "Escrutinio intenso",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos elija blanco, los enemigos a 4\" o menos de él no cuentan como a cubierto, en lugar de los que están a 2\". Así puede apuntar a Ocultos, pero si están a más de 2\" conservan su salvación por cobertura. También sube a 4\" la excepción de quien no puede ser blanco salvo a 2\" o menos."
+  },
+  {
+   "id": "la-presa",
+   "nombre": "La presa",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige a un enemigo: es tu presa durante este punto. Cuando los tuyos disparen, combatan o contraataquen contra él, sus armas ganan Incesante. Si cae, al acabar esa acción puedes marcar a otro, tantas veces como haga falta.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "El enemigo es tu presa"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "El enemigo es tu presa"
+    }
+   ]
+  },
+  {
+   "id": "jurisdiccion-irrefutable",
+   "nombre": "Jurisdicción irrefutable",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos que tenga un marcador de objetivo a 3\" o menos, repites uno de sus dados de defensa. Si además disputa ese marcador, puedes repetir en su lugar todos los que muestren un mismo resultado.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "Está a 3\" o menos de un marcador de objetivo"
+   }
+  },
+  {
+   "id": "autoridad-absoluta",
+   "nombre": "Autoridad absoluta",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando el rival declare un ardid, y antes de resolverlo, lo anulas: recupera los PM y no puede volver a usar ese ardid en este punto. No vale contra Repetición de mando ni contra ardides de 0 PM, y cada ardid solo puedes pararlo una vez por batalla. Si es de estrategia, te cuesta 1 PM más."
+  },
+  {
+   "id": "persecucion-incansable",
+   "nombre": "Persecución incansable",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando se mueva un enemigo que estaba a 2\" o menos de uno de los tuyos, y el tuyo sigue listo, al acabar ese movimiento puede Reposicionarse gratis quedando a 2\" o menos de él, o Cargar gratis hasta su zona de control. Si no puede hacer ninguna de las dos, recuperas el PM."
+  },
+  {
+   "id": "la-voluntad-del-emperador",
+   "nombre": "La voluntad del Emperador",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a uno de los tuyos: durante esa activación puedes ignorar cualquier cambio en sus atributos y en los de sus armas."
+  },
+  {
+   "id": "presencia-intimidatoria",
+   "nombre": "Presencia intimidatoria",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo vaya a Recoger un marcador o hacer una acción de misión (menos Abrir brecha y Operar portillo) y lo vea uno de los tuyos a 3\" o menos, o el Místico a 6\" o menos, le cuesta 1 PA más. Si no puede o no quiere pagarlo, no la hace y recupera los PA."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "sello-inquisitorial",
+   "nombre": "Sello inquisitorial",
+   "texto": "Una vez por batalla, al activar a uno de los tuyos en un punto en que hayas usado La presa, puedes cambiar de presa a otro enemigo hasta que acabe el punto."
+  },
+  {
+   "id": "filodagas",
+   "nombre": "Filodagas",
+   "texto": "Todos los tuyos llevan además una filodaga, menos el Bibliocráneo, el Autosabio y el Místico, que no pueden usarla. En manos de una Hermana del Silencio tira 1 dado de ataque más.",
+   "claves": [
+    "!BIBLIOCRÁNEO",
+    "!AUTOSABIO",
+    "!MÍSTICO"
+   ],
+   "armas": [
+    {
+     "id": "filodaga",
+     "nombre": "Filodaga",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    }
+   ]
+  },
+  {
+   "id": "monos-blindados",
+   "nombre": "Monos blindados",
+   "texto": "Cuando disparen a uno de los tuyos con Salvación 5+, menos el Bibliocráneo, uno de sus dados de defensa que saque un 4 cuenta como éxito normal."
+  },
+  {
+   "id": "servocraneo",
+   "nombre": "Servocráneo",
+   "texto": "Una vez por batalla, uno de los tuyos hace una acción de misión por 1 PA menos."
+  }
+ ]
+}

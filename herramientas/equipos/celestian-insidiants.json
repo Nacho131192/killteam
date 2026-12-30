@@ -1,0 +1,350 @@
+{
+ "id": "celestian-insidiants",
+ "composicion": {
+  "total": 9,
+  "lideres": 1,
+  "notas": [
+   "1 Superiora y 8 Insidiadoras más.",
+   "Las Combatientes se repiten sin tope y caben hasta 2 Incineradoras; del resto, solo una de cada."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Inspiración",
+   "texto": "Una Insidiadora queda inspirada cuando deja fuera de combate a un enemigo cuyo atributo Heridas sea 6 o más, y también al Cargar, justo antes de moverse. Mientras lo esté, todas las armas de su ficha ganan Severa.",
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Severa"
+    ],
+    "condicion": "La Insidiadora está inspirada"
+   }
+  },
+  {
+   "nombre": "Martirio",
+   "texto": "Cuando cae una Insidiadora inspirada, antes de retirarla eliges a una compañera que la vea o que esté a 6\" o menos: esa otra recibe una Exaltación. No puedes dársela a quien también haya caído."
+  },
+  {
+   "nombre": "Exaltaciones",
+   "texto": "Eliges una. Ardor: +1 LPA para el resto de la batalla (no vale con la Superiora). Ira: las armas de su ficha tienen Incesante para el resto de la batalla. Restauración: cura hasta 1D3+2 heridas. Exigencia: Corre gratis al momento, o Carga gratis 3\" como mucho, y tiene que acabar más cerca de la mártir."
+  },
+  {
+   "nombre": "Armas de las cazadoras de brujos",
+   "texto": "Las armas psíquicas a distancia no hieren a tus Insidiadoras, y ninguna acción psíquica puede elegirlas ni alcanzarlas. A 3\" o menos de cualquiera de ellas nadie, amigo o enemigo, puede hacer acciones psíquicas, usar o aprovechar reglas psíquicas ni disparar armas psíquicas; las de combate pierden sus reglas y su Daño se queda en 3/4 como tope."
+  },
+  {
+   "nombre": "AntiPSÍQUICO",
+   "texto": "Contra un agente con la clave Psíquico, el arma gana Letal 5+."
+  }
+ ],
+ "agentes": {
+  "insidiadora-superiora": {
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "lider": true,
+   "opciones": [
+    {
+     "id": "reliquia",
+     "nombre": "Lanzaestacas y pistola bólter reliquia, y maza nulificadora",
+     "armas": [
+      "lanzaestacas-condenacion-reliquia",
+      "pistola-bolter-reliquia",
+      "maza-nulificadora"
+     ]
+    },
+    {
+     "id": "infierno",
+     "nombre": "Pistola infierno y maza nulificadora",
+     "armas": [
+      "pistola-infierno",
+      "maza-nulificadora"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ejemplo santo",
+     "texto": "Una vez por punto, si está inspirada, un ardid de tiroteo que uses sobre ella te sale por 0 PM. También cuenta la Repetición de mando, si los dados de ataque o defensa son suyos."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mentora espiritual",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Apoyo. Una Insidiadora visible a 6\" o menos queda inspirada. Una sola vez por punto y nunca con un enemigo encima."
+    }
+   ]
+  },
+  "insidiadora-abjuradora": {
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "habilidades": [
+    {
+     "nombre": "Defensora santa",
+     "texto": "Una vez por punto, cuando un enemigo elija para Disparar o Combatir a una Insidiadora visible a 2\" o menos de ella, puede ponerse en su lugar aunque no fuera un blanco válido. En combate cuenta como si estuviera en la zona de control del atacante; ante disparos, solo tiene la cobertura u ofuscación que tuviera la otra. No sirve contra disparos con Área o Ráfaga."
+    },
+    {
+     "nombre": "Escudo",
+     "texto": "Con el perfil defensivo, tanto al combatir como al contraatacar, cada bloqueo suyo puede anular dos éxitos del rival en vez de uno."
+    }
+   ]
+  },
+  "insidiadora-incineradora": {
+   "cabeza": "capucha",
+   "atributo": "fuego",
+   "max": 2,
+   "armas": [
+    {
+     "id": "pistola-lanzallamas-normal",
+     "nombre": "Pistola lanzallamas (normal)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Ráfaga 1\"",
+      "Saturación"
+     ]
+    },
+    {
+     "id": "pistola-lanzallamas-tromba",
+     "nombre": "Pistola lanzallamas (tromba)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 4\"",
+      "Buscadora (Ligero)",
+      "Ráfaga 0\"",
+      "Saturación"
+     ]
+    },
+    {
+     "id": "maza-nulificadora",
+     "nombre": "Maza nulificadora",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "AntiPSÍQUICO",
+      "Choque"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Pira de inspiración",
+     "texto": "Una vez por punto, si hiere a un enemigo con su pistola lanzallamas (cualquier perfil) y no lo deja fuera de combate, puedes inspirar a una Insidiadora a 6\" o menos."
+    },
+    {
+     "nombre": "Ráfaga 0\"",
+     "texto": "La tromba no tiene blancos secundarios, pero para las demás reglas sigue siendo un arma con Ráfaga."
+    }
+   ]
+  },
+  "insidiadora-denuncia": {
+   "cabeza": "capucha",
+   "atributo": "voz",
+   "habilidades": [
+    {
+     "nombre": "Exorcista acusadora",
+     "texto": "Mientras está inspirada, Sospechar y eliminar te cuesta 0 PM si ve al enemigo o marcador señalado, o si lo tiene a 6\" o menos."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Contad sus hazañas",
+     "pa": 1,
+     "texto": "Apoyo. Quita la inspiración a una Insidiadora visible a 6\" o menos y, a cambio, da una Exaltación (menos Exigencia) a otra que también vea a esa distancia. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "insidiadora-censora": {
+   "cabeza": "mascara",
+   "atributo": "arcano",
+   "habilidades": [
+    {
+     "nombre": "Portadora de la vara de monición",
+     "texto": "Al decidir quién controla un marcador cuenta como si tuviera 1 LPA más. No modifica su LPA, así que se suma a cualquier otro cambio.",
+     "control": 1
+    },
+    {
+     "nombre": "Campo nulificador",
+     "texto": "Tiene un alcance nulificador que empieza en 1\". El enemigo que esté dentro pierde 2\" de Movimiento y sus armas impactan 1 peor (no se suma a estar lesionado)."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Ritual de nulificación",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Su alcance nulificador crece 1\", con tope en 5\". Una sola vez por punto y nunca con un enemigo encima."
+    }
+   ]
+  },
+  "insidiadora-mortisanctus": {
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Postura de esgrima",
+     "texto": "Al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear."
+    },
+    {
+     "nombre": "Ultimátum fervoroso",
+     "texto": "Gambito estratégico, una vez por batalla: reta a un enemigo a 8\" o menos. Si el rival acepta, el espadón tiene 1 Ataque más contra ese enemigo, y la primera vez que lo deje fuera de combate luchando gana otro para siempre (tope: 5 Ataques). Si lo rechaza, las armas de ese enemigo pierden 1 Ataque al combatir o contraatacar contra tus Insidiadoras. Si no hay una persona al otro lado, tira 1D6: acepta con 4+."
+    }
+   ]
+  },
+  "insidiadora-relicaria": {
+   "cabeza": "capucha",
+   "atributo": "estandarte",
+   "habilidades": [
+    {
+     "nombre": "Portadora del simulacrum nullificatus",
+     "texto": "Al decidir el control de un marcador, si algún enemigo que lo dispute está a 3\" o menos de ella, la LPA total del enemigo cuenta 1 menos. No modifica su LPA: se suma a otros cambios."
+    },
+    {
+     "nombre": "Devoción",
+     "texto": "Al terminar su activación, si está inspirada y controla un objetivo o uno de tus marcadores de misión, inspira a una Insidiadora que la vea y esté a 6\" o menos."
+    }
+   ]
+  },
+  "insidiadora-combatiente": {
+   "cabeza": "capucha",
+   "atributo": "fusil",
+   "max": 8,
+   "habilidades": [
+    {
+     "nombre": "Golpes inspirados",
+     "texto": "Mientras está inspirada, el Daño crítico de todas las armas de su ficha sube 1."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "sospechar-y-eliminar",
+   "nombre": "Sospechar y eliminar",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Señala a un enemigo: él y los otros enemigos que vea a 2\" o menos quedan bajo Sospecha. O señala un marcador: quedan bajo Sospecha los enemigos que lo disputen. Hasta acabar el punto, tus Insidiadoras tienen Castigadora al disparar o combatir contra ellos (no al contraatacar).",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Castigadora"
+    ],
+    "condicion": "El blanco está bajo Sospecha"
+   }
+  },
+  {
+   "id": "sufrimiento-y-sacrificio",
+   "nombre": "Sufrimiento y sacrificio",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Una Insidiadora que haya perdido alguna herida tiene Equilibrada en sus armas contra enemigos, ya dispare, combata o contraataque.",
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "La Insidiadora está herida"
+   }
+  },
+  {
+   "id": "determinacion-iracunda",
+   "nombre": "Determinación iracunda",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparan a una Insidiadora Trabada, repites uno de sus dados de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "La Insidiadora está Trabada"
+   }
+  },
+  {
+   "id": "resiliencia-santa",
+   "nombre": "Resiliencia santa",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al combatir o contraatacar, una Insidiadora inspirada sufre 1 menos por cada golpe de 4 o más de daño, sea normal o crítico."
+  },
+  {
+   "id": "gloria-a-las-martires",
+   "nombre": "Gloria a las mártires",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Si una Insidiadora cae al combatir o contraatacar, antes de retirarla golpea a su rival con uno de los éxitos que le quedaban. Si ese golpe lo deja fuera de combate, ella se inspira a tiempo de resolver Martirio."
+  },
+  {
+   "id": "persecucion-inquebrantable",
+   "nombre": "Persecución inquebrantable",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de una Insidiadora, antes o después de una acción: hasta que termine puedes ignorar los cambios a su Movimiento y, si está inspirada, gana 1\" más. Si se inspira al Cargar, puedes jugarlo justo antes de moverla y ya aprovecha ese 1\"."
+  },
+  {
+   "id": "fe-y-furia",
+   "nombre": "Fe y furia",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando una Insidiadora que está combatiendo (no contraatacando) golpea con un crítico: tras ese golpe, cada otro enemigo visible a 2\" o menos de ella sufre 1D3, con una tirada para cada uno. Si así cae alguien con atributo Heridas 6 o más, ella queda inspirada."
+  },
+  {
+   "id": "odio-ardiente",
+   "nombre": "Odio ardiente",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras tirar tus dados al disparar, combatir o contraatacar contra un enemigo sin la clave Imperium: Incesante durante esa secuencia, o Implacable si además es Caos o Psíquico.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Incesante"
+    ],
+    "condicion": "Enemigo sin Imperium; si es Caos o Psíquico, repite los que quieras"
+   }
+  }
+ ],
+ "equipo": [
+  {
+   "id": "granadas-antipsiquicos",
+   "nombre": "Granadas antipsíquicos",
+   "texto": "Llevas 2 granadas aturdidoras; si también eliges las granadas especiales universales, no pueden ser aturdidoras. En los chequeos de aturdimiento que provoquen, un 3+ causa además un daño igual a la mitad de la tirada (hacia arriba), o a la tirada entera si el agente es Psíquico.",
+   "usos": 2
+  },
+  {
+   "id": "reliquias-santas",
+   "nombre": "Reliquias santas",
+   "texto": "Cuando un dado de ataque vaya a herir a una Insidiadora puedes tirar 1D6, o 2D6 si está inspirada: con algún 6, ese dado no hace daño. Como mucho anulas un dado por punto y dos en toda la batalla."
+  },
+  {
+   "id": "vocifera-mortis",
+   "nombre": "Vocifera mortis",
+   "texto": "Una vez por batalla, cuando caiga una Insidiadora inspirada, su Martirio puede beneficiar a cualquier compañera, aunque no la vea ni esté a 6\".",
+   "usos": 1
+  },
+  {
+   "id": "autoflagelante",
+   "nombre": "Autoflagelante",
+   "texto": "Al activar a una Insidiadora puedes tirar 1D6: sufre la mitad del resultado (hacia arriba) y, con 4+, queda inspirada. Así solo puedes inspirar a una por punto."
+  }
+ ],
+ "correcciones": [
+  "Incineradora: el lector pegaba la llamada a la nota 1 a la regla de la tromba («Ráfaga 0\" 1»); es Ráfaga 0\". Las demás cifras no cambian."
+ ],
+ "dudas": []
+}

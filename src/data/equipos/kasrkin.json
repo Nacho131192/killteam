@@ -29,7 +29,13 @@
   "reglas": [
     {
       "nombre": "Fuego rápido",
-      "texto": "Si un agente no se mueve en su activación, puede Disparar dos veces. En ambas debe usar pistola bólter, pistola láser potenciada o rifle láser potenciado."
+      "texto": "Si un agente no se mueve en su activación, puede Disparar dos veces. En ambas debe usar pistola bólter, pistola láser potenciada o rifle láser potenciado.",
+      "doble": {
+        "disparar": {
+          "ambas": "^(pistola bolter|pistola laser potenciada|rifle laser potenciado)",
+          "sinMover": true
+        }
+      }
     },
     {
       "nombre": "Armas potenciadas",

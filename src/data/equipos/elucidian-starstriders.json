@@ -1,0 +1,847 @@
+{
+ "schemaVersion": 1,
+ "id": "elucidian-starstriders",
+ "nombre": "Recorrestrellas Elucidianos",
+ "familia": "leal",
+ "emblema": "ancla",
+ "origen": "integrado",
+ "actualizado": "02/12/2026",
+ "arquetipos": [
+  "Reconocimiento",
+  "Seguridad"
+ ],
+ "composicion": {
+  "total": 10,
+  "lideres": 1,
+  "notas": [
+   "Comando fijo: Elucia Vhane, el Cánido, la Ejecutora, el Lectro-maestre, el Adepto rejuvenat, el Contramaestre y 4 Infantes.",
+   "De los 4 Infantes, 3 llevan rifle láser y 1 cañón rotatorio."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Patente comercial",
+   "texto": "Puedes usar hasta cuatro de estas siete reglas en la batalla, cada una en su momento y sin repetir ninguna: Consideración, Coordinar, Coaccionar, Explorar, Reclamar, Sobornar y Términos adaptables."
+  },
+  {
+   "nombre": "Consideración",
+   "texto": "Patente comercial, una vez por batalla. Cuando ya habéis revelado el equipo, te quedas con una opción de equipo más, distinta de las que llevabas."
+  },
+  {
+   "nombre": "Coordinar",
+   "texto": "Patente comercial, una vez por batalla. Al acabar el paso de elegir agentes, ganas 1 PM."
+  },
+  {
+   "nombre": "Coaccionar",
+   "texto": "Patente comercial, una vez por batalla. Al empezar el paso de elegir agentes: el rival tiene que colocar a todos los suyos antes de que tú coloques a nadie. Además decides el orden del equipo: o él pone primero todo el suyo, o puedes poner tú antes todo el tuyo."
+  },
+  {
+   "nombre": "Explorar",
+   "texto": "Patente comercial, una vez por batalla. Gambito estratégico del primer punto: 1D3 agentes que estén por completo en tu zona de descenso se Reposicionan gratis; cada uno debe quedar del todo a 4\" o menos de ella."
+  },
+  {
+   "nombre": "Reclamar",
+   "texto": "Patente comercial, una vez por batalla. En la fase de iniciativa, después de tirar por ella, repites tu tirada."
+  },
+  {
+   "nombre": "Sobornar",
+   "texto": "Patente comercial, una vez por batalla. Cuando te toque activar, dejas pasar el turno sin activar a nadie."
+  },
+  {
+   "nombre": "Términos adaptables",
+   "texto": "Patente comercial, una vez por batalla. Solo en Operaciones aprobadas, al final del segundo punto: cambias tu operación táctica o la primaria por otra. Si cambias la táctica, pierdes los puntos que te hubiera dado."
+  },
+  {
+   "nombre": "Activos de apoyo privados",
+   "texto": "Una vez por fase de tiroteo, cuando Dispara Elucia o un agente de la Armada (el Contramaestre o un Infante), puede usar uno de los cinco activos en lugar de sus armas. Cada activo, una vez por batalla. El blanco se elige como siempre, pero solo tiene salvación por cobertura si parte de su peana queda bajo terreno Aventajado."
+  },
+  {
+   "nombre": "Rayo arqueotecnológico",
+   "texto": "Activo de apoyo: 4 ataques, impacta a 3+, daño 6/7. Silenciosa, Penetración 2 y Pesada (solo Reposicionarse).",
+   "claves": [
+    "Elucia vhane",
+    "Armada"
+   ],
+   "armas": [
+    {
+     "id": "activo-rayo-arqueotecnologico",
+     "nombre": "Rayo arqueotecnológico",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      6,
+      7
+     ],
+     "reglas": [
+      "Penetración 2",
+      "Pesada (solo Reposicionarse)",
+      "Silenciosa"
+     ],
+     "limite": {
+      "grupo": "activos",
+      "porPunto": 1,
+      "porBatalla": 1
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Batería de plasma",
+   "texto": "Activo de apoyo: 5 ataques, impacta a 4+, daño 5/6. Silenciosa, Penetración 1, Letal 5+ y Pesada (solo Reposicionarse).",
+   "claves": [
+    "Elucia vhane",
+    "Armada"
+   ],
+   "armas": [
+    {
+     "id": "activo-bateria-de-plasma",
+     "nombre": "Batería de plasma",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Pesada (solo Reposicionarse)",
+      "Silenciosa"
+     ],
+     "limite": {
+      "grupo": "activos",
+      "porPunto": 1,
+      "porBatalla": 1
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Macrocañón",
+   "texto": "Activo de apoyo: 5 ataques, impacta a 4+, daño 4/5. Silenciosa, Saturación, Ráfaga 2\", Críticos de penetración 1 y Pesada (solo Reposicionarse).",
+   "claves": [
+    "Elucia vhane",
+    "Armada"
+   ],
+   "armas": [
+    {
+     "id": "activo-macrocanon",
+     "nombre": "Macrocañón",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Reposicionarse)",
+      "Ráfaga 2\"",
+      "Saturación",
+      "Silenciosa"
+     ],
+     "limite": {
+      "grupo": "activos",
+      "porPunto": 1,
+      "porBatalla": 1
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Obús guiado",
+   "texto": "Activo de apoyo: 5 ataques, impacta a 4+, daño 3/4. Silenciosa, Área 2\" y Pesada (solo Reposicionarse).",
+   "claves": [
+    "Elucia vhane",
+    "Armada"
+   ],
+   "armas": [
+    {
+     "id": "activo-obus-guiado",
+     "nombre": "Obús guiado",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Área 2\"",
+      "Pesada (solo Reposicionarse)",
+      "Silenciosa"
+     ],
+     "limite": {
+      "grupo": "activos",
+      "porPunto": 1,
+      "porBatalla": 1
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Bomba de racimo",
+   "texto": "Activo de apoyo: 5 ataques, impacta a 4+, daño 2/3. Silenciosa, Área 3\" y Pesada (solo Reposicionarse).",
+   "claves": [
+    "Elucia vhane",
+    "Armada"
+   ],
+   "armas": [
+    {
+     "id": "activo-bomba-de-racimo",
+     "nombre": "Bomba de racimo",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Área 3\"",
+      "Pesada (solo Reposicionarse)",
+      "Silenciosa"
+     ],
+     "limite": {
+      "grupo": "activos",
+      "porPunto": 1,
+      "porBatalla": 1
+     }
+    }
+   ]
+  }
+ ],
+ "agentes": [
+  {
+   "id": "elucia-vhane",
+   "nombre": "Elucia Vhane",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "palabras": [
+    "Recorrestrellas elucidiano",
+    "Imperium",
+    "Líder",
+    "Elucia vhane"
+   ],
+   "armas": [
+    {
+     "id": "pistola-reliquia-heredada",
+     "nombre": "Pistola reliquia heredada",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Buscadora (Ligero)",
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "baston-estoque-monomolecular",
+     "nombre": "Bastón estoque monomolecular",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Campo disruptor",
+     "texto": "Las armas que le disparan pierden Penetración."
+    },
+    {
+     "nombre": "Láseres digitales",
+     "texto": "Cuando hace la acción de Combatir, justo antes de tirar los dados puede causar 1 de daño a su rival."
+    },
+    {
+     "nombre": "Despiadada",
+     "texto": "Al disparar, combatir o contraatacar contra un enemigo que ya estaba herido al empezar la acción, sus armas tienen Equilibrada. Si el arma ya la tenía, pasa a Incesante.",
+     "efecto": {
+      "en": "disparar",
+      "reglas": [
+       "Equilibrada"
+      ],
+      "condicion": "El blanco ya estaba herido al empezar la acción"
+     }
+    },
+    {
+     "nombre": "Reputación que mantener",
+     "texto": "La primera vez en la batalla que deja fuera de combate a un enemigo eliges: ganas 1 PM, o puedes usar una regla más de Patente comercial (cinco en total en vez de cuatro, sin repetir ninguna)."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "min": 1
+  },
+  {
+   "id": "canido",
+   "nombre": "Cánido",
+   "lpa": 2,
+   "mov": 8,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Recorrestrellas elucidiano",
+    "Imperium",
+    "Cánido"
+   ],
+   "armas": [
+    {
+     "id": "mordisco-feroz",
+     "nombre": "Mordisco feroz",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Bestia",
+     "texto": "Solo puede Reposicionarse, Correr, Cargar, Retroceder, Combatir, Ponerse en guardia, Traer, y Colocar o Recoger marcador. Nunca usa armas que no sean la de su ficha."
+    },
+    {
+     "nombre": "Compañero leal",
+     "texto": "Si un enemigo Combate y el Cánido era un rival posible, puedes obligarlo a luchar contra él. Y cuando un enemigo acaba de Cargar contra otro de los tuyos a 3\" o menos del Cánido, este, si no tiene enemigos encima, puede Cargar gratis para acabar trabando a ese enemigo, cambiando a orden de Trabarse si hace falta."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Traer",
+     "pa": 1,
+     "texto": "Corre o se Reposiciona gratis. A mitad de ese movimiento puede Recoger o Colocar un marcador gratis, comprobando el control en ese instante, y seguir con las pulgadas que le queden."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "ejecutora-del-culto-de-la-muerte",
+   "nombre": "Ejecutora del Culto de la Muerte",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "palabras": [
+    "Recorrestrellas elucidiano",
+    "Imperium",
+    "Ejecutora del culto de la muerte"
+   ],
+   "armas": [
+    {
+     "id": "mascara-de-dardos",
+     "nombre": "Máscara de dardos",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      1,
+      1
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Aturdidora",
+      "Letal 5+",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Reflejos rápidos",
+     "texto": "Las armas que le disparan pierden Penetración."
+    },
+    {
+     "nombre": "Postura de esgrima",
+     "texto": "Al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear."
+    },
+    {
+     "nombre": "Fanática",
+     "texto": "Si cae durante un Combatir, antes de retirarla golpea al rival con uno de los éxitos que le quedaban."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Asesina entrenada",
+     "pa": 1,
+     "texto": "Pasa de Oculta a Trabada, o al revés. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "lectro-maestre",
+   "nombre": "Lectro-maestre",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "automata",
+   "atributo": "engranaje",
+   "palabras": [
+    "Recorrestrellas elucidiano",
+    "Imperium",
+    "Lectro-maestre"
+   ],
+   "armas": [
+    {
+     "id": "pistola-electrizante",
+     "nombre": "Pistola electrizante",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora",
+      "1\" Devastadora 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Misionero del Credo de Marte",
+     "texto": "Una vez en su activación, una acción de misión, Recoger marcador o Colocar marcador le cuesta 1 PA menos."
+    },
+    {
+     "nombre": "Sistema Voltagheist",
+     "texto": "Cuando disparan a uno de los tuyos que esté a 4\" o menos de él, repites uno de sus dados de defensa.",
+     "efecto": {
+      "en": "defender",
+      "repetirDefensa": 1
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Calibrar voltagheist",
+     "pa": 0,
+     "texto": "Activa un efecto hasta su próxima activación, hasta que caiga o hasta que repita la acción. Carga: su pistola electrizante tiene Letal 4+. Campo: sufre 1D6 cada enemigo visible que acabe a 4\" o menos de él una acción de Reposicionarse, Correr, Cargar o Retroceder. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "adepto-rejuvenat",
+   "nombre": "Adepto rejuvenat",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "medico",
+   "palabras": [
+    "Recorrestrellas elucidiano",
+    "Imperium",
+    "Médico",
+    "Adepto rejuvenat"
+   ],
+   "armas": [
+    {
+     "id": "pistola-laser",
+     "nombre": "Pistola láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garra-escalpelo",
+     "nombre": "Garra escalpelo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "¡Sanitario!",
+     "texto": "Una vez por punto, si otro Recorrestrellas visible a 3\" o menos fuera a caer y ninguno de los dos tiene enemigos encima, se queda con 3 heridas y no puede caer en lo que quede de acción. Luego Corre gratis hasta la zona de control del Adepto; si era su propia activación, termina ahí. No vale si el Adepto cae, ni en un disparo del que él fuera blanco primario o secundario."
+    },
+    {
+     "nombre": "Yelmo normalizador",
+     "texto": "Los tuyos que estén a 6\" o menos de él pueden ignorar las penalizaciones por estar lesionados, también las de sus armas."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Suero curativo",
+     "pa": 1,
+     "texto": "Un Recorrestrellas en su zona de control cura hasta 1D3+3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "contramaestre-del-vacio",
+   "nombre": "Contramaestre del vacío",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "voz",
+   "palabras": [
+    "Recorrestrellas elucidiano",
+    "Imperium",
+    "Armada",
+    "Contramaestre del vacío"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-artifice-corto-alcance",
+     "nombre": "Escopeta de artífice (corto alcance)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ]
+    },
+    {
+     "id": "escopeta-de-artifice-largo-alcance",
+     "nombre": "Escopeta de artífice (largo alcance)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": []
+    },
+    {
+     "id": "pistola-laser-reliquia",
+     "nombre": "Pistola láser reliquia",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+"
+     ]
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Imponer disciplina",
+     "texto": "Apoyo. Otro agente de la Armada a 3\" o menos de él tiene Equilibrada en sus armas a distancia, menos en los activos de apoyo. Si el arma ya la tenía, pasa a Incesante."
+    },
+    {
+     "nombre": "Robusto",
+     "texto": "Una vez por batalla, anula el Daño normal que un dado vaya a hacerle."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Fuego sin cuartel",
+     "pa": 1,
+     "como": "disparar",
+     "texto": "Dispara dos veces gratis: una con la pistola láser reliquia y otra con la escopeta a corto alcance, en el orden que quieras. Tiene que estar Trabado, y no se combina con otro Disparar en la misma activación, ni antes ni después.",
+     "cercaDeEnemigo": true
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "infante-del-vacio",
+   "nombre": "Infante del vacío",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "palabras": [
+    "Recorrestrellas elucidiano",
+    "Imperium",
+    "Armada",
+    "Infante del vacío"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser",
+     "nombre": "Rifle láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "canon-rotatorio-concentrado",
+     "nombre": "Cañón rotatorio (concentrado)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "canon-rotatorio-barrido",
+     "nombre": "Cañón rotatorio (barrido)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Pesada (solo Correr)",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Tripulación",
+     "texto": "Una vez por punto, cuando puedas reaccionar y aún no hayas gastado un activo de apoyo en ese punto, puede hacerlo un Infante aunque esté Oculto. En esa reacción solo puede Disparar, y tiene que ser con un activo de apoyo."
+    }
+   ],
+   "acciones": [],
+   "max": 4,
+   "min": 4,
+   "opciones": [
+    {
+     "id": "rifle",
+     "nombre": "Rifle láser y culata",
+     "armas": [
+      "rifle-laser",
+      "culata"
+     ],
+     "max": 3
+    },
+    {
+     "id": "canon",
+     "nombre": "Cañón rotatorio y culata",
+     "armas": [
+      "canon-rotatorio-concentrado",
+      "canon-rotatorio-barrido",
+      "culata"
+     ],
+     "max": 1
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "proximidad-letal",
+   "nombre": "Proximidad letal",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas a distancia de los tuyos, menos los activos de apoyo, tienen Equilibrada contra blancos a 6\" o menos.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Blanco a 6\" o menos"
+   }
+  },
+  {
+   "id": "reclamar-propiedad",
+   "nombre": "Reclamar propiedad",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Coloca tu marcador de Reclamación, que se retira al acabar el punto. Al disparar (no con activos de apoyo), combatir o contraatacar contra un enemigo a 3\" o menos de él, uno de tus dados mejora un paso: un fallo pasa a éxito normal o un éxito normal pasa a crítico."
+  },
+  {
+   "id": "exploradores-impavidos",
+   "nombre": "Exploradores impávidos",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "En este punto, el primer dado de ataque que hiera a cada uno de los tuyos puede hacer solo la mitad de daño, redondeando hacia arriba y nunca menos de 2."
+  },
+  {
+   "id": "marcha-rapida",
+   "nombre": "Marcha rápida",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos se Reposicione en su activación puede tener 1\" más de Movimiento hasta acabarla. A cambio, ese movimiento debe dejarlo más cerca de la zona de descenso rival y no podrá usar activos de apoyo en esa activación."
+  },
+  {
+   "id": "disparos-combinados",
+   "nombre": "Disparos combinados",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras tirar los dados de un disparo contra un enemigo al que ya haya disparado otro Recorrestrellas en este punto: repite todos los que quieras. No vale con activos de apoyo.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Implacable"
+    ],
+    "condicion": "Otro Recorrestrellas ya le ha disparado en este punto"
+   }
+  },
+  {
+   "id": "preparacionista",
+   "nombre": "Preparacionista",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un agente: cura hasta 1D3+2 heridas y, durante esa activación, puede ignorar los cambios a su LPA."
+  },
+  {
+   "id": "gran-resistencia",
+   "nombre": "Gran resistencia",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un agente de la Armada: tiene 1 LPA más hasta que acabe."
+  },
+  {
+   "id": "bien-adiestrados",
+   "nombre": "Bien adiestrados",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un agente de la Armada, elige a otro de la Armada que esté listo, visible y a 3\" o menos. Cuando acabe el primero puedes activar al segundo antes que el rival; después le toca a él."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "mono-blindado",
+   "nombre": "Mono blindado",
+   "texto": "Cuando disparan a uno de los tuyos con Salvación 5+ (menos el Cánido), uno de sus dados de defensa que haya sacado un 4 vale como éxito normal."
+  },
+  {
+   "id": "baterias-potenciadas",
+   "nombre": "Baterías potenciadas",
+   "texto": "Hasta dos veces por punto, al Disparar con un rifle láser, una pistola láser o una pistola láser reliquia: hasta acabar el punto, esa arma suma 1 a sus dos daños y gana Críticos de penetración 1, pero también Sobrecalentamiento."
+  },
+  {
+   "id": "enlace-de-coordenadas-mejorado",
+   "nombre": "Enlace de coordenadas mejorado",
+   "texto": "Si disparas un activo de apoyo contra un blanco que esté a 6\" o menos de un agente de la Armada, el arma gana Saturación y ese blanco no puede estar ofuscado."
+  },
+  {
+   "id": "artilleria-rauda",
+   "nombre": "Artillería rauda",
+   "texto": "Una vez por batalla, puedes volver a usar un activo de apoyo que ya estuviera gastado.",
+   "usos": 1
+  }
+ ]
+}

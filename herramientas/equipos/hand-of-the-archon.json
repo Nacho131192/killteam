@@ -1,0 +1,565 @@
+{
+ "id": "hand-of-the-archon",
+ "composicion": {
+  "total": 9,
+  "lideres": 1,
+  "cupos": [
+   {
+    "id": "luzoscura",
+    "nombre": "Armas de luzoscura",
+    "max": 2,
+    "de": [
+     "archisibarita-kabalista/blaster",
+     "tirador-kabalista/blaster",
+     "tirador-pesado-kabalista/lanza-oscura"
+    ]
+   }
+  ],
+  "notas": [
+   "El Archisibarita al mando y 8 más de la lista.",
+   "Solo el Espía puede repetirse. Como mucho 2 armas de luzoscura: pistola bláster, bláster y lanza oscura."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Poder del dolor",
+   "texto": "Cuando uno de tus agentes acaba una acción en la que un enemigo ha quedado lesionado sin caer, o ha caído, gana 1 ficha de Dolor; 2 si el caído tenía 12 Heridas o más. Las gasta en potenciaciones cuando se cumple el momento de cada una: una sola por activación o reacción, a la que puede sumar una vez Sentidos estimulados."
+  },
+  {
+   "nombre": "Ánima oscura",
+   "texto": "Potenciación. En la activación del agente, antes o después de una acción: +1 LPA hasta que empiece su próxima activación."
+  },
+  {
+   "nombre": "Rejuvenecimiento acelerado",
+   "texto": "Potenciación. En la activación o reacción del agente, antes o después de una acción: se cura hasta 1D3+1 heridas."
+  },
+  {
+   "nombre": "Incremento de vitalidad",
+   "texto": "Potenciación. Cuando el agente deja fuera de combate a un enemigo y ya se ha retirado: Corre gratis en ese momento, aunque lo que haya hecho antes se lo prohibiera."
+  },
+  {
+   "nombre": "Sentidos estimulados",
+   "texto": "Potenciación. Con el ataque o la defensa del agente ya en la mesa: elige un resultado y repite los que quieras de los que lo muestren. Es compatible con otra potenciación en la misma activación o reacción.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Gasta 1 ficha de Dolor"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Gasta 1 ficha de Dolor"
+    }
+   ]
+  },
+  {
+   "nombre": "Rifles",
+   "texto": "En su activación, quien dispare con un rifle cristalino sin haberse Reposicionado, Cargado ni Retrocedido antes gana Certera 1. Una vez hecho el disparo sí puede moverse así.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "rifle cristalino",
+    "reglas": [
+     "Certera 1"
+    ],
+    "condicion": "Aún no se ha Reposicionado, Cargado ni Retrocedido"
+   }
+  },
+  {
+   "nombre": "Aguijón",
+   "texto": "Si la pistola aguijón deja fuera de combate a un enemigo, antes de retirarlo tira 1D3 por cada otro agente, tuyo o rival, que él vea a 2\" o menos: ese es el daño que sufre. Quien caiga por esto repite el efecto a su alrededor.",
+   "veneno": "1D3"
+  },
+  {
+   "nombre": "Enredar",
+   "texto": "Cada bloqueo hecho con el enredador cuchilla puede anular dos éxitos rivales sin resolver, no solo uno."
+  },
+  {
+   "nombre": "Desollar",
+   "texto": "El primer golpe crítico de cada secuencia con los escultores de dolor permite dar 1 ficha de Dolor a un agente tuyo a 6\" o menos."
+  }
+ ],
+ "agentes": {
+  "duelista-carmesi-kabalista": {
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Exhibición brutal",
+     "texto": "Una vez por punto, al dejar fuera de combate a un enemigo en su zona de control, elige a otro a 6\" o menos de cualquiera de los dos y a la vista de ese mismo. Hasta el próximo punto no controla marcadores, no puede Recoger y no hace acciones de misión."
+    },
+    {
+     "nombre": "Duelista Carmesí",
+     "texto": "Puede Combatir dos veces en su activación.",
+     "doble": {
+      "combatir": true
+     }
+    }
+   ]
+  },
+  "discipulo-de-yaelindra-kabalista": {
+   "nombre": "Discípulo de Yaelindra kabalista",
+   "cabeza": "capucha",
+   "atributo": "bomba",
+   "acciones": [
+    {
+     "nombre": "Granada tormento",
+     "pa": 1,
+     "texto": "Elige un enemigo visible a 6\" o menos. Él y todos los agentes a 1\" o menos de él, también los tuyos, tiran 1D6, con +1 si su Salvación es 4+ o peor: a 3+ sufren 1D3 y se llevan una ficha de Veneno, si no tenían. Con ella encima, cada activación les cuesta otro 1D3. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "elixicante-kabalista": {
+   "cabeza": "capucha",
+   "atributo": "medico",
+   "habilidades": [
+    {
+     "nombre": "Drogas de combate",
+     "texto": "Si forma parte del despliegue, al terminar de elegir agentes escoge una droga (Dolorosa, Adrenaluz o Velocet): todo tu comando la lleva durante la batalla."
+    },
+    {
+     "nombre": "Dolorosa",
+     "texto": "Droga de combate. Por cada dado que haga 3 o más de daño a quien la lleva, tira 1D6: con un 6 sufre 1 menos."
+    },
+    {
+     "nombre": "Adrenaluz",
+     "texto": "Droga de combate. En la preparación de cada fase de estrategia, das 1 ficha de Dolor a un agente que la lleve."
+    },
+    {
+     "nombre": "Velocet",
+     "texto": "Droga de combate. A quien la lleva puedes no aplicarle los cambios de Movimiento que cause estar lesionado."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Administrar droga",
+     "pa": 1,
+     "texto": "Sobre un agente tuyo visible a 3\" o menos: o se cura hasta 2D3 heridas, o cambia su droga por otra distinta hasta el final de la batalla. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "tirador-kabalista": {
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "opciones": [
+    {
+     "id": "blaster",
+     "nombre": "Bláster y cuchillas por doquier",
+     "armas": [
+      "blaster",
+      "cuchillas-por-doquier"
+     ]
+    },
+    {
+     "id": "desgarrador",
+     "nombre": "Desgarrador y cuchillas por doquier",
+     "armas": [
+      "desgarrador",
+      "cuchillas-por-doquier"
+     ]
+    }
+   ]
+  },
+  "tirador-pesado-kabalista": {
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "opciones": [
+    {
+     "id": "lanza-oscura",
+     "nombre": "Lanza oscura y cuchillas por doquier",
+     "armas": [
+      "lanza-oscura",
+      "cuchillas-por-doquier"
+     ]
+    },
+    {
+     "id": "canon-cristalino",
+     "nombre": "Cañón cristalino y cuchillas por doquier",
+     "armas": [
+      "canon-cristalino-concentrado",
+      "canon-cristalino-barrido",
+      "cuchillas-por-doquier"
+     ]
+    }
+   ]
+  },
+  "asesino-partecielos-kabalista": {
+   "cabeza": "cresta",
+   "atributo": "mira",
+   "habilidades": [
+    {
+     "nombre": "Presagio",
+     "texto": "Al elegir agentes, y en secreto hasta que se revele el equipo, apunta a un enemigo o a otro agente tuyo. Cada vez que se tiren dados de ataque o defensa por él: si es enemigo, el rival repite todos sus 6; si es tuyo, puedes repetir los 1 que quieras."
+    },
+    {
+     "nombre": "Cazador implacable",
+     "texto": "Si en su activación no usa Marcar, puede Disparar dos veces: una de ellas con el filopluma y la otra con otra arma.",
+     "doble": {
+      "disparar": {
+       "una": "filopluma"
+      }
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Marcar",
+     "pa": 1,
+     "texto": "Señala a un enemigo visible. Durante el resto del punto, cuando este agente le dispare, sus armas a distancia pueden tener Buscadora (ligero) y el blanco no cuenta como ofuscado. Renuncia a Cazador implacable en esta activación. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "despellejador-kabalista": {
+   "cabeza": "mascara",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Insensible al dolor",
+     "texto": "Todo golpe, normal o crítico, que le haga 3 o más de daño le hace 1 menos."
+    }
+   ]
+  },
+  "espia-kabalista": {
+   "cabeza": "casco",
+   "atributo": "ojo",
+   "max": 8,
+   "habilidades": [
+    {
+     "nombre": "Competición sádica",
+     "texto": "Una vez por punto, cuando otro agente tuyo gane una ficha de Dolor, un Espía que no tenga ninguna puede ganar también la suya."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "artistas-de-la-hoja",
+   "nombre": "Artistas de la hoja",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al Combatir y al contraatacar, las armas de todo tu comando ganan Desgarradora.",
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Desgarradora"
+    ]
+   }
+  },
+  {
+   "id": "sadicos-despiadados",
+   "nombre": "Sádicos despiadados",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Tus agentes ganan Equilibrada al Disparar, Combatir o contraatacar contra quien ya estuviera herido cuando empezó la acción.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El rival ya estaba herido"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El rival ya estaba herido"
+    }
+   ]
+  },
+  {
+   "id": "desde-la-oscuridad-muerte",
+   "nombre": "Desde la oscuridad, muerte",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al activar a un agente, antes de darle orden, elige a un enemigo que no lo tenga como blanco válido. La primera vez que le Dispare o Combata contra él en esa activación, uno de los éxitos normales que guardes pasa a crítico."
+  },
+  {
+   "id": "moradores-de-la-noche",
+   "nombre": "Moradores de la noche",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando un enemigo dispare a un agente tuyo que esté a más de 2\" de todos los rivales, repites un dado de defensa si hay terreno Pesado o Ligero interpuesto, o si parte de su peana queda bajo terreno Aventajado.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "A más de 2\" de enemigos, con terreno por medio o bajo Aventajado"
+   }
+  },
+  {
+   "id": "engano-cruel",
+   "nombre": "Engaño cruel",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un agente tuyo, antes o después de una acción: Retroceder le cuesta 1 PA menos hasta que termine."
+  },
+  {
+   "id": "argucia-retorcida",
+   "nombre": "Argucia retorcida",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Responde a un ardid de tiroteo del rival que no sea de 0 PM: la próxima vez que quiera ese mismo ardid pagará 1 PM más, y ahí se acaba el efecto. Mientras siga pendiente no puedes repetir la Argucia."
+  },
+  {
+   "id": "arrogancia-atroz",
+   "nombre": "Arrogancia atroz",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando te toque activar, pasas: no activas a nadie en ese turno."
+  },
+  {
+   "id": "depredar-a-los-heridos",
+   "nombre": "Depredar a los heridos",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras lanzar el ataque de un agente que Dispara o Combate contra quien ya estaba herido al empezar la acción, repite los dados que quieras. No sirve al contraatacar.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "El blanco ya estaba herido"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "Combates (no contraatacas) y el rival ya estaba herido"
+    }
+   ]
+  }
+ ],
+ "equipo": [
+  {
+   "id": "cepo-de-cadena",
+   "nombre": "Cepo de cadena",
+   "texto": "Si un enemigo va a Retroceder y tiene encima a un agente tuyo que no esté trabado con nadie más, tira 2D6, o 1D6 si él tiene más Heridas de atributo. Con algún 4+ se queda sin esa acción en esta activación o reacción, sin gastar los PA, y el cepo no vuelve a usarse en este punto."
+  },
+  {
+   "id": "hojas-mezquinas",
+   "nombre": "Hojas mezquinas",
+   "texto": "Las cuchillas por doquier de todo el comando tienen 1 Ataque más.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "cuchillas por doquier",
+    "ataques": 1
+   }
+  },
+  {
+   "id": "cobertura-toxica",
+   "nombre": "Cobertura tóxica",
+   "texto": "Dos veces por punto como máximo, al elegir el arma con la que un agente va a Combatir o contraatacar: gana Letal 5+ durante esa secuencia.",
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Letal 5+"
+    ],
+    "condicion": "Gastas uno de sus dos usos del punto"
+   }
+  },
+  {
+   "id": "veneno-refinado",
+   "nombre": "Veneno refinado",
+   "texto": "Dos veces por punto como máximo, al Disparar con carabina, cañón, pistola o rifle cristalinos, o con la pistola aguijón: el daño normal del arma sube 1 hasta acabar la acción.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "cristalin|pistola aguijon",
+    "dano": [
+     1,
+     0
+    ],
+    "condicion": "Gastas uno de sus dos usos del punto"
+   }
+  }
+ ],
+ "dudas": [
+  "Adrenaluz: la carta dice gambito estratégico y la errata, paso de preparación. Se ha seguido la errata."
+ ],
+ "extra": [
+  {
+   "id": "archisibarita-kabalista",
+   "nombre": "Archisibarita kabalista",
+   "lider": true,
+   "lpa": 2,
+   "mov": 7,
+   "salv": 4,
+   "heridas": 9,
+   "peana": 25,
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "palabras": [
+    "Mano del arconte",
+    "Aeldari",
+    "Drukhari",
+    "Líder",
+    "Archisibarita"
+   ],
+   "armas": [
+    {
+     "id": "pistola-blaster",
+     "nombre": "Pistola bláster",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 2"
+     ]
+    },
+    {
+     "id": "pistola-cristalina",
+     "nombre": "Pistola cristalina",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+"
+     ]
+    },
+    {
+     "id": "rifle-cristalino",
+     "nombre": "Rifle cristalino",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Letal 5+"
+     ]
+    },
+    {
+     "id": "agonizador",
+     "nombre": "Agonizador",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Brutal",
+      "Choque",
+      "Letal 5+"
+     ]
+    },
+    {
+     "id": "cuchillas-por-doquier",
+     "nombre": "Cuchillas por doquier",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ]
+    },
+    {
+     "id": "espada-venenosa",
+     "nombre": "Espada venenosa",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Letal 4+"
+     ]
+    }
+   ],
+   "opciones": [
+    {
+     "id": "blaster",
+     "nombre": "Pistola bláster y espada venenosa",
+     "armas": [
+      "pistola-blaster",
+      "espada-venenosa"
+     ]
+    },
+    {
+     "id": "venenosa",
+     "nombre": "Pistola cristalina y espada venenosa",
+     "armas": [
+      "pistola-cristalina",
+      "espada-venenosa"
+     ]
+    },
+    {
+     "id": "agonizador",
+     "nombre": "Pistola cristalina y agonizador",
+     "armas": [
+      "pistola-cristalina",
+      "agonizador"
+     ]
+    },
+    {
+     "id": "energia",
+     "nombre": "Pistola cristalina y arma de energía",
+     "armas": [
+      "pistola-cristalina",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "rifle",
+     "nombre": "Rifle cristalino y cuchillas por doquier",
+     "armas": [
+      "rifle-cristalino",
+      "cuchillas-por-doquier"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Astucia",
+     "texto": "Si está en la mesa y pasas la primera vez que te toque jugar un gambito en la fase de estrategia, ganas 1 PM. Los gambitos del pack de misiones no se tienen en cuenta."
+    },
+    {
+     "nombre": "Ojo para la tortura",
+     "texto": "Una vez en cada una de sus activaciones, al elegir a quién Dispara o contra quién Combate, gana una ficha de Dolor si no llevaba ninguna."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  }
+ ],
+ "correcciones": [
+  "El PDF en español no trae la ficha del Archisibarita. Sus cifras y reglas salen del mismo documento oficial en inglés (ediciones de octubre de 2025 y enero de 2026, iguales entre sí), cuyas demás fichas coinciden con las españolas."
+ ]
+}

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Nivel } from '../motor/partida'
 
-export interface Ajustes { volumen: number; silencio: boolean; ambiente: boolean; particulas: boolean; tutorialVisto: boolean; calidad: Calidad; capas: { control: boolean; amenaza: boolean; alcance: boolean; rastro: boolean }; seguir: boolean; ritmoIA: 'pausada' | 'normal' | 'rapida'; intenciones: boolean; nivelIA: Nivel; distancia: boolean; sala?: SalaGuardada | null }
+export interface Ajustes { volumen: number; silencio: boolean; ambiente: boolean; particulas: boolean; tutorialVisto: boolean; calidad: Calidad; capas: { control: boolean; amenaza: boolean; alcance: boolean; rastro: boolean }; seguir: boolean; ritmoIA: 'pausada' | 'normal' | 'rapida'; intenciones: boolean; nivelIA: Nivel; /** Último equipo llevado */ equipo?: string; distancia: boolean; sala?: SalaGuardada | null }
 export type Calidad = 'auto' | 'alta' | 'media' | 'baja' | 'plano'
 export interface SalaGuardada { codigo: string; testigo: string; lado: 0 | 1; partida: string }
 const CLAVE = 'hyc.ajustes'

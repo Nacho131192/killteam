@@ -1,0 +1,1016 @@
+{
+ "schemaVersion": 1,
+ "id": "phobos-strike-team",
+ "nombre": "Asaltantes Phobos",
+ "familia": "leal",
+ "emblema": "farol",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [
+  "Infiltración",
+  "Reconocimiento"
+ ],
+ "composicion": {
+  "total": 6,
+  "lideres": 1,
+  "notas": [
+   "1 sargento (Infiltrador, Incursor o Saqueador) y otros 5 Asaltantes de cualquiera de las tres clases.",
+   "Los tres tipos de Combatiente pueden repetirse; de los demás, uno de cada."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Astartes",
+   "reacciona": true,
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "arma": "bolter"
+    }
+   },
+   "texto": "En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si dispara dos veces, al menos una será con un arma que lleve «bólter» en el nombre. Todos pueden reaccionar con cualquier orden."
+  },
+  {
+   "nombre": "Omniinterferidor",
+   "texto": "Gambito estratégico si te queda algún Infiltrador: elige a un enemigo que vea uno de ellos, o que esté a 6\" o menos del Vocopirata. En ese punto no puede activarse ni hacer nada hasta que el rival complete tantas activaciones como Infiltradores tuvieras en mesa al declararlo, o hasta que sea el último que le falte por activar."
+  },
+  {
+   "nombre": "Terror",
+   "texto": "A 3\" o menos de un Saqueador, los enemigos pagan 1 PA más por Recoger marcador y por las acciones de misión. Además, si alguno de los que disputan un marcador está así, la LPA conjunta del rival cuenta como 1 menos para controlarlo (se suma a otros cambios)."
+  },
+  {
+   "nombre": "Sistema multiespectro",
+   "texto": "Ningún enemigo puede estar ofuscado frente a los disparos de tus Incursores."
+  },
+  {
+   "nombre": "Detonar",
+   "texto": "No apunta a nadie: ataca por separado, en el orden que quieras, a todo agente (también los tuyos) que tenga los Explosivos a 2\" o menos, salvo que haya terreno Pesado completamente en medio. Nadie está a cubierto ni ofuscado. Necesita el marcador en mesa y lo retira al acabar. En combate cerrado gana Letal 5+."
+  },
+  {
+   "nombre": "Personalizada",
+   "texto": "Al terminar de elegir agentes, escoge una o dos reglas que esta carabina tendrá toda la batalla: Equilibrada, Saturación, Desgarradora, Letal 5+ o Críticos de penetración 1."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "sargento-infiltrador",
+   "nombre": "Sargento infiltrador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "mando",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Líder",
+    "Infiltrador",
+    "Sargento"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-de-tirador",
+     "nombre": "Carabina bólter de tirador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ventaja táctica",
+     "texto": "Dos usos, cada uno una vez por batalla. Con él en mesa, repites tu D6 al tirar la iniciativa. Y un ardid de tiroteo te cuesta 0 PM si el protagonista es él (también Repetición de mando con sus dados), o Emboscada paciente si está listo y sin enemigos encima."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true
+  },
+  {
+   "id": "sargento-incursor",
+   "nombre": "Sargento incursor",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Líder",
+    "Incursor",
+    "Sargento"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-occulus",
+     "nombre": "Carabina bólter occulus",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ventaja táctica",
+     "texto": "Dos usos, cada uno una vez por batalla. Con él en mesa, repites tu D6 al tirar la iniciativa. Y un ardid de tiroteo te cuesta 0 PM si el protagonista es él (también Repetición de mando con sus dados), o Emboscada paciente si está listo y sin enemigos encima."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true
+  },
+  {
+   "id": "sargento-saqueador",
+   "nombre": "Sargento saqueador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 13,
+   "peana": 32,
+   "cabeza": "mascara",
+   "atributo": "mando",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Líder",
+    "Saqueador",
+    "Sargento"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter",
+     "nombre": "Carabina bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter-especial",
+     "nombre": "Pistola bólter especial",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "filoarma",
+     "nombre": "Filoarma",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ventaja táctica",
+     "texto": "Dos usos, cada uno una vez por batalla. Con él en mesa, repites tu D6 al tirar la iniciativa. Y un ardid de tiroteo te cuesta 0 PM si el protagonista es él (también Repetición de mando con sus dados), o Emboscada paciente si está listo y sin enemigos encima."
+    },
+    {
+     "nombre": "Paracaídas gravítico y lanzagarfios",
+     "texto": "Al trepar puede contar cualquier altura como 2\", y al dejarse caer no gasta nada en vertical."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "pistola-filoarma",
+     "nombre": "Pistola bólter especial y filoarma",
+     "armas": [
+      "pistola-bolter-especial",
+      "filoarma"
+     ]
+    },
+    {
+     "id": "carabina",
+     "nombre": "Carabina bólter y puños",
+     "armas": [
+      "carabina-bolter",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "comunicador-infiltrador",
+   "nombre": "Comunicador infiltrador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "voz",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Infiltrador",
+    "Comunicador"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-de-tirador",
+     "nombre": "Carabina bólter de tirador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Vigilancia estratégica",
+     "texto": "En cada preparación, al ganar tus PM: si está en mesa y sin enemigos encima, tira 1D6 y con 4+ ganas 1 PM más."
+    },
+    {
+     "nombre": "Matriz de comunicaciones",
+     "texto": "Una vez por punto, con él en mesa y durante la activación o reacción de cualquiera de los tuyos, antes o después de una acción: cambias sin pagar un ardid de estrategia que ya usaste en este punto por otro."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "adepto-helix-infiltrador",
+   "nombre": "Adepto helix infiltrador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "medico",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Médico",
+    "Infiltrador",
+    "Adepto helix"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-de-tirador",
+     "nombre": "Carabina bólter de tirador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "¡Sanitario!",
+     "texto": "Una vez por punto, si va a caer otro Asaltante visible a 3\" o menos y ninguno de los dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que resta de acción. Después puede Correr gratis hasta quedar junto al Adepto. Ambos pierden 1 LPA hasta acabar su próxima activación y, si el salvado estaba activado, su activación termina. No vale si el Adepto cae o es blanco de ese mismo disparo."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Guantelete helix",
+     "pa": 1,
+     "texto": "Un Asaltante en su zona de control recupera 1D3+3 heridas, salvo que en este punto ya lo haya salvado con ¡Sanitario! No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "zapador-infiltrador",
+   "nombre": "Zapador infiltrador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "bomba",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Infiltrador",
+    "Zapador"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-de-tirador",
+     "nombre": "Carabina bólter de tirador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "detonador-remoto",
+     "nombre": "Detonador remoto",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Limitada 1",
+      "Penetración 1",
+      "Pesada (solo Correr)",
+      "Silenciosa",
+      "Detonar"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Poner explosivos",
+     "texto": "Empieza llevando tu marcador de Explosivos. Al hacer Colocar marcador con él puede Correr gratis enseguida, y más tarde puede recuperarlo con Recoger marcador."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "veterano-infiltrador",
+   "nombre": "Veterano infiltrador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "estandarte",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Infiltrador",
+    "Veterano"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-personalizada",
+     "nombre": "Carabina bólter personalizada",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Personalizada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "vocopirata-infiltrador",
+   "nombre": "Vocopirata infiltrador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "ojo",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Infiltrador",
+    "Vocopirata"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-de-tirador",
+     "nombre": "Carabina bólter de tirador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Vocopirata",
+     "texto": "El rival no puede repetir dados de ataque ni de defensa de un agente que esté a 6\" o menos del Vocopirata."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Escaneo auspex",
+     "pa": 1,
+     "texto": "Hasta que vuelva a activarse o caiga, los enemigos a 8\" o menos de él no pueden estar ofuscados cuando les disparen los tuyos. Si quien dispara es un Incursor, su arma gana también Buscadora (ligero). No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "combatiente-infiltrador",
+   "nombre": "Combatiente infiltrador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Infiltrador",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-de-tirador",
+     "nombre": "Carabina bólter de tirador",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Vanguardia",
+     "texto": "Una vez por punto entre todos los que tienen esta regla, uno paga 1 PA menos por Recoger marcador o por una acción de misión."
+    }
+   ],
+   "acciones": [],
+   "max": 5
+  },
+  {
+   "id": "ojo-preciso-incursor",
+   "nombre": "Ojo preciso incursor",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "mira",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Incursor",
+    "Ojo preciso"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-de-tirador-silencio",
+     "nombre": "Carabina bólter de tirador silencio",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Rastrear blanco",
+     "texto": "En su activación puede Ponerse en guardia en cualquier tablero, no solo en combate cerrado, y aunque esté Oculto. Si estando Oculto interrumpe para Combatir o Disparar, pasa a Trabado."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "minador-incursor",
+   "nombre": "Minador incursor",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "engranaje",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Incursor",
+    "Minador"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-occulus",
+     "nombre": "Carabina bólter occulus",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Mina de disrupción",
+     "texto": "Empieza llevando tu marcador de Mina de disrupción: lo deja con Colocar marcador, nunca en zona de control enemiga, y puede volver a recogerlo. Si cae con ella encima y no hay sitio legal donde dejarla, se retira con él."
+    },
+    {
+     "nombre": "Mina de proximidad",
+     "texto": "Estalla la primera vez que quede en la zona de control de cualquiera que no sea el Minador, también de los tuyos: se retira, hace 2D3+3 y quita 1 LPA hasta acabar la próxima activación. Si la víctima sobrevive, la acción que estuviera haciendo se corta ahí. Al Minador no le afecta."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "combatiente-incursor",
+   "nombre": "Combatiente incursor",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "fusil",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Incursor",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter-occulus",
+     "nombre": "Carabina bólter occulus",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Vanguardia",
+     "texto": "Una vez por punto entre todos los que tienen esta regla, uno paga 1 PA menos por Recoger marcador o por una acción de misión."
+    }
+   ],
+   "acciones": [],
+   "max": 5
+  },
+  {
+   "id": "combatiente-saqueador",
+   "nombre": "Combatiente saqueador",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "palabras": [
+    "Asaltante phobos",
+    "Imperium",
+    "Adeptus astartes",
+    "Saqueador",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "carabina-bolter",
+     "nombre": "Carabina bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter-especial",
+     "nombre": "Pistola bólter especial",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "filoarma",
+     "nombre": "Filoarma",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Paracaídas gravítico y lanzagarfios",
+     "texto": "Al trepar puede contar cualquier altura como 2\", y al dejarse caer no gasta nada en vertical."
+    },
+    {
+     "nombre": "Vanguardia",
+     "texto": "Una vez por punto entre todos los que tienen esta regla, uno paga 1 PA menos por Recoger marcador o por una acción de misión."
+    }
+   ],
+   "acciones": [],
+   "max": 5,
+   "opciones": [
+    {
+     "id": "pistola-filoarma",
+     "nombre": "Pistola bólter especial y filoarma",
+     "armas": [
+      "pistola-bolter-especial",
+      "filoarma"
+     ]
+    },
+    {
+     "id": "carabina",
+     "nombre": "Carabina bólter y puños",
+     "armas": [
+      "carabina-bolter",
+      "punos"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "guerra-de-guerrillas",
+   "nombre": "Guerra de guerrillas",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "En este punto, tus Asaltantes pueden gastar 1 PA en cambiar su propia orden, de Oculto a Trabado o al revés. No con un enemigo encima."
+  },
+  {
+   "id": "y-no-conoceran-el-miedo",
+   "nombre": "Y no conocerán el miedo",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Puedes ignorar lo que cambie por estar lesionados en tus Asaltantes: ni pierden Movimiento ni impactan peor."
+  },
+  {
+   "id": "disparos-letales",
+   "nombre": "Disparos letales",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas a distancia ganan Equilibrada en dos casos: si el agente no ha Cargado, Retrocedido ni se ha Reposicionado antes en esa activación (después sí puede), o si el blanco no está a cubierto y queda a más de 6\".",
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Aún no se ha movido (Correr sí vale), o blanco al descubierto y lejos (más de 6 pulgadas)"
+   }
+  },
+  {
+   "id": "asaltos-letales",
+   "nombre": "Asaltos letales",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de tus Asaltantes ganan Equilibrada cuando Combaten (no al contraatacar). Si además han Cargado en esa activación, ganan también Letal 5+.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Combate él, no contraataca. Si ha Cargado, añade Letal 5+"
+   }
+  },
+  {
+   "id": "emboscada-paciente",
+   "nombre": "Emboscada paciente",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando te toque activar a un agente, pasas el turno sin activar a ninguno."
+  },
+  {
+   "id": "disparo-critico",
+   "nombre": "Disparo crítico",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al hacer daño con un crítico de un arma bólter, ese impacto hace 1D3 más."
+  },
+  {
+   "id": "fisiologia-transhumana",
+   "nombre": "Fisiología transhumana",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de tus Asaltantes, tras tirar la defensa, uno de sus éxitos normales pasa a crítico."
+  },
+  {
+   "id": "asalto-sigiloso",
+   "nombre": "Asalto sigiloso",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Si un Asaltante que estaba Oculto se activa Trabado, Carga y Combate, sin ninguna otra acción antes: tras resolver su primer dado de ataque resuelve otro seguido, sin esperar al rival. Después puede seguir actuando."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "sellos-de-pureza",
+   "nombre": "Sellos de pureza",
+   "texto": "Una vez por punto, si un Asaltante saca dos o más fallos al Disparar o Combatir, descartas uno y otro se queda como éxito normal."
+  },
+  {
+   "id": "granadas-especiales-adicionales",
+   "nombre": "Granadas especiales adicionales",
+   "usos": 4,
+   "texto": "Llevas cuatro granadas especiales del equipo universal, de humo o aturdidoras en la mezcla que prefieras. A cambio no puedes elegir además ese equipo universal."
+  },
+  {
+   "id": "municion-especial",
+   "nombre": "Munición especial",
+   "texto": "Una vez por punto, cuando un Asaltante Dispare con carabina bólter, carabina bólter de tirador o carabina bólter occulus: esa arma gana Penetración 1 hasta que acabe el punto.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "^carabina bolter( de tirador| occulus)?$",
+    "reglas": [
+     "Penetración 1"
+    ],
+    "condicion": "Esta arma lleva la munición especial en este punto"
+   }
+  },
+  {
+   "id": "filopunales",
+   "nombre": "Filopuñales",
+   "texto": "Todos tus Asaltantes llevan además un filopuñal para combatir.",
+   "armas": [
+    {
+     "id": "filopunal",
+     "nombre": "Filopuñal",
+     "tipo": "cuerpo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    }
+   ]
+  }
+ ]
+}

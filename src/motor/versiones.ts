@@ -4,18 +4,21 @@
  */
 import type { Equipo } from '../tipos'
 
-export const VERSION_PARTIDA = 3
+export const VERSION_PARTIDA = 4
 export const VERSION_EQUIPO = 1
 export const VERSION_DATOS = 1
 
 export type Leido<T> = { ok: true; valor: T; migrado: boolean } | { ok: false; motivo: 'nueva' | 'rota'; version: number | null }
 type Suelto = Record<string, any>
+const conDobles = (e: Suelto) => (!Array.isArray(e?.reglas) ? e : { ...e, reglas: e.reglas.map((r: Suelto) => (r.doble ? r : /^astartes/i.test(r.nombre) ? { ...r, reacciona: true, doble: { combatir: true, disparar: { arma: 'bolter|psiquica', distintas: 'psiquica' } } } : /^fuego r[aá]pido/i.test(r.nombre) ? { ...r, doble: { disparar: { ambas: '^(pistola bolter|pistola laser potenciada|rifle laser potenciado)', sinMover: true } } } : r)) })
 /** Cada paso recibe los datos en esa versión y los deja en la siguiente. */
 const PASOS_PARTIDA: Record<number, (o: Suelto) => Suelto> = {
   // 2: los ataques pasan a vivir dentro de la batalla.
   1: (o) => ({ ...o, version: 2, asalto: null, rastro: null, tirada: null, rev: 0 }),
   // 3: el número de versión se llama schemaVersion, como en el resto de los datos.
   2: ({ version: _, ...o }) => ({ ...o, schemaVersion: 3 }),
+  // 4: repetir Disparar o Combatir deja de reconocerse por el nombre de la regla y pasa a ser un dato del equipo.
+  3: (o) => ({ ...o, schemaVersion: 4, equipos: Array.isArray(o.equipos) ? o.equipos.map(conDobles) : o.equipos }),
 }
 const versionDe = (o: Suelto): number | null => { const v = o.schemaVersion ?? o.version; return Number.isInteger(v) && v >= 1 ? v : null }
 

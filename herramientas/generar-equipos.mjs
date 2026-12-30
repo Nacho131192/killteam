@@ -24,7 +24,7 @@ const kasrkin = {
     notas: ['1 sargento y 9 agentes más.', 'Solo el Soldado puede repetirse.', 'Como mucho 4 entre tiradores y francotirador.'],
   },
   reglas: [
-    h('Fuego rápido', 'Si un agente no se mueve en su activación, puede Disparar dos veces. En ambas debe usar pistola bólter, pistola láser potenciada o rifle láser potenciado.'),
+    { ...h('Fuego rápido', 'Si un agente no se mueve en su activación, puede Disparar dos veces. En ambas debe usar pistola bólter, pistola láser potenciada o rifle láser potenciado.'), doble: { disparar: { ambas: '^(pistola bolter|pistola laser potenciada|rifle laser potenciado)', sinMover: true } } },
     h('Armas potenciadas', 'Son todas las armas a distancia que llevan «potenciado» o «potenciada» en el nombre. Varias reglas del equipo dependen de ello.'),
   ],
   gambitos: {
@@ -130,7 +130,7 @@ const plaga = {
   arquetipos: ['Seguridad', 'Buscar y destruir'],
   composicion: { total: 6, lideres: 1, notas: ['1 campeón y 5 agentes más.', 'Ningún agente puede repetirse.'] },
   reglas: [
-    h('Astartes', 'En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si dispara dos veces, al menos una será con bólter, pistola bólter o arma Psíquica, y no puede repetir la misma arma Psíquica. Pueden reaccionar con cualquier orden.'),
+    { ...h('Astartes', 'En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si dispara dos veces, al menos una será con bólter, pistola bólter o arma Psíquica, y no puede repetir la misma arma Psíquica. Pueden reaccionar con cualquier orden.'), reacciona: true, doble: { combatir: true, disparar: { arma: 'bolter|psiquica', distintas: 'psiquica' } } },
     h('Veneno', 'Si un arma con esta regla hiere, el blanco recibe una ficha de Veneno (máximo una). Cada vez que un agente con ficha se activa, sufre 1 de daño.'),
     h('Asquerosamente resistentes', 'Cada dado de ataque que inflija 3 o más: tira 1D6 y con 4+ hace 1 menos.'),
   ],

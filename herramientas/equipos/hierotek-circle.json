@@ -1,0 +1,401 @@
+{
+ "id": "hierotek-circle",
+ "composicion": {
+  "total": 8,
+  "lideres": 1,
+  "notas": [
+   "1 Criptecnólogo al mando (Cronomante, Psicomante o Tecnomante), los dos Plasmacitas, que son obligatorios, y 5 agentes más.",
+   "Entre esos 5 solo se repiten el Omnicida y el Guardián inmortal."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Metal viviente",
+   "texto": "Al empezar la preparación de cada fase de estrategia, antes que los Protocolos de reanimación, cada uno de los tuyos se cura hasta 1D3+1 heridas. Tira por separado para cada uno."
+  },
+  {
+   "nombre": "Protocolos de reanimación",
+   "texto": "La primera vez que cae cada uno de los tuyos deja en su zona de control un marcador de Reanimación, y pierde sus fichas y efectos. En cada preparación elige un marcador y tira 1D6: con 3+ ese agente vuelve y no se prueba más; con 1-2 se queda y pruebas con otro. Cada marcador, una vez por punto."
+  },
+  {
+   "nombre": "Reanimado",
+   "texto": "Vuelve con 1 herida, listo y con la orden que quieras, a 3\" o menos de su marcador y sin enemigos encima; si no cabe, la tirada cuenta como fallida. El marcador se retira. Para la operación de asesinato tu comando empieza siendo de 5, y la nota del rival baja cada vez que uno vuelve, pudiendo quitarle PV."
+  },
+  {
+   "nombre": "Magnificar",
+   "texto": "Al Disparar con esta arma a un blanco visible, puedes hacerlo a través de otro Criptecnólogo o Aprentecnólogo tuyo que veas, Trabado y sin enemigos encima. Blanco válido, cobertura y ofuscación se miran desde él, y el arma gana Incesante en esa acción.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "baston eonico|lanza entropica|lanza abisal|baculo de luz|conducto arcano",
+    "reglas": [
+     "Incesante"
+    ],
+    "condicion": "Disparas a través de otro tecnólogo"
+   }
+  }
+ ],
+ "agentes": {
+  "cronomante": {
+   "cabeza": "automata",
+   "atributo": "mando",
+   "lider": true,
+   "opciones": [
+    {
+     "id": "baston",
+     "nombre": "Bastón eónico",
+     "armas": [
+      "baston-eonico-disparo",
+      "baston-eonico-combate"
+     ]
+    },
+    {
+     "id": "lanza",
+     "nombre": "Lanza entrópica",
+     "armas": [
+      "lanza-entropica-disparo",
+      "lanza-entropica-combate"
+     ]
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Orden interpuesta",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima."
+    },
+    {
+     "nombre": "Astilla temporal",
+     "pa": 1,
+     "texto": "Recoge a otro agente tuyo ya usado, visible y a 5\" o menos, y lo vuelve a colocar a la vista y a 5\" o menos en horizontal. Una vez por punto entre todo el comando y nunca en el primero. El Aparato de comunicaciones solo alarga la primera distancia. No puede hacerlo con un enemigo encima.",
+     "vecesPorPunto": 1
+    },
+    {
+     "nombre": "Nanomina contratemporal",
+     "pa": 1,
+     "texto": "Coloca su marcador a 8\" o menos, a la vista o en terreno Aventajado visible: los enemigos a 4\" o menos de él pierden 2\" de Movimiento. Dura hasta que el Cronomante se active de nuevo, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Cronometrón",
+     "pa": 1,
+     "texto": "Apoyo. Protege a un agente tuyo visible a 6\" o menos: quien le Dispare lo hace con 1 Ataque menos. Dura hasta que el Cronomante empiece su próxima activación, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "psicomante": {
+   "cabeza": "automata",
+   "atributo": "voz",
+   "lider": true,
+   "acciones": [
+    {
+     "nombre": "Orden interpuesta",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima."
+    },
+    {
+     "nombre": "Heraldo de la desesperación",
+     "pa": 1,
+     "texto": "Coloca su marcador a la vista o en terreno Aventajado visible. A 2\" o menos de él, Recoger y las acciones de misión cuestan 1 PA más a los enemigos, y si alguno de los que disputan un marcador está ahí, su LPA total cuenta 1 menos. Dura hasta que el Psicomante se active de nuevo, caiga o alguien repita la acción. No con un enemigo encima."
+    },
+    {
+     "nombre": "Mortaja de pesadillas",
+     "pa": 1,
+     "texto": "Los enemigos a 4\" o menos de él no pueden repetir dados de ataque al Disparar, Combatir o contraatacar, y solo sus 6 son críticos, tengan Letal, Severa o lo que tengan. Dura hasta que el Psicomante empiece su próxima activación, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Visión de locura",
+     "pa": 1,
+     "texto": "Pone una ficha de Locura a un enemigo visible. Cuando el rival vaya a activarlo, puedes tirar 1D6: si iguala o supera su LPA, tendrá que activar a otro. La pierde al lograr activarse, si no queda otro a quien activar, o cuando el Psicomante empiece su próxima activación, caiga o alguien repita la acción. No con un enemigo encima."
+    }
+   ]
+  },
+  "tecnomante": {
+   "cabeza": "automata",
+   "atributo": "engranaje",
+   "lider": true,
+   "acciones": [
+    {
+     "nombre": "Orden interpuesta",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima."
+    },
+    {
+     "nombre": "Reparación canóptica",
+     "pa": 1,
+     "texto": "Apoyo. Un agente tuyo visible a 6\" o menos se cura hasta 1D3+3 heridas. Una vez por punto entre todo el comando. No puede hacerlo con un enemigo encima.",
+     "vecesPorPunto": 1
+    },
+    {
+     "nombre": "Potenciar arma",
+     "pa": 1,
+     "texto": "Apoyo. Un arma de la ficha de un agente tuyo visible a 6\" o menos gana dos de estas reglas: Desgarradora, Letal 5+, Saturación o Severa. Si el arma tiene perfil de disparo y de combate, solo en uno. Dura hasta que el Tecnomante empiece su próxima activación, caiga o alguien repita la acción. No con un enemigo encima."
+    },
+    {
+     "nombre": "Reforzar metal",
+     "pa": 1,
+     "texto": "Apoyo. Un agente tuyo visible a 6\" o menos sufre 1 menos de cada dado que le haga 3 o más. Dura hasta que el Tecnomante empiece su próxima activación, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "acelerador-plasmacita": {
+   "cabeza": "enjambre",
+   "atributo": "arcano",
+   "min": 1,
+   "max": 1,
+   "habilidades": [
+    {
+     "nombre": "Elusivo",
+     "texto": "Oculto y a cubierto no puede ser blanco válido, diga lo que diga cualquier otra regla, salvo para quien esté a 2\" o menos. Retroceder le cuesta 1 PA menos. No usa armas de fuera de su ficha ni más acción única que Acelerar.",
+     "cuesta": {
+      "retroceder": 1
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Acelerar",
+     "pa": 1,
+     "texto": "Un Omnicida o un Inmortal tuyo visible a 6\" o menos suma 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "reanimador-plasmacita": {
+   "cabeza": "enjambre",
+   "atributo": "medico",
+   "min": 1,
+   "max": 1,
+   "habilidades": [
+    {
+     "nombre": "Elusivo",
+     "texto": "Oculto y a cubierto no puede ser blanco válido, diga lo que diga cualquier otra regla, salvo para quien esté a 2\" o menos. Retroceder le cuesta 1 PA menos. No usa armas de fuera de su ficha ni más acción única que Reanimar.",
+     "cuesta": {
+      "retroceder": 1
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Reanimar",
+     "pa": 1,
+     "texto": "Elige un marcador de Reanimación visible a 6\" o menos y tira 1D6: con 3+ su agente vuelve. Gastando 1 PA más vuelve sin tirar. Si ya se había activado en este punto, vuelve usado en vez de listo. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "aprentecnologo": {
+   "cabeza": "automata",
+   "atributo": "arcano",
+   "habilidades": [
+    {
+     "nombre": "Asistencia de Aprentecnólogo",
+     "texto": "Tiene las mismas acciones únicas que el Criptecnólogo que lleves, las cuatro de su ficha, pero solo puede usar una por punto."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Orden interpuesta",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima.",
+     "vecesPorPunto": 1
+    }
+   ]
+  },
+  "despotecnologo-inmortal": {
+   "cabeza": "yelmo",
+   "atributo": "estandarte",
+   "opciones": [
+    {
+     "id": "blaster",
+     "nombre": "Bláster gauss y bayoneta",
+     "armas": [
+      "blaster-gauss",
+      "bayoneta"
+     ]
+    },
+    {
+     "id": "carabina",
+     "nombre": "Carabina tesla y bayoneta",
+     "armas": [
+      "carabina-tesla",
+      "bayoneta"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Firmeza",
+     "texto": "Al decidir quién controla un marcador puedes contar su LPA como 3, sin tener en cuenta ningún cambio que haya sufrido."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Orden interpuesta",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente tuyo visible a 6\" o menos, que no sea Aprentecnólogo ni Criptecnólogo, hace gratis una acción de 1 PA que no sea Acelerar. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima."
+    }
+   ]
+  },
+  "omnicida": {
+   "cabeza": "mascara",
+   "atributo": "mira",
+   "max": 5,
+   "habilidades": [
+    {
+     "nombre": "Marca de la Muerte",
+     "texto": "El blanco primario al que Dispara, si sobrevive, recibe una ficha de Marca de la Muerte. Los disparos de cualquier Omnicida tuyo contra un enemigo que la lleve ganan Buscadora.",
+     "efecto": {
+      "en": "disparar",
+      "reglas": [
+       "Buscadora"
+      ],
+      "condicion": "El blanco lleva tu Marca de la Muerte"
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Visión multidimensional",
+     "pa": 1,
+     "texto": "Hasta que empiece su próxima activación, ningún enemigo cuenta como ofuscado cuando él dispara. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "guardian-inmortal": {
+   "cabeza": "yelmo",
+   "atributo": "fusil",
+   "max": 5,
+   "opciones": [
+    {
+     "id": "blaster",
+     "nombre": "Bláster gauss y bayoneta",
+     "armas": [
+      "blaster-gauss",
+      "bayoneta"
+     ]
+    },
+    {
+     "id": "carabina",
+     "nombre": "Carabina tesla y bayoneta",
+     "armas": [
+      "carabina-tesla",
+      "bayoneta"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Firmeza",
+     "texto": "Al decidir quién controla un marcador puedes contar su LPA como 3, sin tener en cuenta ningún cambio que haya sufrido."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "asalto-implacable",
+   "nombre": "Asalto implacable",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Los disparos de los tuyos contra blancos a 8\" o menos ganan Equilibrada. Si usas Magnificar, la distancia se mide desde quien dispara, no desde el otro tecnólogo.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Blanco a 8\" o menos de quien dispara"
+   }
+  },
+  {
+   "id": "androides-imperecederos",
+   "nombre": "Androides imperecederos",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Si disparan a uno de los tuyos y no puede guardar por cobertura, uno de sus dados de defensa cuenta como éxito normal sin lanzarlo."
+  },
+  {
+   "id": "eliminacion-metodica",
+   "nombre": "Eliminación metódica",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de combate de los tuyos ganan Certera 1. Sube a Certera 2 al contraatacar, y al Combatir en una activación en la que no se hayan movido más que su Movimiento.",
+   "efectos": [
+    {
+     "en": "combatir",
+     "reglas": [
+      "Certera 1"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Certera 2"
+     ],
+     "condicion": "Contraatacas, o no te has movido más que tu Movimiento"
+    }
+   ]
+  },
+  {
+   "id": "dirigir-subordinados",
+   "nombre": "Dirigir subordinados",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Apoyo. Elige: o cada otro agente tuyo a 6\" o menos de tu Criptecnólogo y a su vista Corre gratis, o lo hacen los que estén a 3\" o menos del Aprentecnólogo y a su vista, menos el Criptecnólogo. Los mueves en el orden que prefieras."
+  },
+  {
+   "id": "control-cortical",
+   "nombre": "Control cortical",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando tu Criptecnólogo o tu Aprentecnólogo haga una acción única de Apoyo: durante esa acción puede elegir a otro agente tuyo a cualquier distancia, siempre que lo vea."
+  },
+  {
+   "id": "funcion-reanimada",
+   "nombre": "Función reanimada",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al resolver quién controla un marcador: uno de tus marcadores de Reanimación vale como un agente tuyo de LPA 1 para controlar marcadores hasta el inicio del próximo punto. No cuenta para la operación táctica Mártires."
+  },
+  {
+   "id": "emboscada-dimensional",
+   "nombre": "Emboscada dimensional",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un Omnicida Oculto: puede Ponerse en guardia en cualquier zona de aniquilación y sin dejar de estar Oculto. Cuando interrumpa para Disparar o Combatir gratis, tendrás que pasarlo a Trabado."
+  },
+  {
+   "id": "rayo-viviente",
+   "nombre": "Rayo viviente",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un Inmortal tuyo Dispara con carabina tesla: durante esa acción su Devastadora pierde la distancia de 2\" y el arma gana Área 2\"."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "conductos-magnificadores",
+   "nombre": "Conductos magnificadores",
+   "texto": "Una vez por punto, cuando dispare tu Criptecnólogo o tu Aprentecnólogo, puede usar Magnificar a través de cualquier agente tuyo que vea, Trabado y sin enemigos encima. Los Plasmacitas no valen."
+  },
+  {
+   "id": "cambiafases",
+   "nombre": "Cambiafases",
+   "texto": "Una vez por punto, cuando disparen a tu Criptecnólogo, antes de tirar la defensa: la Penetración del arma baja 1 durante esa secuencia. Penetración 1 se queda en nada."
+  },
+  {
+   "id": "cubo-teseractico",
+   "nombre": "Cubo teseráctico",
+   "texto": "En cada preparación, al ganar PM, si tu Criptecnólogo sigue en pie, sin enemigos encima y no se ha reanimado en este punto, puedes tirar 1D6: con 4+ ganas 1 PM; con un 1 el cubo deja de funcionar. También se agota cuando ya te ha dado 2 PM."
+  },
+  {
+   "id": "tejido-tesla",
+   "nombre": "Tejido tesla",
+   "texto": "Una vez por punto, cuando un enemigo acabe de Cargar con alguno de los tuyos en su zona de control: sufre 1D3+1 de daño."
+  }
+ ],
+ "dudas": [
+  "Aprentecnólogo: la app no sabe heredar acciones. Solo tiene el botón de Orden interpuesta, común a los tres líderes; las otras tres se hacen a mano según el líder.",
+  "Reanimar cuesta 1 o 2 PA a elegir; en la app figura con 1 y el segundo hay que gastarlo aparte.",
+  "Rayo viviente: la app no puede quitarle la distancia a la Devastadora de la carabina tesla; se aplica a mano."
+ ],
+ "correcciones": [
+  "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ]
+}

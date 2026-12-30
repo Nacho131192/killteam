@@ -1,0 +1,1055 @@
+{
+ "schemaVersion": 1,
+ "id": "imperial-navy-breachers",
+ "nombre": "Abordadores de la Armada Imperial",
+ "familia": "leal",
+ "emblema": "ancla",
+ "origen": "integrado",
+ "actualizado": "02/12/2026",
+ "arquetipos": [
+  "Seguridad",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 11,
+  "lideres": 1,
+  "cupos": [],
+  "notas": [
+   "El Sargento y 10 selecciones más. La unidad G.A.T.O. y el Espectrocráneo ocupan media cada uno: los dos juntos gastan una sola.",
+   "La unidad G.A.T.O. necesita que lleves al Prospector, y el Espectrocráneo, al Interferidor.",
+   "Solo se repite el Infante. Puede haber hasta 2 Tiradores, con armas distintas."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Armadura de vacío",
+   "texto": "Contra disparos con Área o Ráfaga repites un dado de defensa, o hasta dos si el blanco es el Granadero; los perfiles de barrido no cuentan. Además, la Devastadora con distancia solo hiere a los tuyos cuando son el blanco de esa secuencia.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "El arma tiene Área o Ráfaga y no es de barrido"
+   }
+  },
+  {
+   "nombre": "Abrir y despejar",
+   "texto": "Una vez por punto, al activar a uno de los tuyos, elige a otro listo que él vea a 3\" o menos: cuando el primero acabe, puedes activar al segundo antes de que le toque al rival."
+  },
+  {
+   "nombre": "Escudo",
+   "texto": "Cada bloqueo hecho con el golpe con escudo puede anular dos éxitos rivales sin resolver, no solo uno."
+  },
+  {
+   "nombre": "Detonar",
+   "texto": "El detonador no elige blanco: el primario es siempre tu Espectrocráneo, que no puede estar a cubierto ni ofuscado, y el Área se mide desde él. Si ya no está en la mesa, el arma no se puede usar."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "sargento-de-la-armada",
+   "nombre": "Sargento de la Armada",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 9,
+   "peana": 25,
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Líder",
+    "Sargento"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-automatica-heredada",
+     "nombre": "Pistola automática heredada",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-la-armada-corto-alcance",
+     "nombre": "Escopeta de la Armada (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-la-armada-largo-alcance",
+     "nombre": "Escopeta de la Armada (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "hacha-de-la-armada",
+     "nombre": "Hacha de la Armada",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Liderar abordaje",
+     "texto": "Si está en la mesa, Orden de ataque y Orden de defensa te cuestan 0 PM. Además, una vez en cada activación suya, antes o después de una acción, puede mover el marcador de esa orden a otro sitio o cambiar la orden por la otra sin pagar PM; las dos cosas a la vez, no."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "escopeta",
+     "nombre": "Escopeta de la Armada y hacha",
+     "armas": [
+      "escopeta-de-la-armada-corto-alcance",
+      "escopeta-de-la-armada-largo-alcance",
+      "hacha-de-la-armada"
+     ]
+    },
+    {
+     "id": "pistola-bolter-espada-sierra",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "pistola-bolter-arma-de-energia",
+     "nombre": "Pistola bólter y arma de energía",
+     "armas": [
+      "pistola-bolter",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "pistola-automatica-heredada-espada-sierra",
+     "nombre": "Pistola automática heredada y espada sierra",
+     "armas": [
+      "pistola-automatica-heredada",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "pistola-automatica-heredada-arma-de-energia",
+     "nombre": "Pistola automática heredada y arma de energía",
+     "armas": [
+      "pistola-automatica-heredada",
+      "arma-de-energia"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "prospector-de-la-armada",
+   "nombre": "Prospector de la Armada",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "ojo",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Prospector"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-la-armada-corto-alcance",
+     "nombre": "Escopeta de la Armada (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-la-armada-largo-alcance",
+     "nombre": "Escopeta de la Armada (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "hacha-de-la-armada",
+     "nombre": "Hacha de la Armada",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Orientar",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente tuyo, que no sea la unidad G.A.T.O. ni el Espectrocráneo, a 6\" o menos y a la vista del Prospector o de la unidad G.A.T.O.: suma 1 LPA hasta que acabe su próxima activación. El Aparato de comunicaciones solo ayuda si lo controla aquel desde quien mides. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Control remoto",
+     "pa": 1,
+     "texto": "Tu unidad G.A.T.O., si está en la mesa, hace en el acto una acción gratis en la que no puede mover más de 3\". No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "interferidor-de-la-armada",
+   "nombre": "Interferidor de la Armada",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "voz",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Interferidor"
+   ],
+   "armas": [
+    {
+     "id": "detonador-de-espectrocraneo",
+     "nombre": "Detonador de Espectrocráneo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Área 1\"",
+      "Aturdidora",
+      "Limitada 1",
+      "Letal 4+",
+      "Silenciosa",
+      "Detonar"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-la-armada-corto-alcance",
+     "nombre": "Escopeta de la Armada (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-la-armada-largo-alcance",
+     "nombre": "Escopeta de la Armada (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "hacha-de-la-armada",
+     "nombre": "Hacha de la Armada",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Pulso de interferencia",
+     "pa": 1,
+     "texto": "Elige a un enemigo a 8\" o menos de tu Espectrocráneo y a la vista de este. Tira 1D6, con +1 si para él es blanco válido: a 3+ pierde 1 LPA hasta acabar su próxima activación. Necesita al Espectrocráneo en la mesa y no puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "defensor-de-la-armada",
+   "nombre": "Defensor de la Armada",
+   "lpa": 2,
+   "mov": 4,
+   "salv": 2,
+   "heridas": 11,
+   "peana": 28,
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Defensor"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-pesada-de-la-armada-corto-alcance",
+     "nombre": "Escopeta pesada de la Armada (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Implacable"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-pesada-de-la-armada-largo-alcance",
+     "nombre": "Escopeta pesada de la Armada (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [
+      "Implacable"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "golpe-con-escudo",
+     "nombre": "Golpe con escudo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [
+      "Brutal",
+      "Escudo"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cubrebrechas",
+     "texto": "Mientras esté Trabado y se interponga, el rival no puede elegir como blanco al agente tuyo cuya peana toque la suya. Si son varios los que le tocan, no protege a ninguno."
+    },
+    {
+     "nombre": "Destrabarse",
+     "texto": "Retroceder le cuesta 1 PA menos.",
+     "cuesta": {
+      "retroceder": 1
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "hachero-de-la-armada",
+   "nombre": "Hachero de la Armada",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "hoja",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Hachero"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Envalentonado",
+     "texto": "Durante el punto en el que haya Cargado, tira 1D6 por cada dado que le haga 3 o más de daño: con 5+ le hace 1 menos."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "granadero-de-la-armada",
+   "nombre": "Granadero de la Armada",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "bomba",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Granadero"
+   ],
+   "armas": [
+    {
+     "id": "carga-de-demolicion",
+     "nombre": "Carga de demolición",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Alcance 3\"",
+      "Área 2\"",
+      "Limitada 1",
+      "Penetración 1",
+      "Pesada (solo Reposicionarse)",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-la-armada-corto-alcance",
+     "nombre": "Escopeta de la Armada (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-la-armada-largo-alcance",
+     "nombre": "Escopeta de la Armada (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "hacha-de-la-armada",
+     "nombre": "Hacha de la Armada",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Granadero",
+     "texto": "Lleva granadas frag, perforantes y aturdidoras sin gastar los usos de las que hayas elegido como equipo. Con las frag y las perforantes, su Impactar mejora en 1."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "tirador-de-la-armada",
+   "nombre": "Tirador de la Armada",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "repetidor-laser-de-la-armada-concentrado",
+     "nombre": "Repetidor láser de la Armada (concentrado)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "repetidor-laser-de-la-armada-barrido",
+     "nombre": "Repetidor láser de la Armada (barrido)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Pesada (solo Correr)",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-fusion",
+     "nombre": "Rifle de fusión",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      6,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Devastadora 4",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-normal",
+     "nombre": "Rifle de plasma (normal)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-sobrecarga",
+     "nombre": "Rifle de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 2,
+   "opciones": [
+    {
+     "id": "repetidor",
+     "nombre": "Repetidor láser de la Armada y culata",
+     "armas": [
+      "repetidor-laser-de-la-armada-concentrado",
+      "repetidor-laser-de-la-armada-barrido",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión y culata",
+     "armas": [
+      "rifle-de-fusion",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma y culata",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "culata"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "cortahierros-de-la-armada",
+   "nombre": "Cortahierros de la Armada",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "engranaje",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Cortahierros"
+   ],
+   "armas": [
+    {
+     "id": "pistola-automatica",
+     "nombre": "Pistola automática",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "puno-sierra",
+     "nombre": "Puño sierra",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Brutal",
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Soldar",
+     "pa": 1,
+     "texto": "Sella una escotilla cerrada que tenga en su zona de control: a todos los demás, de los dos bandos, Operar portillo para abrirla les cuesta 1 PA más. A él no. Dura hasta que se abra. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Punto de brecha",
+     "pa": 1,
+     "texto": "Coloca un marcador de Brecha pegado, o casi, a un elemento de terreno que tenga en su zona de control. Para quien esté a 1\" o menos del marcador, las partes de ese elemento de hasta 1\" de grosor cuentan como terreno Accesible. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "unidad-g-a-t-o-de-la-armada",
+   "nombre": "Unidad G.A.T.O. de la Armada",
+   "lpa": 2,
+   "mov": 8,
+   "salv": 5,
+   "heridas": 5,
+   "peana": 25,
+   "cabeza": "automata",
+   "atributo": "mira",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Unidad g.a.t.o."
+   ],
+   "armas": [],
+   "habilidades": [
+    {
+     "nombre": "Máquina",
+     "texto": "Solo hace Reposicionarse, Correr, Cargar, Retroceder y Avistar. No actúa con un enemigo encima ni si ha caído el Prospector, y el punto puede acabar con ella lista. No contraataca, apoya, trepa ni salta. Ve desde cualquier parte de la miniatura. Para controlar marcadores cuenta 1 LPA menos. Oculta y a cubierto no es blanco válido salvo a 2\" o menos, digan lo que digan otras reglas."
+    },
+    {
+     "nombre": "Prescindible",
+     "texto": "No cuenta para las operaciones de asesinato o eliminación del rival: ni al caer ni en el número inicial de tu comando. Tampoco para condiciones de victoria o PV que dependan de agentes que escapen, sobrevivan o caigan."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Avistar",
+     "pa": 1,
+     "texto": "Señala a un enemigo visible. Cuando cualquiera de los tuyos le dispare, sus armas pueden ganar Buscadora (ligero) y el blanco no cuenta como ofuscado. Dura hasta acabar el punto, hasta que ella deje de verlo o hasta que repita la acción. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "plazas": 0.5,
+   "requiere": "prospector-de-la-armada",
+   "desarmado": true
+  },
+  {
+   "id": "espectrocraneo-de-la-armada",
+   "nombre": "Espectrocráneo de la Armada",
+   "lpa": 2,
+   "mov": 8,
+   "salv": 5,
+   "heridas": 5,
+   "peana": 25,
+   "cabeza": "automata",
+   "atributo": "arcano",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Espectrocráneo"
+   ],
+   "armas": [],
+   "habilidades": [
+    {
+     "nombre": "Máquina",
+     "texto": "Solo hace Acelerón, Reposicionarse, Correr, Cargar y Retroceder. No contraataca ni apoya. Para controlar marcadores cuenta 1 LPA menos. Oculto y a cubierto no es blanco válido, digan lo que digan otras reglas, salvo para quien esté a 2\" o menos."
+    },
+    {
+     "nombre": "Prescindible",
+     "texto": "No cuenta para las operaciones de asesinato o eliminación del rival: ni al caer ni en el número inicial de tu comando. Tampoco para condiciones de victoria o PV que dependan de agentes que escapen, sobrevivan o caigan."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Acelerón",
+     "pa": 1,
+     "texto": "Su próxima acción de Cargar en esta activación suma 4\" a lo que mueve, en vez de 2\". Una vez por batalla y nunca en el primer punto."
+    }
+   ],
+   "max": 1,
+   "plazas": 0.5,
+   "requiere": "interferidor-de-la-armada",
+   "desarmado": true
+  },
+  {
+   "id": "infante-de-la-armada",
+   "nombre": "Infante de la Armada",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "palabras": [
+    "Abordador de la armada imperial",
+    "Imperium",
+    "Infante"
+   ],
+   "armas": [
+    {
+     "id": "escopeta-de-la-armada-corto-alcance",
+     "nombre": "Escopeta de la Armada (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-la-armada-largo-alcance",
+     "nombre": "Escopeta de la Armada (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "hacha-de-la-armada",
+     "nombre": "Hacha de la Armada",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Activación de grupo",
+     "texto": "Cuando acaba de activarse tienes que activar a otro Infante listo, si lo hay, antes que el rival; después le toca a él. Nunca encadena más de dos. Si estás usando Abrir y despejar, esta regla no se aplica."
+    }
+   ],
+   "acciones": [],
+   "max": 10
+  }
+ ],
+ "ardides": [
+  {
+   "id": "orden-de-ataque",
+   "nombre": "Orden de ataque",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Coloca tu marcador donde quieras. Los tuyos a 3\" o menos de él ganan Incesante al Disparar, Combatir y contraatacar. Se retira en la siguiente preparación y no es compatible con Orden de defensa en la misma fase.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Está junto a tu marcador de Orden de ataque"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Está junto a tu marcador de Orden de ataque"
+    }
+   ]
+  },
+  {
+   "id": "orden-de-defensa",
+   "nombre": "Orden de defensa",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Coloca tu marcador donde quieras. Si disparan a uno de los tuyos a 3\" o menos de él, eliges un resultado y repites los dados de defensa que quieras de los que lo muestren. Se retira en la siguiente preparación y no es compatible con Orden de ataque en la misma fase."
+  },
+  {
+   "id": "asalto-cercano",
+   "nombre": "Asalto cercano",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al Disparar o Combatir contra alguien a 3\" o menos: los dos daños de la escopeta de la Armada o la escopeta pesada suben 1, y si fallas dos o más dados puedes descartar uno para que otro pase a éxito normal. No vale al contraatacar.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "^escopeta",
+    "dano": [
+     1,
+     1
+    ],
+    "condicion": "Blanco a 3\" o menos"
+   }
+  },
+  {
+   "id": "prever-el-contraataque",
+   "nombre": "Prever el contraataque",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cada golpe de 3 o más, normal o crítico, hace 1 menos a los tuyos que estén en tu territorio o que no hayan Cargado, Retrocedido ni se hayan Reposicionado en este punto."
+  },
+  {
+   "id": "abrumar-al-blanco",
+   "nombre": "Abrumar al blanco",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a uno de los dos agentes de Abrir y despejar: el que se activa suma 1 LPA hasta que empiece su próxima activación."
+  },
+  {
+   "id": "arremetida",
+   "nombre": "Arremetida",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Uno de los tuyos Dispara o Combate contra un enemigo a 6\" o menos. Si nadie de tu comando había hecho ninguna de las dos cosas en este punto, gana Certera 1 en esa acción. Si además es el primero que activas en el punto, suma Severa.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "Primer ataque de tu comando en el punto, a 6\" o menos"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "Combates (no contraatacas) y es el primer ataque de tu comando en el punto"
+    }
+   ]
+  },
+  {
+   "id": "aseguradlo",
+   "nombre": "Aseguradlo",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a uno de los tuyos, elige un objetivo: para controlarlo, su LPA cuenta 1 más, aparte de cualquier cambio de LPA. Dura toda la batalla o hasta que repitas el ardid."
+  },
+  {
+   "id": "marino-de-cubierta",
+   "nombre": "Marino de cubierta",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de cualquiera de los tuyos, antes o después de una acción: cruza terreno Accesible sin pagar el 1\" extra y puede Operar portillo una vez gratis, incluso a mitad de Cargar o Retroceder. No sirve en un acceso soldado, salvo para el Cortahierros."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "respiradores",
+   "nombre": "Respiradores",
+   "texto": "Puedes pasar por alto cualquier cambio en la LPA de los tuyos, y la regla Choque de las armas enemigas no les afecta."
+  },
+  {
+   "id": "postas",
+   "nombre": "Postas",
+   "texto": "Tres veces por punto como máximo, al Disparar con la escopeta de la Armada a largo alcance: hasta acabar la acción su Impactar mejora en 1, ambos daños suben 1 y gana Certera 1.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "^escopeta de la armada \\(largo",
+    "dano": [
+     1,
+     1
+    ],
+    "reglas": [
+     "Certera 1"
+    ],
+    "condicion": "Gastas uno de sus tres usos. Mejora tú el Impactar en 1"
+   }
+  },
+  {
+   "id": "estimulantes-de-combate",
+   "nombre": "Estimulantes de combate",
+   "texto": "Estar lesionado no tiene por qué cambiar el Movimiento de los tuyos: puedes no aplicarlo."
+  },
+  {
+   "id": "dispositivo-de-intrusion",
+   "nombre": "Dispositivo de intrusión",
+   "texto": "Una vez por punto, a uno de los tuyos le cuesta 1 PA menos Abrir brecha u Operar portillo."
+  }
+ ]
+}

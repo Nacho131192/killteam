@@ -1,12 +1,12 @@
-import type { Equipo, Lado } from '../tipos'
+import type { Equipo, Lado, Orden } from '../tipos'
 import { calcularDisparo, calcularLucha, prepararDisparo, secundarios, vetoArma, vetoBlanco, type AsaltoDisparo, type AsaltoLucha } from '../motor/asalto'
 import { d3, d6, leer, resistir, tirar, tirarAtaque, type Azar, type Dado } from '../motor/dados'
-import { costeRuta, radioPeana, separacion } from '../motor/geometria'
+import { costeRuta, distanciaPieza, radioPeana, separacion } from '../motor/geometria'
 import { interpretarReglas, normal } from '../motor/reglasArma'
 import { abrirLucha, accionMarcador, aplicarDisparo, cerrarLucha, jugarLucha, terminarDisparo } from '../motor/resolver'
-import { agenteDe, armasDe, basicas, costeTerreno, disco, enemigosEncima, listaSugerida, listas, lpaDe, maximoObjetos, nuevaLucha, nuevoDisparo, objetosDisponibles, otro, propuestaTactica, puede, puedenReaccionar, rechazo, unidad, validarDestino, vivas, type AltaBando, type Nivel, type Partida, type SeleccionAgente, type Suceso, type Unidad } from '../motor/partida'
+import { activar, agenteDe, armarComando, armasDe, basicas, clases, costeBasica, costeTerreno, disco, efectosDe, enReserva, entradas, enemigosEncima, listaSugerida, listas, maximoObjetos, nuevaLucha, nuevoDisparo, objetosDisponibles, otro, paDe, paDisparo, propuestaTactica, puede, puedenReaccionar, rechazo, unidad, validarDestino, validarLista, vivas, type AltaBando, type Nivel, type Partida, type Suceso, type Unidad } from '../motor/partida'
 import { GUIADAS } from '../motor/unicas'
-import { crearCampo, fichaIA, mirar } from './campo'
+import { crearCampo, fichaIA, mirar, type Campo } from './campo'
 import { mejorJugada } from './expectativa'
 import { NIVELES } from './niveles'
 import { mejorTiro, planear, posicion, replica, type Motivo, type PasoPlan, type Plan } from './planes'
@@ -46,14 +46,16 @@ export function decidir(p: Partida, yo: Lado, nivel: Nivel, plan: Plan | null, a
 
 /* ───────── despliegue ───────── */
 function desplegar(p: Partida, yo: Lado, nivel: Nivel, azar: Azar): Decision | null {
-  const rival = otro(yo), mias = vivas(p, yo), suyas = vivas(p, rival), puestas = mias.filter((u) => u.pos).length, suyasPuestas = suyas.filter((u) => u.pos).length, tercio = Math.ceil(mias.length / 3), tercioRival = Math.ceil(suyas.length / 3), k = Math.floor(puestas / tercio)
+  const rival = otro(yo), mias = vivas(p, yo), suyas = vivas(p, rival), puestas = mias.filter((u) => u.pos || u.reserva).length, suyasPuestas = suyas.filter((u) => u.pos || u.reserva).length, tercio = Math.ceil(mias.length / 3), tercioRival = Math.ceil(suyas.length / 3), k = Math.floor(puestas / tercio)
   if (puestas === mias.length) return yo === 0 && esIA(p, rival) && suyasPuestas === suyas.length ? nada([{ t: 'terminarDespliegue' }], 300) : null
   // Por tercios y alternando: empieza la persona, o el primer bando si las dos son IA.
   const primero = esIA(p, rival) ? yo === 0 : false
   if (suyasPuestas < Math.min(suyas.length, tercioRival * (primero ? k : k + 1))) return null
   const n = NIVELES[nivel], xs: Suceso[] = [], q: Partida = { ...p, unidades: p.unidades.map((u) => ({ ...u })) }
+  const fuera = enReserva(p, yo)
+  for (const u of fuera) xs.push({ t: 'reserva', unidad: u.id, si: true })
   // Primero los de peana grande y corto movimiento, que necesitan mejor sitio.
-  for (const u of mias.filter((x) => !x.pos).sort((a, b) => agenteDe(p, a).mov - agenteDe(p, b).mov).slice(0, tercio)) {
+  for (const u of mias.filter((x) => !x.pos && !x.reserva && !fuera.includes(x)).sort((a, b) => agenteDe(p, a).mov - agenteDe(p, b).mov).slice(0, tercio)) {
     const a = agenteDe(p, u), r = radioPeana(a.peana), c = crearCampo(q, yo, n, azar), v = q.unidades.find((x) => x.id === u.id)!
     let mejor = -Infinity, sitio = { x: yo === 0 ? r + 0.1 : 30 - r - 0.1, y: 11 }
     for (let x = r + 0.05; x <= 3 - r; x += 0.6) for (let y = r + 0.1; y <= 22 - r; y += nivel === 'recluta' ? 1.7 : 0.8) {
@@ -79,7 +81,7 @@ function gambito(p: Partida, yo: Lado, nivel: Nivel, azar: Azar): Decision {
   const fuego = tiros + (p.punto > 1 ? 1.5 : 0.8)
   if (e.gambitos && !b.gambitos.length) {
     const max = vivas(p, yo).some((u) => agenteDe(p, u).habilidades.some((h) => /^liderazgo veterano/.test(normal(h.nombre)))) ? 2 : 1
-    const nota = (g: NonNullable<Equipo['gambitos']>['opciones'][number]) => (g.efecto?.en === 'disparar' ? fuego * 1.6 : g.efecto?.en === 'combatir' ? cerca * 1.5 : g.efecto?.en === 'defender' ? 2 + p.punto * 0.6 : p.punto === 1 ? 4 : 1.2) + azar() * (0.4 + n.ruido * 8)
+    const nota = (g: NonNullable<Equipo['gambitos']>['opciones'][number]) => { const f = efectosDe(g)[0]; return (f?.en === 'disparar' ? fuego * 1.6 : f?.en === 'combatir' ? cerca * 1.5 : f?.en === 'defender' ? 2 + p.punto * 0.6 : p.punto === 1 ? 4 : 1.2) + azar() * (0.4 + n.ruido * 8) }
     return nada([{ t: 'gambito', lado: yo, ids: [...e.gambitos.opciones].sort((x, y) => nota(y) - nota(x)).slice(0, max).map((g) => g.id) }], 1100, { tipo: 'apoyar', texto: `Elige ${e.gambitos.nombre.toLowerCase()}` })
   }
   const reserva = n.repeticiones && p.punto < 4 ? 1 : 0
@@ -93,7 +95,7 @@ function gambito(p: Partida, yo: Lado, nivel: Nivel, azar: Azar): Decision {
       else if (a.id === 'nurgletes') { const o = c.suyas.filter((s) => c.mias.some((f) => { const d = Math.hypot(s.x - f.x, s.y - f.y) - s.r - f.r; return d <= 3 || (s.u.fichas.veneno && d <= 7) })).sort((x, y) => y.valor - x.valor)[0]; if (o) { v = 4; xs.push({ t: 'efecto', unidad: o.id, efecto: { id: 'nurgletes', nombre: 'Nurgletes: −1 LPA', lpa: -1, caduca: 'activacion' } }) } }
       else if (a.id === 'barrer-area') { const o = [...c.suyas].sort((x, y) => c.mias.reduce((s, f) => s + Math.hypot(f.x - x.x, f.y - x.y) - Math.hypot(f.x - y.x, f.y - y.y), 0))[0], f = o && [...c.mias].sort((x, y) => Math.hypot(x.x - o.x, x.y - o.y) - Math.hypot(y.x - o.x, y.y - o.y))[0]; if (o && f && Math.hypot(o.x - f.x, o.y - f.y) < 14) { v = fuego * 0.7; xs.push({ t: 'marcador', tipo: 'barrer', lado: yo, unico: true, pos: { x: (o.x + f.x) / 2, y: (o.y + f.y) / 2 } }) } }
       else if (a.id === 'nube-de-moscas') { const f = [...c.mias].sort((x, y) => y.valor - x.valor)[0]; if (f) { v = p.punto > 1 ? 1.6 : 0.6; xs.push({ t: 'marcador', tipo: 'moscas', lado: yo, unico: true, pos: { x: f.x, y: f.y } }) } }
-      else if (a.efecto) v = a.efecto.en === 'defender' ? 1.4 + p.punto * 0.35 : a.efecto.en === 'disparar' ? fuego * 0.85 : cerca * 0.9
+      else if (efectosDe(a).length) v = Math.max(...efectosDe(a).map((f) => (f.en === 'defender' ? 1.4 + p.punto * 0.35 : f.en === 'disparar' ? fuego * 0.85 : cerca * 0.9)))
       if (v) op.push({ v: v * (0.85 + azar() * 0.3) + (azar() - 0.5) * n.ruido * 4, xs, texto: a.nombre })
     }
     const m = op.sort((x, y) => y.v - x.v)[0]
@@ -108,7 +110,7 @@ function tiroteo(p: Partida, yo: Lado, nivel: Nivel, plan: Plan | null, azar: Az
   if (p.activa) {
     const u = unidad(p, p.activa.unidad)
     if (u.lado !== yo) return null
-    const quedan = (p.activa.reaccion ? 1 : lpaDe(p, u)) - p.activa.pa
+    const quedan = (p.activa.reaccion ? 1 : paDe(p, u)) - p.activa.pa
     if (quedan <= 0 && !plan?.pasos.length) return nada([{ t: 'terminarActivacion' }], 450, plan?.motivo ?? null)
     // Se sigue el plan mientras sus pasos sean legales; si algo ha cambiado, se piensa otra vez.
     if (plan?.unidad === u.id) {
@@ -125,7 +127,7 @@ function tiroteo(p: Partida, yo: Lado, nivel: Nivel, plan: Plan | null, azar: Az
   if (p.turno !== yo) return null
   const c = crearCampo(p, yo, n, azar), mias = listas(p, yo)
   if (!mias.length) {
-    const rs = puedenReaccionar(p, yo).map((u) => ({ u, m: planear(c, c.mias.find((q) => q.id === u.id)!, 1, [], 0, u.orden, true).find((m) => m.pasos.length) })).filter((x) => x.m && x.m.ganancia > 0.6).sort((a, b) => b.m!.ganancia - a.m!.ganancia)
+    const rs = puedenReaccionar(p, yo).filter((u) => c.mias.some((q) => q.id === u.id)).map((u) => ({ u, m: planear(c, c.mias.find((q) => q.id === u.id)!, 1, [], 0, u.orden, true).find((m) => m.pasos.length) })).filter((x) => x.m && x.m.ganancia > 0.6).sort((a, b) => b.m!.ganancia - a.m!.ganancia)
     if (rs[0] && nivel !== 'recluta') return nada([{ t: 'reaccionar', unidad: rs[0].u.id }], 700, rs[0].m!.motivo, rs[0].m!)
     return nada([{ t: 'sinReaccion' }], 500)
   }
@@ -135,9 +137,25 @@ function tiroteo(p: Partida, yo: Lado, nivel: Nivel, plan: Plan | null, azar: Az
   // Quien peor lo pasaría esperando tiene prisa.
   ps = ps.map((m) => { const f = c.mias.find((q) => q.id === m.unidad)!; return { ...m, ganancia: m.ganancia + (n.miedo >= 1 ? posicion(c, f, f.x, f.y, f.u.orden).peligro * 0.12 : 0) } }).sort((a, b) => b.ganancia - a.ganancia)
   if (n.replica) ps = [...ps.slice(0, n.replica).map((m) => ({ ...m, ganancia: m.ganancia - replica(c, m) * 0.22 })).sort((a, b) => b.ganancia - a.ganancia), ...ps.slice(n.replica)]
-  const m = ps[0]
-  if (!m) return nada([{ t: 'activar', unidad: mias[0].id, orden: 'ocultar' }], 600)
-  return nada([{ t: 'activar', unidad: m.unidad, orden: m.orden }], 900, m.motivo, m)
+  const m = ps[0], e = entradas(p, yo)
+  // Los que esperan fuera entran cuando su regla lo permite y nadie en la mesa tiene nada mejor que hacer.
+  if (e.pueden && (!m || m.ganancia < 1.5)) { const xs = entrar(p, c, yo, e.fuera[0]); if (xs) return nada(xs, 1000, { tipo: 'avanzar', texto: 'Trae a la mesa a un agente que esperaba fuera' }) }
+  if (!m) return nada([activar(p, mias[0], 'ocultar', azar)], 600)
+  return nada([activar(p, unidad(p, m.unidad), m.orden, azar)], 900, m.motivo, m)
+}
+/** Hace entrar a un agente por un sitio que su regla siempre admite: la zona propia, o el borde propio de la mesa. */
+function entrar(p: Partida, c: Campo, yo: Lado, u: Unidad): Suceso[] | null {
+  const r = p.equipos[yo].reserva!, a = agenteDe(p, u), R = radioPeana(a.peana), xs = r.entrada === 'borde' ? [R + 0.01] : [R + 0.05, 1.5, 3 - R - 0.01].filter((x) => x >= R && x <= 3 - R)
+  let mejor: { v: number; x: number; y: number; orden: Orden } | null = null
+  for (const bx of xs) for (let y = R + 0.1; y <= 22 - R; y += 0.7) {
+    const x = yo === 0 ? bx : 30 - bx
+    if (p.unidades.some((o) => { const d = o.id !== u.id && !o.caida && disco(p, o); return d && Math.hypot(d.x - x, d.y - y) < d.r + R + (o.lado === yo ? 0.12 : 1.05) }) || p.terreno.some((z) => clases[z.tipo] && distanciaPieza({ x, y }, z) < R)) continue
+    const f = fichaIA({ ...p, unidades: p.unidades.map((o) => (o.id === u.id ? { ...o, pos: { x, y } } : o)) }, { ...u, pos: { x, y } })
+    if (!f) continue
+    const t = mejorTiro(c, f, x, y, true, 'trabar'), orden: Orden = t ? 'trabar' : 'ocultar', v = posicion({ ...c, mias: [...c.mias, f] }, f, x, y, orden).valor + (t ? t.valor : 0)
+    if (!mejor || v > mejor.v) mejor = { v, x, y, orden }
+  }
+  return mejor && [{ t: 'activar', unidad: u.id, orden: mejor.orden }, { t: 'colocar', unidad: u.id, pos: { x: mejor.x, y: mejor.y } }, { t: 'accion', id: 'entrar', nombre: 'Entrar en la mesa', pa: r.pa, como: r.como }]
 }
 const mele = (p: Partida, u: Unidad) => armasDe(p, u).filter((w) => w.tipo === 'cuerpo')
 /** El arma de cuerpo a cuerpo con más daño esperado. */
@@ -153,13 +171,13 @@ function ejecutar(p: Partida, paso: PasoPlan): Suceso[] | null {
       if (!u.pos || !puede(p, paso.accion).ok) return null
       const ruta = [u.pos, ...paso.ruta.slice(1)], coste = costeRuta(ruta) + costeTerreno(p, u, ruta).extra
       if (!validarDestino(p, paso.accion, u, ruta[ruta.length - 1], coste, ruta).ok) return null
-      xs = [{ t: 'mover', id: paso.accion, nombre: b(paso.accion).nombre, pa: b(paso.accion).pa, destino: ruta[ruta.length - 1], coste, ruta }]
+      xs = [{ t: 'mover', id: paso.accion, nombre: b(paso.accion).nombre, pa: costeBasica(p, u, paso.accion), destino: ruta[ruta.length - 1], coste, ruta }]
       break
     }
     case 'disparar': {
       const w = armasDe(p, u).find((x) => x.id === paso.arma), o = p.unidades.find((x) => x.id === paso.blanco)
-      if (!w || !o || o.caida || !puede(p, 'disparar').ok || vetoArma(p, u, w) || vetoBlanco(p, u, w, o)) return null
-      xs = [{ t: 'accion', id: 'disparar', nombre: `Disparar con ${w.nombre}`, pa: 1 }, { t: 'usarArma', unidad: u.id, arma: w.id }, { t: 'asaltar', asalto: nuevoDisparo(p, w.id, o.id, { ...prepararDisparo(p, u, w, o), manual: false }) }]
+      if (!w || !o || o.caida || !puede(p, 'disparar', paDisparo(p, u, w)).ok || vetoArma(p, u, w) || vetoBlanco(p, u, w, o)) return null
+      xs = [{ t: 'accion', id: 'disparar', nombre: `Disparar con ${w.nombre}`, pa: paDisparo(p, u, w) }, { t: 'usarArma', unidad: u.id, arma: w.id }, { t: 'asaltar', asalto: nuevoDisparo(p, w.id, o.id, { ...prepararDisparo(p, u, w, o), manual: false }) }]
       break
     }
     case 'combatir': {
@@ -201,7 +219,7 @@ function enDisparo(p: Partida, a: AsaltoDisparo, yo: Lado, nivel: Nivel, azar: A
     return s ? nada([cambio({ blanco: s.id, ...prepararDisparo(p, c.yo, c.arma, s, a) })], 700) : nada(terminarDisparo(p, a, a.hechos, azar), 500)
   }
   const defiendo = c.obj.lado === yo
-  if (ataco && !a.ataque) return nada([cambio({ ataque: tirarAtaque(c.arma.ataques, c.reglas, azar) })], 900)
+  if (ataco && !a.ataque) return nada([cambio({ ataque: tirarAtaque(c.ataques, c.reglas, azar) })], 900)
   if (ataco && a.ataque && !a.defensa && !a.listoA) {
     const vale = n.repeticiones && p.bandos[yo].pm > (p.punto < 4 ? 1 : 0) && c.obj.heridas <= c.arma.dano[1] * 2 + 3, x = repetir(a.ataque, c.impactar, c.reglas.letal ?? 6, { implacable: c.reglas.implacable, incesante: c.reglas.incesante, sueltas: (c.reglas.equilibrada ? 1 : 0) - a.repA.sueltas, usada: a.repA.usada, mando: vale && !a.ataque.some((d) => d.repetido) }, azar)
     if (!x || nivel === 'recluta' && azar() < 0.5) return nada([cambio({ listoA: true })], 350)
@@ -242,9 +260,9 @@ function enLucha(p: Partida, a: AsaltoLucha, yo: Lado, nivel: Nivel, azar: Azar)
 /* ───────── comando de la IA ───────── */
 /** Comando legal y variado para la IA: siempre distinto, y mejor equipado cuanto mayor es el nivel. */
 export function comandoIA(e: Equipo, nivel: Nivel, azar: Azar = Math.random): Pick<AltaBando, 'agentes' | 'objetos' | 'tactica'> {
-  const mezcla: Equipo = { ...e, agentes: [...e.agentes.filter((a) => a.lider), ...e.agentes.filter((a) => !a.lider).map((a) => ({ a, v: azar() })).sort((x, y) => x.v - y.v).map((x) => x.a)] }
-  const agentes: SeleccionAgente[] = listaSugerida(mezcla).map((s) => { const o = e.agentes.find((a) => a.id === s.agente)!.opciones; return { ...s, opcion: o?.length ? o[Math.floor(azar() * o.length)].id : null } })
-  const util = objetosDisponibles(e).filter((o) => (o.efecto || o.armas || o.id === 'campanas') && o.id !== 'u-municion' && o.id !== 'u-explosivas-mixtas').map((o) => ({ id: o.id, v: (e.equipo.some((q) => q.id === o.id) ? 1 : 0.4) + azar() })).sort((x, y) => y.v - x.v)
+  const barajar = <T,>(xs: T[]) => xs.map((x) => ({ x, v: azar() })).sort((x, y) => x.v - y.v).map((x) => x.x)
+  const al = armarComando(e, barajar(e.agentes), (a) => barajar(a.opciones ?? [])), agentes = validarLista(e, al, []).length ? listaSugerida(e) : al
+  const util = objetosDisponibles(e).filter((o) => (efectosDe(o).length || o.armas || o.id === 'campanas') && o.id !== 'u-municion' && o.id !== 'u-explosivas-mixtas').map((o) => ({ id: o.id, v: (e.equipo.some((q) => q.id === o.id) ? 1 : 0.4) + azar() })).sort((x, y) => y.v - x.v)
   const afin = (n: string) => e.arquetipos.some((a) => normal(a) === n), tacticas = [...(afin('seguridad') ? ['muralla'] : []), ...(afin('buscar y destruir') ? ['cabeza'] : []), ...(afin('infiltracion') ? ['cuna'] : []), ...(afin('reconocimiento') ? ['ojos'] : [])]
   return { agentes, objetos: util.slice(0, nivel === 'recluta' ? 1 : maximoObjetos).map((o) => o.id), tactica: tacticas.length ? tacticas[Math.floor(azar() * tacticas.length)] : ['cuna', 'ojos', 'muralla', 'cabeza'][Math.floor(azar() * 4)] }
 }

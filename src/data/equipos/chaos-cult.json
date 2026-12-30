@@ -1,0 +1,573 @@
+{
+ "schemaVersion": 1,
+ "id": "chaos-cult",
+ "nombre": "Culto del Caos",
+ "familia": "caos",
+ "emblema": "ojo",
+ "origen": "integrado",
+ "actualizado": "02/12/2026",
+ "arquetipos": [
+  "Infiltración",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 14,
+  "lideres": 1,
+  "notas": [
+   "Comando fijo: 1 Demagogo, 1 Iconarca, 1 Brujo mental, 2 Filos bendecidos y 9 Devotos.",
+   "Los Mutantes y los Tormentos no se eligen: aparecen cuando tus Devotos mutan en plena batalla."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Mutación",
+   "texto": "Gambito estratégico: mutan 2 agentes en el punto 1, 2 en el punto 2, 3 en el punto 3 y 4 desde el punto 4. Además, un Devoto puede mutar cada vez que deje fuera de combate a un enemigo en su zona de control. Nadie muta dos veces en el mismo punto."
+  },
+  {
+   "nombre": "Mutar",
+   "texto": "Al mutar eliges una: un Devoto pasa a Mutante; un Mutante pasa a Tormento (dos veces por punto como tope); o el agente, sea cual sea, cura hasta 1D3+1 heridas. A la vez puedes tener 5 Mutantes y 3 Tormentos como máximo. La ficha nueva ocupa el sitio de la anterior, aunque así toque a un enemigo, y conserva las heridas perdidas y los efectos que tuviera. Si no cabe, aparta a los tuyos lo mínimo; si ni con esas, muta a otro."
+  },
+  {
+   "nombre": "Dones malditos",
+   "texto": "Al aparecer tu primer Mutante eliges el don primario; al aparecer tu primer Tormento, el secundario. Todos los Mutantes tienen el primario y todos los Tormentos, los dos. En toda la batalla no puedes elegir dos veces el mismo."
+  },
+  {
+   "nombre": "Alas deformes",
+   "texto": "Don 1. Al trepar, la distancia vertical le cuenta siempre como 2\", sea la que sea; al dejarse caer, no le cuenta nada."
+  },
+  {
+   "nombre": "Veloz",
+   "texto": "Don 2. Tiene 1\" más de Movimiento."
+  },
+  {
+   "nombre": "Quitinoso",
+   "texto": "Don 3. Su Salvación mejora en 1: pasa de 5+ a 4+."
+  },
+  {
+   "nombre": "Cornudo",
+   "texto": "Don 4. Al acabar el movimiento de una Carga puede herir a un enemigo de su zona de control: 1 de daño, o 1D3 si quien Carga es un Tormento."
+  },
+  {
+   "nombre": "Nervudo",
+   "texto": "Don 5. Sus armas de combate tienen Brutal, y estar lesionado no tiene por qué empeorar su Impactar con ellas."
+  },
+  {
+   "nombre": "Espinoso",
+   "texto": "Don 6. Al combatir o contraatacar, ningún enemigo puede asistir contra él. Además, su primer golpe de la secuencia alcanza a cada otro enemigo que tenga en su zona de control: 1 de daño, o 1D3 si es un Tormento, con tirada aparte para cada uno."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "demagogo-del-culto",
+   "nombre": "Demagogo del culto",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 32,
+   "cabeza": "capucha",
+   "atributo": "mando",
+   "palabras": [
+    "Culto del caos",
+    "Caos",
+    "Líder",
+    "Congregación oscura",
+    "Demagogo del culto"
+   ],
+   "armas": [
+    {
+     "id": "baculo-diabolico-a-distancia",
+     "nombre": "Báculo diabólico (a distancia)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      6
+     ],
+     "reglas": [
+      "Alcance 2\"",
+      "Aturdidora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola",
+     "nombre": "Pistola",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "baculo-diabolico-combate",
+     "nombre": "Báculo diabólico (combate)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      6
+     ],
+     "reglas": [
+      "Aturdidora",
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "¡Matad, mis leales!",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente visible a 9\" o menos hace un Combatir gratis en el acto. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "¡Corred, mis leales!",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente visible a 9\" o menos Corre o Carga gratis en el acto; si Carga, avanza 3\" como mucho. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "lider": true,
+   "min": 1
+  },
+  {
+   "id": "iconarca",
+   "nombre": "Iconarca",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 32,
+   "cabeza": "capucha",
+   "atributo": "estandarte",
+   "palabras": [
+    "Culto del caos",
+    "Caos",
+    "Congregación oscura",
+    "Psíquico",
+    "Iconarca"
+   ],
+   "armas": [
+    {
+     "id": "incensario-ardiente",
+     "nombre": "Incensario ardiente",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 5\"",
+      "Ráfaga 2\"",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola",
+     "nombre": "Pistola",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-combate-improvisada",
+     "nombre": "Arma de combate improvisada",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Portaicono",
+     "texto": "Cuando se decide el control de un marcador, vale como si tuviera 1 LPA más. Su LPA no cambia, así que se acumula con otros modificadores.",
+     "control": 1
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Icono ruinoso",
+     "pa": 1,
+     "texto": "Psíquica. Activa un efecto hasta su próxima activación, hasta que caiga o hasta que repita la acción. Potenciación: los tuyos a 4\" o menos sufren 1 menos por cada dado de 4 o más de daño, normal o crítico. Deterioro: los enemigos a 4\" o menos sufren 1 más por cada dado, normal o crítico. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "brujo-mental",
+   "nombre": "Brujo mental",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 32,
+   "cabeza": "mascara",
+   "atributo": "arcano",
+   "palabras": [
+    "Culto del caos",
+    "Caos",
+    "Congregación oscura",
+    "Psíquico",
+    "Brujo mental"
+   ],
+   "armas": [
+    {
+     "id": "mirada-infernal",
+     "nombre": "Mirada infernal",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      0,
+      0
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Devastadora 2",
+      "Letal 3+",
+      "PSÍQUICA"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Asalto mental atroz",
+     "pa": 1,
+     "texto": "Psíquica. Un enemigo que sea blanco válido para él pierde 1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Vórtice maléfico",
+     "pa": 1,
+     "texto": "Psíquica. Coloca su marcador de Vórtice (o lo cambia de sitio) donde lo vea, o sobre terreno Aventajado de un elemento visible. En ese momento, y de nuevo en la preparación de cada fase de estrategia, sufre 1 de daño cada enemigo que tenga el marcador en su zona de control. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "filo-bendecido",
+   "nombre": "Filo bendecido",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "yelmo",
+   "atributo": "hoja",
+   "palabras": [
+    "Culto del caos",
+    "Caos",
+    "Congregación oscura",
+    "Filo bendecido"
+   ],
+   "armas": [
+    {
+     "id": "espada-de-congregacion",
+     "nombre": "Espada de congregación",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cobrarse una parte",
+     "texto": "Si un enemigo Retrocede desde su zona de control, antes de que se mueva puedes hacerle 1D3+1 de daño, o 2D3+2 en total si lo trababan los dos Filos."
+    },
+    {
+     "nombre": "Unidos en la misión",
+     "texto": "Al activarlo puedes activar con él al otro Filo, si está listo y a 6\" o menos. Juegas las dos activaciones a la vez, acción a acción y en el orden que prefieras."
+    }
+   ],
+   "acciones": [],
+   "max": 2,
+   "min": 2
+  },
+  {
+   "id": "devoto-del-caos",
+   "nombre": "Devoto del Caos",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "fusil",
+   "palabras": [
+    "Culto del caos",
+    "Caos",
+    "Devoto"
+   ],
+   "armas": [
+    {
+     "id": "pistola",
+     "nombre": "Pistola",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-combate-improvisada",
+     "nombre": "Arma de combate improvisada",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Activación en grupo",
+     "texto": "Al acabar su activación estás obligado a activar enseguida a otro Devoto listo, si lo hay, sin esperar al rival. Después de ese segundo ya le toca al rival: nunca encadenas a más de dos."
+    }
+   ],
+   "acciones": [],
+   "max": 9,
+   "min": 9,
+   "transforma": true
+  },
+  {
+   "id": "mutante-del-caos",
+   "nombre": "Mutante del Caos",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "garra",
+   "palabras": [
+    "Culto del caos",
+    "Caos",
+    "Mutante"
+   ],
+   "armas": [
+    {
+     "id": "apendices-blasfemos",
+     "nombre": "Apéndices blasfemos",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Incesante"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Mutante maldito",
+     "texto": "No puede hacer acciones únicas. Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo."
+    },
+    {
+     "nombre": "Regeneración antinatural",
+     "texto": "Cada vez que un dado de ataque le haga 3 o más de daño, tira 1D6: con 5+ sufre 1 menos."
+    }
+   ],
+   "acciones": [],
+   "max": 0,
+   "transforma": true
+  },
+  {
+   "id": "tormento-del-caos",
+   "nombre": "Tormento del Caos",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 13,
+   "peana": 40,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Culto del caos",
+    "Caos",
+    "Tormento"
+   ],
+   "armas": [
+    {
+     "id": "terribles-mutaciones",
+     "nombre": "Terribles mutaciones",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Incesante"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Tormento maldito",
+     "texto": "Solo puede usar las armas de su ficha, así que nada de granadas ni otras armas de equipo. Tampoco puede Recoger marcador ni hacer acciones únicas o de misión, excepto Abrir brecha y Operar portillo."
+    },
+    {
+     "nombre": "Grandote",
+     "texto": "Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si lo ven. Sí conserva la salvación por cobertura que tenga."
+    },
+    {
+     "nombre": "Regeneración antinatural",
+     "texto": "Cada vez que un dado de ataque le haga 3 o más de daño, tira 1D6: con 5+ sufre 1 menos."
+    }
+   ],
+   "acciones": [],
+   "max": 0
+  }
+ ],
+ "ardides": [
+  {
+   "id": "exaltacion-en-el-dolor",
+   "nombre": "Exaltación en el dolor",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Puedes ignorar que estar lesionado empeore el Impactar de tus agentes. Además, cuando disparan a uno que ya está herido, repites uno de sus dados de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "El agente ya está herido"
+   }
+  },
+  {
+   "id": "asalto-ferviente",
+   "nombre": "Asalto ferviente",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de combate de todo el comando ganan Certera 1. Las de Mutantes y Tormentos, Certera 2 en su lugar.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Certera 1"
+    ]
+   }
+  },
+  {
+   "id": "criaturas-de-pesadilla",
+   "nombre": "Criaturas de pesadilla",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al decidir el control de un marcador, si algún enemigo que lo dispute está a 2\" o menos de un Mutante o de un Tormento, la LPA total del enemigo cuenta 1 menos. Se suma a cualquier cambio de LPA."
+  },
+  {
+   "id": "aura-enfermiza",
+   "nombre": "Aura enfermiza",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "El enemigo que esté en la zona de control de un Mutante o de un Tormento impacta 1 peor con sus armas. No se suma a estar lesionado."
+  },
+  {
+   "id": "fiel-seguidor",
+   "nombre": "Fiel seguidor",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando elijan para Disparar o Combatir a alguien de la Congregación Oscura (Demagogo, Iconarca, Brujo o Filo), lo sustituye otro agente que no sea de ella, visible y a 3\" o menos, aunque no fuera un blanco válido. En combate se da por hecho que el atacante lo tiene en su zona de control; ante disparos, solo tiene la cobertura u ofuscación del original. No sirve contra disparos con Área o Ráfaga."
+  },
+  {
+   "id": "mutacion-horrenda",
+   "nombre": "Mutación horrenda",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un agente ajeno a la Congregación Oscura: gana un don maldito a tu elección, aparte de los que ya tenga, y lo conserva aunque luego mute. Una vez por batalla para cada agente."
+  },
+  {
+   "id": "muerte-y-frenesi",
+   "nombre": "Muerte y frenesí",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando cae un Mutante o un Tormento, antes de retirarlo hiere a un enemigo visible a 2\" o menos: 1D3 de daño, o 1D6 si el caído es un Tormento."
+  },
+  {
+   "id": "desata-al-daemon",
+   "nombre": "Desata al daemon",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un Mutante o de un Tormento, antes o después de una acción: esta vez puede Combatir dos veces, y una de ellas sin gastar PA."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "escritura-siniestra",
+   "nombre": "Escritura siniestra",
+   "texto": "Gambito estratégico, una vez por batalla: cambias uno de tus dones malditos por otro. Si cambias el que dio Mutación horrenda, solo le afecta a ese agente.",
+   "usos": 1
+  },
+  {
+   "id": "disfraces",
+   "nombre": "Disfraces",
+   "texto": "Al revelar el equipo, tira 1D3. En el primer punto, como gambito estratégico, ese número de Devotos situados por completo en tu zona de descenso se Reposicionan gratis; deben quedar del todo a 3\" o menos de ella.",
+   "usos": 1
+  },
+  {
+   "id": "talisman-impio",
+   "nombre": "Talismán impío",
+   "texto": "Una vez por punto, al tirar la defensa de uno de los tuyos contra un disparo, conviertes un éxito normal en crítico."
+  },
+  {
+   "id": "bendicion-vil",
+   "nombre": "Bendición vil",
+   "texto": "Una vez por batalla, anulas el Daño normal que un dado iba a hacer a un agente que no sea Devoto. Con un Mutante o un Tormento, para ese dado eliges entre esto y la Regeneración antinatural: no valen las dos.",
+   "usos": 1
+  }
+ ]
+}

@@ -1,0 +1,774 @@
+{
+ "schemaVersion": 1,
+ "id": "gellerpox-infected",
+ "nombre": "Infectados Geller",
+ "familia": "plaga",
+ "emblema": "campana",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [
+  "Seguridad",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 11,
+  "lideres": 1,
+  "notas": [
+   "Comando fijo: Vulgrar, tres moles más, 4 ferronurgletes y 3 mutantes (uno con hacha pesada y dos con arma improvisada).",
+   "Las alimañas mutantes no se eligen aquí: las suma el objeto de equipo de ese nombre."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Tecnomaleficio",
+   "texto": "Al acabar de elegir agentes, escoge uno para toda la batalla: Tuercecañón, Oxipúas aullantes o Vocoestática viral. Lo sufre cada enemigo mientras esté a su alcance de infección, que se mide desde tus agentes; las alimañas no contagian."
+  },
+  {
+   "nombre": "Tuercecañón",
+   "texto": "Tecnomaleficio. Los enemigos a 2\" o menos de uno de los tuyos, o a 3\" o menos de un ferronurglete, tiran un dado de ataque menos con sus armas a distancia."
+  },
+  {
+   "nombre": "Oxipúas aullantes",
+   "texto": "Tecnomaleficio. Alcanza a los enemigos en la zona de control de uno de los tuyos. Cuando combaten o contraatacan contra un infectado y descartan algún dado de ataque por fallo, sufren 1 de daño."
+  },
+  {
+   "nombre": "Vocoestática viral",
+   "texto": "Tecnomaleficio. Los enemigos a 2\" o menos de uno de los tuyos, o a 4\" o menos de un ferronurglete, no pueden tener LPA de más: pierden cualquier suma que lleven."
+  },
+  {
+   "nombre": "Moles de pesadilla",
+   "texto": "Son Vulgrar, el engendro abotargado, el aullacarnes y el zancaterror. El terreno Ligero no evita que las elijan como blanco, aunque sí les da su salvación por cobertura. No hacen acciones únicas y, salvo Vulgrar, pagan 1 PA más por Recoger marcador y por las acciones de misión (menos Operar portillo y Abrir brecha)."
+  },
+  {
+   "nombre": "Repulsivamente resistentes",
+   "texto": "Por cada dado de ataque que haga 3 o más de daño a una mole o a un mutante, tira 1D6: con 4+ ese daño baja 1."
+  },
+  {
+   "nombre": "Alimañas mutantes",
+   "texto": "Solo se mueven, Disparan y Combaten con las armas de su ficha, y Retroceder les cuesta 1 PA menos. Cualquiera puede atravesarlas; los enemigos ignoran su zona de control al moverse y, si solo los traban ellas, también pueden Cargar, Correr o Reposicionarse. No disputan marcadores ni zonas, y no cuentan para bajas, asesinatos ni para condiciones de escapar o sobrevivir.",
+   "claves": [
+    "Alimaña mutante"
+   ],
+   "cuesta": {
+    "retroceder": 1
+   }
+  }
+ ],
+ "agentes": [
+  {
+   "id": "vulgrar-trimaldito",
+   "nombre": "Vulgrar Trimaldito",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 5,
+   "heridas": 21,
+   "peana": 40,
+   "cabeza": "mascara",
+   "atributo": "mando",
+   "palabras": [
+    "Infectado geller",
+    "Caos",
+    "Mole de pesadilla",
+    "Líder",
+    "Vulgrar trimaldito"
+   ],
+   "armas": [
+    {
+     "id": "pirovientre-normal",
+     "nombre": "Pirovientre (normal)",
+     "ataques": 5,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Ráfaga 2\"",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pirovientre-chorro",
+     "nombre": "Pirovientre (chorro)",
+     "ataques": 5,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 4\"",
+      "Buscadora (Ligero)",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "armas-fusionadas",
+     "nombre": "Armas fusionadas",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Mecanizada"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Mecanizada",
+     "texto": "Al elegirlo para la batalla, da a sus armas fusionadas hasta dos de estas mejoras, que duran toda la partida: +1 al daño normal, +1 al crítico, Brutal, Desgarradora, Equilibrada o Letal 5+.",
+     "efectos": [
+      {
+       "en": "combatir",
+       "arma": "armas fusionadas",
+       "dano": [
+        1,
+        0
+       ],
+       "condicion": "Mejora elegida: +1 al daño normal"
+      },
+      {
+       "en": "combatir",
+       "arma": "armas fusionadas",
+       "dano": [
+        0,
+        1
+       ],
+       "condicion": "Mejora elegida: +1 al daño crítico"
+      },
+      {
+       "en": "combatir",
+       "arma": "armas fusionadas",
+       "reglas": [
+        "Brutal"
+       ],
+       "condicion": "Mejora elegida: Brutal"
+      },
+      {
+       "en": "combatir",
+       "arma": "armas fusionadas",
+       "reglas": [
+        "Desgarradora"
+       ],
+       "condicion": "Mejora elegida: Desgarradora"
+      },
+      {
+       "en": "combatir",
+       "arma": "armas fusionadas",
+       "reglas": [
+        "Equilibrada"
+       ],
+       "condicion": "Mejora elegida: Equilibrada"
+      },
+      {
+       "en": "combatir",
+       "arma": "armas fusionadas",
+       "reglas": [
+        "Letal 5+"
+       ],
+       "condicion": "Mejora elegida: Letal 5+"
+      }
+     ]
+    },
+    {
+     "nombre": "Esparcir los gloriosos dones",
+     "texto": "Gambito estratégico, una vez por batalla y sin enemigos encima: infecta un objetivo que controle y que ningún enemigo tenga en su zona de control. Quien después lo tenga en la suya sufre tu Tecnomaleficio y algo más. Oxipúas aullantes: 2 de daño en vez de 1. Vocoestática viral: −1 LPA en cada activación suya. Tuercecañón: nada extra."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "min": 1
+  },
+  {
+   "id": "engendro-abotargado",
+   "nombre": "Engendro abotargado",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 5,
+   "heridas": 20,
+   "peana": 40,
+   "cabeza": "mascara",
+   "atributo": "escudo",
+   "palabras": [
+    "Infectado geller",
+    "Caos",
+    "Mole de pesadilla",
+    "Engendro abotargado"
+   ],
+   "armas": [
+    {
+     "id": "tentaculos-mutantes",
+     "nombre": "Tentáculos mutantes",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 3\"",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garra-y-tentaculos-mutantes-corte",
+     "nombre": "Garra y tentáculos mutantes (corte)",
+     "ataques": 6,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "garra-y-tentaculos-mutantes-barrido",
+     "nombre": "Garra y tentáculos mutantes (barrido)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Barrido"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Barrido",
+     "texto": "Tras Combatir con este perfil, si sigue en pie, puede Combatir otra vez gratis con él, y así hasta haber luchado una vez contra cada enemigo de su zona de control."
+    },
+    {
+     "nombre": "Agarre con tentáculos",
+     "texto": "Cuando un enemigo vaya a Retroceder desde su zona de control, puedes tirar 1D6, con +1 si él tiene Heridas 8 o menos. Con 4+ no puede hacerlo en esa activación o reacción y pierde igualmente los PA."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "aullacarnes",
+   "nombre": "Aullacarnes",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 5,
+   "heridas": 20,
+   "peana": 40,
+   "cabeza": "mascara",
+   "atributo": "voz",
+   "palabras": [
+    "Infectado geller",
+    "Caos",
+    "Mole de pesadilla",
+    "Aullacarnes"
+   ],
+   "armas": [
+    {
+     "id": "puno-mutante-y-cuchilla-golpe-cercenador",
+     "nombre": "Puño mutante y cuchilla (golpe cercenador)",
+     "ataques": 1,
+     "impactar": 3,
+     "dano": [
+      8,
+      9
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "puno-mutante-y-cuchilla-corte",
+     "nombre": "Puño mutante y cuchilla (corte)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Chillidos horripilantes",
+     "texto": "Los enemigos a 3\" o menos pagan 1 PA más por Recoger marcador y por las acciones de misión. Y si alguno de los que disputan un marcador está así de cerca, la LPA enemiga total para controlarlo cuenta 1 menos (no es un cambio de atributo: se suma a otros)."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "zancaterror",
+   "nombre": "Zancaterror",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 5,
+   "heridas": 20,
+   "peana": 40,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Infectado geller",
+    "Caos",
+    "Mole de pesadilla",
+    "Zancaterror"
+   ],
+   "armas": [
+    {
+     "id": "garra-mutante",
+     "nombre": "Garra mutante",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      6,
+      7
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Carga con púas",
+     "texto": "Al acabar de moverse en una Carga, puede hacer 1D3 de daño a cada enemigo de su zona de control, tirando aparte para cada uno."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "mutante",
+   "nombre": "Mutante",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 5,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "mascara",
+   "atributo": "bomba",
+   "palabras": [
+    "Infectado geller",
+    "Caos",
+    "Mutante"
+   ],
+   "armas": [
+    {
+     "id": "granada-frag",
+     "nombre": "Granada frag",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Área 2\"",
+      "Limitada 1",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "hacha-pesada",
+     "nombre": "Hacha pesada",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "arma-improvisada",
+     "nombre": "Arma improvisada",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Incesante"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Activación en grupo",
+     "texto": "Al terminar su activación tienes que activar a otro mutante, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos."
+    },
+    {
+     "nombre": "Máscaras de Gellercausto",
+     "texto": "Cuando un dado de ataque vaya a hacerle daño crítico, puedes dejarlo en daño normal."
+    }
+   ],
+   "acciones": [],
+   "max": 3,
+   "min": 3,
+   "opciones": [
+    {
+     "id": "hacha",
+     "nombre": "Granada frag y hacha pesada",
+     "armas": [
+      "granada-frag",
+      "hacha-pesada"
+     ],
+     "max": 1
+    },
+    {
+     "id": "improvisada",
+     "nombre": "Granada frag y arma improvisada",
+     "armas": [
+      "granada-frag",
+      "arma-improvisada"
+     ],
+     "max": 2
+    }
+   ]
+  },
+  {
+   "id": "ferronurglete",
+   "nombre": "Ferronurglete",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 6,
+   "heridas": 3,
+   "peana": 25,
+   "cabeza": "bestia",
+   "atributo": "engranaje",
+   "palabras": [
+    "Infectado geller",
+    "Caos",
+    "Ferronurglete"
+   ],
+   "armas": [
+    {
+     "id": "emanacion-infecta",
+     "nombre": "Emanación infecta",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pinzas-infectas",
+     "nombre": "Pinzas infectas",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Daemónico",
+     "texto": "La Penetración no tiene efecto en los disparos contra él."
+    },
+    {
+     "nombre": "Pequeño",
+     "texto": "Oculto y a cubierto no puede ser blanco, ni con Buscadora ni desde terreno Aventajado, salvo a 2\" o menos. No hace acciones únicas ni usa armas ajenas a su ficha."
+    },
+    {
+     "nombre": "Activación en grupo",
+     "texto": "Al terminar su activación tienes que activar a otro ferronurglete, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos."
+    }
+   ],
+   "acciones": [],
+   "max": 4,
+   "min": 4
+  },
+  {
+   "id": "maldipulgas",
+   "nombre": "Maldipulga",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 6,
+   "heridas": 2,
+   "peana": 25,
+   "cabeza": "enjambre",
+   "atributo": "garra",
+   "palabras": [
+    "Infectado geller",
+    "Caos",
+    "Alimaña mutante",
+    "Maldipulga"
+   ],
+   "armas": [
+    {
+     "id": "proboscide-chupasangres",
+     "nombre": "Probóscide chupasangres",
+     "ataques": 2,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Saciarse"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Saciarse",
+     "texto": "Contra un enemigo ya herido, su probóscide tira un dado de ataque más y gana Letal 5+.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "proboscide",
+      "ataques": 1,
+      "reglas": [
+       "Letal 5+"
+      ],
+      "condicion": "El blanco ya estaba herido"
+     }
+    },
+    {
+     "nombre": "Activación en grupo",
+     "texto": "Al terminar su activación tienes que activar a otra alimaña mutante, de la clase que sea, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos."
+    }
+   ],
+   "acciones": [],
+   "max": 0
+  },
+  {
+   "id": "enjambre-cegador",
+   "nombre": "Enjambre cegador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 6,
+   "heridas": 2,
+   "peana": 25,
+   "cabeza": "enjambre",
+   "atributo": "ojo",
+   "palabras": [
+    "Infectado geller",
+    "Caos",
+    "Alimaña mutante",
+    "Enjambre cegador"
+   ],
+   "armas": [
+    {
+     "id": "revolotear",
+     "nombre": "Revolotear",
+     "ataques": 5,
+     "impactar": 6,
+     "dano": [
+      0,
+      0
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Aturdidora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "aguijon",
+     "nombre": "Aguijón",
+     "ataques": 5,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Activación en grupo",
+     "texto": "Al terminar su activación tienes que activar a otra alimaña mutante, de la clase que sea, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos."
+    }
+   ],
+   "acciones": [],
+   "max": 0
+  },
+  {
+   "id": "plagusano",
+   "nombre": "Plagusano",
+   "lpa": 2,
+   "mov": 4,
+   "salv": 6,
+   "heridas": 2,
+   "peana": 25,
+   "cabeza": "enjambre",
+   "atributo": "fuego",
+   "palabras": [
+    "Infectado geller",
+    "Caos",
+    "Alimaña mutante",
+    "Plagusano"
+   ],
+   "armas": [
+    {
+     "id": "escupir-acido",
+     "nombre": "Escupir ácido",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "1\" Devastadora 1",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "fauces-dentadas",
+     "nombre": "Fauces dentadas",
+     "ataques": 2,
+     "impactar": 4,
+     "dano": [
+      1,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Defunción cáustica",
+     "texto": "Al caer, antes de retirarlo, tira 1D6 por cada enemigo visible a 2\" o menos: con 4+ sufre 1 de daño."
+    },
+    {
+     "nombre": "Activación en grupo",
+     "texto": "Al terminar su activación tienes que activar a otra alimaña mutante, de la clase que sea, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos."
+    }
+   ],
+   "acciones": [],
+   "max": 0
+  }
+ ],
+ "ardides": [
+  {
+   "id": "determinacion-infecta",
+   "nombre": "Determinación infecta",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos que esté Trabado, repites un dado de defensa. Las alimañas no se benefician.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "Está Trabado y no es una alimaña"
+   }
+  },
+  {
+   "id": "bendicion-de-infeccion",
+   "nombre": "Bendición de infección",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al combatir o contraatacar, elige una: con tres o más fallos, descarta uno y otro cuenta como éxito normal; con tres o más éxitos, descarta un fallo y uno de tus éxitos normales pasa a crítico."
+  },
+  {
+   "id": "atraidos-por-el-zumbido",
+   "nombre": "Atraídos por el zumbido",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige un marcador de objetivo. Cuando uno de los tuyos se Reposiciona o Carga en su activación, puede ganar +1\" de Movimiento hasta acabarla, a condición de terminar ese movimiento a 2\" o menos del marcador."
+  },
+  {
+   "id": "emanaciones-de-oxido",
+   "nombre": "Emanaciones de óxido",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Mientras uno de los tuyos combate o contraataca (las alimañas no), los dados del rival que saquen 3 no cuentan como éxito."
+  },
+  {
+   "id": "tecnologia-repulsiva",
+   "nombre": "Tecnología repulsiva",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo dispara a uno de los tuyos, su arma gana Sobrecalentamiento en esa secuencia. Si ya lo llevaba, en vez de eso sumas o restas 1 a su tirada de 1D6, y puedes decidirlo tras ver el dado."
+  },
+  {
+   "id": "irrumpir",
+   "nombre": "Irrumpir",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación o reacción de una mole, antes o después de una acción: hasta que acabe atraviesa enemigos y sus zonas de control, y puede Cargar o Reposicionarse aunque los tenga encima, saliendo de ahí. Lo demás de cada movimiento sigue igual."
+  },
+  {
+   "id": "defuncion-putrida",
+   "nombre": "Defunción pútrida",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando cae uno de los tuyos (no una alimaña), antes de retirarlo: cada enemigo visible a 2\" o menos sufre 1 de daño, o 1D3 si el caído era una mole."
+  },
+  {
+   "id": "acometida-terrorifica",
+   "nombre": "Acometida terrorífica",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando una mole acaba de Combatir y sigue en pie, Combate otra vez gratis, contra el mismo enemigo o contra otro."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "alimanas-mutantes",
+   "nombre": "Alimañas mutantes",
+   "texto": "Al revelarlo, suma 4 alimañas a tu comando para esta batalla, mezclando como quieras maldipulgas, enjambres cegadores y plagusanos. La app no las añade sola a la lista."
+  },
+  {
+   "id": "reservas-contaminadas",
+   "nombre": "Reservas contaminadas",
+   "usos": 1,
+   "texto": "Al revelarlo tira 2D6. Con 7+ le quitas al rival una de las opciones de equipo que ha elegido; con menos, es él quien decide cuál pierde. No podrá recuperarla después. No puedes elegir este objeto una vez pasado el paso de elegir agentes."
+  },
+  {
+   "id": "sintomas-mutados",
+   "nombre": "Síntomas mutados",
+   "usos": 1,
+   "texto": "Una vez por batalla, al activar a uno de los tuyos, ese agente contagia además un segundo Tecnomaleficio, distinto del tuyo, hasta que acabe el punto. También cuenta donde otra regla aplique tu Tecnomaleficio, como Esparcir los gloriosos dones."
+  },
+  {
+   "id": "fuelles-de-plaga",
+   "nombre": "Fuelles de plaga",
+   "texto": "Cuando disparen a una mole desde más de 6\", uno de tus dados de defensa que haya sacado un 3 cuenta como éxito normal."
+  }
+ ]
+}

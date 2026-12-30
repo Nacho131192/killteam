@@ -1,21 +1,27 @@
 import { useSyncExternalStore } from 'react'
 import type { Equipo, FichaCatalogo } from '../tipos'
 import catalogoJson from '../data/catalogo.json'
+import kasrkin from '../data/equipos/kasrkin.json'
+import plaga from '../data/equipos/plague-marines.json'
 import { migrarEquipo } from '../motor/versiones'
 import { poner, quitar, todos } from './bd'
 
-// Cada JSON de src/data/equipos se integra solo: basta con añadir el archivo.
-const modulos = import.meta.glob<{ default: unknown }>('../data/equipos/*.json', { eager: true })
 export const catalogo = catalogoJson.equipos as FichaCatalogo[]
-const integrados = new Map(Object.values(modulos).map((m) => { const e = m.default as Equipo; return [e.id, e] }))
+// Los dos primeros están desde el arranque; el resto llega un instante después, en su propio paquete.
+const integrados = new Map([kasrkin, plaga].map((e) => [e.id, e as unknown as Equipo]))
 let mapa = new Map(integrados)
 const oyentes = new Set<() => void>()
 const publicar = (m: Map<string, Equipo>) => { mapa = m; oyentes.forEach((f) => f()) }
 
 /** Equipos guardados por una versión posterior de la app: se dejan en su sitio, sin usarlos. */
 export const apartados: string[] = []
+/** Falso durante el instante en que aún no han llegado todos los equipos. */
+let completos = false
+export const equiposCompletos = () => completos
 export async function cargarEquipos() {
-  try { const g = await todos<Equipo>('equipos'); const leidos = g.flatMap(([id, e]) => { const l = migrarEquipo(e); if (!l.ok) apartados.push(id); return l.ok && esEquipo(l.valor) ? [[id, l.valor] as const] : [] }); if (leidos.length) publicar(new Map([...mapa, ...leidos])) } catch { /* solo integrados */ }
+  try { for (const e of (await import('./integrados')).default) integrados.set(e.id, e); publicar(new Map([...integrados, ...[...mapa].filter(([id]) => !integrados.has(id))])) } catch (e) { console.warn('No se han podido cargar todos los equipos:', e) }
+  completos = true
+  try { const g = await todos<Equipo>('equipos'); const leidos = g.flatMap(([id, e]) => { const l = migrarEquipo(e); if (!l.ok) apartados.push(id); /* La ficha integrada sabe más que una importación antigua: tiene las opciones de armas y las automatizaciones. */ return l.ok && esEquipo(l.valor) && !(l.valor.origen === 'importado' && integrados.has(id)) ? [[id, l.valor] as const] : [] }); if (leidos.length || completos) publicar(new Map([...mapa, ...leidos])) } catch { /* solo integrados */ }
 }
 export const integrado = (id: string) => integrados.get(id)
 export const equipos = () => mapa

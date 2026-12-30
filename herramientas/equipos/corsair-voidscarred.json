@@ -1,0 +1,365 @@
+{
+ "id": "corsair-voidscarred",
+ "composicion": {
+  "total": 9,
+  "lideres": 1,
+  "cupos": [
+   {
+    "id": "espectral-blaster",
+    "nombre": "Bláster o cañón espectral",
+    "max": 1,
+    "de": [
+     "tirador-del-vacio/blaster",
+     "tirador-pesado-del-vacio/espectral"
+    ]
+   }
+  ],
+  "notas": [
+   "1 Ferarca y 8 Corsarios más; el Combatiente es el único que puede repetirse.",
+   "El bláster y el cañón espectral no caben en el mismo comando."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Incursores aeldari",
+   "texto": "Cada Corsario puede Correr una vez gratis en su activación."
+  },
+  {
+   "nombre": "Rifles",
+   "texto": "Si en esta activación el agente no ha Cargado, Retrocedido ni se ha Reposicionado, su rifle shuriken o de explorador gana Certera 1. Disparar primero y moverse después sí está permitido.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "^rifle (shuriken|de explorador)",
+    "reglas": [
+     "Certera 1"
+    ],
+    "condicion": "No ha Cargado, Retrocedido ni se ha Reposicionado"
+   }
+  }
+ ],
+ "agentes": {
+  "ferarca-del-vacio": {
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "lider": true,
+   "opciones": [
+    {
+     "id": "rifle",
+     "nombre": "Rifle shuriken, pistola shuriken y arma de energía",
+     "armas": [
+      "rifle-shuriken",
+      "pistola-shuriken",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "neurodisruptor",
+     "nombre": "Neurodisruptor y arma de energía",
+     "armas": [
+      "neurodisruptor",
+      "arma-de-energia"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Incursor veterano",
+     "texto": "Con Incursores aeldari no está limitado a Correr: puede hacer gratis cualquier acción que cueste 1 PA."
+    },
+    {
+     "nombre": "Un paso por delante",
+     "texto": "Una vez por batalla, si el Ferarca está listo cuando un enemigo acaba una acción, tira 1D6. Si sacas más que la LPA de ese enemigo, lo interrumpes para Disparar o Combatir gratis contra él y contra nadie más (Área sí puede salpicar a otros). Después el Ferarca pierde 1 LPA hasta acabar su próxima activación."
+    }
+   ]
+  },
+  "repartedestinos-del-vacio": {
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "habilidades": [
+    {
+     "nombre": "Capa de camuflaje",
+     "texto": "Los disparos contra él pierden Saturación. Si puede guardar alguna salvación por cobertura, guarda otra más o convierte una en crítica. No se acumula con la mejora que da el terreno Aventajado."
+    }
+   ]
+  },
+  "tirador-del-vacio": {
+   "cabeza": "cresta",
+   "atributo": "fuego",
+   "opciones": [
+    {
+     "id": "blaster",
+     "nombre": "Bláster, pistola shuriken y puños",
+     "armas": [
+      "blaster",
+      "pistola-shuriken",
+      "punos"
+     ]
+    },
+    {
+     "id": "desgarrador",
+     "nombre": "Desgarrador, pistola shuriken y puños",
+     "armas": [
+      "desgarrador",
+      "pistola-shuriken",
+      "punos"
+     ]
+    }
+   ]
+  },
+  "tirador-pesado-del-vacio": {
+   "cabeza": "cresta",
+   "atributo": "bomba",
+   "opciones": [
+    {
+     "id": "shuriken",
+     "nombre": "Cañón shuriken, pistola shuriken y puños",
+     "armas": [
+      "canon-shuriken-barrido",
+      "canon-shuriken-concentrado",
+      "pistola-shuriken",
+      "punos"
+     ]
+    },
+    {
+     "id": "espectral",
+     "nombre": "Cañón espectral, pistola shuriken y puños",
+     "armas": [
+      "canon-espectral",
+      "pistola-shuriken",
+      "punos"
+     ]
+    }
+   ]
+  },
+  "kurnathi-del-vacio": {
+   "cabeza": "cresta",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Maestro espadachín",
+     "texto": "Aunque haya Cargado en esta activación puede Correr, pero solo con las pulgadas que no gastó en la Carga y 3\" como mucho."
+    },
+    {
+     "nombre": "Postura de esgrima",
+     "texto": "Al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear."
+    }
+   ]
+  },
+  "cazador-kurnita-del-vacio": {
+   "cabeza": "capucha",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Vínculo del Faolchú",
+     "texto": "La primera vez que contraataque en cada punto, si está listo, es él y no el atacante quien resuelve el primer dado."
+    },
+    {
+     "nombre": "Cazador erudito",
+     "texto": "Gambito estratégico: marca a un enemigo a 9\" o menos. Una vez en este punto, cuando ese enemigo acabe una acción en la que se mueva, el Cazador puede interrumpirlo: o bien se Reposiciona gratis sin acabar más lejos de él, o bien Carga gratis contra él (puede cambiar de orden para hacerlo). En combate cerrado, los Muros no cuentan para esas distancias."
+    }
+   ]
+  },
+  "corresombras-del-vacio": {
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Mochila de parpadeo",
+     "texto": "Al Cargar, Retroceder o Reposicionarse puede saltar en vez de moverse: lo retiras y reaparece por completo a 7\" o menos en horizontal, en un sitio donde quepa y, si no está Cargando, sin enemigos encima. En combate cerrado la distancia se mide a través de los Muros."
+    },
+    {
+     "nombre": "Ataque tajante",
+     "texto": "Cuando salta al Reposicionarse, puedes unir su posición anterior y la nueva con una línea de 7\" como máximo, recta o no: un enemigo que quede sobre ella sufre 1D3+2. Tenía que verlo ya al empezar la acción."
+    }
+   ]
+  },
+  "tejealmas-del-vacio": {
+   "cabeza": "capucha",
+   "atributo": "medico",
+   "acciones": [
+    {
+     "nombre": "Canalización de almas",
+     "pa": 1,
+     "texto": "Psíquica. Otro Corsario visible a 6\" o menos tiene 1 LPA más hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Curación de almas",
+     "pa": 1,
+     "texto": "Psíquica. Un Corsario visible a 6\" o menos cura 2D3 heridas. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "pistolero-tormentaestelar-del-vacio": {
+   "cabeza": "mascara",
+   "atributo": "fuego",
+   "habilidades": [
+    {
+     "nombre": "Gatillo rápido",
+     "texto": "Puede Disparar con enemigos encima, pero entonces solo a quien esté en su zona de control. Que ese blanco tenga encima a otros compañeros no se lo impide."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Ráfaga con pistolas",
+     "pa": 1,
+     "como": "disparar",
+     "cercaDeEnemigo": true,
+     "texto": "Dispara dos veces gratis, una con la pistola fundidora y otra con la shuriken, en el orden que quieras. Tiene que estar Trabado, y no se combina con otro Disparar en la misma activación, ni antes ni después."
+    }
+   ]
+  },
+  "trazacaminos-del-vacio": {
+   "cabeza": "capucha",
+   "atributo": "arcano",
+   "acciones": [
+    {
+     "nombre": "Doblar la disformidad",
+     "pa": 1,
+     "texto": "Psíquica. Dos Corsarios visibles a 5\" o menos intercambian su sitio. Si uno de ellos ya ha Cargado, Retrocedido o se ha Reposicionado en este punto y el otro sigue listo, este último no podrá hacer ninguna de esas tres acciones cuando se active en él. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Escudo protector",
+     "pa": 1,
+     "texto": "Psíquica. Protege a un Corsario visible a 6\" o menos: el primer dado que vaya a hacerle daño normal no le hace nada. Dura hasta la próxima activación del Trazacaminos, hasta que este caiga o hasta que repita la acción. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "combatiente-del-vacio": {
+   "cabeza": "cresta",
+   "atributo": "fusil",
+   "max": 8,
+   "opciones": [
+    {
+     "id": "pistola",
+     "nombre": "Pistola shuriken y arma de energía",
+     "armas": [
+      "pistola-shuriken",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "rifle",
+     "nombre": "Rifle shuriken y puños",
+     "armas": [
+      "rifle-shuriken",
+      "punos"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Incursores al acecho",
+     "texto": "Los ardides Huida veleidosa y Dedos largos te cuestan 0 PM cuando los usas sobre un Combatiente."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "estraperlistas-piratas",
+   "nombre": "Estraperlistas piratas",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al disparar, combatir o contraatacar, un Corsario tiene Equilibrada si él o su rival en la secuencia disputan uno de tus marcadores de misión o un objetivo.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Uno de los dos disputa un objetivo o tu marcador de misión"
+   }
+  },
+  {
+   "id": "rapinadores",
+   "nombre": "Rapiñadores",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Hasta 1D3 Corsarios Corren gratis en el acto; a cambio, no podrán Correr en su activación de este punto. No se puede usar en el primer punto de inflexión."
+  },
+  {
+   "id": "enfrentamiento-movil",
+   "nombre": "Enfrentamiento móvil",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparan a un Corsario que ya se ha movido con alguna acción en este punto, repites uno de sus dados de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "El Corsario ya se ha movido en este punto"
+   }
+  },
+  {
+   "id": "parias",
+   "nombre": "Parias",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Un Corsario con todos sus compañeros a más de 5\" tiene Castigadora en sus armas.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Castigadora"
+    ],
+    "condicion": "Todos sus compañeros están a más de 5\""
+   }
+  },
+  {
+   "id": "guerreros-oportunistas",
+   "nombre": "Guerreros oportunistas",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo vaya a Retroceder, antes de moverse sufre 2D3 por cada Corsario que tenga en su zona de control."
+  },
+  {
+   "id": "dedos-largos",
+   "nombre": "Dedos largos",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un Corsario: hasta que acabe, puede Recoger marcador y hacer acciones de misión aunque tenga enemigos encima."
+  },
+  {
+   "id": "huida-veleidosa",
+   "nombre": "Huida veleidosa",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un Corsario, antes o después de una acción: en ella, Retroceder le cuesta 1 PA menos."
+  },
+  {
+   "id": "aventurero-desdenoso",
+   "nombre": "Aventurero desdeñoso",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a tu primer Corsario del punto, si todos sus compañeros están a más de 5\": la primera vez que Dispare o Combata en esa activación, sus armas tienen Implacable. Solo cuenta una acción, no una de cada."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "campo-brumoso",
+   "nombre": "Campo brumoso",
+   "texto": "Una vez por punto, justo antes de tirar la defensa de un Corsario al que disparan desde más de 3\": la Penetración del arma baja en 1 para esa secuencia (Penetración 1 se anula)."
+  },
+  {
+   "id": "mantos-diuturnos",
+   "nombre": "Mantos diuturnos",
+   "texto": "Cuando disparan a un Corsario con un arma de Área o Ráfaga, repites uno de sus dados de defensa. Además, la Devastadora con distancia solo daña al Corsario que sea el blanco de la secuencia, no a los de alrededor.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "El arma tiene Área o Ráfaga"
+   }
+  },
+  {
+   "id": "runas-de-guia",
+   "nombre": "Runas de guía",
+   "texto": "Una vez por punto, una acción psíquica del Trazacaminos o del Tejealmas alcanza 3\" más. No vale para Doblar la disformidad ni para las armas psíquicas."
+  },
+  {
+   "id": "cartas-estelares",
+   "nombre": "Cartas estelares",
+   "texto": "Gambito estratégico: tira 1D3 y, si sacas más que el número del punto en curso, ganas 1 PM y ya no puedes volver a usarlo en la batalla."
+  }
+ ],
+ "dudas": [],
+ "correcciones": [
+  "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ]
+}

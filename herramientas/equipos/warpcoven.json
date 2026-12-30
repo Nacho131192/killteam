@@ -1,0 +1,376 @@
+{
+ "id": "warpcoven",
+ "arquetipos": ["Reconocimiento", "Seguridad"],
+ "composicion": {
+  "total": 5,
+  "lideres": 0,
+  "cupos": [
+   { "id": "hechiceros", "nombre": "Hechiceros", "min": 1, "max": 3, "de": ["hechicero-del-destino", "hechicero-tempireo", "hechicero-del-fuego-disforme"] },
+   { "id": "llamas", "nombre": "Pistolas de llamas disformes", "max": 1, "de": ["hechicero-del-destino/llamas", "hechicero-tempireo/llamas", "hechicero-del-fuego-disforme/llamas"] }
+  ],
+  "notas": [
+   "5 plazas con al menos un Hechicero; no hay líder. Cada Tzaangor ocupa media plaza, así que dos cuentan como uno.",
+   "Solo los Combatientes, Rúbrica o Tzaangor, pueden repetirse. Como mucho, una pistola de llamas disformes en todo el comando."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Dones de Tzeentch",
+   "texto": "Al formar el comando, da a cada Hechicero uno de los nueve dones siguientes. Lo conserva toda la batalla y ningún don puede estar repetido: apunta quién lleva cada uno."
+  },
+  {
+   "nombre": "Visión incorpórea",
+   "texto": "Don. Los disparos de este Hechicero ganan Saturación y sus blancos nunca cuentan como ofuscados.",
+   "claves": ["Hechicero"],
+   "efecto": { "en": "disparar", "tipo": "distancia", "reglas": ["Saturación"], "condicion": "Tiene el don Visión incorpórea" }
+  },
+  {
+   "nombre": "Caminante temporal",
+   "texto": "Don. El Hechicero mueve 1\" más: su Movimiento pasa a 7\"."
+  },
+  {
+   "nombre": "Ecos de la Disformidad",
+   "texto": "Don. Al reaccionar con este Hechicero, antes de actuar puedes cambiarle la orden."
+  },
+  {
+   "nombre": "Hinchazón disforme",
+   "texto": "Don. Sus armas de combate hacen 1 punto más de daño normal; el crítico no cambia.",
+   "claves": ["Hechicero"],
+   "efecto": { "en": "combatir", "dano": [1, 0], "condicion": "Tiene el don Hinchazón disforme" }
+  },
+  {
+   "nombre": "Apéndice mutante",
+   "texto": "Don. Puede Recoger marcadores y hacer acciones de misión aunque tenga enemigos encima. Además, una vez por activación, Recoger, Colocar o hacer una acción de misión le cuesta 1 PA menos."
+  },
+  {
+   "nombre": "Vuelo inmaterial",
+   "texto": "Don. Una vez por punto, al Cargar o Reposicionarse en su activación, puede volar: lo levantas y lo dejas entero a una distancia horizontal de hasta su Movimiento, sin los 2\" extra de Cargar. Solo si Carga puede acabar con enemigos encima. En combate cerrado esa distancia no cruza Muros ni escotillas abiertas."
+  },
+  {
+   "nombre": "Giro del destino",
+   "texto": "Don. Las armas psíquicas a distancia de este Hechicero ganan Críticos de penetración 1.",
+   "claves": ["Hechicero"],
+   "efecto": { "en": "disparar", "arma": "proyectil de condenacion|descarga de flujo|tormenta de fuego|quemar mente", "reglas": ["Críticos de penetración 1"], "condicion": "Tiene el don Giro del destino" }
+  },
+  {
+   "nombre": "Bombardeo astral",
+   "texto": "Don. Elige una de sus armas psíquicas a distancia: gana Devastadora 1. Si es el proyectil de condenación, su Devastadora 2 pasa a 2\" Devastadora 2. Si es tormenta de fuego o quemar mente, en cada Disparar escoges entre Buscadora (Ligero) y Devastadora 1, nunca ambas.",
+   "claves": ["Hechicero"],
+   "efectos": [
+    { "en": "disparar", "arma": "descarga de flujo|tormenta de fuego|quemar mente", "reglas": ["Devastadora 1"], "condicion": "Tiene el don Bombardeo astral para esta arma" },
+    { "en": "disparar", "arma": "proyectil de condenacion", "reglas": ["2\" Devastadora 2"], "condicion": "Tiene el don Bombardeo astral para esta arma" }
+   ]
+  },
+  {
+   "nombre": "Maestro del Immaterium",
+   "texto": "Don. Las acciones psíquicas de este Hechicero que tengan un límite de distancia llegan 3\" más lejos. En Flujo temporal solo alarga la distancia para elegir al compañero, no la que decide si regresa."
+  },
+  {
+   "nombre": "Astartes",
+   "texto": "En su activación, un Hechicero o Marine Rúbrica puede Combatir dos veces o Disparar dos veces. Repetir con cañón cosechaalmas o lanzallamas disforme cuesta 1 PA más, y ningún arma psíquica se usa dos veces. Reaccionan con cualquier orden; los Hechiceros suman entonces otra acción gratis de 1 PA, distinta de la primera y sin mezclar Combatir y Disparar.",
+   "claves": ["Astartes herejes"],
+   "reacciona": true,
+   "doble": { "combatir": true, "disparar": { "paExtra": "canon cosechaalmas|lanzallamas disforme", "distintas": "psiquica" } }
+  },
+  {
+   "nombre": "Quemar mente",
+   "texto": "Si alguno de sus críticos hace daño, el blanco recibe tu ficha de Quemar mente (una como mucho) y sus armas impactan 1 peor, sin sumarse a estar lesionado. Le dura hasta acabar su próxima activación, hasta que caiga o hasta que vuelvas a usar esta arma."
+  },
+  {
+   "nombre": "Escudo",
+   "texto": "El Combatiente que lo lleva tiene Salvación 4+. Cuando Combate o contraataca con él, cada dado con el que bloquees puede anular dos éxitos del rival en vez de uno."
+  }
+ ],
+ "agentes": {
+  "hechicero-del-destino": {
+   "nombre": "Hechicero del Destino",
+   "cabeza": "cresta",
+   "atributo": "ojo",
+   "opciones": [
+    { "id": "bolter", "nombre": "Pistola bólter infierno y bastón de psicofuerza", "armas": ["proyectil-de-condenacion", "pistola-bolter-infierno", "baston-de-psicofuerza"] },
+    { "id": "khopesh", "nombre": "Khopesh prosperiano y bastón de psicofuerza", "armas": ["proyectil-de-condenacion", "khopesh-prosperiano", "baston-de-psicofuerza"] },
+    { "id": "llamas", "nombre": "Pistola de llamas disformes y bastón de psicofuerza", "armas": ["proyectil-de-condenacion", "pistola-de-llamas-disformes", "baston-de-psicofuerza"], "max": 1 }
+   ],
+   "acciones": [
+    {
+     "nombre": "Protección del destino",
+     "pa": 1,
+     "texto": "Psíquica. Elige a un compañero visible: cada vez que le disparen, repites los dados de defensa que quieras. Dura hasta la próxima activación de este Hechicero, hasta que caiga o hasta que se repita la acción. No puede hacerla con un enemigo encima."
+    },
+    {
+     "nombre": "Sabotear destino",
+     "pa": 1,
+     "texto": "Psíquica. Un enemigo visible a 9\" o menos tiene que repetir todos sus 6 al Disparar, Combatir o contraatacar, y cuenta con 1 LPA menos al controlar marcadores (se suma a otros cambios). Dura hasta la próxima activación de este Hechicero, hasta que caiga o hasta que se repita la acción. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "hechicero-tempireo": {
+   "nombre": "Hechicero Tempíreo",
+   "cabeza": "cresta",
+   "atributo": "arcano",
+   "armas": [
+    { "id": "descarga-de-flujo", "nombre": "Descarga de flujo", "tipo": "distancia", "ataques": 4, "impactar": 3, "dano": [3, 4], "reglas": ["PSÍQUICA", "Área 2\"", "Desgarradora"] },
+    { "id": "pistola-bolter-infierno", "nombre": "Pistola bólter infierno", "tipo": "distancia", "ataques": 4, "impactar": 3, "dano": [3, 4], "reglas": ["Alcance 8\"", "Penetración 1"] },
+    { "id": "pistola-de-llamas-disformes", "nombre": "Pistola de llamas disformes", "tipo": "distancia", "ataques": 4, "impactar": 2, "dano": [3, 3], "reglas": ["Alcance 6\"", "Penetración 1", "Ráfaga 1\""] },
+    { "id": "baston-de-psicofuerza", "nombre": "Bastón de psicofuerza", "tipo": "cuerpo", "ataques": 4, "impactar": 3, "dano": [4, 6], "reglas": ["PSÍQUICA", "Choque"] },
+    { "id": "khopesh-prosperiano", "nombre": "Khopesh prosperiano", "tipo": "cuerpo", "ataques": 5, "impactar": 3, "dano": [4, 6], "reglas": ["Letal 5+"] }
+   ],
+   "opciones": [
+    { "id": "bolter", "nombre": "Pistola bólter infierno y bastón de psicofuerza", "armas": ["descarga-de-flujo", "pistola-bolter-infierno", "baston-de-psicofuerza"] },
+    { "id": "khopesh", "nombre": "Khopesh prosperiano y bastón de psicofuerza", "armas": ["descarga-de-flujo", "khopesh-prosperiano", "baston-de-psicofuerza"] },
+    { "id": "llamas", "nombre": "Pistola de llamas disformes y bastón de psicofuerza", "armas": ["descarga-de-flujo", "pistola-de-llamas-disformes", "baston-de-psicofuerza"], "max": 1 }
+   ],
+   "acciones": [
+    {
+     "nombre": "Flujo temporal",
+     "pa": 1,
+     "texto": "Psíquica. Pon tu marcador de Flujo temporal junto a un compañero visible a 6\" o menos, en su zona de control. Al acabar su próxima activación, si sigue en pie y completamente a 6\" o menos del marcador, lo devuelves a su lado (o lo más cerca que quepa). Después el marcador se retira, haya vuelto o no. No puede hacerla con un enemigo encima ni con el marcador aún en la mesa."
+    },
+    {
+     "nombre": "Ritual de reconstitución",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Psíquica. Un compañero visible a 6\" o menos recupera hasta 2D3 heridas. Solo una vez por punto entre todo el comando, y no con un enemigo encima."
+    }
+   ]
+  },
+  "hechicero-del-fuego-disforme": {
+   "nombre": "Hechicero del Fuego disforme",
+   "cabeza": "cresta",
+   "atributo": "fuego",
+   "armas": [
+    { "id": "tormenta-de-fuego", "nombre": "Tormenta de fuego", "tipo": "distancia", "ataques": 5, "impactar": 4, "dano": [2, 3], "reglas": ["PSÍQUICA", "Buscadora (Ligero)", "Ráfaga 2\"", "Saturación"] },
+    { "id": "pistola-bolter-infierno", "nombre": "Pistola bólter infierno", "tipo": "distancia", "ataques": 4, "impactar": 3, "dano": [3, 4], "reglas": ["Alcance 8\"", "Penetración 1"] },
+    { "id": "quemar-mente", "nombre": "Quemar mente", "tipo": "distancia", "ataques": 5, "impactar": 4, "dano": [1, 1], "reglas": ["PSÍQUICA", "Buscadora (Ligero)", "Letal 5+", "Saturación", "Quemar mente"] },
+    { "id": "pistola-de-llamas-disformes", "nombre": "Pistola de llamas disformes", "tipo": "distancia", "ataques": 4, "impactar": 2, "dano": [3, 3], "reglas": ["Alcance 6\"", "Penetración 1", "Ráfaga 1\""] },
+    { "id": "baston-de-psicofuerza", "nombre": "Bastón de psicofuerza", "tipo": "cuerpo", "ataques": 4, "impactar": 3, "dano": [4, 6], "reglas": ["PSÍQUICA", "Choque"] },
+    { "id": "khopesh-prosperiano", "nombre": "Khopesh prosperiano", "tipo": "cuerpo", "ataques": 5, "impactar": 3, "dano": [4, 6], "reglas": ["Letal 5+"] }
+   ],
+   "opciones": [
+    { "id": "bolter", "nombre": "Pistola bólter infierno y bastón de psicofuerza", "armas": ["tormenta-de-fuego", "quemar-mente", "pistola-bolter-infierno", "baston-de-psicofuerza"] },
+    { "id": "khopesh", "nombre": "Khopesh prosperiano y bastón de psicofuerza", "armas": ["tormenta-de-fuego", "quemar-mente", "khopesh-prosperiano", "baston-de-psicofuerza"] },
+    { "id": "llamas", "nombre": "Pistola de llamas disformes y bastón de psicofuerza", "armas": ["tormenta-de-fuego", "quemar-mente", "pistola-de-llamas-disformes", "baston-de-psicofuerza"], "max": 1 }
+   ],
+   "acciones": [
+    {
+     "nombre": "Prender",
+     "pa": 1,
+     "texto": "Psíquica. Pon tu ficha de Prender a un enemigo visible: contra él, las armas de todo tu comando ganan Incesante al Disparar, Combatir y contraatacar. Dura hasta la próxima activación de este Hechicero, hasta que caiga o hasta que se repita la acción. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "tirador-marine-rubrica": {
+   "nombre": "Tirador Marine Rúbrica",
+   "cabeza": "yelmo",
+   "atributo": "mira",
+   "opciones": [
+    { "id": "canon", "nombre": "Cañón cosechaalmas y puños", "armas": ["canon-cosechaalmas-concentrado", "canon-cosechaalmas-barrido", "punos"], "max": 1 },
+    { "id": "lanzallamas", "nombre": "Lanzallamas disforme y puños", "armas": ["lanzallamas-disforme", "punos"] }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Autómata hechizado",
+     "texto": "Cada vez que lo actives, pierde 1 LPA durante esa activación, salvo que tenga a uno de tus Hechiceros a 9\" o menos."
+    }
+   ]
+  },
+  "portaicono-marine-rubrica": {
+   "nombre": "Portaicono Marine Rúbrica",
+   "cabeza": "yelmo",
+   "atributo": "estandarte",
+   "habilidades": [
+    {
+     "nombre": "Autómata hechizado",
+     "texto": "Cada vez que lo actives, pierde 1 LPA durante esa activación, salvo que tenga a uno de tus Hechiceros a 9\" o menos."
+    },
+    {
+     "nombre": "Portador del icono",
+     "texto": "Cuenta con 1 LPA más al decidir quién controla un marcador, y se suma a cualquier otro cambio de su LPA."
+    }
+   ]
+  },
+  "combatiente-marine-rubrica": {
+   "nombre": "Combatiente Marine Rúbrica",
+   "cabeza": "yelmo",
+   "atributo": "fusil",
+   "max": 4,
+   "habilidades": [
+    {
+     "nombre": "Autómata hechizado",
+     "texto": "Cada vez que lo actives, pierde 1 LPA durante esa activación, salvo que tenga a uno de tus Hechiceros a 9\" o menos."
+    },
+    {
+     "nombre": "Lento y decidido",
+     "texto": "Sus disparos ganan Incesante al reaccionar, o si en esta activación todavía no ha hecho Cargar ni Reposicionarse. Una vez ha disparado, sí puede moverse.",
+     "efecto": { "en": "disparar", "tipo": "distancia", "reglas": ["Incesante"], "condicion": "No ha hecho Cargar ni Reposicionarse, o está reaccionando" }
+    }
+   ]
+  },
+  "campeon-tzaangor": {
+   "nombre": "Campeón Tzaangor",
+   "cabeza": "bestia",
+   "atributo": "hoja",
+   "plazas": 0.5,
+   "opciones": [
+    { "id": "gran-hacha", "nombre": "Gran hacha", "armas": ["gran-hacha"] },
+    { "id": "espadon", "nombre": "Espadón", "armas": ["espadon"] }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Brutalidad salvaje",
+     "texto": "En cada una de sus activaciones, tras su primer Combatir, si sigue en pie puede Combatir otra vez gratis en el acto, contra el mismo enemigo o contra otro.",
+     "doble": { "combatir": true }
+    }
+   ]
+  },
+  "portacuerno-tzaangor": {
+   "nombre": "Portacuerno Tzaangor",
+   "cabeza": "bestia",
+   "atributo": "voz",
+   "plazas": 0.5,
+   "acciones": [
+    {
+     "nombre": "Cuerno de la manada",
+     "pa": 0,
+     "texto": "Todos tus Tzaangors ganan 1\" de Movimiento hasta la preparación de la próxima fase de estrategia. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "portaicono-tzaangor": {
+   "nombre": "Portaicono Tzaangor",
+   "cabeza": "bestia",
+   "atributo": "estandarte",
+   "plazas": 0.5,
+   "habilidades": [
+    {
+     "nombre": "Estandarte del rebaño",
+     "texto": "Los Tzaangors que tenga visibles a 3\" o menos sufren 1 menos por cada dado que les haga 3 o más de daño normal. Los críticos no se reducen."
+    },
+    {
+     "nombre": "Portador del icono",
+     "texto": "Cuenta con 1 LPA más al decidir quién controla un marcador, y se suma a cualquier otro cambio de su LPA."
+    }
+   ]
+  },
+  "combatiente-tzaangor": {
+   "nombre": "Combatiente Tzaangor",
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "max": 8,
+   "plazas": 0.5,
+   "opciones": [
+    { "id": "armas", "nombre": "Armas de Tzaangor", "armas": ["armas-de-tzaangor"] },
+    { "id": "escudo", "nombre": "Arma y escudo de Tzaangor", "armas": ["arma-y-escudo-de-tzaangor"], "atributos": { "salv": 4 } },
+    { "id": "pistola", "nombre": "Pistola automática y espada sierra", "armas": ["pistola-automatica", "espada-sierra"] }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cazadores de reliquias",
+     "texto": "Una sola vez por batalla entre todos los Combatientes Tzaangor: si está en territorio rival, uno puede Recoger o Colocar un marcador, o hacer una acción de misión, por 1 PA menos."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "proteccion-eterea",
+   "nombre": "Protección etérea",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas con Penetración 1 que disparen contra los tuyos la cambian por Críticos de penetración 1. Una Penetración mayor no se ve afectada."
+  },
+  {
+   "id": "el-destino-es-mi-arma",
+   "nombre": "El destino es mi arma",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Tira dos D6 y resérvalos. En la fase de tiroteo de este punto, tras tirar ataque cualquiera de los dos bandos y antes de repetir dados, cambia uno de los lanzados por uno reservado (uno por secuencia). Ese dado no se repite ni cuenta como éxito o crítico si por sí solo no lo es. Si los dos sumaban menos de 9, pierdes el otro; si no, lo tienes hasta el final del punto."
+  },
+  {
+   "id": "rebano-salvaje",
+   "nombre": "Rebaño salvaje",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de combate de tus Tzaangors ganan Certera 1. Ganan además Severa cuando otro de los tuyos los apoya en el combate, o cuando Combaten con un Hechicero visible a 6\" o menos.",
+   "efectos": [
+    { "en": "combatir", "arma": "gran hacha|espadon|daga|espada sierra|tzaangor", "reglas": ["Certera 1"] },
+    { "en": "combatir", "arma": "gran hacha|espadon|daga|espada sierra|tzaangor", "reglas": ["Severa"], "condicion": "Lo apoya otro de los tuyos, o Combate con un Hechicero visible a 6\" o menos" }
+   ]
+  },
+  {
+   "id": "hermandad-de-hechiceros",
+   "nombre": "Hermandad de hechiceros",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas psíquicas de tus Hechiceros, también el bastón, ganan Equilibrada. Si el Hechicero tiene a otro a 9\" o menos, ganan Incesante en vez de Equilibrada.",
+   "efectos": [
+    { "en": "disparar", "arma": "proyectil de condenacion|descarga de flujo|tormenta de fuego|quemar mente", "reglas": ["Incesante"], "condicion": "Hay otro Hechicero a 9\" o menos" },
+    { "en": "disparar", "arma": "proyectil de condenacion|descarga de flujo|tormenta de fuego|quemar mente", "reglas": ["Equilibrada"], "condicion": "No hay otro Hechicero a 9\" o menos" },
+    { "en": "combatir", "arma": "baston de psicofuerza", "reglas": ["Incesante"], "condicion": "Hay otro Hechicero a 9\" o menos" },
+    { "en": "combatir", "arma": "baston de psicofuerza", "reglas": ["Equilibrada"], "condicion": "No hay otro Hechicero a 9\" o menos" }
+   ]
+  },
+  {
+   "id": "todo-es-polvo",
+   "nombre": "Todo es polvo",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un dado le haga daño normal a uno de tus Marines Rúbrica: ese dado hace 1 de daño menos."
+  },
+  {
+   "id": "plan-caprichoso",
+   "nombre": "Plan caprichoso",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al acabar la activación de un Hechicero, elige una: Corre gratis en el acto, aunque lo que haya hecho antes se lo impidiera, o cambia de orden."
+  },
+  {
+   "id": "rebano-mutante",
+   "nombre": "Rebaño mutante",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un Tzaangor: otro que esté listo, visible para él y a 2\" o menos se activa a la vez. Haces sus acciones de una en una, alternándolas como prefieras."
+  },
+  {
+   "id": "cabala-psiquica",
+   "nombre": "Cábala psíquica",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un Hechicero: hasta que acabe, toma prestada una acción psíquica o un arma psíquica a distancia de otro Hechicero visible a 9\" o menos. Un arma no vale si su dueño ya la ha usado en este punto, y él ya no podrá usarla hasta el siguiente. El don del dueño no se presta."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "balas-hechizadas",
+   "nombre": "Balas hechizadas",
+   "texto": "Ganan Devastadora 1 los bólteres infierno, las pistolas bólter infierno y las pistolas automáticas de tu comando.",
+   "efecto": { "en": "disparar", "arma": "bolter infierno|pistola automatica", "reglas": ["Devastadora 1"] }
+  },
+  {
+   "id": "armas-faucesdaemonicas",
+   "nombre": "Armas faucesdaemónicas",
+   "texto": "Tus Marines Rúbrica tiran 1 dado de ataque más cuerpo a cuerpo (4 con los puños) y, cuando contraatacan, ganan también Certera 1.",
+   "efectos": [
+    { "en": "combatir", "arma": "^punos$", "ataques": 1 },
+    { "en": "combatir", "arma": "^punos$", "reglas": ["Certera 1"], "condicion": "Está contraatacando" }
+   ]
+  },
+  {
+   "id": "pergaminos-de-hechiceria",
+   "nombre": "Pergaminos de hechicería",
+   "texto": "Una vez por batalla, al activar a un Hechicero o al reaccionar con él, cambia su don por otro que no tenga ninguno de los tuyos; es el que conserva ya hasta el final. Si reaccionando eliges Ecos de la Disformidad, te sirve en ese mismo momento."
+  },
+  {
+   "id": "tunicas-arcanas",
+   "nombre": "Túnicas arcanas",
+   "texto": "Una vez por punto, cuando un dado vaya a hacerle daño crítico a uno de tus Hechiceros, haz que cause su daño normal."
+  }
+ ],
+ "correcciones": [
+  "Khopesh del Tempíreo y del Fuego disforme: 5 ataques y Letal 5+. La errata lo cambia para todos los Hechiceros, pero solo la carta del Destino está al día (las otras dos aún dicen 4 ataques y Equilibrada)."
+ ],
+ "dudas": [
+  "Ecos de la Disformidad: la carta dice «una vez por batalla» y la errata más reciente da el texto entero sin ese límite; se sigue la errata.",
+  "La página 15 del PDF aún describe el comando antiguo (6 agentes, líder y dos tiradores); la errata y la carta coinciden en 5, sin líder y un solo Tirador."
+ ]
+}

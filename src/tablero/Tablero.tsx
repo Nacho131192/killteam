@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode
 import type { Capas } from '../motor/proyecciones'
 import { mascaraMovimiento, mascaraTiro, despejar, plantillaArma, plantillaColocar, plantillaIntencion, plantillaLucha, pulgadas, vectorMovimiento, zonasDe, type Mascara, type Primitiva } from '../motor/proyecciones'
 import { costeRuta, distancia, enTablero, radioPeana, type Punto } from '../motor/geometria'
-import { agenteDe, armasDe, clases, unidad, type Partida } from '../motor/partida'
+import { costeBasica, agenteDe, armasDe, clases, unidad, type Partida } from '../motor/partida'
 import { hacer } from '../estado/partida'
 import { mando, miLado } from '../red/sesion'
 import { useAjustes } from '../estado/ajustes'
@@ -100,7 +100,7 @@ export function Tablero({ p, elegida, onElegir, intencion, setIntencion, capas, 
 export function AvisoTablero({ p, intencion: i, setIntencion }: { p: Partida; intencion: Intencion; setIntencion: (i: Intencion) => void }) {
   if (!i) return null
   if (i.t === 'mover') {
-    const v = vectorMovimiento(p, i.accion, i.ruta, null), nombre = { reposicionarse: 'Reposicionarse', correr: 'Correr', retroceder: 'Retroceder', cargar: 'Cargar' }[i.accion]!, pa = i.accion === 'retroceder' ? 2 : 1
+    const v = vectorMovimiento(p, i.accion, i.ruta, null), nombre = { reposicionarse: 'Reposicionarse', correr: 'Correr', retroceder: 'Retroceder', cargar: 'Cargar' }[i.accion]!, pa = p.activa ? costeBasica(p, unidad(p, p.activa.unidad), i.accion) : 1
     const mover = () => { if (hacer({ t: 'mover', id: i.accion, nombre, pa, destino: i.ruta[i.ruta.length - 1], coste: v.coste, ruta: i.ruta })) setIntencion(null) }
     return (
       <div className="franja losa" role="status" data-guia="franja">
@@ -115,7 +115,7 @@ export function AvisoTablero({ p, intencion: i, setIntencion }: { p: Partida; in
       if (!i.punto) return
       let bien = true
       q.antes?.forEach((s, n) => { bien = bien && !!hacer(s, { agrupar: n > 0, mudo: true }) })
-      if (bien) { const g = { agrupar: !!q.antes?.length }; if (q.terreno) hacer({ t: 'pieza', pieza: { id: `e${Date.now().toString(36)}`, tipo: q.tipo, ...i.punto, ...q.terreno, g: 90 } }, g); else hacer({ t: 'marcador', tipo: q.tipo, lado: q.lado, pos: i.punto, unico: q.unico }, g) }
+      if (bien) { const g = { agrupar: !!q.antes?.length }; if (q.unidad) hacer({ t: 'colocar', unidad: q.unidad, pos: i.punto }, g); else if (q.terreno) hacer({ t: 'pieza', pieza: { id: `e${Date.now().toString(36)}`, tipo: q.tipo, ...i.punto, ...q.terreno, g: 90 } }, g); else hacer({ t: 'marcador', tipo: q.tipo, lado: q.lado, pos: i.punto, unico: q.unico }, g) }
       setIntencion(null)
     }
     return <div className="franja losa" role="status"><p><strong>{q.nombre}.</strong> {i.punto ? (ok ? 'Listo para colocar.' : <strong className="alerta">Está fuera de alcance.</strong>) : q.ayuda ?? 'Toca dónde colocarlo.'}</p><div className="fila envuelve">{i.punto && <Boton chico mudo tono="fuerte" onClick={poner}>{ok ? 'Colocar aquí' : 'Colocar igualmente'}</Boton>}<Boton chico onClick={() => setIntencion(null)}>Cancelar</Boton></div></div>

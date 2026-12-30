@@ -1,4 +1,4 @@
-import type { Agente, Arma, Equipo, Lado, Orden } from '../tipos'
+import type { Agente, Arma, Equipo, Lado, Orden, Habilidad, Doble, Efecto, Mueve } from '../tipos'
 import reglas from '../data/reglas.json'
 import universal from '../data/equipo-universal.json'
 import misiones from '../data/misiones.json'
@@ -23,6 +23,12 @@ export interface Unidad {
   caida: boolean
   reaccionado: boolean
   pos: Punto | null
+  /** Espera fuera de la mesa por una regla de su equipo */
+  reserva?: boolean
+  /** Lo gastado en este punto por quien se activa varias veces */
+  turnos?: { punto: number; veces: number; pa: number; mov: number }
+  /** Punto de inflexión en el que entró desde la reserva */
+  entro?: number
   fichas: Record<string, number>
   efectos: EfectoVivo[]
   usos: Record<string, number>
@@ -41,7 +47,7 @@ export interface Bando {
 }
 export interface Objetivo extends Punto { id: string; portador: string | null; marca: Lado | null; control: Lado | null; }
 export interface Marcador extends Punto { id: string; tipo: string; lado: Lado; /** Activaciones que le quedan (humo) */ dura?: number }
-export interface Activa { unidad: string; pa: number; hechas: string[]; movido: number; reaccion: boolean }
+export interface Activa { unidad: string; pa: number; hechas: string[]; movido: number; reaccion: boolean; /** Armas con las que ya ha disparado */ armas?: string[] }
 /** Último desplazamiento, para dibujar su vector y animarlo igual en las dos pantallas. */
 export interface Rastro { unidad: string; accion: string; ruta: Punto[] }
 export interface Entrada { n: number; punto: number; lado: Lado | null; tipo: string; texto: string }
@@ -110,7 +116,23 @@ export const nuevoId = (p = 'x') => `${p}-${Date.now().toString(36)}-${(contador
 
 /* ───────── consultas ───────── */
 export const unidad = (p: Partida, id: string) => p.unidades.find((u) => u.id === id)!
-export const agenteDe = (p: Partida, u: Unidad): Agente => p.equipos[u.lado].agentes.find((a) => a.id === u.agente)!
+const conAtributos = new WeakMap<Agente, Map<string, Agente>>()
+/** La ficha con lo que cambien sus armas: un escudo, por ejemplo, mejora la Salvación. */
+export function fichaCon(a: Agente, opcion: string | null): Agente {
+  const o = opcion ? a.opciones?.find((x) => x.id === opcion) : undefined
+  if (!o?.atributos) return a
+  let m = conAtributos.get(a)
+  if (!m) conAtributos.set(a, (m = new Map()))
+  if (!m.has(o.id)) m.set(o.id, { ...a, ...o.atributos })
+  return m.get(o.id)!
+}
+export const agenteDe = (p: Partida, u: Unidad): Agente => fichaCon(p.equipos[u.lado].agentes.find((a) => a.id === u.agente)!, u.opcion)
+/** Agentes listos que siguen fuera de la mesa y si alguno puede entrar ya. */
+export function entradas(p: Partida, l: Lado): { fuera: Unidad[]; pueden: boolean; motivo: string | null } {
+  const r = p.equipos[l].reserva, mias = listas(p, l), fuera = mias.filter((u) => u.reserva), dentro = p.unidades.filter((u) => u.lado === l && u.entro === p.punto).length
+  const motivo = !r || !fuera.length ? null : r.porPunto && dentro >= r.porPunto ? `Ya han entrado ${r.porPunto} en este punto` : r.alFinal && mias.length > fuera.length ? 'Antes tienes que activar a los que están en la mesa' : null
+  return { fuera, pueden: fuera.length > 0 && !motivo, motivo }
+}
 export const vivas = (p: Partida, l: Lado) => p.unidades.filter((u) => u.lado === l && !u.caida)
 export const listas = (p: Partida, l: Lado) => vivas(p, l).filter((u) => u.lista)
 export const lesionado = (p: Partida, u: Unidad) => u.heridas < agenteDe(p, u).heridas / 2
@@ -118,8 +140,12 @@ export const lesionado = (p: Partida, u: Unidad) => u.heridas < agenteDe(p, u).h
 export const penaliza = (p: Partida, u: Unidad) => lesionado(p, u) && !p.bandos[u.lado].equipo.includes('campanas')
 export function lpaDe(p: Partida, u: Unidad) {
   const suma = u.efectos.reduce((s, e) => s + (e.lpa ?? 0), 0)
-  return Math.max(0, agenteDe(p, u).lpa + Math.max(-1, Math.min(1, suma)))
+  return Math.max(0, agenteDe(p, u).lpa + reglasDe(p, u).reduce((s, h) => s + (h.lpa ?? 0), 0) + Math.max(-1, Math.min(1, suma)))
 }
+const varias = (p: Partida, u: Unidad) => reglasDe(p, u).find((h) => h.activaciones)?.activaciones
+const gastado = (p: Partida, u: Unidad) => (u.turnos?.punto === p.punto ? u.turnos : { punto: p.punto, veces: 0, pa: 0, mov: 0 })
+/** PA que puede gastar en esta activación. Casi siempre es su LPA; quien se activa varias veces la reparte. */
+export function paDe(p: Partida, u: Unidad): number { const r = varias(p, u), lpa = lpaDe(p, u); return r ? Math.max(0, Math.min(r.pa, lpa - gastado(p, u).pa)) : lpa }
 /** Ardid Contagio del rival: envenenado a 3" de uno de los suyos, o a 3" de su Portaicono. */
 export function contagiado(p: Partida, u: Unidad): boolean {
   const rival = otro(u.lado), d = u.pos && { ...u.pos, r: radioPeana(agenteDe(p, u).peana) }
@@ -138,6 +164,43 @@ export function escaneado(p: Partida, u: Unidad): boolean {
 export const penalizaImpactar = (p: Partida, u: Unidad) => penaliza(p, u) || contagiado(p, u)
 export const movDe = (p: Partida, u: Unidad) => Math.max(2, agenteDe(p, u).mov - (penaliza(p, u) ? 2 : 0) - (contagiado(p, u) ? 2 : 0))
 export const disco = (p: Partida, u: Unidad): Disco | null => (u.pos ? { ...u.pos, r: radioPeana(agenteDe(p, u).peana) } : null)
+const conClaves = (a: Agente, claves?: string[]) => { const suyas = a.palabras.map(normal), cumple = (c: string) => (c.startsWith('!') ? !suyas.includes(normal(c.slice(1))) : suyas.includes(normal(c))); return !claves?.length || (claves.every((c) => c.startsWith('!')) ? claves.every(cumple) : claves.some(cumple)) }
+export const efectosDe = (x: { efecto?: Efecto; efectos?: Efecto[] }): Efecto[] => [...(x.efecto ? [x.efecto] : []), ...(x.efectos ?? [])]
+type Fuente = { id: string; nombre: string; efecto?: Efecto; efectos?: Efecto[]; mueve?: Mueve | Mueve[] }
+/** Todo lo que ahora mismo puede mejorar a ese agente: gambitos, ardides en juego, equipo, reglas y habilidades. */
+export function fuentesDe(p: Partida, u: Unidad): Fuente[] {
+  const b = p.bandos[u.lado], e = p.equipos[u.lado]
+  return [
+    ...(e.gambitos?.opciones.filter((g) => b.gambitos.includes(g.id) || u.efectos.some((x) => x.id === `g-${g.id}`)) ?? []),
+    ...e.ardides.filter((a) => b.ardides.includes(a.id)), ...objetosDisponibles(e).filter((o) => b.equipo.includes(o.id)),
+    ...reglasDe(p, u).map((h) => ({ ...h, id: h.nombre })),
+  ]
+}
+const prueba = (patron: string | undefined, w: Arma) => !patron || new RegExp(patron, 'i').test(normal(w.nombre)) || new RegExp(patron, 'i').test(w.nombre)
+export const sirveA = (f: Efecto, w: Arma) => (!f.tipo || f.tipo === w.tipo) && prueba(f.arma, w)
+/** Silenciosa de serie o porque se la da ahora mismo una regla sin condiciones. */
+export const esSilenciosa = (p: Partida, u: Unidad, w: Arma) => w.reglas.some((r) => /^silenciosa/.test(normal(r))) || fuentesDe(p, u).some((x) => efectosDe(x).some((f) => f.en === 'disparar' && !f.condicion && f.reglas?.some((r) => /^silenciosa/.test(normal(r))) && sirveA(f, w)))
+/** Habilidades propias y reglas de equipo que valen para ese agente. */
+export const reglasDe = (p: Partida, u: Unidad): Habilidad[] => {
+  const a = agenteDe(p, u)
+  return [...p.equipos[u.lado].reglas.filter((r) => conClaves(a, r.claves)), ...a.habilidades].filter((r) => !r.desde || p.punto >= r.desde)
+}
+const doblesDe = (p: Partida, u: Unidad): Doble[] => reglasDe(p, u).flatMap((h) => (h.doble ? [h.doble] : []))
+/** Si con esas dos armas se puede disparar dos veces, y cuántos PA de más cuesta la segunda. */
+export function segundoDisparo(p: Partida, u: Unidad, primera: Arma, w: Arma, movido: boolean): { motivo: string | null; pa: number } {
+  const t = (x: Arma) => normal(`${x.nombre} [${x.reglas.join(', ')}]`), si = (patron: string, x: Arma) => new RegExp(patron).test(t(x))
+  const xs = doblesDe(p, u).flatMap(({ disparar: d }) => {
+    if (!d) return []
+    const motivo = d.sinMover && movido ? 'Ya se ha movido: no puede disparar dos veces' : d.ambas && !(si(d.ambas, primera) && si(d.ambas, w)) ? 'No vale para el segundo disparo' : d.arma && !si(d.arma, primera) && !si(d.arma, w) ? 'Una de las dos armas tiene que ser otra' : d.una && si(d.una, primera) === si(d.una, w) ? 'Solo una de las dos puede ser esa arma' : d.distintas && primera.id === w.id && si(d.distintas, w) ? 'Esa arma no se repite' : null
+    return [{ motivo, pa: d.paExtra && si(d.paExtra, primera) && si(d.paExtra, w) ? 1 : 0 }]
+  })
+  return xs.sort((a, b) => +!!a.motivo - +!!b.motivo || a.pa - b.pa)[0] ?? { motivo: 'Ya ha disparado en esta activación', pa: 0 }
+}
+/** PA que cuesta disparar ahora con esa arma. */
+export function paDisparo(p: Partida, u: Unidad, w: Arma): number {
+  const a = p.activa, id = a?.unidad === u.id ? a.armas?.[0] : undefined, primera = id && armasDe(p, u).find((x) => x.id === id)
+  return primera ? 1 + segundoDisparo(p, u, primera, w, a!.movido > 0).pa : 1
+}
 export const tieneRegla = (p: Partida, l: Lado, patron: RegExp) => p.equipos[l].reglas.some((r) => patron.test(normal(r.nombre)))
 
 /** null = en mesa física la app no lo sabe. */
@@ -147,19 +210,34 @@ export function enemigosEncima(p: Partida, u: Unidad): Unidad[] | null {
   return vivas(p, otro(u.lado)).filter((e) => { const o = disco(p, e); return o && separacion(d, o) <= 1 })
 }
 
+/** Con esto contraataca quien no lleva nada: ningún dado. */
+const SIN_ARMAS: Arma = { id: 'sin-armas', nombre: 'Sin armas', tipo: 'cuerpo', ataques: 0, impactar: 6, dano: [0, 0], reglas: [] }
 export function armasDe(p: Partida, u: Unidad): Arma[] {
   const a = agenteDe(p, u), b = p.bandos[u.lado]
   const op = a.opciones?.find((o) => o.id === u.opcion)
   const propias = op ? a.armas.filter((x) => op.armas.includes(x.id)) : a.armas
-  const objetos = objetosDisponibles(p.equipos[u.lado]).filter((o) => b.equipo.includes(o.id) && o.armas)
+  const objetos = objetosDisponibles(p.equipos[u.lado]).filter((o) => b.equipo.includes(o.id) && o.armas && conClaves(a, o.claves))
   const extra = objetos.flatMap((o) => (o.usos && (b.usosEquipo[o.id] ?? 0) >= o.usos ? [] : o.armas!))
-  return [...propias, ...extra]
+  const deOficio = (universal.objetos as unknown as Objeto[]).flatMap((o) => o.armas ?? []).filter((w, i, xs) => xs.findIndex((x) => x.id === w.id) === i && !extra.some((x) => x.id === w.id) && ['frag', 'perforante'].some((t) => normal(w.nombre) === `granada ${t}` && granadero(p, u, t)))
+  const todas = [...propias, ...deOficio, ...reglasDe(p, u).flatMap((h) => h.armas ?? []), ...extra]
+  return todas.some((w) => w.tipo === 'cuerpo') ? todas : [...todas, SIN_ARMAS]
 }
+const cuentaPunto = (p: Partida, w: Arma) => `arma:${w.limite?.grupo ?? w.id}:${p.punto}`, cuentaBatalla = (w: Arma) => `arma:${w.id}`
+/** El comando ya ha gastado los usos de esa arma en este punto o en la batalla. */
+export function agotada(p: Partida, u: Unidad, w: Arma): boolean {
+  const l = w.limite, usos = p.bandos[u.lado].usosEquipo
+  return !!l && ((!!l.porPunto && (usos[cuentaPunto(p, w)] ?? 0) >= l.porPunto) || (!!l.porBatalla && (usos[cuentaBatalla(w)] ?? 0) >= l.porBatalla))
+}
+/** Suceso de activar, con la tirada de veneno si el rival la pide. */
+export const activar = (p: Partida, u: Unidad, orden: Orden, azar: () => number = Math.random): Suceso => ({ t: 'activar', unidad: u.id, orden, ...(u.fichas.veneno && p.equipos[otro(u.lado)].reglas.some((r) => r.veneno) ? { veneno: 1 + Math.floor(azar() * 3) } : {}) })
 
+/** Las granadas que un Granadero lanza sin gastar equipo son las que nombra su regla. */
+export const granadero = (p: Partida, u: Unidad, tipo: string) => agenteDe(p, u).habilidades.some((h) => /^granadero/.test(normal(h.nombre)) && normal(h.texto).includes(tipo))
 /** De dónde sale una granada especial: del equipo elegido (con sus usos) o de la regla Equipo adaptable. */
 export function fuenteGranada(p: Partida, u: Unidad, tipo: 'humo' | 'aturdidora'): { objeto?: string; clave?: string } | null {
   const b = p.bandos[u.lado], clave = `adaptable-${tipo}`
   if (agenteDe(p, u).habilidades.some((h) => /^equipo adaptable|^kachivachez/.test(normal(h.nombre))) && !b.ardides.includes(clave)) return { clave }
+  if (granadero(p, u, tipo)) return {}
   const propia = tipo === 'humo' ? 'u-granadas-humo' : 'u-granadas-aturdidoras'
   if (b.equipo.includes(propia) && (b.usosEquipo[propia] ?? 0) < 2) return { objeto: propia }
   // La opción mixta trae una de cada: se cuenta por separado.
@@ -177,7 +255,7 @@ export function controlDe(p: Partida, o: Objetivo): Lado | null {
   const suma = [0, 0]
   for (const u of p.unidades) {
     const d = !u.caida && disco(p, u)
-    if (d && distancia(d, o) - d.r - 0.79 <= 1) suma[u.lado] += lpaDe(p, u) + (agenteDe(p, u).habilidades.some((h) => /portador del icono|icon bearer/.test(normal(h.nombre))) ? 1 : 0)
+    if (d && distancia(d, o) - d.r - 0.79 <= 1) suma[u.lado] += lpaDe(p, u) + reglasDe(p, u).reduce((s, h) => s + (h.control ?? (/portador del icono|icon bearer/.test(normal(h.nombre)) ? 1 : 0)), 0)
   }
   return suma[0] === suma[1] ? null : suma[0] > suma[1] ? 0 : 1
 }
@@ -243,20 +321,22 @@ export const basicas = reglas.acciones as AccionBasica[]
 export interface Permiso { ok: boolean; motivo?: string }
 const no = (motivo: string): Permiso => ({ ok: false, motivo })
 
-export function puede(p: Partida, id: string, pa = basicas.find((b) => b.id === id)?.pa ?? 1, como?: string): Permiso {
+/** PA de una acción básica para ese agente. */
+export const costeBasica = (p: Partida, u: Unidad, id: string): number => reglasDe(p, u).find((h) => h.cuesta?.[id] !== undefined)?.cuesta![id] ?? basicas.find((b) => b.id === id)?.pa ?? 1
+export function puede(p: Partida, id: string, coste?: number, como?: string): Permiso {
   const a = p.activa
   if (!a) return no('Activa primero a un agente')
+  const pa = coste ?? costeBasica(p, unidad(p, a.unidad), id)
   const u = unidad(p, a.unidad), tipo = como ?? id
   const encima = enemigosEncima(p, u), hay = (x: string) => a.hechas.includes(x)
-  const limite = a.reaccion ? 1 : lpaDe(p, u)
+  const limite = a.reaccion ? 1 : paDe(p, u)
+  if (basicas.some((x) => x.id === id) && reglasDe(p, u).some((h) => h.veta?.includes(id))) return no('No la tiene este agente')
   if (a.pa + pa > limite) return no(a.reaccion ? 'Al reaccionar solo hay una acción de 1 PA' : `No le quedan PA (${limite - a.pa} de ${limite})`)
   if (a.reaccion && id === 'guardia') return no('No puede ponerse en guardia al reaccionar')
   const veces = a.hechas.filter((x) => x === tipo).length
   if (veces) {
-    const doble = tipo === 'disparar' || tipo === 'combatir'
-    const astartes = doble && tieneRegla(p, u.lado, /^astartes/) && veces < 2 && !(hay('disparar') && a.hechas.filter((x) => x === (tipo === 'disparar' ? 'combatir' : 'disparar')).length > 1)
-    const rapido = tipo === 'disparar' && tieneRegla(p, u.lado, /^fuego rapido/) && veces < 2 && a.movido === 0
-    if (!astartes && !rapido) return no('Ya ha hecho esta acción en esta activación')
+    const otra = tipo === 'disparar' ? 'combatir' : 'disparar', dos = doblesDe(p, u).some((d) => (tipo === 'combatir' ? d.combatir : tipo === 'disparar' ? d.disparar && !(d.disparar.sinMover && a.movido > 0) : false))
+    if (!dos || veces > 1 || a.hechas.filter((x) => x === otra).length > 1) return no('Ya ha hecho esta acción en esta activación')
   }
   const oculto = u.orden === 'ocultar', trabado = !!encima?.length, libre = encima !== null && !trabado
   switch (tipo) {
@@ -278,10 +358,11 @@ export function puede(p: Partida, id: string, pa = basicas.find((b) => b.id === 
       if (hay('reposicionarse') || hay('correr') || hay('retroceder')) return no('No tras otro movimiento')
       break
     case 'disparar':
-      if (oculto && !armasDe(p, u).some((w) => w.tipo === 'distancia' && w.reglas.some((r) => /^silenciosa/.test(normal(r))))) return no('Oculto: solo con un arma Silenciosa')
+      if (oculto && !armasDe(p, u).some((w) => w.tipo === 'distancia' && esSilenciosa(p, u, w))) return no('Oculto: solo con un arma Silenciosa')
       if (trabado) return no('Tiene un enemigo encima')
       break
     case 'combatir':
+      if (id === 'combatir' && !armasDe(p, u).some((w) => w.tipo === 'cuerpo' && w.ataques > 0)) return no('No lleva armas de combate')
       if (id === 'combatir' && libre) return no('No tiene enemigos encima')
       if (id !== 'combatir' && oculto) return no('Exige orden de Trabarse')
       break
@@ -312,7 +393,9 @@ export function alcanceMovimiento(p: Partida, id: string): number {
 export function alcanceDe(p: Partida, u: Unidad, id: string, reaccion = false): number {
   const mov = movDe(p, u)
   const extra = id === 'reposicionarse' && p.bandos[u.lado].gambitos.includes('golpead-deprisa') ? 1 : 0
-  const max = id === 'correr' ? 3 : id === 'cargar' ? mov + 2 : mov + extra
+  const mas = extra + fuentesDe(p, u).flatMap((x) => x.mueve ?? []).reduce((s, m) => s + ((m.en ?? ['reposicionarse', 'cargar', 'retroceder']).includes(id as 'cargar') ? m.mas : 0), 0), r = varias(p, u)
+  const libre = r?.mov === undefined ? Infinity : Math.max(0, r.mov - gastado(p, u).mov - (p.activa?.unidad === u.id ? p.activa.movido : 0))
+  const max = Math.min(libre, (id === 'correr' ? 3 : id === 'cargar' ? mov + 2 : mov) + mas)
   return reaccion ? Math.min(2, max) : max
 }
 
@@ -362,11 +445,15 @@ export type Suceso =
   | { t: 'colocar'; unidad: string; pos: Punto | null }
   | { t: 'autodesplegar'; lado: Lado; /** Cuántos agentes como mucho; sin indicarlo, todos */ cuantos?: number }
   | { t: 'terminarDespliegue' }
+  /** Espera fuera de la mesa, o deja de esperar */
+  | { t: 'reserva'; unidad: string; si: boolean }
+  /** El agente pasa a otra ficha de su equipo y conserva el daño sufrido */
+  | { t: 'transformar'; unidad: string; agente: string }
   | { t: 'iniciativa'; ganador: Lado; /** 1D3 por cada humo en mesa */ humos?: number[] }
   | { t: 'gambito'; lado: Lado; ids: string[] }
   | { t: 'ardid'; lado: Lado; id: string; pm: number }
   | { t: 'pasar'; lado: Lado }
-  | { t: 'activar'; unidad: string; orden: Orden }
+  | { t: 'activar'; unidad: string; orden: Orden; /** Lo que saca el veneno que tira 1D3 */ veneno?: number }
   | { t: 'reaccionar'; unidad: string }
   | { t: 'sinReaccion' }
   | { t: 'accion'; id: string; nombre: string; pa: number; como?: string }
@@ -408,16 +495,18 @@ export function rechazo(p: Partida, s: Suceso): string | null {
   const existe = (id: string) => p.unidades.some((u) => u.id === id)
   if ('unidad' in s && !existe(s.unidad)) return 'Ese agente no está en la partida'
   switch (s.t) {
-    case 'terminarDespliegue': return p.modo === 'tablero' && p.unidades.some((u) => !u.pos) ? 'Faltan agentes por desplegar' : null
+    case 'transformar': { const u = unidad(p, s.unidad); return u.caida ? 'Ese agente ya ha caído' : !p.equipos[u.lado].agentes.some((a) => a.id === s.agente) ? 'Esa ficha no es de su equipo' : u.agente === s.agente ? 'Ya es esa ficha' : null }
+    case 'terminarDespliegue': return p.modo === 'tablero' && p.unidades.some((u) => !u.pos && !u.reserva) ? 'Faltan agentes por desplegar' : null
+    case 'reserva': { const u = unidad(p, s.unidad); return u.caida ? 'Ese agente ya ha caído' : p.fase === 'despliegue' && s.si ? motivoReserva(p, u) : null }
     case 'gambito': return p.fase === 'gambitos' && p.turno !== s.lado ? 'Es el turno de gambito del otro jugador' : null
     case 'pasar': return p.turno !== s.lado ? 'Es el turno de gambito del otro jugador' : null
     case 'ardid': return p.bandos[s.lado].pm < s.pm ? 'No quedan puntos de mando' : s.id !== 'repeticion' && p.bandos[s.lado].ardides.includes(s.id) ? 'Ese ardid ya se ha usado en este punto' : p.fase === 'gambitos' && p.turno !== s.lado ? 'Es el turno de gambito del otro jugador' : null
-    case 'activar': { const u = unidad(p, s.unidad); return p.activa ? 'Ya hay un agente activo' : u.caida || !u.lista ? `${u.nombre} no está listo` : u.lado !== p.turno ? 'No es el turno de ese bando' : null }
+    case 'activar': { const u = unidad(p, s.unidad); return p.activa ? 'Ya hay un agente activo' : u.caida || !u.lista ? `${u.nombre} no está listo` : u.lado !== p.turno ? 'No es el turno de ese bando' : u.reserva ? entradas(p, u.lado).motivo : null }
     case 'reaccionar': return p.activa ? 'Ya hay un agente activo' : puedenReaccionar(p, p.turno).some((u) => u.id === s.unidad) ? null : 'Ese agente no puede reaccionar'
     case 'accion': case 'mover': {
       if (!p.activa) return 'No hay ningún agente activo'
       if (p.asalto) return 'Resuelve antes el ataque en curso'
-      const limite = p.activa.reaccion ? 1 : lpaDe(p, unidad(p, p.activa.unidad))
+      const limite = p.activa.reaccion ? 1 : paDe(p, unidad(p, p.activa.unidad))
       return p.activa.pa + s.pa > limite ? 'No quedan puntos de acción' : null
     }
     case 'asaltar': return !p.activa ? 'No hay ningún agente activo' : p.asalto ? 'Ya hay un ataque en curso' : null
@@ -470,7 +559,7 @@ export function crearPartida(a: Alta): Partida {
       return {
         id: `${l}-${i}`, lado: l as Lado, agente: s.agente,
         nombre: s.nombre?.trim() || (total[s.agente] > 1 ? `${ag.nombre} ${cuenta[s.agente]}` : ag.nombre),
-        opcion: s.opcion ?? ag.opciones?.[0]?.id ?? null, heridas: ag.heridas, orden: 'ocultar' as Orden, lista: true, caida: false, reaccionado: false,
+        opcion: s.opcion ?? ag.opciones?.[0]?.id ?? null, heridas: fichaCon(ag, s.opcion ?? ag.opciones?.[0]?.id ?? null).heridas, orden: 'ocultar' as Orden, lista: true, caida: false, reaccionado: false,
         pos: null, fichas: {}, efectos: [], usos: {},
       }
     })
@@ -530,16 +619,31 @@ function normalizar(p: Partida) {
   else if (!listas(p, p.turno).length && !puedenReaccionar(p, p.turno).length) p.turno = otro(p.turno)
 }
 /** Decide de quién es el turno después de una activación. */
+/** Por qué ese agente no puede empezar fuera, o null si puede. */
+export function motivoReserva(p: Partida, u: Unidad): string | null {
+  const r = p.equipos[u.lado].reserva
+  if (!r) return 'Su equipo no despliega en reserva'
+  if (r.de && !r.de.includes(u.agente)) return `${u.nombre} tiene que empezar en la mesa`
+  return vivas(p, u.lado).filter((x) => x.id !== u.id && !x.reserva).length < r.enMesa ? `Al menos ${r.enMesa} empiezan en la mesa` : null
+}
+/** Quiénes tienen que esperar fuera por obligación, eligiendo a los que menos falta hacen al principio. */
+export function enReserva(p: Partida, l: Lado): Unidad[] {
+  const r = p.equipos[l].reserva, us = vivas(p, l)
+  if (!r?.obligatoria || us.some((u) => u.reserva)) return []
+  const dentro = us.filter((u) => u.pos || (r.de && !r.de.includes(u.agente))), sobran = us.filter((u) => !dentro.includes(u)).sort((a, b) => +!!agenteDe(p, b).lider - +!!agenteDe(p, a).lider)
+  return sobran.slice(Math.max(0, r.enMesa - dentro.length))
+}
 function avanzarTurno(p: Partida, desde: Lado) {
   const rival = otro(desde)
+  // Agotadas las entradas del punto, quien siga fuera queda usado.
+  for (const l of [0, 1] as Lado[]) { const r = p.equipos[l].reserva, e = entradas(p, l); if (r?.porPunto && e.fuera.length && p.unidades.filter((u) => u.lado === l && u.entro === p.punto).length >= r.porPunto) for (const u of e.fuera) u.lista = false }
   if (!listas(p, 0).length && !listas(p, 1).length) return abrirPuntuacion(p)
   if (listas(p, rival).length || puedenReaccionar(p, rival).length) p.turno = rival
   else p.turno = desde
 }
 export function puedenReaccionar(p: Partida, l: Lado): Unidad[] {
   if (listas(p, l).length || !listas(p, otro(l)).length) return []
-  const cualquiera = tieneRegla(p, l, /^astartes/)
-  return vivas(p, l).filter((u) => !u.lista && !u.reaccionado && (cualquiera || u.orden === 'trabar'))
+  return vivas(p, l).filter((u) => !u.lista && !u.reaccionado && (u.orden === 'trabar' || reglasDe(p, u).some((h) => h.reacciona)))
 }
 function abrirPuntuacion(p: Partida) {
   p.fase = 'puntuacion'
@@ -552,7 +656,10 @@ function cerrarActivacion(p: Partida) {
   const a = p.activa
   if (!a) return
   const u = unidad(p, a.unidad)
-  u.lista = false
+  const r = a.reaccion ? undefined : varias(p, u), g = gastado(p, u)
+  if (r) u.turnos = { punto: p.punto, veces: g.veces + 1, pa: g.pa + a.pa, mov: g.mov + a.movido }
+  // Quien aún tiene otra activación en este punto sigue listo.
+  u.lista = !!r && !u.caida && g.veces + 1 < r.veces && paDe(p, u) > 0
   if (a.reaccion) u.reaccionado = true
   else u.efectos = u.efectos.filter((e) => e.caduca !== 'activacion')
   p.activa = null
@@ -565,16 +672,29 @@ function cerrarActivacion(p: Partida) {
 export function aplicar(previa: Partida, s: Suceso): Partida {
   const p: Partida = { ...structuredClone({ ...previa, equipos: null as unknown as Partida['equipos'] }), equipos: previa.equipos, rev: previa.rev + 1 }
   switch (s.t) {
-    case 'colocar': unidad(p, s.unidad).pos = s.pos; break
+    case 'colocar': { const u = unidad(p, s.unidad); if (u.reserva && s.pos) { u.reserva = false; if (p.fase === 'tiroteo') { u.entro = p.punto; anotar(p, u.lado, 'despliegue', `${u.nombre} entra en la mesa`) } } u.pos = s.pos; break }
+    case 'reserva': { const u = unidad(p, s.unidad); u.reserva = s.si; if (s.si) { u.pos = null; if (p.fase !== 'despliegue') anotar(p, u.lado, 'despliegue', `${u.nombre} deja la mesa`) } break }
     case 'autodesplegar': {
       const sitios = sitiosDespliegue(p, s.lado)
-      for (const u of vivas(p, s.lado).filter((x) => !x.pos).slice(0, s.cuantos ?? 99)) {
+      for (const u of enReserva(p, s.lado)) u.reserva = true
+      for (const u of vivas(p, s.lado).filter((x) => !x.pos && !x.reserva).slice(0, s.cuantos ?? 99)) {
         const r = radioPeana(agenteDe(p, u).peana), libre = (q: Punto) => p.unidades.every((o) => { const d = o.id !== u.id && !o.caida && disco(p, o); return !d || Math.hypot(d.x - q.x, d.y - q.y) >= d.r + r }), base = sitios.get(u.id)!
         // Si la persona ya ha ocupado ese hueco, se busca el más cercano libre dentro de la franja.
         let mejor = base, cerca = Infinity
         if (!libre(base)) for (let x = r + 0.05; x <= 3 - r + 0.001; x += 0.2) for (let y = r + 0.05; y <= 22 - r; y += 0.4) { const q = { x: s.lado === 0 ? x : 30 - x, y }, d = Math.hypot(q.x - base.x, q.y - base.y); if (d < cerca && libre(q)) { cerca = d; mejor = q } }
         u.pos = mejor
       }
+      break
+    }
+    case 'transformar': {
+      const u = unidad(p, s.unidad), antes = agenteDe(p, u), perdidas = antes.heridas - u.heridas, propio = u.nombre !== antes.nombre && !u.nombre.startsWith(antes.nombre)
+      u.agente = s.agente
+      const n = agenteDe(p, u)
+      u.opcion = n.opciones?.[0]?.id ?? null
+      // Pierde tantas heridas como ya había perdido, pero transformarse no lo mata.
+      u.heridas = Math.max(1, n.heridas - perdidas)
+      if (!propio) u.nombre = u.nombre.replace(antes.nombre, n.nombre)
+      anotar(p, u.lado, 'ficha', `${antes.nombre} se convierte en ${n.nombre}`)
       break
     }
     case 'terminarDespliegue':
@@ -628,7 +748,7 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
       p.activa = { unidad: u.id, pa: 0, hechas: [], movido: 0, reaccion: false }
       p.turno = u.lado
       anotar(p, u.lado, 'activar', `${u.nombre} se activa: ${s.orden === 'trabar' ? 'Trabarse' : 'Ocultarse'}`)
-      if (u.fichas.veneno) herir(p, u, 1, 'veneno')
+      if (u.fichas.veneno) herir(p, u, s.veneno ?? 1, 'veneno')
       if (u.caida) cerrarActivacion(p)
       break
     }
@@ -661,7 +781,7 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
       break
     }
     case 'terminarActivacion': cerrarActivacion(p); break
-    case 'asaltar': p.asalto = s.asalto; break
+    case 'asaltar': p.asalto = s.asalto; if (s.asalto.tipo === 'disparo' && p.activa) p.activa.armas = [...(p.activa.armas ?? []), s.asalto.arma]; break
     case 'asalto': p.asalto = { ...p.asalto!, ...s.cambio } as Asalto; break
     case 'finAsalto': p.asalto = null; break
     case 'usarObjeto': { const b = p.bandos[s.lado]; if (s.objeto) b.usosEquipo[s.objeto] = (b.usosEquipo[s.objeto] ?? 0) + 1; if (s.clave) b.ardides.push(s.clave); break }
@@ -691,6 +811,8 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
     case 'usarArma': {
       const u = unidad(p, s.unidad), b = p.bandos[u.lado]
       u.usos[s.arma] = (u.usos[s.arma] ?? 0) + 1
+      const w = armasDe(p, u).find((x) => x.id === s.arma)
+      if (w?.limite) for (const k of [cuentaPunto(p, w), cuentaBatalla(w)]) b.usosEquipo[k] = (b.usosEquipo[k] ?? 0) + 1
       const o = objetosDisponibles(p.equipos[u.lado]).find((x) => b.equipo.includes(x.id) && x.armas?.some((w) => w.id === s.arma))
       const gratis = agenteDe(p, u).habilidades.some((h) => /^granadero/.test(normal(h.nombre)))
       if (o?.usos && !gratis) b.usosEquipo[o.id] = (b.usosEquipo[o.id] ?? 0) + 1
@@ -737,36 +859,64 @@ export function nuevaLucha(p: Partida, blanco: string, x: Pick<AsaltoLucha, 'arm
 }
 
 /* ───────── listas de comando ───────── */
+type Cupo = NonNullable<Equipo['composicion']['cupos']>[number]
+const enCupo = (e: Equipo, q: Cupo, s: SeleccionAgente) => (q.de ? q.de.some((x) => x === s.agente || x === `${s.agente}/${s.opcion}`) : e.agentes.find((a) => a.id === s.agente)?.cupo === q.id)
+/** Selecciones que ocupa una lista: algunos agentes cuentan doble y otros, media. */
+export const plazasDe = (e: Equipo, agentes: SeleccionAgente[]) => agentes.reduce((n, s) => n + (e.agentes.find((a) => a.id === s.agente)?.plazas ?? 1), 0)
+/** Por qué no cabe ese agente en el comando, o null si cabe. */
+export function noCabe(e: Equipo, agentes: SeleccionAgente[], a: Agente, opcion: string | null): string | null {
+  const c = e.composicion, s = { agente: a.id, opcion }, n = agentes.filter((x) => x.agente === a.id).length, o = a.opciones?.find((x) => x.id === opcion)
+  if (n >= a.max) return a.max === 0 ? (e.agentes.some((x) => x.transforma) ? 'Aparece en batalla' : 'No se recluta aquí') : a.max === 1 ? 'Ya está' : 'Máximo'
+  if (a.lider && agentes.filter((x) => e.agentes.find((y) => y.id === x.agente)?.lider).length >= c.lideres) return 'Ya hay líder'
+  if (o?.max && agentes.filter((x) => x.agente === a.id && x.opcion === opcion).length >= o.max) return 'Arma ya elegida'
+  if (a.requiere && !agentes.some((x) => x.agente === a.requiere)) return `Necesita ${e.agentes.find((x) => x.id === a.requiere)?.nombre ?? a.requiere}`
+  for (const q of c.cupos ?? []) if (enCupo(e, q, s) && agentes.filter((x) => enCupo(e, q, x)).length >= q.max) return 'Cupo lleno'
+  return c.total && plazasDe(e, agentes) + (a.plazas ?? 1) > c.total + 1e-6 ? 'Completo' : null
+}
+/** Primera opción de armas con la que cabe; null si no lleva opciones, undefined si no cabe con ninguna. */
+export const opcionQueCabe = (e: Equipo, agentes: SeleccionAgente[], a: Agente, orden = a.opciones ?? []): string | null | undefined => (a.opciones?.length ? orden.find((o) => !noCabe(e, agentes, a, o.id))?.id : noCabe(e, agentes, a, null) ? undefined : null)
 export function validarLista(e: Equipo, agentes: SeleccionAgente[], objetos: string[]): string[] {
-  const f: string[] = [], c = e.composicion
+  const f: string[] = [], c = e.composicion, son = plazasDe(e, agentes), num = (n: number) => String(n).replace('.', ',')
   const lideres = agentes.filter((s) => e.agentes.find((a) => a.id === s.agente)?.lider).length
-  if (c.total && agentes.length !== c.total) f.push(agentes.length < c.total ? `Faltan ${c.total - agentes.length} agentes (${agentes.length} de ${c.total})` : `Sobran ${agentes.length - c.total} agentes`)
+  // Una media plaza suelta puede quedar vacía: nadie está obligado a llenarla.
+  if (c.total && (son > c.total + 1e-6 || son <= c.total - 1 + 1e-6)) f.push(son < c.total ? `Faltan ${num(c.total - son)} agentes (${num(son)} de ${c.total})` : `Sobran ${num(son - c.total)} agentes`)
   if (e.agentes.some((a) => a.lider) && lideres !== c.lideres) f.push(lideres ? 'Hay más líderes de los permitidos' : 'Falta el líder')
   for (const a of e.agentes) {
-    const n = agentes.filter((s) => s.agente === a.id).length
-    if (n > a.max) f.push(`${a.nombre}: máximo ${a.max}`)
+    const suyos = agentes.filter((s) => s.agente === a.id)
+    if (suyos.length > a.max) f.push(`${a.nombre}: máximo ${a.max}`)
+    if (suyos.length < (a.min ?? 0)) f.push(`${a.nombre}: ${a.min === 1 ? 'es obligatorio' : `tiene que haber ${a.min}`}`)
+    if (a.requiere && suyos.length && !agentes.some((s) => s.agente === a.requiere)) f.push(`${a.nombre}: solo puede ir con ${e.agentes.find((x) => x.id === a.requiere)?.nombre ?? a.requiere}`)
+    for (const o of a.opciones ?? []) { const n = suyos.filter((s) => s.opcion === o.id).length; if (o.max && n > o.max) f.push(`${a.nombre} con ${o.nombre.toLowerCase()}: máximo ${o.max}`) }
   }
   for (const q of c.cupos ?? []) {
-    const n = agentes.filter((s) => e.agentes.find((a) => a.id === s.agente)?.cupo === q.id).length
+    const n = agentes.filter((s) => enCupo(e, q, s)).length
     if (n > q.max) f.push(`${q.nombre}: máximo ${q.max} (llevas ${n})`)
+    if (n < (q.min ?? 0)) f.push(`${q.nombre}: mínimo ${q.min}`)
   }
   if (objetos.length > maximoObjetos) f.push(`Máximo ${maximoObjetos} opciones de equipo`)
   if (!agentes.length) f.push('Elige al menos un agente')
   return f
 }
-
-/** Comando válido de partida: líder y un agente de cada, respetando cupos y máximos. */
-export function listaSugerida(e: Equipo): SeleccionAgente[] {
-  const total = e.composicion.total || Math.min(10, e.agentes.length)
-  const r: SeleccionAgente[] = []
-  const nueva = (a: Agente) => ({ agente: a.id, opcion: a.opciones?.[0]?.id ?? null })
-  const cabe = (a: Agente) => {
-    const q = e.composicion.cupos?.find((x) => x.id === a.cupo)
-    return r.filter((s) => s.agente === a.id).length < a.max && (!q || r.filter((s) => e.agentes.find((x) => x.id === s.agente)?.cupo === q.id).length < q.max)
+/**
+ * Arma un comando legal siguiendo un orden de preferencia: líder, obligatorios, uno de cada y luego repeticiones.
+ * Si las plazas dobles o medias dejan un hueco imposible, lo reintenta sin ellas.
+ */
+export function armarComando(e: Equipo, orden: Agente[] = e.agentes, opciones: (a: Agente) => NonNullable<Agente['opciones']> = (a) => a.opciones ?? []): SeleccionAgente[] {
+  const total = e.composicion.total || Math.min(10, e.agentes.reduce((n, a) => n + a.max, 0))
+  const intento = (vale: (a: Agente) => boolean) => {
+    const r: SeleccionAgente[] = [], mete = (a: Agente) => { if (plazasDe(e, r) + (a.plazas ?? 1) > total + 1e-6) return false; const o = opcionQueCabe(e, r, a, opciones(a)); if (o === undefined) return false; r.push({ agente: a.id, opcion: o }); return true }
+    for (let n = 0; n < e.composicion.lideres; n++) orden.some((a) => a.lider && mete(a))
+    for (const a of orden) for (let n = r.filter((s) => s.agente === a.id).length; n < (a.min ?? 0); n++) mete(a)
+    for (const q of e.composicion.cupos ?? []) for (let n = r.filter((s) => enCupo(e, q, s)).length; n < (q.min ?? 0); n++) orden.some((a) => (enCupo(e, q, { agente: a.id, opcion: null }) || a.opciones?.some((o) => enCupo(e, q, { agente: a.id, opcion: o.id }))) && mete(a))
+    for (let v = 0, sigue = true; sigue && v < 40; v++) { sigue = false; for (const a of orden) if (vale(a) && r.filter((s) => s.agente === a.id).length <= v && mete(a)) sigue = true }
+    return r
   }
-  const lider = e.agentes.find((a) => a.lider)
-  if (lider) r.push(nueva(lider))
-  for (const a of e.agentes) if (!a.lider && r.length < total && cabe(a)) r.push(nueva(a))
-  for (let v = 0; v < total && r.length < total; v++) for (const a of e.agentes) if (!a.lider && r.length < total && cabe(a)) r.push(nueva(a))
-  return r
+  const primero = intento(() => true)
+  if (Math.abs(plazasDe(e, primero) - total) < 1e-6) return primero
+  const raros = orden.filter((a) => (a.plazas ?? 1) !== 1)
+  // Con pocos agentes de plaza rara basta probar qué combinación encaja.
+  for (let m = (1 << Math.min(raros.length, 6)) - 2; m >= 0; m--) { const r = intento((a) => !raros.includes(a) || !!(m & (1 << raros.indexOf(a)))); if (Math.abs(plazasDe(e, r) - total) < 1e-6 && !validarLista(e, r, []).length) return r }
+  return primero
 }
+/** Comando válido de partida: líder y un agente de cada, respetando cupos y máximos. */
+export const listaSugerida = (e: Equipo): SeleccionAgente[] => armarComando(e)

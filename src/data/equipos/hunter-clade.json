@@ -1,0 +1,1742 @@
+{
+ "schemaVersion": 1,
+ "id": "hunter-clade",
+ "nombre": "Clado de Caza",
+ "familia": "forja",
+ "emblema": "rueda",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [
+  "Reconocimiento",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 10,
+  "lideres": 1,
+  "cupos": [
+   {
+    "id": "especialistas",
+    "nombre": "Combatientes Sicarianos y Tiradores",
+    "max": 7,
+    "de": [
+     "combatiente-infiltrador-sicariano",
+     "combatiente-ferracechador-sicariano",
+     "tirador-explorador-skitarii",
+     "tirador-de-vanguardia-skitarii"
+    ]
+   },
+   {
+    "id": "sicarianos",
+    "nombre": "Sicarianos",
+    "max": 5,
+    "de": [
+     "princeps-infiltrador-sicariano",
+     "princeps-ferracechador-sicariano",
+     "combatiente-infiltrador-sicariano",
+     "combatiente-ferracechador-sicariano"
+    ]
+   },
+   {
+    "id": "diktat",
+    "nombre": "Diktat",
+    "max": 1,
+    "de": [
+     "diktat-explorador-skitarii",
+     "diktat-de-vanguardia-skitarii"
+    ]
+   },
+   {
+    "id": "supervisor",
+    "nombre": "Supervisor",
+    "max": 1,
+    "de": [
+     "supervisor-explorador-skitarii",
+     "supervisor-de-vanguardia-skitarii"
+    ]
+   },
+   {
+    "id": "voltaico",
+    "nombre": "Rifle voltaico",
+    "max": 1,
+    "de": [
+     "tirador-explorador-skitarii/rifle-voltaico",
+     "tirador-de-vanguardia-skitarii/rifle-voltaico"
+    ]
+   },
+   {
+    "id": "caliver",
+    "nombre": "Caliver de plasma",
+    "max": 1,
+    "de": [
+     "tirador-explorador-skitarii/caliver",
+     "tirador-de-vanguardia-skitarii/caliver"
+    ]
+   },
+   {
+    "id": "arcabuz",
+    "nombre": "Arcabuz transuránico",
+    "max": 1,
+    "de": [
+     "tirador-explorador-skitarii/arcabuz",
+     "tirador-de-vanguardia-skitarii/arcabuz"
+    ]
+   }
+  ],
+  "notas": [
+   "1 líder, sea Princeps o Alfa, y 9 agentes más. Se repiten los Combatientes y los Tiradores; del resto, uno de cada.",
+   "Máximos: 1 Diktat, 1 Supervisor, 5 Sicarianos contando al Princeps, y un solo rifle voltaico, caliver y arcabuz en todo el comando. Entre Combatientes Sicarianos y Tiradores no pueden pasar de 7.",
+   "El Tirador con arcabuz transuránico va en peana ovalada de 60 × 35 mm; con las otras armas, en una de 25."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Imperativos doctrinales",
+   "texto": "Al acabar de elegir agentes, fija un imperativo como Modo primario para toda la batalla. Después, como gambito estratégico de cada punto, eliges el que tendrá tu comando hasta la próxima preparación, con su ventaja (Optimización) y su pega (Menosprecio). Una vez por batalla, al elegir el que sea tu Modo primario, puedes librarte de su pega."
+  }
+ ],
+ "gambitos": {
+  "nombre": "Imperativos doctrinales",
+  "opciones": [
+   {
+    "id": "protector",
+    "nombre": "Imperativo Protector",
+    "texto": "Las armas a distancia de tu comando ganan Incesante, pero su Impactar empeora en 1. Esa pega no se suma a la de estar lesionado.",
+    "efectos": [
+     {
+      "en": "disparar",
+      "reglas": [
+       "Incesante"
+      ],
+      "impactar": -1
+     }
+    ]
+   },
+   {
+    "id": "conquistador",
+    "nombre": "Imperativo Conquistador",
+    "texto": "Las armas de combate de tu comando ganan Incesante, pero el Impactar de sus armas a distancia empeora en 1. Esa pega no se suma a la de estar lesionado.",
+    "efectos": [
+     {
+      "en": "combatir",
+      "reglas": [
+       "Incesante"
+      ]
+     },
+     {
+      "en": "disparar",
+      "impactar": -1
+     }
+    ]
+   },
+   {
+    "id": "bastion",
+    "nombre": "Imperativo Bastión",
+    "texto": "Cada golpe normal de 3 o más hace 1 de daño menos a los tuyos, pero todos pierden 1\" de Movimiento.",
+    "efecto": {
+     "en": "defender",
+     "aguante": 1,
+     "cada": true
+    },
+    "mueve": {
+     "mas": -1
+    }
+   },
+   {
+    "id": "agresor",
+    "nombre": "Imperativo Agresor",
+    "texto": "Los tuyos ganan 1\" de Movimiento, pero su Salvación empeora en 1.",
+    "efecto": {
+     "en": "defender",
+     "salvMas": -1
+    },
+    "mueve": {
+     "mas": 1
+    }
+   },
+   {
+    "id": "igualador",
+    "nombre": "Imperativo igualador",
+    "texto": "Sin ventaja ni pega: tu comando juega con sus atributos tal cual."
+   }
+  ]
+ },
+ "agentes": [
+  {
+   "id": "alfa-explorador-skitarii",
+   "nombre": "Alfa explorador skitarii",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "mando",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Líder",
+    "Skitarii",
+    "Explorador",
+    "Alfa"
+   ],
+   "armas": [
+    {
+     "id": "pistola-voltaica",
+     "nombre": "Pistola voltaica",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Aturdidora",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "fusil-galvanico",
+     "nombre": "Fusil galvánico",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-radium-artesanal",
+     "nombre": "Pistola radium artesanal",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora",
+      "Equilibrada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-blaster-phosphor",
+     "nombre": "Pistola bláster phosphor",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Área 1\"",
+      "Severa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "maza-voltaica",
+     "nombre": "Maza voltaica",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "vara-taser",
+     "nombre": "Vara táser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Choque",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cántico de Eliminación",
+     "texto": "Las armas a distancia de tus Exploradores a 3\" o menos de él ganan Castigadora."
+    },
+    {
+     "nombre": "Protocolos de apuntado",
+     "texto": "Sus armas a distancia ganan Letal 5+ si no se ha movido antes en esa activación, o si está reaccionando. Después de disparar puede moverse.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "fusil galvanico|pistola|rifle voltaico|caliver|arcabuz",
+      "reglas": [
+       "Letal 5+"
+      ],
+      "condicion": "No se ha movido en esta activación, o reacciona"
+     }
+    },
+    {
+     "nombre": "Protocolo de control",
+     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "fusil-galvanico",
+     "nombre": "Fusil galvánico y culata",
+     "armas": [
+      "fusil-galvanico",
+      "culata"
+     ]
+    },
+    {
+     "id": "radium-energia",
+     "nombre": "Pistola radium artesanal y arma de energía",
+     "armas": [
+      "pistola-radium-artesanal",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "pistola-voltaica-maza-voltaica",
+     "nombre": "Pistola voltaica y maza voltaica",
+     "armas": [
+      "pistola-voltaica",
+      "maza-voltaica"
+     ]
+    },
+    {
+     "id": "pistola-voltaica-vara-taser",
+     "nombre": "Pistola voltaica y vara táser",
+     "armas": [
+      "pistola-voltaica",
+      "vara-taser"
+     ]
+    },
+    {
+     "id": "pistola-blaster-phosphor-maza-voltaica",
+     "nombre": "Pistola bláster phosphor y maza voltaica",
+     "armas": [
+      "pistola-blaster-phosphor",
+      "maza-voltaica"
+     ]
+    },
+    {
+     "id": "pistola-blaster-phosphor-vara-taser",
+     "nombre": "Pistola bláster phosphor y vara táser",
+     "armas": [
+      "pistola-blaster-phosphor",
+      "vara-taser"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "alfa-de-vanguardia-skitarii",
+   "nombre": "Alfa de vanguardia skitarii",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "mando",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Líder",
+    "Skitarii",
+    "Vanguardia",
+    "Alfa"
+   ],
+   "armas": [
+    {
+     "id": "pistola-voltaica",
+     "nombre": "Pistola voltaica",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Aturdidora",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-radium-artesanal",
+     "nombre": "Pistola radium artesanal",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora",
+      "Equilibrada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-blaster-phosphor",
+     "nombre": "Pistola bláster phosphor",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Área 1\"",
+      "Severa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "carabina-radium",
+     "nombre": "Carabina radium",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "maza-voltaica",
+     "nombre": "Maza voltaica",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "vara-taser",
+     "nombre": "Vara táser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Choque",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cántico del Brillo",
+     "texto": "Los enemigos a 3\" o menos de él que estén sufriendo Irradiación tienen 1 Ataque menos con todas sus armas."
+    },
+    {
+     "nombre": "Irradiación",
+     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado."
+    },
+    {
+     "nombre": "Protocolo de control",
+     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "carabina-radium",
+     "nombre": "Carabina radium y culata",
+     "armas": [
+      "carabina-radium",
+      "culata"
+     ]
+    },
+    {
+     "id": "radium-energia",
+     "nombre": "Pistola radium artesanal y arma de energía",
+     "armas": [
+      "pistola-radium-artesanal",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "pistola-voltaica-maza-voltaica",
+     "nombre": "Pistola voltaica y maza voltaica",
+     "armas": [
+      "pistola-voltaica",
+      "maza-voltaica"
+     ]
+    },
+    {
+     "id": "pistola-voltaica-vara-taser",
+     "nombre": "Pistola voltaica y vara táser",
+     "armas": [
+      "pistola-voltaica",
+      "vara-taser"
+     ]
+    },
+    {
+     "id": "pistola-blaster-phosphor-maza-voltaica",
+     "nombre": "Pistola bláster phosphor y maza voltaica",
+     "armas": [
+      "pistola-blaster-phosphor",
+      "maza-voltaica"
+     ]
+    },
+    {
+     "id": "pistola-blaster-phosphor-vara-taser",
+     "nombre": "Pistola bláster phosphor y vara táser",
+     "armas": [
+      "pistola-blaster-phosphor",
+      "vara-taser"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "princeps-infiltrador-sicariano",
+   "nombre": "Princeps infiltrador sicariano",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 11,
+   "peana": 40,
+   "cabeza": "automata",
+   "atributo": "voz",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Líder",
+    "Sicariano",
+    "Infiltrador",
+    "Princeps"
+   ],
+   "armas": [
+    {
+     "id": "blaster-flechete",
+     "nombre": "Bláster flechete",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Saturación",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "carabina",
+     "nombre": "Carabina",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Incesante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "vara-taser",
+     "nombre": "Vara táser",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Choque",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cántico de Salmo ensombrecedor",
+     "texto": "Tus Infiltradores a 3\" o menos de él, si están Ocultos y a cubierto, no son blanco válido digan lo que digan otras reglas. La única excepción es un atacante a 2\" o menos."
+    },
+    {
+     "nombre": "Protocolo de control",
+     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "blaster-flechete-arma-de-energia",
+     "nombre": "Bláster flechete y arma de energía",
+     "armas": [
+      "blaster-flechete",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "blaster-flechete-vara-taser",
+     "nombre": "Bláster flechete y vara táser",
+     "armas": [
+      "blaster-flechete",
+      "vara-taser"
+     ]
+    },
+    {
+     "id": "carabina-arma-de-energia",
+     "nombre": "Carabina y arma de energía",
+     "armas": [
+      "carabina",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "carabina-vara-taser",
+     "nombre": "Carabina y vara táser",
+     "armas": [
+      "carabina",
+      "vara-taser"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "princeps-ferracechador-sicariano",
+   "nombre": "Princeps ferracechador sicariano",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 11,
+   "peana": 40,
+   "cabeza": "automata",
+   "atributo": "hoja",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Líder",
+    "Sicariano",
+    "Ferracechador",
+    "Princeps"
+   ],
+   "armas": [
+    {
+     "id": "garracorde-y-filos-transonicos",
+     "nombre": "Garracorde y filos transónicos",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Equilibrada"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Cántico de Destrucción",
+     "texto": "Cuando un Ferracechador tuyo a 3\" o menos de él Combate, su primer golpe crítico de la secuencia hace 1 de daño más. No vale al contraatacar."
+    },
+    {
+     "nombre": "Acechador del yermo",
+     "texto": "Cuando le disparan y puede guardar por cobertura, guarda una salvación más o convierte una en crítica. No se suma a la mejora que da el terreno Aventajado.",
+     "efecto": {
+      "en": "defender",
+      "cobertura": "extra"
+     }
+    },
+    {
+     "nombre": "Protocolo de control",
+     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true
+  },
+  {
+   "id": "combatiente-infiltrador-sicariano",
+   "nombre": "Combatiente infiltrador sicariano",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 10,
+   "peana": 40,
+   "cabeza": "automata",
+   "atributo": "garra",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Sicariano",
+    "Infiltrador",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "blaster-flechete",
+     "nombre": "Bláster flechete",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Saturación",
+      "Silenciosa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "carabina",
+     "nombre": "Carabina",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Incesante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "vara-taser",
+     "nombre": "Vara táser",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Choque",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 5,
+   "opciones": [
+    {
+     "id": "blaster-flechete-arma-de-energia",
+     "nombre": "Bláster flechete y arma de energía",
+     "armas": [
+      "blaster-flechete",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "blaster-flechete-vara-taser",
+     "nombre": "Bláster flechete y vara táser",
+     "armas": [
+      "blaster-flechete",
+      "vara-taser"
+     ]
+    },
+    {
+     "id": "carabina-arma-de-energia",
+     "nombre": "Carabina y arma de energía",
+     "armas": [
+      "carabina",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "carabina-vara-taser",
+     "nombre": "Carabina y vara táser",
+     "armas": [
+      "carabina",
+      "vara-taser"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combatiente-ferracechador-sicariano",
+   "nombre": "Combatiente ferracechador sicariano",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 10,
+   "peana": 40,
+   "cabeza": "automata",
+   "atributo": "hoja",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Sicariano",
+    "Ferracechador",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "garracorde-y-cuchilla-transonica",
+     "nombre": "Garracorde y cuchilla transónica",
+     "tipo": "cuerpo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Equilibrada"
+     ]
+    },
+    {
+     "id": "filos-transonicos",
+     "nombre": "Filos transónicos",
+     "tipo": "cuerpo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Desgarradora"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Acechador del yermo",
+     "texto": "Cuando le disparan y puede guardar por cobertura, guarda una salvación más o convierte una en crítica. No se suma a la mejora que da el terreno Aventajado.",
+     "efecto": {
+      "en": "defender",
+      "cobertura": "extra"
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 5,
+   "opciones": [
+    {
+     "id": "garracorde",
+     "nombre": "Garracorde y cuchilla transónica",
+     "armas": [
+      "garracorde-y-cuchilla-transonica"
+     ]
+    },
+    {
+     "id": "filos",
+     "nombre": "Filos transónicos",
+     "armas": [
+      "filos-transonicos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "diktat-explorador-skitarii",
+   "nombre": "Diktat explorador skitarii",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "voz",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Skitarii",
+    "Explorador",
+    "Diktat"
+   ],
+   "armas": [
+    {
+     "id": "fusil-galvanico",
+     "nombre": "Fusil galvánico",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Protocolos de apuntado",
+     "texto": "Sus armas a distancia ganan Letal 5+ si no se ha movido antes en esa activación, o si está reaccionando. Después de disparar puede moverse.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "fusil galvanico|pistola|rifle voltaico|caliver|arcabuz",
+      "reglas": [
+       "Letal 5+"
+      ],
+      "condicion": "No se ha movido en esta activación, o reacciona"
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Señal",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente tuyo visible a 6\" o menos suma 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "tirador-explorador-skitarii",
+   "nombre": "Tirador explorador skitarii",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "fuego",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Skitarii",
+    "Explorador",
+    "Tirador 1 2"
+   ],
+   "armas": [
+    {
+     "id": "rifle-voltaico",
+     "nombre": "Rifle voltaico",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Aturdidora",
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "caliver-de-plasma-normal",
+     "nombre": "Caliver de plasma (normal)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "caliver-de-plasma-sobrecarga",
+     "nombre": "Caliver de plasma (sobrecarga)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ]
+    },
+    {
+     "id": "arcabuz-transuranico-movil",
+     "nombre": "Arcabuz transuránico (móvil)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      3
+     ],
+     "reglas": [
+      "Devastadora 2",
+      "Pesada (solo Correr)",
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "arcabuz-transuranico-inmovil",
+     "nombre": "Arcabuz transuránico (inmóvil)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      4,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Penetración 1",
+      "Pesada",
+      "Severa"
+     ]
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Protocolos de apuntado",
+     "texto": "Sus armas a distancia ganan Letal 5+ si no se ha movido antes en esa activación, o si está reaccionando. Después de disparar puede moverse.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "fusil galvanico|pistola|rifle voltaico|caliver|arcabuz",
+      "reglas": [
+       "Letal 5+"
+      ],
+      "condicion": "No se ha movido en esta activación, o reacciona"
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 3,
+   "opciones": [
+    {
+     "id": "rifle-voltaico",
+     "nombre": "Rifle voltaico y culata",
+     "armas": [
+      "rifle-voltaico",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "caliver",
+     "nombre": "Caliver de plasma y culata",
+     "armas": [
+      "caliver-de-plasma-normal",
+      "caliver-de-plasma-sobrecarga",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "arcabuz",
+     "nombre": "Arcabuz transuránico y culata",
+     "armas": [
+      "arcabuz-transuranico-movil",
+      "arcabuz-transuranico-inmovil",
+      "culata"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "supervisor-explorador-skitarii",
+   "nombre": "Supervisor explorador skitarii",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "ojo",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Skitarii",
+    "Explorador",
+    "Supervisor"
+   ],
+   "armas": [
+    {
+     "id": "fusil-galvanico",
+     "nombre": "Fusil galvánico",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Protocolos de apuntado",
+     "texto": "Sus armas a distancia ganan Letal 5+ si no se ha movido antes en esa activación, o si está reaccionando. Después de disparar puede moverse.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "fusil galvanico|pistola|rifle voltaico|caliver|arcabuz",
+      "reglas": [
+       "Letal 5+"
+      ],
+      "condicion": "No se ha movido en esta activación, o reacciona"
+     }
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Avistar",
+     "pa": 1,
+     "texto": "Apoyo. Señala a un enemigo visible hasta que acabe el punto. Cuando un agente tuyo a 3\" o menos de este le dispare, sus armas pueden ganar Buscadora (ligero) y el blanco no cuenta como ofuscado. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "combatiente-explorador-skitarii",
+   "nombre": "Combatiente explorador skitarii",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Skitarii",
+    "Explorador",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "fusil-galvanico",
+     "nombre": "Fusil galvánico",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Protocolos de apuntado",
+     "texto": "Sus armas a distancia ganan Letal 5+ si no se ha movido antes en esa activación, o si está reaccionando. Después de disparar puede moverse.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "fusil galvanico|pistola|rifle voltaico|caliver|arcabuz",
+      "reglas": [
+       "Letal 5+"
+      ],
+      "condicion": "No se ha movido en esta activación, o reacciona"
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 9
+  },
+  {
+   "id": "diktat-de-vanguardia-skitarii",
+   "nombre": "Diktat de vanguardia skitarii",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "voz",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Skitarii",
+    "Vanguardia",
+    "Diktat"
+   ],
+   "armas": [
+    {
+     "id": "carabina-radium",
+     "nombre": "Carabina radium",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Irradiación",
+     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Señal",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente tuyo visible a 6\" o menos suma 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "tirador-de-vanguardia-skitarii",
+   "nombre": "Tirador de vanguardia skitarii",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Skitarii",
+    "Vanguardia",
+    "Tirador 1 2"
+   ],
+   "armas": [
+    {
+     "id": "rifle-voltaico",
+     "nombre": "Rifle voltaico",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Aturdidora",
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "caliver-de-plasma-normal",
+     "nombre": "Caliver de plasma (normal)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "caliver-de-plasma-sobrecarga",
+     "nombre": "Caliver de plasma (sobrecarga)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ]
+    },
+    {
+     "id": "arcabuz-transuranico-movil",
+     "nombre": "Arcabuz transuránico (móvil)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      3
+     ],
+     "reglas": [
+      "Devastadora 2",
+      "Pesada (solo Correr)",
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "arcabuz-transuranico-inmovil",
+     "nombre": "Arcabuz transuránico (inmóvil)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      4,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Penetración 1",
+      "Pesada",
+      "Severa"
+     ]
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Irradiación",
+     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado."
+    }
+   ],
+   "acciones": [],
+   "max": 3,
+   "opciones": [
+    {
+     "id": "rifle-voltaico",
+     "nombre": "Rifle voltaico y culata",
+     "armas": [
+      "rifle-voltaico",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "caliver",
+     "nombre": "Caliver de plasma y culata",
+     "armas": [
+      "caliver-de-plasma-normal",
+      "caliver-de-plasma-sobrecarga",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "arcabuz",
+     "nombre": "Arcabuz transuránico y culata",
+     "armas": [
+      "arcabuz-transuranico-movil",
+      "arcabuz-transuranico-inmovil",
+      "culata"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "supervisor-de-vanguardia-skitarii",
+   "nombre": "Supervisor de vanguardia skitarii",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "ojo",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Skitarii",
+    "Vanguardia",
+    "Supervisor"
+   ],
+   "armas": [
+    {
+     "id": "carabina-radium",
+     "nombre": "Carabina radium",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Irradiación",
+     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Avistar",
+     "pa": 1,
+     "texto": "Apoyo. Señala a un enemigo visible hasta que acabe el punto. Cuando un agente tuyo a 3\" o menos de este le dispare, sus armas pueden ganar Buscadora (ligero) y el blanco no cuenta como ofuscado. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "combatiente-de-vanguardia-skitarii",
+   "nombre": "Combatiente de vanguardia skitarii",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 25,
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "palabras": [
+    "Clado de caza",
+    "Imperium",
+    "Adeptus mechanicus",
+    "Skitarii",
+    "Vanguardia",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "carabina-radium",
+     "nombre": "Carabina radium",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Irradiación",
+     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado."
+    }
+   ],
+   "acciones": [],
+   "max": 9
+  }
+ ],
+ "ardides": [
+  {
+   "id": "radiacion-debilitante",
+   "nombre": "Radiación debilitante",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Los enemigos bajo Irradiación que Disparen, Combatan o contraataquen contra una Vanguardia tuya hacen 1 de daño normal menos, sin bajar de 3."
+  },
+  {
+   "id": "interferencia-neurostatica",
+   "nombre": "Interferencia neurostática",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Los enemigos a 6\" o menos de un Infiltrador tuyo no pueden repetir dados de ataque al Disparar, Combatir ni contraatacar."
+  },
+  {
+   "id": "protocolo-de-avanzadilla",
+   "nombre": "Protocolo de avanzadilla",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cada Explorador tuyo que esté Oculto y a más de 6\" de todos los enemigos Corre gratis ahora mismo, en el orden que quieras. No en el primer punto."
+  },
+  {
+   "id": "agentes-aceleradores",
+   "nombre": "Agentes aceleradores",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Durante este punto, cada Ferracechador tuyo puede Combatir dos veces en su activación, y una de las dos le sale gratis."
+  },
+  {
+   "id": "edicto-de-control",
+   "nombre": "Edicto de control",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando te toque activar, elige a tu líder y a otro agente listo que él vea a 3\" o menos. Activas a uno y, al acabar, puedes activar al otro antes que el rival. Solo uno de los dos puede ser Sicariano."
+  },
+  {
+   "id": "sobrecarga-de-codigo-de-desecho",
+   "nombre": "Sobrecarga de código de desecho",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un Infiltrador, o cuando él o un enemigo a 3\" o menos de él vaya a Recoger o a hacer una acción de misión; las de Abrir brecha y Operar portillo no valen. Hasta su próxima activación, si algún enemigo que disputa un marcador está a 3\" o menos de él, la LPA total rival cuenta 1 menos. Puede cambiar el control antes de que se resuelva la acción."
+  },
+  {
+   "id": "sobreescribir-orden",
+   "nombre": "Sobreescribir orden",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un agente: cambia su imperativo por el que quieras, solo para él y hasta la próxima preparación. Cuesta 0 PM si tu líder lo ve."
+  },
+  {
+   "id": "imperativo-del-omnissiah",
+   "nombre": "Imperativo del Omnissiah",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un agente, o tras el ataque de quien le dispara. Hasta la próxima preparación, según su imperativo. Protector: sus armas a distancia ganan Severa. Conquistador: al Combatir resuelve sus dos primeros dados seguidos. Bastión: +1 a su Salvación, ya en ese disparo, y un dado más de defensa. Agresor: no cuenta los primeros 2\" de altura en una trepada. Igualador: nada. Puedes usarlo ya vistos los dados.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Severa"
+    ],
+    "condicion": "Su imperativo es Protector"
+   }
+  }
+ ],
+ "equipo": [
+  {
+   "id": "bombardeo-radioactivo",
+   "nombre": "Bombardeo radioactivo",
+   "texto": "Gambito estratégico, una vez por batalla: elige un objetivo y tira 1D6 por cada enemigo que lo tenga en su zona de control, restando 1 si parte de su peana está bajo terreno Aventajado. Con 4+ pierde 1 LPA hasta acabar su próxima activación; con 6, sufre además 1D3."
+  },
+  {
+   "id": "sistemas-redundantes",
+   "nombre": "Sistemas redundantes",
+   "texto": "Una vez por punto, al activar a un agente tuyo sin enemigos encima, se cura hasta 1D3+2 heridas."
+  },
+  {
+   "id": "enlace-mental-extremis",
+   "nombre": "Enlace mental extremis",
+   "texto": "Una vez por batalla, Edicto de control te sale por 0 PM y los dos agentes se activan a la vez: vas haciendo las acciones de uno y otro en el orden que quieras."
+  },
+  {
+   "id": "campo-refractor",
+   "nombre": "Campo refractor",
+   "texto": "Una vez por punto, cuando disparen a uno de los tuyos, antes de tirar la defensa: la Penetración del arma baja 1 durante esa secuencia. Penetración 1 se queda en nada."
+  }
+ ]
+}

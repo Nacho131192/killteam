@@ -1,0 +1,988 @@
+{
+ "schemaVersion": 1,
+ "id": "nemesis-claw",
+ "nombre": "Garra Némesis",
+ "familia": "sombra",
+ "emblema": "clavos",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [
+  "Infiltración",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 6,
+  "lideres": 1,
+  "notas": [
+   "1 Visionario y 5 agentes más.",
+   "Solo el Combatiente puede repetirse; de los demás, uno de cada."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Astartes",
+   "texto": "En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si dispara dos, al menos una tiene que ser con bólter, pistola bólter o pistola bólter con mirilla. Reaccionan tanto Trabados como Ocultos.",
+   "reacciona": true,
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "arma": "^(pistola )?bolter( con mirilla \\((corto|largo) alcance\\))? \\["
+    }
+   }
+  },
+  {
+   "nombre": "Ataviados de medianoche",
+   "texto": "Cuando disparen a uno de los tuyos, está ofuscado si se cumplen las dos condiciones: todos los enemigos que lo ven están a más de 8\", y tiene terreno Pesado a 1\" o menos (el que pisa no cuenta) o parte de la peana bajo terreno Aventajado."
+  },
+  {
+   "nombre": "Terrortoxinas",
+   "texto": "Si el vial o el filo contaminado hacen daño con algún crítico, contando el daño de Devastadora, quien lo recibe se queda una ficha de Terrortoxinas. Nadie puede tener más de una. En la app, márcala como Veneno en la ficha del enemigo: ella tirará el 1D3.",
+   "veneno": "1D3"
+  }
+ ],
+ "agentes": [
+  {
+   "id": "visionario-amo-de-la-noche",
+   "nombre": "Visionario Amo de la Noche",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 15,
+   "peana": 32,
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "palabras": [
+    "Garra némesis",
+    "Caos",
+    "Astartes herejes",
+    "Psíquico",
+    "Líder",
+    "Visionario"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "cuchilla-sierra-de-nostramo",
+     "nombre": "Cuchilla sierra de Nostramo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "maza-de-energia",
+     "nombre": "Maza de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "puno-de-energia",
+     "nombre": "Puño de energía",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Clarividencia",
+     "texto": "Psíquica. En cada preparación ganas 1D3 puntos de Clarividencia; los que no gastes se pierden al acabar el punto de inflexión. Sirven para Corazonada, Portento y Premonición, cada una una vez por punto. Si el Visionario cae, no puedes ganar ni gastar más."
+    },
+    {
+     "nombre": "Corazonada",
+     "texto": "Psíquica. Cuando te toque activar en la fase de tiroteo, gasta 1 punto de Clarividencia y te saltas ese turno."
+    },
+    {
+     "nombre": "Portento",
+     "texto": "Psíquica. En la fase de tiroteo, cuando un dado haga Daño normal al Visionario, gasta 1 punto de Clarividencia y lo anulas."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Premonición",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Psíquica. Cambia 1 punto de Clarividencia por 1 PM. Una vez por punto y nunca con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "puno",
+     "nombre": "Pistola bólter y puño de energía",
+     "armas": [
+      "pistola-bolter",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "maza",
+     "nombre": "Pistola bólter y maza de energía",
+     "armas": [
+      "pistola-bolter",
+      "maza-de-energia"
+     ]
+    },
+    {
+     "id": "arma",
+     "nombre": "Pistola bólter y arma de energía",
+     "armas": [
+      "pistola-bolter",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Pistola de plasma y cuchilla sierra de Nostramo",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "cuchilla-sierra-de-nostramo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "siembramiedos-amo-de-la-noche",
+   "nombre": "Siembramiedos Amo de la Noche",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "mascara",
+   "atributo": "arcano",
+   "palabras": [
+    "Garra némesis",
+    "Caos",
+    "Astartes herejes",
+    "Siembramiedos"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter-con-mirilla-corto-alcance",
+     "nombre": "Pistola bólter con mirilla (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter-con-mirilla-largo-alcance",
+     "nombre": "Pistola bólter con mirilla (largo alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "vial-de-terrortoxinas",
+     "nombre": "Vial de terrortoxinas",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      2,
+      0
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Área 2\"",
+      "Devastadora 3",
+      "Limitada 1",
+      "Saturación",
+      "Terrortoxinas"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "filo-contaminado",
+     "nombre": "Filo contaminado",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Terrortoxinas"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Veneno de terrortoxinas",
+     "texto": "Quien tenga una ficha de Terrortoxinas sufre 1D3 de daño cada vez que se activa."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Envenenar objetivo",
+     "pa": 1,
+     "texto": "Pone una ficha de Terrortoxinas en un marcador de objetivo que controle, si no la tiene ya ni está en zona de control enemiga. El primer enemigo sin ficha que lo dispute se la queda y sufre 2D3 de daño; si es en mitad de una acción, cuando esta acabe. No con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "tirador-amo-de-la-noche",
+   "nombre": "Tirador Amo de la Noche",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "mira",
+   "palabras": [
+    "Garra némesis",
+    "Caos",
+    "Astartes herejes",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Ráfaga 2”",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-fusion",
+     "nombre": "Rifle de fusión",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      6,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Devastadora 4",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-normal",
+     "nombre": "Rifle de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-sobrecarga",
+     "nombre": "Rifle de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas, pistola bólter y puños",
+     "armas": [
+      "lanzallamas",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión, pistola bólter y puños",
+     "armas": [
+      "rifle-de-fusion",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma, pistola bólter y puños",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "pistola-bolter",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tirador-pesado-amo-de-la-noche",
+   "nombre": "Tirador pesado Amo de la Noche",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "fuego",
+   "palabras": [
+    "Garra némesis",
+    "Caos",
+    "Astartes herejes",
+    "Tirador pesado"
+   ],
+   "armas": [
+    {
+     "id": "bolter-pesado-concentrado",
+     "nombre": "Bólter pesado (concentrado)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bolter-pesado-barrido",
+     "nombre": "Bólter pesado (barrido)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Pesada (solo Reposicionarse)",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzamisiles-frag",
+     "nombre": "Lanzamisiles (frag)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Área 2\"",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzamisiles-perforante",
+     "nombre": "Lanzamisiles (perforante)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Penetración 1",
+      "Pesada (solo Reposicionarse)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter pesado, pistola bólter y puños",
+     "armas": [
+      "bolter-pesado-concentrado",
+      "bolter-pesado-barrido",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "misiles",
+     "nombre": "Lanzamisiles, pistola bólter y puños",
+     "armas": [
+      "lanzamisiles-frag",
+      "lanzamisiles-perforante",
+      "pistola-bolter",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aullador-amo-de-la-noche",
+   "nombre": "Aullador Amo de la Noche",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Garra némesis",
+    "Caos",
+    "Astartes herejes",
+    "Aullador"
+   ],
+   "armas": [
+    {
+     "id": "garras-relampago",
+     "nombre": "Garras relámpago",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Incesante",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Aullador",
+     "texto": "Los enemigos a 3\" o menos de él no pueden repetir dados de ataque, ni disparando, ni combatiendo, ni contraatacando."
+    },
+    {
+     "nombre": "Apetito por la crueldad",
+     "texto": "Cuando combate contra un enemigo herido, sus garras relámpago tienen Letal 4+. Al contraatacar no.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "garras relampago",
+      "reglas": [
+       "Letal 4+"
+      ],
+      "condicion": "Combate (no contraataca) contra un enemigo herido"
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "robapieles-amo-de-la-noche",
+   "nombre": "Robapieles Amo de la Noche",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "palabras": [
+    "Garra némesis",
+    "Caos",
+    "Astartes herejes",
+    "Robapieles"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "archa-sierra-de-nostramo",
+     "nombre": "Archa sierra de Nostramo",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Arrancadle la piel",
+     "texto": "Una vez por punto, cuando deje fuera de combate a un enemigo en su zona de control, elige a otro a 6\" o menos del Robapieles o del caído, y a la vista de ese mismo. Hasta que empiece el próximo punto no puede controlar marcadores, recogerlos ni hacer acciones de misión."
+    },
+    {
+     "nombre": "Tirano de los pozos de desollado",
+     "texto": "Al combatir o contraatacar, cada golpe de 3 o más de daño, normal o crítico, le hace 1 menos."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "ventrilokar-amo-de-la-noche",
+   "nombre": "Ventrilokar Amo de la Noche",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "capucha",
+   "atributo": "voz",
+   "palabras": [
+    "Garra némesis",
+    "Caos",
+    "Astartes herejes",
+    "Psíquico",
+    "Ventrilokar"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Portaicono",
+     "texto": "Al decidir quién controla un marcador cuenta con 1 LPA más. No es un cambio de LPA, así que se suma a cualquier otro.",
+     "control": 1
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Imitación desconcertante",
+     "pa": 1,
+     "texto": "Psíquica. Elige a un enemigo a 6\" o menos, aunque no lo vea, y uno de estos efectos: pierde 1 LPA hasta que acabe su próxima activación; cambia de orden; o Corre gratis hacia donde tú digas, sin usar reglas propias suyas. Cada efecto, una vez por batalla. No con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "combatiente-amo-de-la-noche",
+   "nombre": "Combatiente Amo de la Noche",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "fusil",
+   "palabras": [
+    "Garra némesis",
+    "Caos",
+    "Astartes herejes",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter",
+     "nombre": "Pistola bólter",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Atormentador cruel",
+     "texto": "Al disparar, combatir o contraatacar contra un enemigo lesionado, o cuyo atributo Heridas sea 7 o menos, sus armas ganan Letal 5+.",
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Letal 5+"
+       ],
+       "condicion": "Enemigo lesionado o con atributo Heridas de 7 o menos"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Letal 5+"
+       ],
+       "condicion": "Enemigo lesionado o con atributo Heridas de 7 o menos"
+      }
+     ]
+    }
+   ],
+   "acciones": [],
+   "max": 5,
+   "opciones": [
+    {
+     "id": "espada",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "bolter",
+     "nombre": "Bólter y puños",
+     "armas": [
+      "bolter",
+      "punos"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "venimos-a-por-vosotros",
+   "nombre": "Venimos a por vosotros",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Si lo primero que hace uno de los tuyos en su activación es Cargar, al acabar ese movimiento puede hacerle 1D3 de daño a un enemigo en su zona de control."
+  },
+  {
+   "id": "la-caza-negra",
+   "nombre": "La caza negra",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al disparar, combatir o contraatacar contra un enemigo que ya estaba herido cuando empezó la acción, repites uno de los dados de ataque.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El blanco ya estaba herido al empezar la acción"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El blanco ya estaba herido al empezar la acción"
+    }
+   ]
+  },
+  {
+   "id": "avistar-la-presa",
+   "nombre": "Avistar la presa",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cada vez que uno de los tuyos vaya a Disparar, puedes dar a sus armas a distancia Alcance 6\" y Buscadora durante esa acción."
+  },
+  {
+   "id": "volver-a-la-oscuridad",
+   "nombre": "Volver a la oscuridad",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Uno de los tuyos se Reposiciona o Retrocede gratis ahora mismo, 4\" como máximo. Al acabar debe haber terreno Pesado dentro de su zona de control, o terreno Aventajado sobre parte de su peana, y no puede quedar más cerca de los enemigos que antes. En combate cerrado, los muros no cuentan al medir eso."
+  },
+  {
+   "id": "vocogrito",
+   "nombre": "Vocogrito",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando el rival vaya a activar a un enemigo visible para uno de los tuyos, tira 1D6. Si supera su LPA, tiene que activar a otro (si no le queda ningún otro, no pasa nada). Si no la supera, recuperas los PM, pero no puedes repetirlo este punto."
+  },
+  {
+   "id": "muerte-al-falso-emperador",
+   "nombre": "Muerte al falso Emperador",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras tirar los dados de ataque contra un enemigo con la clave Imperium, ya sea disparando, combatiendo o contraatacando: ganas Incesante en esa secuencia, o Implacable si además es Adeptus Astartes.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "El enemigo es del Imperium"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "El enemigo es del Imperium"
+    }
+   ]
+  },
+  {
+   "id": "predisposicion-homicida",
+   "nombre": "Predisposición homicida",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos deje fuera de combate a un enemigo en su zona de control, puede Correr gratis, o Cargar gratis sin pasar de 3\", aunque ya hubiera hecho algo que se lo impidiera."
+  },
+  {
+   "id": "luchador-rastrero",
+   "nombre": "Luchador rastrero",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos contraataque, justo antes de resolver dados: puedes resolver uno de tus éxitos sin esperar tu turno. Si lo haces, los demás éxitos que tengas no se usan en ese combate."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "piel-desollada",
+   "nombre": "Piel desollada",
+   "texto": "Cuando un enemigo a 2\" o menos de uno de los tuyos le dispare, combata o contraataque contra él, no puede repetir los dados de ataque que hayan sacado un 1."
+  },
+  {
+   "id": "cepo-de-cadena",
+   "nombre": "Cepo de cadena",
+   "texto": "Si un enemigo va a Retroceder desde la zona de control de uno de los tuyos y es el único enemigo que hay en ella, tira 2D6, o solo 1D6 si tiene más Heridas de atributo que tu agente. Con algún 4+ no puede hacerlo en esta activación o reacción, conserva los PA, y el cepo ya no se usa más en este punto."
+  },
+  {
+   "id": "trofeo-atroz",
+   "nombre": "Trofeo atroz",
+   "texto": "Una vez por batalla, cuando uno de los tuyos deje fuera de combate a un enemigo a 2\" o menos, se queda una ficha de Trofeo. Desde entonces, los enemigos a 2\" o menos que lo vean tiran 1 dado de ataque menos."
+  },
+  {
+   "id": "inhibidores-de-comunicaciones",
+   "nombre": "Inhibidores de comunicaciones",
+   "texto": "Mientras un enemigo esté a 3\" o menos de uno de los tuyos, no puede ganar LPA. La que ya hubiera ganado antes la conserva."
+  }
+ ]
+}

@@ -1,0 +1,587 @@
+{
+ "id": "sanctifiers",
+ "arquetipos": [
+  "Seguridad",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 11,
+  "lideres": 1,
+  "cupos": [
+   {
+    "id": "misionero-lanzallamas",
+    "nombre": "Misionero con lanzallamas",
+    "max": 1,
+    "de": [
+     "santificador-misionero/lanzallamas-brasero",
+     "santificador-misionero/lanzallamas-reliquia"
+    ]
+   },
+   {
+    "id": "misionero-rifle",
+    "nombre": "Misionero con rifle",
+    "max": 1,
+    "de": [
+     "santificador-misionero/fusion-reliquia",
+     "santificador-misionero/plasma-brasero"
+    ]
+   },
+   {
+    "id": "brasero",
+    "nombre": "Brasero de fuego sagrado",
+    "max": 1,
+    "de": [
+     "santificador-misionero/lanzallamas-brasero",
+     "santificador-misionero/plasma-brasero"
+    ]
+   }
+  ],
+  "notas": [
+   "Confesor, Querubín y 9 más.",
+   "Solo se repiten el Predicador (hasta 4) y el Misionero (uno con lanzallamas y otro con rifle). En todo el comando cabe un único brasero de fuego sagrado."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Sermón del Ministorum",
+   "texto": "Gambito estratégico: nombras Orador a uno de los tuyos hasta que repitas el gambito. Mientras el Confesor siga en pie, tiene que ser él. Quien esté a 3\" o menos del Orador (6\" si es el Confesor) recibe el Sermón, y si se activa ahí lo conserva toda la activación aunque se aleje. Con Sermón, cada dado que fuera a hacerle 4 o más de daño, normal o crítico, le hace 1 menos."
+  },
+  {
+   "nombre": "Llamarada",
+   "texto": "Si un arma con esta regla hiere al blanco con algún crítico, le deja una ficha de Llamarada (como mucho una). Cada vez que ese agente se activa sufre 1D3 de daño; después, quien lo controla elige entre tirar 1D6 y quitarla con 3+, o perder 1 LPA hasta acabar la activación y quitarla seguro."
+  },
+  {
+   "nombre": "Ráfaga doble",
+   "texto": "Perfil de las pistolas del Conflagrador: elige uno o dos blancos válidos distintos, sin compañeros tuyos encima, y dispárales por separado en el orden que quieras. No hay blancos secundarios, pero para el resto de reglas el arma sigue teniendo Ráfaga."
+  },
+  {
+   "nombre": "Envuelto",
+   "texto": "El Milagrero puede dispararla con enemigos encima y sin elegir blanco: él hace de blanco principal, pero no le afecta. Ataca por separado a los demás agentes visibles a 1\" o menos de él, también a los tuyos, y ninguno cuenta como a cubierto ni ofuscado."
+  }
+ ],
+ "agentes": {
+  "santificador-confesor": {
+   "nombre": "Confesor",
+   "cabeza": "capucha",
+   "atributo": "mando",
+   "lider": true,
+   "min": 1,
+   "max": 1,
+   "habilidades": [
+    {
+     "nombre": "Liderar la procesión",
+     "texto": "Desde el segundo punto de inflexión: si es el Orador y va a Cargar, Retroceder o Reposicionarse en su activación, señala antes de moverse a los compañeros con Sermón a los que vea o que lo vean. Al terminar él, cada uno puede hacer gratis una de esas tres acciones, sin pasar de 3\" (tampoco Volando) y acabando aún bajo el Sermón. Se resuelve entera aunque el Confesor caiga a mitad."
+    },
+    {
+     "nombre": "Declamar una orden",
+     "texto": "Cuando un enemigo visible a 6\" o menos vaya a hacer una acción, en su activación o reaccionando, puedes tirar 1D6. Si supera su LPA, no puede hacerla en esa activación, pierde los PA que pagó (si reaccionaba, su reacción acaba) y ya no podrás usar esta regla en la batalla. Mientras falles, puedes volver a intentarlo."
+    }
+   ]
+  },
+  "santificador-querubin": {
+   "nombre": "Querubín",
+   "cabeza": "automata",
+   "atributo": "engranaje",
+   "min": 1,
+   "max": 1,
+   "habilidades": [
+    {
+     "nombre": "Querubín",
+     "texto": "Al decidir quién controla un marcador de objetivo cuenta con 1 LPA menos, además de otros cambios. Oculto y a cubierto, nadie a más de 2\" puede tomarlo como blanco, ni con Buscadora ni desde terreno Aventajado. Solo usa su propia arma, y su única acción especial es Incentivar.",
+     "control": -1
+    },
+    {
+     "nombre": "Volar",
+     "texto": "Al Cargar, Retroceder o Reposicionarse puedes levantarlo y posarlo donde quepa, completamente a tantas pulgadas en horizontal como su Movimiento (Cargar no le da más). Solo puede caer en zona de control enemiga si Carga. En combate cerrado no se mide por encima ni a través de los muros."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Incentivar",
+     "pa": 1,
+     "texto": "Apoyo. Otro compañero visible a 2\" o menos gana +1 LPA hasta acabar su próxima activación. No vale para el Confesor, el Asesino del culto de la muerte, el Milagrero ni el Orador. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "santificador-conflagrador": {
+   "nombre": "Conflagrador",
+   "cabeza": "mascara",
+   "atributo": "fuego",
+   "armas": [
+    {
+     "id": "pistolas-lanzallamas-dobles-concentradas",
+     "nombre": "Pistolas lanzallamas dobles (concentradas)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Ráfaga 2\"",
+      "Saturación",
+      "Llamarada"
+     ]
+    },
+    {
+     "id": "pistolas-lanzallamas-dobles-rafaga-doble",
+     "nombre": "Pistolas lanzallamas dobles (ráfaga doble)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Ráfaga 0\"",
+      "Saturación",
+      "Dos blancos (ráfaga doble)",
+      "Llamarada"
+     ]
+    },
+    {
+     "id": "culatas",
+     "nombre": "Culatas",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Batería de santificación",
+     "texto": "Puede lanzar el Orbe de santificación aunque no hayas elegido ese equipo, y sin gastar el uso por punto de inflexión de los demás."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Orbe de santificación",
+     "pa": 1,
+     "texto": "Un enemigo visible a 6\" o menos y cada enemigo a 1\" o menos de él tiran 1D6: con 3+ quedan Empapados. Las armas con Llamarada ganan Buscadora contra un Empapado, y la ficha se retira tras usar una contra él. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "santificador-asesino-del-culto-de-la-muerte": {
+   "nombre": "Asesino del culto de la muerte",
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Postura de esgrima",
+     "texto": "Al Combatir o contraatacar, puede resolver uno de sus éxitos antes de que empiece el orden normal, pero solo para bloquear."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Asesino entrenado",
+     "pa": 1,
+     "texto": "Pasa de Trabado a Oculto, o al revés. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "santificador-abad-instructor": {
+   "nombre": "Abad instructor",
+   "cabeza": "capucha",
+   "atributo": "escudo",
+   "habilidades": [
+    {
+     "nombre": "Disciplina de la Schola Progenium",
+     "texto": "Los compañeros a 6\" o menos de él pueden ignorar todo lo que les quita estar lesionados, también en sus armas."
+    },
+    {
+     "nombre": "Cráneo nulificador",
+     "texto": "Un enemigo a 4\" o menos no puede tener LPA de más: pierde las subidas mientras siga ahí. Si entra en ese radio gastando su último PA, se le permite aunque así haya gastado más de los que le quedan."
+    }
+   ]
+  },
+  "santificador-milagrero": {
+   "nombre": "Milagrero",
+   "cabeza": "cresta",
+   "atributo": "arcano",
+   "habilidades": [
+    {
+     "nombre": "Milagro",
+     "texto": "La primera vez en la batalla que fuera a caer, se queda con 1 herida y nada puede derribarlo en lo que queda de acción. Se descartan todos los dados de ataque pendientes, también los suyos si combatía. Después puede Correr gratis, o Retroceder gratis hasta 3\", aunque otra acción se lo impidiera."
+    }
+   ]
+  },
+  "santificador-misionero": {
+   "nombre": "Misionero",
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "max": 2,
+   "armas": [
+    {
+     "id": "brasero-de-fuego-sagrado",
+     "nombre": "Brasero de fuego sagrado",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 4\"",
+      "Ráfaga 1\"",
+      "Saturación",
+      "Llamarada"
+     ]
+    },
+    {
+     "id": "rifle-de-fusion",
+     "nombre": "Rifle de fusión",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      6,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Devastadora 4",
+      "Penetración 2"
+     ]
+    },
+    {
+     "id": "lanzallamas-del-ministorum",
+     "nombre": "Lanzallamas del Ministorum",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Ráfaga 2\"",
+      "Saturación",
+      "Llamarada"
+     ]
+    },
+    {
+     "id": "rifle-de-plasma-normal",
+     "nombre": "Rifle de plasma (normal)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "rifle-de-plasma-sobrecarga",
+     "nombre": "Rifle de plasma (sobrecarga)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ]
+    },
+    {
+     "id": "brasero-de-fuego-sagrado-cuerpo",
+     "nombre": "Brasero de fuego sagrado (golpe)",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Choque",
+      "Llamarada"
+     ]
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": []
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": []
+    }
+   ],
+   "opciones": [
+    {
+     "id": "fusion-reliquia",
+     "nombre": "Rifle de fusión, espada sierra y reliquia",
+     "armas": [
+      "rifle-de-fusion",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "lanzallamas-brasero",
+     "nombre": "Lanzallamas y brasero",
+     "armas": [
+      "lanzallamas-del-ministorum",
+      "brasero-de-fuego-sagrado",
+      "brasero-de-fuego-sagrado-cuerpo"
+     ]
+    },
+    {
+     "id": "lanzallamas-reliquia",
+     "nombre": "Lanzallamas, culata y reliquia",
+     "armas": [
+      "lanzallamas-del-ministorum",
+      "culata"
+     ]
+    },
+    {
+     "id": "plasma-brasero",
+     "nombre": "Rifle de plasma, espada sierra y brasero",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "espada-sierra",
+      "brasero-de-fuego-sagrado",
+      "brasero-de-fuego-sagrado-cuerpo"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Reliquia sagrada",
+     "texto": "Si lleva una de las opciones con reliquia, recibe siempre el Sermón, esté donde esté el Orador."
+    },
+    {
+     "nombre": "Extender la palabra del Dios Emperador",
+     "texto": "Mientras no tenga ningún compañero a 6\" o menos, todas sus armas ganan Severa, también al combatir.",
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Severa"
+       ],
+       "condicion": "Ningún compañero suyo a 6\" o menos"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Severa"
+       ],
+       "condicion": "Ningún compañero suyo a 6\" o menos"
+      }
+     ]
+    }
+   ]
+  },
+  "santificador-perseguidor": {
+   "nombre": "Perseguidor",
+   "cabeza": "yelmo",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Castigo inmisericorde",
+     "texto": "En cada activación, tras Combatir por primera vez, si no ha caído ninguno de los dos puede Combatir gratis otra vez contra ese mismo enemigo, siempre que aún sea posible. Se salta la prohibición de repetir acción."
+    },
+    {
+     "nombre": "Represalia fanática",
+     "texto": "Si cae mientras Combate o contraataca, antes de retirarlo le da al rival un último golpe con uno de sus éxitos pendientes."
+    }
+   ]
+  },
+  "santificador-reliquiante": {
+   "nombre": "Reliquiante",
+   "cabeza": "capucha",
+   "atributo": "estandarte",
+   "habilidades": [
+    {
+     "nombre": "Icono del culto",
+     "texto": "En los marcadores a 4\" o menos de él, si al menos uno de los tuyos lo disputa, la suma de LPA de tu bando cuenta como 1 más. Se acumula con otros cambios."
+    },
+    {
+     "nombre": "Devoción del Culto Imperial",
+     "texto": "Una vez por punto de inflexión, si cae un compañero listo y visible a 6\" o menos, antes de retirarlo puede hacer gratis cualquier acción menos Combatir, y cambiar de orden para ello."
+    }
+   ]
+  },
+  "santificador-salvacionista": {
+   "nombre": "Salvacionista",
+   "cabeza": "mascara",
+   "atributo": "medico",
+   "habilidades": [
+    {
+     "nombre": "Campo de conversión",
+     "texto": "Los compañeros a 6\" o menos de él mejoran su Salvación en 1 contra los disparos de quien esté a más de 6\" del Salvacionista."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Botiquín",
+     "pa": 1,
+     "texto": "Un compañero en su zona de control recupera 2D3 heridas. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "santificador-predicador": {
+   "nombre": "Predicador",
+   "cabeza": "capucha",
+   "atributo": "voz",
+   "max": 4,
+   "habilidades": [
+    {
+     "nombre": "Defender la fe",
+     "texto": "Mientras controle un marcador de objetivo recibe el Sermón, aunque el Orador esté lejos."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "el-emperador-protege",
+   "nombre": "El Emperador protege",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a un compañero con Sermón, elige un resultado y repite todos sus dados de defensa que lo muestren."
+  },
+  {
+   "id": "pelea-ferviente",
+   "nombre": "Pelea ferviente",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de combate de tus agentes con Sermón ganan Incesante, tanto al Combatir como al contraatacar.",
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Incesante"
+    ],
+    "condicion": "Recibe el Sermón"
+   }
+  },
+  {
+   "id": "persecucion-fanatica",
+   "nombre": "Persecución fanática",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Quien haya Cargado en su activación tiene Letal 5+ en sus armas de combate al Combatir durante ella.",
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Letal 5+"
+    ],
+    "condicion": "Ha Cargado en esta activación"
+   }
+  },
+  {
+   "id": "arengar-a-los-fieles",
+   "nombre": "Arengar a los fieles",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cada compañero con Sermón, menos el Orador, puede Correr gratis, o Retroceder gratis hasta 3\", en el orden que quieras. Tiene que acabar más cerca del Orador y viéndolo, o visto por él. No en el primer punto de inflexión."
+  },
+  {
+   "id": "rosarius",
+   "nombre": "Rosarius",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un dado de ataque haga daño normal a uno de los tuyos, anula por completo ese daño."
+  },
+  {
+   "id": "erradicacion-ardiente",
+   "nombre": "Erradicación ardiente",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Después de tirar para Disparar o Combatir contra un enemigo a 3\" o menos del Orador (6\" si es el Confesor), repite los dados de ataque que quieras.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "Blanco cerca del Orador: 3\", o 6\" si es el Confesor"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "Combates tú, y el enemigo está cerca del Orador: 3\", o 6\" si es el Confesor"
+    }
+   ]
+  },
+  {
+   "id": "redimir-mediante-el-fuego",
+   "nombre": "Redimir mediante el fuego",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando caiga un compañero que lleve algún arma con Llamarada, antes de retirarlo pon una ficha de Llamarada a cada enemigo visible a 2\" o menos que no la tenga."
+  },
+  {
+   "id": "devocion-inquebrantable",
+   "nombre": "Devoción inquebrantable",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando el rival elija a tu Orador o a tu Milagrero para dispararle o Combatir contra él, lo sustituye otro compañero visible a 3\" o menos, aunque no fuera válido (nunca el Confesor, el Milagrero ni el Orador). No sirve contra disparos con Área o Ráfaga. El sustituto solo tiene cobertura u ofuscación si las tenía el blanco original."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "orbes-de-santificacion",
+   "nombre": "Orbes de santificación",
+   "texto": "Una vez por punto de inflexión, uno de los tuyos (menos el Querubín, el Asesino y el Milagrero) puede gastar 1 PA sin enemigos encima: un enemigo visible a 6\" o menos y cada enemigo a 1\" o menos de él tiran 1D6 y con 3+ quedan Empapados. Las armas con Llamarada ganan Buscadora contra un Empapado, y la ficha se retira tras usar una contra él."
+  },
+  {
+   "id": "sellos-de-pureza",
+   "nombre": "Sellos de pureza",
+   "texto": "Una vez por punto de inflexión, si al Disparar o Combatir fallas dos dados o más, descarta uno de esos fallos y convierte otro en éxito normal."
+  },
+  {
+   "id": "textos-de-la-eclesiarquia",
+   "nombre": "Textos de la Eclesiarquía",
+   "texto": "En cada preparación tira 3D6: si suman menos que las heridas que le quedan a tu Orador, ganas 1 PM. Va antes de los gambitos, así que sin Orador vivo no funciona; en el primer punto de inflexión aún no lo hay."
+  },
+  {
+   "id": "simbolos-del-culto-imperial",
+   "nombre": "Símbolos del Culto Imperial",
+   "texto": "Una vez por punto de inflexión, al reunir los dados de defensa de un compañero con Sermón, uno de los críticos que guardó el tirador pasa a ser normal. Las reglas de arma ya aplicadas, como Críticos de penetración, no se deshacen."
+  }
+ ],
+ "correcciones": [
+  "Conflagrador: el importador perdió el perfil concentrado de las pistolas lanzallamas dobles (4 ataques, 2+, 3/3, Alcance 6\", Ráfaga 2\", Saturación, Llamarada).",
+  "Conflagrador: la regla de arma «Ráfaga doble» figura como «Dos blancos (ráfaga doble)», porque el motor la leería como una Ráfaga sin medida.",
+  "Misionero: el importador perdió el perfil de combate del brasero de fuego sagrado (4 ataques, 4+, 4/4, Choque, Llamarada)."
+ ],
+ "dudas": [
+  "Ráfaga doble: la carta excluye blancos en zona de control «de ningún enemigo» y la errata, los que tengan encima a un amigo tuyo. Se sigue la errata."
+ ]
+}

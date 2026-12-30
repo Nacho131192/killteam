@@ -13,6 +13,8 @@ export interface Luchador {
   haChocado?: boolean
   /** Resta al primer Daño normal de 3 o más que reciba */
   aguante?: number
+  /** El aguante no se gasta con el primer golpe */
+  cada?: boolean
 }
 export interface Lucha { bandos: [Luchador, Luchador]; turno: 0 | 1; acabada: boolean }
 export type Tipo = 'critico' | 'normal'
@@ -49,7 +51,7 @@ export function resolverJugada(l: Lucha, j: Jugada, resistencia: (dano: number, 
     dano = yo.dano[j.dado === 'critico' ? 1 : 0]
     if (!yo.haGolpeado && yo.extraPrimero) dano += yo.extraPrimero
     yo.haGolpeado = true
-    if (otro.aguante && j.dado === 'normal' && dano >= 3) { dano -= otro.aguante; otro.aguante = 0 }
+    if (otro.aguante && j.dado === 'normal' && dano >= 3) { dano -= otro.aguante; if (!otro.cada) otro.aguante = 0 }
     dano = resistencia(dano, (1 - n.turno) as 0 | 1)
     otro.heridas = Math.max(0, otro.heridas - dano)
     if (j.dado === 'critico' && yo.reglas.choque && !yo.haChocado) {

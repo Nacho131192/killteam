@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { catalogo, useEquipos } from '../estado/equipos'
+import { catalogo } from '../estado/equipos'
 import { importarArchivo } from '../importador/navegador'
 import { sonar } from '../audio/sonido'
 import type { Equipo } from '../tipos'
@@ -9,7 +9,7 @@ import { Interruptor } from '../ui/piezas'
 
 interface Fila { archivo: string; estado: 'espera' | 'leyendo' | 'ok' | 'mal'; equipo?: Equipo; error?: string }
 export function Importar() {
-  const [filas, setFilas] = useState<Fila[]>([]), [retratos, setRetratos] = useState(true), [encima, setEncima] = useState(false), f = useRef<HTMLInputElement>(null), eqs = useEquipos()
+  const [filas, setFilas] = useState<Fila[]>([]), [retratos, setRetratos] = useState(true), [encima, setEncima] = useState(false), f = useRef<HTMLInputElement>(null)
   const ocupado = filas.some((x) => x.estado === 'espera' || x.estado === 'leyendo')
   const procesar = async (fs: File[]) => {
     const validos = fs.filter((x) => /\.(pdf|json)$/i.test(x.name))
@@ -24,7 +24,7 @@ export function Importar() {
   }
   const hechos = filas.filter((x) => x.estado === 'ok' || x.estado === 'mal').length
   return (
-    <Escena arte="armeria" titulo="Importar equipos" dato="Suelta los PDF oficiales que ya tengas, uno o los cincuenta a la vez. Se leen aquí mismo y sus textos no salen de tu dispositivo." volver={{ a: 'equipos', texto: 'Equipos' }}>
+    <Escena arte="armeria" titulo="Importar PDF" dato="Los 50 equipos ya vienen listos. Suelta aquí sus PDF oficiales para ponerles sus retratos, o el de un equipo nuevo para añadirlo. Se leen en tu dispositivo y no salen de él." volver={{ a: 'equipos', texto: 'Equipos' }}>
       <div className="soltar plancha" data-encima={encima || undefined} onDragOver={(e) => { e.preventDefault(); setEncima(true) }} onDragLeave={() => setEncima(false)} onDrop={(e) => { e.preventDefault(); setEncima(false); void procesar([...e.dataTransfer.files]) }}>
         <input ref={f} type="file" multiple accept=".pdf,.json,application/pdf,application/json" hidden onChange={(e) => { void procesar([...(e.target.files ?? [])]); e.target.value = '' }} />
         <button type="button" className="lingote" disabled={ocupado} onClick={() => f.current?.click()}>{ocupado ? `Leyendo ${hechos + 1} de ${filas.length}` : 'Elegir archivos'}</button>
@@ -37,7 +37,7 @@ export function Importar() {
           <div className="crece"><strong>{x.equipo?.nombre ?? x.archivo}</strong><p>{x.estado === 'ok' ? `${x.equipo!.agentes.length} agentes, ${x.equipo!.ardides.length} ardides, ${x.equipo!.equipo.length} objetos` : x.estado === 'mal' ? x.error : x.estado === 'leyendo' ? 'Leyendo fichas…' : 'En espera'}</p>{x.equipo?.avisos?.map((a) => <p key={a} className="aviso">{a}</p>)}</div>
           {x.equipo && <a className="boton chico" href={`#/equipos/${x.equipo.id}`}>Revisar</a>}
         </li>))}</ul>}
-      <section className="faltan"><h2>PDF que te faltan</h2><p className="apagado">Cada enlace abre el documento gratuito en la web oficial.</p><ul>{catalogo.filter((c) => !eqs.has(c.id)).map((c) => <li key={c.id}><a href={c.pdf} target="_blank" rel="noreferrer">{c.nombre}</a></li>)}</ul>{catalogo.every((c) => eqs.has(c.id)) && <p>Los tienes todos.</p>}</section>
+      <section className="faltan"><h2>PDF oficiales</h2><p className="apagado">Cada enlace abre el documento gratuito en la web oficial.</p><ul>{catalogo.map((c) => <li key={c.id}><a href={c.pdf} target="_blank" rel="noreferrer">{c.nombre}</a></li>)}</ul></section>
     </Escena>
   )
 }

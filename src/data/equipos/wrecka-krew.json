@@ -1,0 +1,673 @@
+{
+ "schemaVersion": 1,
+ "id": "wrecka-krew",
+ "nombre": "Demoledorez",
+ "familia": "horda",
+ "emblema": "martillo",
+ "origen": "integrado",
+ "actualizado": "17/06/2026",
+ "arquetipos": [
+  "Seguridad",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 8,
+  "lideres": 1,
+  "notas": [
+   "El Noble jefazo y dos Garrapatos bomba son fijos; eliges a los otros cinco.",
+   "Solo el Tronchapeleón y el Artillero pueden repetirse."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Embestida demoledora",
+   "texto": "Cuando uno de los tuyos Dispara, Combate o contraataca, cada 6 que guardes en su ataque te da 1 punto de Demolizión. En ese mismo paso puedes gastar hasta 2 puntos: cada uno convierte un fallo en éxito normal. Los Garrapatos bomba los ganan, pero no los gastan. Si empiezas la acción con 6 puntos, en ella solo puedes gastar."
+  },
+  {
+   "nombre": "Hazta laz cejaz",
+   "texto": "En cada activación o reacción de un agente Trabado, su primera acción de Cargar, Disparar o Combatir le da 1 LPA desde que la empieza y hasta el inicio de su próxima activación. No cuenta Ponerse en guardia, y los Garrapatos bomba no se benefician."
+  },
+  {
+   "nombre": "Salva",
+   "texto": "Elige uno o dos blancos válidos distintos que no tengan encima a ninguno de los tuyos. Dispara a los principales en el orden que quieras y después a todos los secundarios, con una tirada para cada uno. En esa acción nadie recibe más de un disparo."
+  },
+  {
+   "nombre": "Explosiva",
+   "texto": "El Garrapato puede Disparar con esta arma aunque tenga enemigos encima. No elige blanco: el principal es siempre él mismo, y nunca está a cubierto ni ofuscado."
+  },
+  {
+   "nombre": "Detonar",
+   "texto": "La primera vez en la batalla que este perfil fuera a hacer daño, ese enemigo y todos los que estén en su zona de control, incluido el Tronchademoledor, sufren 1D6+6, o 2D6+6 si era un crítico (una tirada para cada uno). No se puede ignorar ni reducir. Ahí acaba la acción, y ganas 1 punto de Demolizión más otro por cada agente que haya caído en ella."
+  },
+  {
+   "nombre": "Destrozar",
+   "texto": "Al golpear, puedes empujar al enemigo hasta 1\" en línea recta, siempre alejándolo y a un sitio donde quepa. Luego el Tronchamachakador avanza recto hasta 1\", pero solo si acaba con ese enemigo en su zona de control."
+  },
+  {
+   "nombre": "Indukzión",
+   "texto": "No apunta a nadie: coloca tu marcador de Indukzión a la vista, o sobre terreno Aventajado que vea. Gana 1 punto, más 1 por cada éxito al tirar el ataque (hasta 3 de más). Todo agente que esté del marcador a tantas pulgadas o menos como puntos tenga sufre 1D3, con una tirada para cada uno, y la acción acaba."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "noble-jefazo-demoledorez",
+   "nombre": "Noble jefazo",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 14,
+   "peana": 40,
+   "cabeza": "bestia",
+   "atributo": "mando",
+   "palabras": [
+    "Demoledorez",
+    "Orko",
+    "Líder",
+    "Noble jefazo"
+   ],
+   "armas": [
+    {
+     "id": "piztola-lanzakobetez",
+     "nombre": "Piztola lanzakobetez",
+     "ataques": 6,
+     "impactar": 5,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Área 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "dos-pistolaz-lanzakobetez-concentrado",
+     "nombre": "Dos pistolaz lanzakobetez (concentrado)",
+     "ataques": 6,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Área 1\"",
+      "Incesante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "dos-pistolaz-lanzakobetez-salva",
+     "nombre": "Dos pistolaz lanzakobetez (salva)",
+     "ataques": 6,
+     "impactar": 5,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Área 1\"",
+      "Salva"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rebanadora",
+     "nombre": "Rebanadora",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "martillo-brutal",
+     "nombre": "Martillo brutal",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Jefe Demoledorez",
+     "texto": "Cada vez que Combate o Dispara ganas 1 punto de Demolizión. No cuenta lo que haga estando en guardia."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "martillo",
+     "nombre": "Piztola lanzakobetez y martillo brutal",
+     "armas": [
+      "piztola-lanzakobetez",
+      "martillo-brutal"
+     ]
+    },
+    {
+     "id": "dos-pistolaz",
+     "nombre": "Dos pistolaz lanzakobetez y rebanadora",
+     "armas": [
+      "dos-pistolaz-lanzakobetez-concentrado",
+      "dos-pistolaz-lanzakobetez-salva",
+      "rebanadora"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "garrapato-bomba-demoledorez",
+   "nombre": "Garrapato bomba",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 5,
+   "peana": 25,
+   "cabeza": "bestia",
+   "atributo": "bomba",
+   "palabras": [
+    "Demoledorez",
+    "Orko",
+    "Garrapato bomba"
+   ],
+   "armas": [
+    {
+     "id": "explozivoz",
+     "nombre": "Explozivoz",
+     "ataques": 6,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Área 1\"",
+      "Limitada 1",
+      "Explosiva"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "mordizquitoz",
+     "nombre": "Mordizquitoz",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Eztúpido",
+     "texto": "En la fase de tiroteo no puede llevar la orden Oculto. Solo puede Cargar, Correr, Reposicionarse, Combatir y Disparar, y siempre con las armas de su ficha."
+    },
+    {
+     "nombre": "¡Bum!",
+     "texto": "Si cae sin haber gastado sus explozivoz, tira un D6 o, si lo prefieres, dos. Con algún 4+ los dispara gratis antes de que lo retires."
+    },
+    {
+     "nombre": "Prescindible",
+     "texto": "Para las operaciones de bajas del rival no existe: ni suma al caer ni cuenta en tu tamaño inicial. Tampoco cuenta para ganar ni para PV que dependan de quién escape, sobreviva o caiga a manos enemigas."
+    }
+   ],
+   "acciones": [],
+   "max": 2,
+   "min": 2
+  },
+  {
+   "id": "tronchademoledor",
+   "nombre": "Tronchademoledor",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Demoledorez",
+    "Orko",
+    "Tronchador",
+    "Demoledor"
+   ],
+   "armas": [
+    {
+     "id": "palokabum-golpetazo",
+     "nombre": "Palokabum (golpetazo)",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": []
+    },
+    {
+     "id": "palokabum-detonar",
+     "nombre": "Palokabum (detonar)",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      0,
+      0
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Limitada 1",
+      "Detonar"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Temperamento temerario",
+     "texto": "Cada dado que le haga 4 o más de daño normal hace 1 menos. Si está Trabado, lo mismo con cada crítico de 4 o más."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "tronchapeleon",
+   "nombre": "Tronchapeleón",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "bestia",
+   "atributo": "hoja",
+   "palabras": [
+    "Demoledorez",
+    "Orko",
+    "Tronchador",
+    "Luchador"
+   ],
+   "armas": [
+    {
+     "id": "martillo-brutal",
+     "nombre": "Martillo brutal",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Romper kozaz",
+     "pa": 1,
+     "texto": "Sobre un elemento de terreno dentro de su zona de control. Si es de equipo, lo retiras. Si no, deja en su zona de control una ficha de Brecha, pegada a ese terreno: para quien esté a 1\" o menos de ella, las partes de ese elemento de hasta 1\" de grosor son terreno Accesible. No puede hacerla con un enemigo encima."
+    }
+   ],
+   "max": 5
+  },
+  {
+   "id": "tronchamachakador",
+   "nombre": "Tronchamachakador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "palabras": [
+    "Demoledorez",
+    "Orko",
+    "Tronchador",
+    "Machakador"
+   ],
+   "armas": [
+    {
+     "id": "kiebranudilloz",
+     "nombre": "Kiebranudilloz",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Brutal",
+      "Choque",
+      "Destrozar"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Blindado",
+     "texto": "Cuando un enemigo le dispara, o cuando Combate o contraataca, el rival solo puede guardar como críticos los dados que saquen 6: Letal, Desgarradora, Severa y similares no le dan más."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "artillero-petatankez",
+   "nombre": "Artillero petatankez",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "palabras": [
+    "Demoledorez",
+    "Orko",
+    "Petatankez",
+    "Artillero"
+   ],
+   "armas": [
+    {
+     "id": "lanzakobetez",
+     "nombre": "Lanzakobetez",
+     "ataques": 6,
+     "impactar": 5,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Área 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzakobetez-pezado",
+     "nombre": "Lanzakobetez pezado",
+     "ataques": 6,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Área 1\"",
+      "Pesada (solo Correr)"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punoz",
+     "nombre": "Puñoz",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ramalazo kompetitivo",
+     "texto": "Una vez por acción de Disparar, ganas 1 punto de Demolizión si alguno de sus blancos, incluidos los secundarios, ya había recibido en este punto un disparo de otro de los tuyos."
+    }
+   ],
+   "acciones": [],
+   "max": 5,
+   "opciones": [
+    {
+     "id": "normal",
+     "nombre": "Lanzakobetez y puñoz",
+     "armas": [
+      "lanzakobetez",
+      "punoz"
+     ]
+    },
+    {
+     "id": "pezado",
+     "nombre": "Lanzakobetez pezado y puñoz",
+     "armas": [
+      "lanzakobetez-pezado",
+      "punoz"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kobeteador-petatankez",
+   "nombre": "Kobeteador petatankez",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 4,
+   "heridas": 12,
+   "peana": 32,
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "palabras": [
+    "Demoledorez",
+    "Orko",
+    "Petatankez",
+    "Kobeteador"
+   ],
+   "armas": [
+    {
+     "id": "kobete-induktor",
+     "nombre": "Kobete induktor",
+     "tipo": "distancia",
+     "ataques": 6,
+     "impactar": 5,
+     "dano": [
+      0,
+      0
+     ],
+     "reglas": [
+      "Pesada (solo Reposicionarse)",
+      "Limitada 1",
+      "Indukzión"
+     ]
+    },
+    {
+     "id": "lanzakobetez",
+     "nombre": "Lanzakobetez",
+     "tipo": "distancia",
+     "ataques": 6,
+     "impactar": 5,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Área 1\""
+     ]
+    },
+    {
+     "id": "bateria-de-kobetez",
+     "nombre": "Batería de kobetez",
+     "tipo": "distancia",
+     "ataques": 6,
+     "impactar": 5,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Área 2\"",
+      "Pesada (solo Reposicionarse)",
+      "Limitada 1",
+      "Implacable"
+     ]
+    },
+    {
+     "id": "punoz",
+     "nombre": "Puñoz",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Onda de choke",
+     "texto": "Todo agente que esté del marcador de Indukzión a tantas pulgadas o menos como puntos tenga impacta 1 peor y pierde 2\" de Movimiento, y eso se suma a estar lesionado. En cada preparación el marcador pierde 1 punto; a 0, se retira."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "bateria",
+     "nombre": "Lanzakobetez, batería de kobetez y puñoz",
+     "armas": [
+      "lanzakobetez",
+      "bateria-de-kobetez",
+      "punoz"
+     ]
+    },
+    {
+     "id": "induktor",
+     "nombre": "Lanzakobetez, kobete induktor y puñoz",
+     "armas": [
+      "lanzakobetez",
+      "kobete-induktor",
+      "punoz"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "waaagh",
+   "nombre": "¡Waaagh!",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Todas tus armas de combate ganan Equilibrada: repites un dado de ataque.",
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Equilibrada"
+    ]
+   }
+  },
+  {
+   "id": "destruccion",
+   "nombre": "Destrucción",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Todas tus armas a distancia ganan Saturación: el blanco no guarda éxitos por cobertura.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Saturación"
+    ]
+   }
+  },
+  {
+   "id": "tipoz-duroz",
+   "nombre": "Tipoz duroz",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos que esté Trabado, repites uno de tus dados de defensa.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "El blanco está Trabado"
+   }
+  },
+  {
+   "id": "vitaminadoz",
+   "nombre": "Vitaminadoz",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Todos los tuyos que estén Trabados recuperan ahora mismo hasta 1D3+1 heridas, con una tirada para cada uno."
+  },
+  {
+   "id": "zolo-ez-un-razguno",
+   "nombre": "Zolo ez un razguño",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un dado le haga daño normal a uno de los tuyos: anula todo el daño de ese dado. No vale para los Garrapatos bomba."
+  },
+  {
+   "id": "trabajo-de-demolizion",
+   "nombre": "Trabajo de demolizión",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Después de que uno de los tuyos Dispare o Combata, antes de retirar a los caídos: pon un marcador de Demolizión junto al blanco (el principal, si el arma tiene Área). Hasta la próxima preparación, quien ataque o contraataque a alguien a 3\" o menos del marcador gasta un punto de Demolizión gratis, aunque no te quede ninguno. Los Garrapatos bomba no pueden."
+  },
+  {
+   "id": "pelea-de-verdad",
+   "nombre": "Pelea de verdad",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Durante la activación del Noble jefazo o de un Tronchademoledor, Tronchapeleón o Tronchamachakador: en ella puede Combatir dos veces."
+  },
+  {
+   "id": "kabum",
+   "nombre": "¡Kabum!",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al Disparar con un arma de Área: durante esa acción el Área aumenta 1\" y contra el blanco principal gana Severa. El crítico que dé Severa no suma punto de Demolizión. No se combina con los Kobetaladradorez.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "kobetez|explozivoz",
+    "reglas": [
+     "Severa"
+    ],
+    "condicion": "Es el blanco principal del disparo en el que usas ¡Kabum!"
+   }
+  }
+ ],
+ "equipo": [
+  {
+   "id": "kobetaladradorez",
+   "nombre": "Kobetaladradorez",
+   "texto": "Una vez por punto, al Disparar con un lanzakobetez, normal o pezado: durante esa acción cambia su Área por Penetración 1."
+  },
+  {
+   "id": "blindaje-adicional",
+   "nombre": "Blindaje adicional",
+   "texto": "Todos los tuyos, menos los Garrapatos bomba, mueven 1\" menos y mejoran su Salvación en 1 (3+). No se suma a la protección de una Barricada portátil."
+  },
+  {
+   "id": "azeite-de-motor",
+   "nombre": "Azeite de motor",
+   "texto": "Una vez por punto, al activar a uno de los tuyos que no sea un Garrapato bomba: en esa activación no sufre las penalizaciones de estar lesionado, ni él ni sus armas."
+  },
+  {
+   "id": "glifoz",
+   "nombre": "Glifoz",
+   "texto": "Al llevarlo, elige ¡Waaagh! o Destrucción. La primera vez que uses ese ardid en la batalla te cuesta 0 PM; las siguientes, 0 PM solo si tienes algún punto de Demolizión."
+  }
+ ]
+}

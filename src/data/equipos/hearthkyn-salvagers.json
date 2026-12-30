@@ -1,0 +1,1311 @@
+{
+ "schemaVersion": 1,
+ "id": "hearthkyn-salvagers",
+ "nombre": "Sucesores Recuperadores",
+ "familia": "estirpe",
+ "emblema": "yunque",
+ "origen": "integrado",
+ "actualizado": "29/04/2026",
+ "arquetipos": [
+  "Reconocimiento",
+  "Seguridad"
+ ],
+ "composicion": {
+  "total": 10,
+  "lideres": 1,
+  "notas": [
+   "1 Theyn y 9 Sucesores más. El Theyn combina un arma a distancia con una de combate.",
+   "Se pueden repetir el Combatiente, sin límite, y el Tirador, hasta 3 y cada uno con un arma distinta."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Agravio",
+   "texto": "Cuando un enemigo deja fuera de combate a uno de los tuyos, recibe 1 ficha de Agravio para el resto de la batalla. Al Disparar, Combatir o contraatacar contra él, por cada ficha que tenga puedes pasar a crítico uno de tus éxitos normales guardados, también los que dé Certera. Las fichas no se gastan."
+  },
+  {
+   "nombre": "Haz",
+   "texto": "Cada crítico que guardes hace al momento 1D3, tirado por separado, a cada otro agente, sea de quien sea, que quede en la línea del haz. Esa línea es una sola: sale del Tirador, cruza la peana del blanco y llega a la suya sin pasar por terreno Pesado. Al blanco no le hace este daño extra."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "theyn-sucesor",
+   "nombre": "Theyn sucesor",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Líder",
+    "Theyn"
+   ],
+   "armas": [
+    {
+     "id": "blaster-ionico",
+     "nombre": "Bláster iónico",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bolter-modelo-autoch",
+     "nombre": "Bólter modelo Autoch",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-bolter-modelo-autoch",
+     "nombre": "Pistola bólter modelo Autoch",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-iones",
+     "nombre": "Pistola de iones",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-etacarn",
+     "nombre": "Pistola de plasma EtaCarn",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "reboltver",
+     "nombre": "Rebóltver",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-plasma",
+     "nombre": "Arma de plasma",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "guantelete-conmocionador",
+     "nombre": "Guantelete conmocionador",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal",
+      "Choque"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ojo de los ancestros",
+     "texto": "Gambito estratégico si está en la mesa: da 1 ficha de Agravio a un enemigo, o a dos distintos si ya han caído tres o más de los tuyos."
+    },
+    {
+     "nombre": "Cresta de campo entrelazado",
+     "texto": "Una vez por batalla, cuando un éxito normal le haga daño, puedes anular el daño de ese dado."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "blaster-ionico-arma-de-plasma",
+     "nombre": "Bláster iónico y arma de plasma",
+     "armas": [
+      "blaster-ionico",
+      "arma-de-plasma"
+     ]
+    },
+    {
+     "id": "blaster-ionico-guantelete-conmocionador",
+     "nombre": "Bláster iónico y guantelete conmocionador",
+     "armas": [
+      "blaster-ionico",
+      "guantelete-conmocionador"
+     ]
+    },
+    {
+     "id": "bolter-modelo-autoch-arma-de-plasma",
+     "nombre": "Bólter Autoch y arma de plasma",
+     "armas": [
+      "bolter-modelo-autoch",
+      "arma-de-plasma"
+     ]
+    },
+    {
+     "id": "bolter-modelo-autoch-guantelete-conmocionador",
+     "nombre": "Bólter Autoch y guantelete conmocionador",
+     "armas": [
+      "bolter-modelo-autoch",
+      "guantelete-conmocionador"
+     ]
+    },
+    {
+     "id": "pistola-bolter-modelo-autoch-arma-de-plasma",
+     "nombre": "Pistola bólter Autoch y arma de plasma",
+     "armas": [
+      "pistola-bolter-modelo-autoch",
+      "arma-de-plasma"
+     ]
+    },
+    {
+     "id": "pistola-bolter-modelo-autoch-guantelete-conmocionador",
+     "nombre": "Pistola bólter Autoch y guantelete conmocionador",
+     "armas": [
+      "pistola-bolter-modelo-autoch",
+      "guantelete-conmocionador"
+     ]
+    },
+    {
+     "id": "pistola-de-iones-arma-de-plasma",
+     "nombre": "Pistola de iones y arma de plasma",
+     "armas": [
+      "pistola-de-iones",
+      "arma-de-plasma"
+     ]
+    },
+    {
+     "id": "pistola-de-iones-guantelete-conmocionador",
+     "nombre": "Pistola de iones y guantelete conmocionador",
+     "armas": [
+      "pistola-de-iones",
+      "guantelete-conmocionador"
+     ]
+    },
+    {
+     "id": "pistola-de-plasma-etacarn-arma-de-plasma",
+     "nombre": "Pistola de plasma EtaCarn y arma de plasma",
+     "armas": [
+      "pistola-de-plasma-etacarn",
+      "arma-de-plasma"
+     ]
+    },
+    {
+     "id": "pistola-de-plasma-etacarn-guantelete-conmocionador",
+     "nombre": "Pistola de plasma EtaCarn y guantelete conmocionador",
+     "armas": [
+      "pistola-de-plasma-etacarn",
+      "guantelete-conmocionador"
+     ]
+    },
+    {
+     "id": "reboltver-arma-de-plasma",
+     "nombre": "Rebóltver y arma de plasma",
+     "armas": [
+      "reboltver",
+      "arma-de-plasma"
+     ]
+    },
+    {
+     "id": "reboltver-guantelete-conmocionador",
+     "nombre": "Rebóltver y guantelete conmocionador",
+     "armas": [
+      "reboltver",
+      "guantelete-conmocionador"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sucesor-bulldozer",
+   "nombre": "Sucesor bulldôzer",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "escudo",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Bulldôzer"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter-modelo-autoch",
+     "nombre": "Pistola bólter modelo Autoch",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "nudillos-de-conmocion",
+     "nombre": "Nudillos de conmoción",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Choque",
+      "Incesante",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Peleador",
+     "texto": "Al Combatir o contraatacar: nadie apoya al enemigo, los golpes normales de 4 o más le hacen 1 menos, y si cae puede asestar uno de sus éxitos sin resolver antes de que lo retiren."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Nudillazo brutal",
+     "pa": 1,
+     "texto": "Solo con un enemigo en su zona de control. Puede desplazarlo hasta 3\" a un sitio donde quepa y, lo mueva o no, le hace 1D3+1 de daño; si el dado saca 3, además pierde 1 LPA hasta acabar su próxima activación. Después el Bulldôzer puede Cargar gratis, incluso si ya había Cargado, moviendo 3\" como mucho.",
+     "cercaDeEnemigo": true
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sucesor-medico-de-campo",
+   "nombre": "Sucesor médico de campo",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "medico",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Médico",
+    "Médico de campo"
+   ],
+   "armas": [
+    {
+     "id": "reboltver",
+     "nombre": "Rebóltver",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "cuchillo-de-plasma",
+     "nombre": "Cuchillo de plasma",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "¡Sanitario!",
+     "texto": "Una vez por punto, si otro agente tuyo visible a 3\" o menos fuera a caer y ninguno de los dos tiene enemigos encima: se queda con 1 herida y no puede caer en esa acción. Luego puede Correr gratis si acaba en la zona de control del Médico. Ambos pierden 1 LPA hasta acabar su siguiente activación; si era la suya, termina. No sirve si cae el Médico o si iba a ser blanco, primario o secundario, de ese disparo."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Botiquín",
+     "pa": 1,
+     "texto": "Un agente tuyo en su zona de control se cura hasta 2D3 heridas, salvo que ¡Sanitario! lo haya salvado en este mismo punto. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sucesor-granadero",
+   "nombre": "Sucesor granadero",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "bomba",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Granadero"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter-modelo-autoch",
+     "nombre": "Pistola bólter modelo Autoch",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "carga-c8-hx",
+     "nombre": "Carga C8 HX",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Alcance 4\"",
+      "Área 1\"",
+      "Limitada 1",
+      "Penetración 1",
+      "Pesada (solo Reposicionarse)",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Granadero",
+     "texto": "Lleva granadas frag, perforantes, de humo y aturdidoras sin gastar los usos de las que hayas elegido como equipo. Con las frag y las perforantes, su Impactar mejora en 1."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Granada especial Vâyr-3",
+     "pa": 1,
+     "texto": "Coloca un marcador a 6\" o menos, a la vista o sobre terreno Aventajado visible. A 3\" o menos de él, Recoger y las acciones de misión cuestan 1 PA más a los dos bandos. En la próxima preparación tira 1D3: se retira tras esas activaciones o al acabar el punto. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "sucesor-tirador",
+   "nombre": "Sucesor tirador",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "canon-rotativo-lasmax-concentrado",
+     "nombre": "Cañón rotativo LasMAX (concentrado)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Incesante",
+      "Pesada (solo Reposicionarse)",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "canon-rotativo-lasmax-barrido",
+     "nombre": "Cañón rotativo LasMAX (barrido)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Incesante",
+      "Pesada (solo Reposicionarse)",
+      "Saturación",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "fusil-lineal-magnetico",
+     "nombre": "Fusil lineal magnético",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      2
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada (solo Correr)",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "haz-de-plasma-etacarn",
+     "nombre": "Haz de plasma EtaCarn",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Penetración 1",
+      "Haz"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzamisiles-l7-area",
+     "nombre": "Lanzamisiles L7 (área)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Área 2\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzamisiles-l7-concentrado",
+     "nombre": "Lanzamisiles L7 (concentrado)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-automatico-lasmax",
+     "nombre": "Rifle automático LasMAX",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Incesante",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 3,
+   "opciones": [
+    {
+     "id": "haz",
+     "nombre": "Haz de plasma EtaCarn y puños",
+     "armas": [
+      "haz-de-plasma-etacarn",
+      "punos"
+     ],
+     "max": 1
+    },
+    {
+     "id": "rifle",
+     "nombre": "Rifle automático LasMAX y puños",
+     "armas": [
+      "rifle-automatico-lasmax",
+      "punos"
+     ],
+     "max": 1
+    },
+    {
+     "id": "canon",
+     "nombre": "Cañón rotativo LasMAX y puños",
+     "armas": [
+      "canon-rotativo-lasmax-concentrado",
+      "canon-rotativo-lasmax-barrido",
+      "punos"
+     ],
+     "max": 1
+    },
+    {
+     "id": "lanzamisiles",
+     "nombre": "Lanzamisiles L7 y puños",
+     "armas": [
+      "lanzamisiles-l7-area",
+      "lanzamisiles-l7-concentrado",
+      "punos"
+     ],
+     "max": 1
+    },
+    {
+     "id": "fusil",
+     "nombre": "Fusil lineal magnético y puños",
+     "armas": [
+      "fusil-lineal-magnetico",
+      "punos"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "sucesor-con-propulsor-de-salto",
+   "nombre": "Sucesor con propulsor de salto",
+   "lpa": 2,
+   "mov": 8,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "yelmo",
+   "atributo": "hoja",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Sucesor con propulsor de salto"
+   ],
+   "armas": [
+    {
+     "id": "pistola-bolter-modelo-autoch",
+     "nombre": "Pistola bólter modelo Autoch",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-plasma",
+     "nombre": "Arma de plasma",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Impacto brutal"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Propulsor de salto",
+     "texto": "En cualquier acción con la que se mueva puede volar: lo levantas y lo colocas por completo a su Movimiento o menos en horizontal (3\" si Corre), donde quepa y fuera de zonas de control enemigas salvo que Cargue. Cargar así no le da distancia extra. En combate cerrado no se mide a través de Muros ni puede cruzar escotillas."
+    },
+    {
+     "nombre": "Impacto brutal",
+     "texto": "Su arma de plasma gana Brutal cuando Combate tras haber Cargado en esa misma activación.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "arma de plasma",
+      "reglas": [
+       "Brutal"
+      ],
+      "condicion": "Ha Cargado en esta activación"
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "sucesor-radiovinculado",
+   "nombre": "Sucesor radiovinculado",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "voz",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Radiovinculado"
+   ],
+   "armas": [
+    {
+     "id": "bolter-modelo-autoch",
+     "nombre": "Bólter modelo Autoch",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "blaster-ionico",
+     "nombre": "Bláster iónico",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Señal",
+     "pa": 1,
+     "texto": "Apoyo. Otro agente tuyo visible a 6\" o menos suma 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Interferir sistemas",
+     "pa": 1,
+     "texto": "Pone una ficha a un enemigo que sea blanco válido para él y no la tenga. Mientras la lleve, el rival no podrá activarlo hasta haber usado a todos los que no tengan ficha; se la quita al activarse. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter Autoch y puños",
+     "armas": [
+      "bolter-modelo-autoch",
+      "punos"
+     ]
+    },
+    {
+     "id": "blaster",
+     "nombre": "Bláster iónico y puños",
+     "armas": [
+      "blaster-ionico",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sucesor-analista",
+   "nombre": "Sucesor anâlista",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "engranaje",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Anâlista"
+   ],
+   "armas": [
+    {
+     "id": "bolter-modelo-autoch",
+     "nombre": "Bólter modelo Autoch",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "blaster-ionico",
+     "nombre": "Bláster iónico",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Táctico",
+     "texto": "Gambito estratégico si está en la mesa: coloca donde quieras tu marcador de Ataque o el de Defensa. Los tuyos ganan Equilibrada al Disparar, Combatir o contraatacar contra enemigos a 3\" o menos del de Ataque, y repiten un dado de defensa si les disparan estando a 3\" o menos del de Defensa. Se retira en la siguiente preparación."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Evaluación apresurada",
+     "pa": 1,
+     "texto": "Quita de la mesa el marcador de Ataque o de Defensa, si lo hay, y vuelve a colocar el que prefieras de los dos. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter Autoch y puños",
+     "armas": [
+      "bolter-modelo-autoch",
+      "punos"
+     ]
+    },
+    {
+     "id": "blaster",
+     "nombre": "Bláster iónico y puños",
+     "armas": [
+      "blaster-ionico",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sucesor-localizador",
+   "nombre": "Sucesor locâlizador",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "ojo",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Locâlizador"
+   ],
+   "armas": [
+    {
+     "id": "bolter-modelo-autoch",
+     "nombre": "Bólter modelo Autoch",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "blaster-ionico",
+     "nombre": "Bláster iónico",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Avistar",
+     "pa": 1,
+     "texto": "Apoyo. Señala a un enemigo visible hasta que acabe el punto. Cuando un agente tuyo a 3\" o menos del Locâlizador le dispare, sus armas pueden ganar Buscadora (ligero) y el blanco no cuenta como ofuscado. No puede hacerlo con un enemigo encima."
+    },
+    {
+     "nombre": "Escaneo panespectral",
+     "pa": 1,
+     "texto": "Coloca su marcador donde quiera. Los disparos de todo tu comando contra enemigos a 3\" o menos de él ganan Saturación. Se retira en la siguiente preparación. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter Autoch y puños",
+     "armas": [
+      "bolter-modelo-autoch",
+      "punos"
+     ]
+    },
+    {
+     "id": "blaster",
+     "nombre": "Bláster iónico y puños",
+     "armas": [
+      "blaster-ionico",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sucesor-sherpa",
+   "nombre": "Sucesor sherpa",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "estandarte",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Sherpa"
+   ],
+   "armas": [
+    {
+     "id": "bolter-modelo-autoch",
+     "nombre": "Bólter modelo Autoch",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "blaster-ionico",
+     "nombre": "Bláster iónico",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Buenos suministros",
+     "texto": "Llevándolo eliges una opción de equipo más y ganas 1 PM extra en la preparación del primer punto."
+    },
+    {
+     "nombre": "¡Yo me encargo!",
+     "texto": "Una vez en cada activación suya, una acción de misión le cuesta 1 PA menos."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter Autoch y puños",
+     "armas": [
+      "bolter-modelo-autoch",
+      "punos"
+     ]
+    },
+    {
+     "id": "blaster",
+     "nombre": "Bláster iónico y puños",
+     "armas": [
+      "blaster-ionico",
+      "punos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sucesor-combatiente",
+   "nombre": "Sucesor combatiente",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "fusil",
+   "palabras": [
+    "Sucesor recuperador",
+    "Ligas de los votann",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "bolter-modelo-autoch",
+     "nombre": "Bólter modelo Autoch",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Certera 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "blaster-ionico",
+     "nombre": "Bláster iónico",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Asegurar restos",
+     "texto": "Mientras disputa un objetivo o uno de tus marcadores de misión, uno de los éxitos de cada enemigo que le Dispare, Combata o contraataque contra él hace 1 de daño menos."
+    }
+   ],
+   "acciones": [],
+   "max": 9,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter Autoch y puños",
+     "armas": [
+      "bolter-modelo-autoch",
+      "punos"
+     ]
+    },
+    {
+     "id": "blaster",
+     "nombre": "Bláster iónico y puños",
+     "armas": [
+      "blaster-ionico",
+      "punos"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "la-necesidad-mantiene",
+   "nombre": "La necesidad mantiene",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige un objetivo o un marcador de misión tuyo. Si alguno de los tuyos lo disputa, vuestra LPA total cuenta 1 más para controlarlo, sin ser un cambio de LPA. Y los tuyos a 3\" o menos tienen 1 Ataque más con armas de combate, hasta 4; las que ya tenían 4 ganan Equilibrada.",
+   "efectos": [
+    {
+     "en": "combatir",
+     "ataques": 1,
+     "condicion": "Está junto al marcador elegido"
+    },
+    {
+     "en": "combatir",
+     "arma": "plasma|guantelete|nudillos",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Junto al marcador elegido y con un arma que ya tenía 4 Ataques"
+    }
+   ]
+  },
+  {
+   "id": "el-trabajo-obtiene",
+   "nombre": "El trabajo obtiene",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige un objetivo o un marcador de misión tuyo: los enemigos a 3\" o menos de él cuentan como si llevaran 1 ficha de Agravio más."
+  },
+  {
+   "id": "defensa-templada",
+   "nombre": "Defensa templada",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Si disparan a uno de los tuyos y, después de repetir, solo tienes 1 éxito de defensa o ninguno, puedes convertir un fallo en éxito."
+  },
+  {
+   "id": "potencia-de-fuego-cercana",
+   "nombre": "Potencia de fuego cercana",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "El Impactar de tus armas a distancia mejora en 1, hasta un máximo de 3+, contra blancos a 6\" o menos. Se mira blanco por blanco, aunque la acción tenga varios."
+  },
+  {
+   "id": "los-ancestros-nos-observan",
+   "nombre": "Los Ancestros nos observan",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de uno de los tuyos: hasta que termine puede Combatir o Disparar una vez gratis, y no le afecta lo que estar lesionado haga a sus armas."
+  },
+  {
+   "id": "esfuerzo-final",
+   "nombre": "Esfuerzo final",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando cae uno de los tuyos: hace gratis una acción de misión antes de que lo retires."
+  },
+  {
+   "id": "robusto",
+   "nombre": "Robusto",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al ir a tirar la defensa de uno de los tuyos contra un disparo: todos los críticos que guardó el atacante pasan a éxitos normales. Lo que ya hubieran activado, como Críticos de penetración, se mantiene."
+  },
+  {
+   "id": "trabarse-por-la-recompensa",
+   "nombre": "Trabarse por la recompensa",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras lanzar el ataque de uno de los tuyos que Dispara o Combate contra quien controla un objetivo o un marcador de misión tuyo: repite los dados que quieras.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "El blanco controla un objetivo o marcador de misión"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "Combates (no contraatacas) contra quien controla un marcador"
+    }
+   ]
+  }
+ ],
+ "equipo": [
+  {
+   "id": "cuchillos-de-plasma",
+   "nombre": "Cuchillos de plasma",
+   "texto": "Todo tu comando lleva además un cuchillo de plasma. El Médico de campo sigue usando el suyo, que es mejor.",
+   "claves": [
+    "!Médico de campo"
+   ],
+   "armas": [
+    {
+     "id": "cuchillo-de-plasma-equipo",
+     "nombre": "Cuchillo de plasma",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Letal 5+"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "anclajes",
+   "nombre": "Anclajes",
+   "texto": "En cada activación de uno de los tuyos eliges una ventaja: que cada subida le cuente como 2\" sin importar su altura, o no contar la altura cuando se deja caer."
+  },
+  {
+   "id": "herramientas-de-excavacion",
+   "nombre": "Herramientas de excavación",
+   "texto": "Recoger cuesta 1 PA menos a tu comando, y basta con disputar el marcador: no hace falta controlarlo."
+  },
+  {
+   "id": "mandato-de-reclamacion",
+   "nombre": "Mandato de reclamación",
+   "texto": "Una vez por batalla, si los tuyos disputan dos o más objetivos, puedes repetir tu tirada de iniciativa una vez vistos los dos resultados."
+  }
+ ]
+}

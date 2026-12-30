@@ -1,0 +1,975 @@
+{
+ "schemaVersion": 1,
+ "id": "blades-of-khaine",
+ "nombre": "Filos de Khaine",
+ "familia": "arcano",
+ "emblema": "cresta",
+ "origen": "integrado",
+ "actualizado": "29/04/2026",
+ "arquetipos": [
+  "Buscar y destruir",
+  "Seguridad",
+  "Reconocimiento",
+  "Infiltración"
+ ],
+ "composicion": {
+  "total": 8,
+  "lideres": 1,
+  "notas": [
+   "1 Exarca y 7 Combatientes de las tres Sendas, en la mezcla que quieras y sin límite de copias.",
+   "Puedes jugar Buscar y destruir o el arquetipo de tu Senda más numerosa: Seguridad (Vengadores), Reconocimiento (Espectros) o Infiltración (Escorpiones). Si dos empatan, eliges."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Técnicas de Senda",
+   "texto": "No cuestan PM y cada una solo la usa un agente de su Senda. Como mucho, una por activación o reacción, y cada Técnica una vez por punto de inflexión. Si todos los agentes que despliegas son de la misma Senda, cada una puede usarse dos veces por punto."
+  },
+  {
+   "nombre": "La aflicción (Espectros Aullantes)",
+   "claves": [
+    "Espectro aullante"
+   ],
+   "texto": "Si en su activación solo ha Cargado y Combatido, y en ese combate ha hecho caer a un enemigo sin que le quede ninguno encima, Carga otra vez gratis con la distancia que le sobró de la primera. Después sí puede hacer otras acciones."
+  },
+  {
+   "nombre": "Lluvia de lágrimas (Espectros Aullantes)",
+   "claves": [
+    "Espectro aullante"
+   ],
+   "texto": "Al combatir, tras dar un golpe crítico que no haga caer al enemigo: la secuencia acaba ahí, se pierden los dados pendientes y ella Retrocede gratis hasta 3\", aunque ya hubiera hecho algo que se lo impidiera."
+  },
+  {
+   "nombre": "Acróbatas (Espectros Aullantes)",
+   "claves": [
+    "Espectro aullante"
+   ],
+   "texto": "En una acción con movimiento: no cuenta la distancia vertical al trepar o dejarse caer, atraviesa a los enemigos y sus zonas de control y, si Carga, puede salir de una. El final cumple las normas de siempre. Si Carga, no pasa de su Movimiento."
+  },
+  {
+   "nombre": "El grito ladrón (Espectros Aullantes)",
+   "claves": [
+    "Espectro aullante"
+   ],
+   "texto": "Al empezar a resolver los dados de un combate, ataque ella o se defienda, resuelve uno de sus éxitos antes de que toque. Tiene que usarlo para bloquear."
+  },
+  {
+   "nombre": "Alarido mortífero (Espectros Aullantes)",
+   "claves": [
+    "Espectro aullante"
+   ],
+   "texto": "Al Disparar, puede usar esta arma: 5 ataques, impacta con 3+, daño 1/2, Alcance 6\", Aturdidora, Buscadora (Ligero), Ráfaga 1\" y Saturación.",
+   "armas": [
+    {
+     "id": "alarido-mortifero",
+     "nombre": "Alarido mortífero",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Aturdidora",
+      "Buscadora (Ligero)",
+      "Ráfaga 1\"",
+      "Saturación"
+     ],
+     "limite": {
+      "porPunto": 1
+     }
+    }
+   ]
+  },
+  {
+   "nombre": "Huracán cortante (Vengadores Implacables)",
+   "claves": [
+    "Vengador implacable"
+   ],
+   "texto": "Mientras se Reposiciona puede Disparar desde un punto del recorrido en el que quepa, y luego seguir con el movimiento que le quede. Tiene que usar catapulta shuriken, normal o doble, o pistola shuriken. Un Exarca puede hacer sus dos disparos durante el mismo movimiento."
+  },
+  {
+   "nombre": "Muerte por mil filos (Vengadores Implacables)",
+   "claves": [
+    "Vengador implacable"
+   ],
+   "efecto": {
+    "en": "disparar",
+    "arma": "^catapulta shuriken",
+    "reglas": [
+     "Ráfaga 2\""
+    ],
+    "condicion": "Gastas la Técnica. Un solo blanco secundario"
+   },
+   "texto": "Al Disparar con una catapulta shuriken, normal o doble, gana Ráfaga 2\" en esa acción, pero solo contra un blanco secundario."
+  },
+  {
+   "nombre": "Vigilancia del vengador (Vengadores Implacables)",
+   "claves": [
+    "Vengador implacable"
+   ],
+   "efecto": {
+    "en": "disparar",
+    "arma": "^catapulta shuriken",
+    "reglas": [
+     "Letal 5+"
+    ],
+    "condicion": "Gastas la Técnica en este disparo"
+   },
+   "texto": "Al Disparar con una catapulta shuriken, normal o doble, gana Letal 5+ en esa acción."
+  },
+  {
+   "nombre": "Insensible, inamovible (Vengadores Implacables)",
+   "claves": [
+    "Vengador implacable"
+   ],
+   "texto": "Cuando le disparen y falle dos o más dados de defensa, pierde uno de esos fallos y otro pasa a ser un éxito normal."
+  },
+  {
+   "nombre": "Calor furioso de la llama que se apaga (Vengadores Implacables)",
+   "claves": [
+    "Vengador implacable"
+   ],
+   "texto": "En su activación: hasta que empiece la siguiente, puede ignorar lo que le reste estar lesionado, también en sus armas."
+  },
+  {
+   "nombre": "Espera paciente, ataque súbito (Escorpiones Asesinos)",
+   "claves": [
+    "Escorpión asesino"
+   ],
+   "texto": "Al Reposicionarse estando Oculto, cruza zonas de control enemigas, aunque no puede acabar en ellas. Al terminar puede hacerle 1D3+2 de daño a uno de los enemigos por cuya zona haya pasado."
+  },
+  {
+   "nombre": "Golpear y desvanecerse (Escorpiones Asesinos)",
+   "claves": [
+    "Escorpión asesino"
+   ],
+   "texto": "Cuando haga caer a un enemigo combatiendo o contraatacando, si no le queda ninguno a 3\" o menos, pasa a estar Oculto y puede Correr gratis, aunque ya hubiera hecho algo que se lo impidiera."
+  },
+  {
+   "nombre": "Ojo del escorpión (Escorpiones Asesinos)",
+   "claves": [
+    "Escorpión asesino"
+   ],
+   "texto": "Al Disparar con la pistola shuriken, el arma gana Buscadora (Ligero) en esa acción."
+  },
+  {
+   "nombre": "Golpes despiadados (Escorpiones Asesinos)",
+   "claves": [
+    "Escorpión asesino"
+   ],
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Choque"
+    ],
+    "condicion": "Combates tú y gastas la Técnica"
+   },
+   "texto": "Al combatir, en cuanto dé su primer golpe crítico, el arma pasa a tener Choque para lo que quede de secuencia."
+  },
+  {
+   "nombre": "Uno con la penumbra (Escorpiones Asesinos)",
+   "claves": [
+    "Escorpión asesino"
+   ],
+   "texto": "En su activación: hasta que empiece la siguiente, mientras siga Oculto y a cubierto nadie puede elegirlo como blanco, ni con Buscadora ni desde terreno Aventajado, salvo quien esté a 2\" o menos."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "exarca-vengador-implacable",
+   "nombre": "Exarca vengador implacable",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "palabras": [
+    "Filos de khaine",
+    "Aeldari",
+    "Asuryani",
+    "Líder",
+    "Vengador implacable",
+    "Exarca"
+   ],
+   "armas": [
+    {
+     "id": "catapulta-shuriken",
+     "nombre": "Catapulta shuriken",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "catapulta-shuriken-doble",
+     "nombre": "Catapulta shuriken doble",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Incesante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-shuriken",
+     "nombre": "Pistola shuriken",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "culatas",
+     "nombre": "Culatas",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "espada-implacable",
+     "nombre": "Espada implacable",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Exarca",
+     "doble": {
+      "combatir": true,
+      "disparar": {}
+     },
+     "texto": "En su activación puede Combatir dos veces o Disparar dos veces."
+    },
+    {
+     "nombre": "Tácticas defensivas",
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Equilibrada"
+       ],
+       "condicion": "Él o su blanco disputan un objetivo o uno de misión"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Equilibrada"
+       ],
+       "condicion": "Disputa un objetivo o uno de misión"
+      }
+     ],
+     "texto": "Sus armas ganan Equilibrada mientras dispute un objetivo o un marcador de misión tuyo, y también al disparar a un enemigo que esté disputando uno."
+    },
+    {
+     "nombre": "Escudo iridiscente",
+     "texto": "Solo si lo has elegido entre sus armas: los disparos contra cualquiera de los tuyos que él vea y tenga a 2\" o menos pierden Penetración."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "catapulta",
+     "nombre": "Catapulta shuriken y puños",
+     "armas": [
+      "catapulta-shuriken",
+      "punos"
+     ]
+    },
+    {
+     "id": "catapulta-doble",
+     "nombre": "Catapulta shuriken doble y culatas",
+     "armas": [
+      "catapulta-shuriken-doble",
+      "culatas"
+     ]
+    },
+    {
+     "id": "implacable-pistola",
+     "nombre": "Espada implacable y pistola shuriken",
+     "armas": [
+      "espada-implacable",
+      "pistola-shuriken"
+     ]
+    },
+    {
+     "id": "implacable-escudo",
+     "nombre": "Espada implacable y escudo iridiscente",
+     "armas": [
+      "espada-implacable"
+     ]
+    },
+    {
+     "id": "energia-pistola",
+     "nombre": "Arma de energía y pistola shuriken",
+     "armas": [
+      "arma-de-energia",
+      "pistola-shuriken"
+     ]
+    },
+    {
+     "id": "energia-escudo",
+     "nombre": "Arma de energía y escudo iridiscente",
+     "armas": [
+      "arma-de-energia"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "exarca-espectro-aullante",
+   "nombre": "Exarca espectro aullante",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "mando",
+   "palabras": [
+    "Filos de khaine",
+    "Aeldari",
+    "Asuryani",
+    "Líder",
+    "Espectro aullante",
+    "Exarca"
+   ],
+   "armas": [
+    {
+     "id": "pistola-shuriken",
+     "nombre": "Pistola shuriken",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "triskelion-arrojadizo",
+     "nombre": "Triskelión (arrojadizo)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora",
+      "Ráfaga 2\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "ejecutora",
+     "nombre": "Ejecutora",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      7
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "espadas-gemelas",
+     "nombre": "Espadas gemelas",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Incesante",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "triskelion-rebanador",
+     "nombre": "Triskelión (rebanador)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Exarca",
+     "doble": {
+      "combatir": true,
+      "disparar": {}
+     },
+     "texto": "En su activación puede Combatir dos veces o Disparar dos veces."
+    },
+    {
+     "nombre": "Máscara de espectro",
+     "texto": "Cuando es ella quien combate, las armas de cuerpo a cuerpo del rival impactan 1 peor. No se suma a la penalización por estar lesionado."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "pistola-triskelion",
+     "nombre": "Pistola shuriken y triskelión",
+     "armas": [
+      "pistola-shuriken",
+      "triskelion-arrojadizo",
+      "triskelion-rebanador"
+     ]
+    },
+    {
+     "id": "pistola-ejecutora",
+     "nombre": "Pistola shuriken y ejecutora",
+     "armas": [
+      "pistola-shuriken",
+      "ejecutora"
+     ]
+    },
+    {
+     "id": "pistola-energia",
+     "nombre": "Pistola shuriken y arma de energía",
+     "armas": [
+      "pistola-shuriken",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "energia-triskelion",
+     "nombre": "Arma de energía y triskelión",
+     "armas": [
+      "arma-de-energia",
+      "triskelion-arrojadizo",
+      "triskelion-rebanador"
+     ]
+    },
+    {
+     "id": "gemelas",
+     "nombre": "Espadas gemelas",
+     "armas": [
+      "espadas-gemelas"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "exarca-escorpion-asesino",
+   "nombre": "Exarca escorpión asesino",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "palabras": [
+    "Filos de khaine",
+    "Aeldari",
+    "Asuryani",
+    "Líder",
+    "Escorpión asesino",
+    "Exarca"
+   ],
+   "armas": [
+    {
+     "id": "pistola-shuriken",
+     "nombre": "Pistola shuriken",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistolas-shuriken-dobles",
+     "nombre": "Pistolas shuriken dobles",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora",
+      "Incesante"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espadas-sierra-dobles",
+     "nombre": "Espadas sierra dobles",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Incesante"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "sable-mordedor",
+     "nombre": "Sable mordedor",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    },
+    {
+     "id": "pinza-de-escorpion-y-espada-sierra",
+     "nombre": "Pinza de escorpión y espada sierra",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Brutal",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Exarca",
+     "doble": {
+      "combatir": true,
+      "disparar": {}
+     },
+     "texto": "En su activación puede Combatir dos veces o Disparar dos veces."
+    },
+    {
+     "nombre": "Mandiblásteres",
+     "texto": "Al Combatir, justo antes de tirar los dados de ataque, puede hacerle 2 de daño a su rival."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "opciones": [
+    {
+     "id": "sable",
+     "nombre": "Pistola shuriken y sable mordedor",
+     "armas": [
+      "pistola-shuriken",
+      "sable-mordedor"
+     ]
+    },
+    {
+     "id": "pinza",
+     "nombre": "Pistola shuriken, pinza de escorpión y espada sierra",
+     "armas": [
+      "pistola-shuriken",
+      "pinza-de-escorpion-y-espada-sierra"
+     ]
+    },
+    {
+     "id": "dobles",
+     "nombre": "Pistolas shuriken dobles y espadas sierra dobles",
+     "armas": [
+      "pistolas-shuriken-dobles",
+      "espadas-sierra-dobles"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "combatiente-vengador-implacable",
+   "nombre": "Combatiente vengador implacable",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "cresta",
+   "atributo": "fusil",
+   "palabras": [
+    "Filos de khaine",
+    "Aeldari",
+    "Asuryani",
+    "Vengador implacable",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "catapulta-shuriken",
+     "nombre": "Catapulta shuriken",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Tácticas defensivas",
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Equilibrada"
+       ],
+       "condicion": "Él o su blanco disputan un objetivo o uno de misión"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Equilibrada"
+       ],
+       "condicion": "Disputa un objetivo o uno de misión"
+      }
+     ],
+     "texto": "Sus armas ganan Equilibrada mientras dispute un objetivo o un marcador de misión tuyo, y también al disparar a un enemigo que esté disputando uno."
+    }
+   ],
+   "acciones": [],
+   "max": 7
+  },
+  {
+   "id": "combatiente-espectro-aullante",
+   "nombre": "Combatiente espectro aullante",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 4,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "voz",
+   "palabras": [
+    "Filos de khaine",
+    "Aeldari",
+    "Asuryani",
+    "Espectro aullante",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "pistola-shuriken",
+     "nombre": "Pistola shuriken",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "arma-de-energia",
+     "nombre": "Arma de energía",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Máscara de espectro",
+     "texto": "Cuando es ella quien combate, las armas de cuerpo a cuerpo del rival impactan 1 peor. No se suma a la penalización por estar lesionado."
+    }
+   ],
+   "acciones": [],
+   "max": 7
+  },
+  {
+   "id": "combatiente-escorpion-asesino",
+   "nombre": "Combatiente escorpión asesino",
+   "lpa": 3,
+   "mov": 7,
+   "salv": 3,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "yelmo",
+   "atributo": "garra",
+   "palabras": [
+    "Filos de khaine",
+    "Aeldari",
+    "Asuryani",
+    "Escorpión asesino",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "pistola-shuriken",
+     "nombre": "Pistola shuriken",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "espada-sierra",
+     "nombre": "Espada sierra",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Mandiblásteres",
+     "texto": "Al Combatir, justo antes de tirar los dados de ataque, puede hacerle 2 de daño a su rival."
+    }
+   ],
+   "acciones": [],
+   "max": 7
+  }
+ ],
+ "ardides": [
+  {
+   "id": "advertidos",
+   "nombre": "Advertidos",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos que siga listo, elige un resultado y repite todos los dados de defensa que lo muestren."
+  },
+  {
+   "id": "aplomo-implacable",
+   "nombre": "Aplomo implacable",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al combatir contra un enemigo que aún esté listo, tus armas de cuerpo a cuerpo ganan Incesante.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Incesante"
+    ],
+    "condicion": "Combates tú y el enemigo sigue listo"
+   }
+  },
+  {
+   "id": "venganza-de-khaine",
+   "nombre": "Venganza de Khaine",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al disparar a un enemigo que ya se haya activado en este punto, tus armas a distancia ganan Incesante.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Incesante"
+    ],
+    "condicion": "El blanco ya se ha activado"
+   }
+  },
+  {
+   "id": "danza-de-la-muerte",
+   "nombre": "Danza de la muerte",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Dos de tus agentes que se vean entre sí y estén a 6\" o menos uno del otro intercambian sus posiciones."
+  },
+  {
+   "id": "viento-afilado",
+   "nombre": "Viento afilado",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de uno de los tuyos: durante ella puede Combatir dos veces."
+  },
+  {
+   "id": "caida-de-estrella",
+   "nombre": "Caída de estrella",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de uno de los tuyos: durante ella puede Disparar dos veces."
+  },
+  {
+   "id": "luz-que-se-apaga",
+   "nombre": "Luz que se apaga",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de uno de los tuyos, antes o después de una acción: durante ella, Retroceder le cuesta 1 PA menos."
+  },
+  {
+   "id": "desprecio",
+   "nombre": "Desprecio",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos contraataque o reciba un disparo, justo tras la tirada de ataque del rival: este no puede repetir dados en toda la secuencia. Si ya había anunciado un ardid de tiroteo para repetir, se anula y recupera sus PM."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "runa-de-profecia",
+   "nombre": "Runa de profecía",
+   "texto": "Una vez por batalla, después de resolver los empates de la tirada de iniciativa, suma o resta 1D3 a tu resultado.",
+   "usos": 1
+  },
+  {
+   "id": "runa-de-escudo",
+   "nombre": "Runa de escudo",
+   "texto": "Una vez por batalla, anula por completo el Daño normal de un dado que haya impactado a uno de los tuyos.",
+   "usos": 1
+  },
+  {
+   "id": "talisman-de-hueso-espectral",
+   "nombre": "Talismán de hueso espectral",
+   "texto": "Una vez por punto, al disparar, combatir o contraatacar con dos o más fallos, uno de los tuyos pierde uno de ellos y otro cuenta como éxito normal."
+  },
+  {
+   "id": "runa-de-adivinacion",
+   "nombre": "Runa de adivinación",
+   "texto": "Al mostrarla, tira 1D3. Cuando llegue el punto de inflexión con ese número, ganas 1 PM de más en su fase de estrategia."
+  }
+ ]
+}

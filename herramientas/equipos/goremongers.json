@@ -1,0 +1,304 @@
+{
+ "id": "goremongers",
+ "arquetipos": [
+  "Reconocimiento",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 8,
+  "lideres": 1,
+  "notas": [
+   "1 Heraldo de Sangre y 7 agentes más.",
+   "Solo el Aspirante puede repetirse."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Depósitos sangrientos",
+   "texto": "Cada agente tiene un depósito vacío, medio lleno o lleno, y empieza a medias. Sube un nivel cuando tumba a alguien en su zona de control, o visible a 2\" o menos. Baja un nivel cada vez que usa una Sanguavitae; con el depósito vacío no puede usarlas."
+  },
+  {
+   "nombre": "Sanguavitae",
+   "texto": "Cada una baja un nivel el depósito de quien la usa. En una misma activación o reacción caben dos como mucho, sin repetir ninguna, y nunca Manía y Furia juntas."
+  },
+  {
+   "nombre": "Sanguavitae: rejuvenecer",
+   "texto": "En su activación o reacción, antes o después de una acción: el agente recupera 1D3+1 heridas."
+  },
+  {
+   "nombre": "Sanguavitae: manía",
+   "texto": "En su activación, antes o después de una acción: el agente gana 1 LPA hasta que empiece su próxima activación."
+  },
+  {
+   "nombre": "Sanguavitae: furia",
+   "texto": "En su activación, antes o después de una acción: el agente puede Combatir dos veces en ella y la segunda le sale gratis."
+  },
+  {
+   "nombre": "Sanguavitae: embestir",
+   "texto": "Al Cargar en su activación: cuando termina de moverse, hace 1D3 de daño a un enemigo de su zona de control."
+  },
+  {
+   "nombre": "Sanguavitae: acelerar",
+   "texto": "Al Cargar o Reposicionarse: +1\" de Movimiento en esa acción."
+  },
+  {
+   "nombre": "Sanguavitae: rabia",
+   "texto": "Al Combatir: sus armas de combate tiran un dado de ataque más en esa acción.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "ataques": 1,
+    "tope": 5,
+    "condicion": "Es quien Combate y gasta Rabia en esta acción"
+   }
+  },
+  {
+   "nombre": "Runas de Khorne",
+   "texto": "Ninguno de los tuyos pierde más de 8 heridas en una misma acción de Disparar."
+  }
+ ],
+ "agentes": {
+  "heraldo-de-sangre-siembrasangre": {
+   "nombre": "Heraldo de Sangre",
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "lider": true,
+   "habilidades": [
+    {
+     "nombre": "Favor de Khorne",
+     "texto": "Una vez en cada activación suya, antes o después de una acción, si tiene el depósito vacío lo sube un nivel."
+    },
+    {
+     "nombre": "Apoteosis inminente",
+     "texto": "Una sola vez en la batalla puedes anular por completo el daño normal que le haga un dado de ataque."
+    }
+   ]
+  },
+  "siembrasangre-cazasangre": {
+   "nombre": "Cazasangre",
+   "cabeza": "mascara",
+   "atributo": "medico",
+   "habilidades": [
+    {
+     "nombre": "Ritual",
+     "texto": "En cada pelea, la primera vez que su filo ritual hiera a alguien de su zona de control puede subir un nivel su depósito. Si además lo tumba, sube también el nivel de siempre."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Ritual de transfusión",
+     "pa": 1,
+     "texto": "Baja un nivel su depósito, sin gastarlo en una Sanguavitae, y sube un nivel el de otro compañero a 8\" o menos. No puede hacerlo con el depósito vacío ni con un enemigo encima."
+    }
+   ]
+  },
+  "siembrasangre-empalador": {
+   "nombre": "Empalador",
+   "cabeza": "mascara",
+   "atributo": "mira",
+   "habilidades": [
+    {
+     "nombre": "Atraer",
+     "texto": "Al disparar el clavacarnes, antes de hacer daño, puedes arrastrar al blanco hacia el Empalador: hasta 2\" por cada éxito sin bloquear, en tramos rectos que redondean hacia arriba a 1\", hasta dejarlo tan cerca como permita la distancia que uses. Si cae de una altura, eso no gasta. Después puedes descartar los éxitos sin bloquear que quieras para no hacerle tanto daño."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Alimentado por las vísceras",
+     "pa": 1,
+     "texto": "Baja un nivel su depósito y todos los perfiles del clavacarnes ganan Severa hasta que use uno. No puede hacerlo con el depósito vacío ni con un enemigo encima."
+    }
+   ]
+  },
+  "siembrasangre-incitador": {
+   "nombre": "Incitador",
+   "cabeza": "mascara",
+   "atributo": "fusil",
+   "habilidades": [
+    {
+     "nombre": "Incitar a la caza",
+     "texto": "Si tumba a un enemigo a más de 2\", sube un nivel el depósito de uno de los tuyos a 8\" o menos del caído. Si sus pistolas lo hieren sin tumbarlo, el enemigo gana una ficha de Ampollas (una como mucho). Cualquiera de los tuyos a 8\" o menos de quien la lleve puede retirarla en su activación o reacción, antes o después de una acción, para subir un nivel su depósito."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Correr y ametrallar",
+     "pa": 1,
+     "como": "disparar",
+     "texto": "Corre gratis y Dispara gratis con sus pistolas automáticas dobles, en el orden que quieras. No puede hacerlo Oculto ni con un enemigo encima."
+    }
+   ]
+  },
+  "siembrasangre-reclamacraneos": {
+   "nombre": "Reclamacráneos",
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "habilidades": [
+    {
+     "nombre": "Bruto",
+     "texto": "Cuando un dado de ataque vaya a hacerle daño crítico, puedes dejarlo en daño normal."
+    },
+    {
+     "nombre": "Reclamar cráneo",
+     "texto": "Una vez por punto, si tumba a un enemigo con la gran hacha sierra, ganas 1 PM."
+    }
+   ]
+  },
+  "siembrasangre-acechante": {
+   "nombre": "Acechante",
+   "cabeza": "capucha",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Garfios de escalada",
+     "texto": "Cuando trepa, la subida le cuesta 2\" de movimiento, por alta que sea."
+    },
+    {
+     "nombre": "Acechar en tejados",
+     "texto": "Al combatir, sus armas de combate ganan Implacable si en esa activación se ha dejado caer desde terreno Aventajado a 2\" o más del suelo, o si el enemigo está en terreno Aventajado a esa altura.",
+     "efecto": {
+      "en": "combatir",
+      "tipo": "cuerpo",
+      "reglas": [
+       "Implacable"
+      ],
+      "condicion": "Combate tras dejarse caer desde 2\" o más, o contra un enemigo a esa altura"
+     }
+    }
+   ]
+  },
+  "siembrasangre-aspirante": {
+   "nombre": "Aspirante",
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "max": 7,
+   "habilidades": [
+    {
+     "nombre": "Ansia de sangre obsesiva",
+     "texto": "Una vez por punto entre todos tus Aspirantes: cuando uno acaba de Combatir y ya no tiene enemigos encima, puede Cargar gratis, 2\" como máximo, aunque ya hubiera Cargado. Después aún puede Cargar, Correr o Reposicionarse en esa activación."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "violencia-mejorada",
+   "nombre": "Violencia mejorada",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de combate de cada agente ganan Equilibrada con el depósito medio lleno, o Implacable con el depósito lleno. Míralo después de bajar el nivel por las Sanguavitae de esa acción.",
+   "efectos": [
+    {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Su depósito está medio lleno"
+    },
+    {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "reglas": [
+      "Implacable"
+     ],
+     "condicion": "Su depósito está lleno"
+    }
+   ]
+  },
+  {
+   "id": "resistencia-aumentada",
+   "nombre": "Resistencia aumentada",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos, repites un dado de defensa si tiene el depósito medio lleno, o los que quieras si lo tiene lleno.",
+   "efectos": [
+    {
+     "en": "defender",
+     "repetirDefensa": 1,
+     "condicion": "Su depósito está medio lleno"
+    },
+    {
+     "en": "defender",
+     "repetirDefensa": 3,
+     "condicion": "Su depósito está lleno"
+    }
+   ]
+  },
+  {
+   "id": "tenacidad-sangrienta",
+   "nombre": "Tenacidad sangrienta",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al combatir o contraatacar, el primer golpe que recibe cada uno de los tuyos en la secuencia hace la mitad de daño, redondeando hacia arriba y con un mínimo de 2."
+  },
+  {
+   "id": "cazar-por-la-sangre",
+   "nombre": "Cazar por la sangre",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige a uno de los tuyos; si está Oculto, pasa a Trabado. Acto seguido puede Cargar gratis, 3\" como máximo."
+  },
+  {
+   "id": "agresion-desenfrenada",
+   "nombre": "Agresión desenfrenada",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos combate en una activación en la que ha Cargado, al acabar de tirar los ataques: sus armas de combate ganan Severa en esa secuencia.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "reglas": [
+     "Severa"
+    ],
+    "condicion": "Combate tras Cargar en esta activación y gastas el ardid ahora"
+   }
+  },
+  {
+   "id": "ansia-de-sangre",
+   "nombre": "Ansia de sangre",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando te toque reaccionar, puedes hacerlo con un agente Oculto. Antes pasa a Trabado, y en esa reacción solo puede Cargar, Combatir o Disparar."
+  },
+  {
+   "id": "morir-matando",
+   "nombre": "Morir matando",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando cae uno de los tuyos, antes de retirarlo, daña a un enemigo de su zona de control: 1D3 con el depósito vacío, 1D3+1 medio lleno o 1D3+2 lleno."
+  },
+  {
+   "id": "lacerar-carne",
+   "nombre": "Lacerar carne",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activarse o reaccionar uno de los tuyos con el depósito vacío: súbelo un nivel. Cuando acabe esa activación o reacción vuelve a bajar uno, sin que ese gasto te dé una Sanguavitae; si ya no puede bajar, sufre 1D3 de daño."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "totem-sanguinolento",
+   "nombre": "Tótem sanguinolento",
+   "texto": "Antes de la batalla, pon tu marcador entero en tu territorio y a más de 2\" de los demás, salvo tu Cadáver. Los enemigos a 3\" o menos de él no pueden repetir dados al disparar, combatir o contraatacar."
+  },
+  {
+   "id": "cadaver-ensangrentado",
+   "nombre": "Cadáver ensangrentado",
+   "texto": "Antes de la batalla, pon tu marcador entero en tu territorio y a más de 2\" de los demás, salvo tu Tótem. Los tuyos pueden Recogerlo. Al preparar cada fase de estrategia, quien lo controle y no tenga enemigos encima sube un nivel su depósito."
+  },
+  {
+   "id": "sello-del-caos",
+   "nombre": "Sello del Caos",
+   "texto": "Una vez por punto, cuando un enemigo dispare a uno de los tuyos y antes de que tires la defensa: la Penetración del arma baja 1 en esa secuencia, así que Penetración 1 desaparece."
+  },
+  {
+   "id": "cadenas-de-muneca",
+   "nombre": "Cadenas de muñeca",
+   "texto": "Una vez por punto, un agente puede Disparar con su arma de combate como si fuera a distancia con Alcance 2\": cuchilla sierra, archa sierra, picos destripadores o gran hacha sierra (esta pierde Brutal). Conserva la Equilibrada o la Implacable que le dé Violencia mejorada."
+  }
+ ],
+ "dudas": [
+  "Cadenas de muñeca: la app no puede ofrecer el arma de combate de cada agente como arma a distancia; hay que resolverlo a mano."
+ ]
+}

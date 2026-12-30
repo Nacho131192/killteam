@@ -1,0 +1,340 @@
+{
+ "id": "battleclade",
+ "composicion": {
+  "total": 10,
+  "lideres": 1,
+  "notas": [
+   "1 Tecnoarqueólogo, 1 Supervisor de servidores y 8 Servidores más.",
+   "Solo el Servidor de combate puede repetirse: como mucho uno con rifle de fusión y tres con cebador Incendine. El de armamento puede ir una vez con cada arma."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Red noosférica",
+   "texto": "Una vez en la activación de cada Servidor, antes o después de una acción, puede gastar 1 PA en Transferir potencia: al terminar, y antes de que active el rival, otro Servidor Reacciona en red. Nadie con LPA menor que 2 puede hacer ni una cosa ni la otra."
+  },
+  {
+   "nombre": "Reaccionar en red",
+   "texto": "Le das una orden al Servidor y hace gratis una acción de 1 PA en la que no se mueve más de 2\". Puede hacerlo tenga la orden que tenga, y si estaba listo lo sigue estando. En lo que quede de punto no puede volver a reaccionar, ni en red ni de forma normal, ni ponerse en guardia."
+  }
+ ],
+ "agentes": {
+  "tecnoarqueologo-de-clado-de-batalla": {
+   "cabeza": "capucha",
+   "atributo": "mando",
+   "lider": true,
+   "habilidades": [
+    {
+     "nombre": "Buscador de misterios divinos",
+     "texto": "Gambito estratégico: hace gratis una de estas acciones: Omniescáner, Retroceder, Reposicionarse, colocar o recoger un marcador, o una de misión. Si se mueve sin llevar un marcador, acaba dentro de tu zona de descenso (o lo más cerca que pueda) o con un objetivo o marcador de misión tuyo en su zona de control."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Omniescáner",
+     "pa": 1,
+     "texto": "Marca a un enemigo que esté a 8\" o menos o que él vea. Al disparar, combatir o contraatacar contra ese enemigo, tus agentes ganan Incesante. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "supervisor-de-servidores-de-clado-de-batalla": {
+   "cabeza": "mascara",
+   "atributo": "engranaje",
+   "min": 1,
+   "max": 1,
+   "acciones": [
+    {
+     "nombre": "Acumulador datacoronario",
+     "pa": 1,
+     "veces": 2,
+     "texto": "Apoyo. Cuenta los objetivos que disputan tus agentes a 6\" o menos del Supervisor o del Autotransmisor y tira 1D3: si no sacas más que esa cuenta, ganas 1 PM. Puede repetirla en la activación, eligiendo cada vez un agente distinto. No puede hacerla con un enemigo encima. El Aparato de comunicaciones suma sus 3\" solo si lo controla quien mide."
+    },
+    {
+     "nombre": "Anulación de red",
+     "pa": 1,
+     "veces": 2,
+     "texto": "Apoyo. Un Servidor a 6\" o menos del Supervisor o del Autotransmisor Corre gratis o Reacciona en red en el acto, sin que nadie Transfiera potencia. Luego sigue la activación. Puede hacerla dos veces, con Servidores distintos, y nunca con un enemigo encima."
+    }
+   ]
+  },
+  "servidor-autotransmisor-de-clado-de-batalla": {
+   "cabeza": "automata",
+   "atributo": "voz",
+   "habilidades": [
+    {
+     "nombre": "Ojo aquiliano",
+     "texto": "Mientras no tenga enemigos encima, los disparos de tus agentes contra cualquier enemigo que él vea ganan Saturación."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mirada del Omnissiah",
+     "pa": 1,
+     "texto": "Elige a un enemigo visible. Durante el resto del punto, cuando uno de los tuyos le dispare puedes darle Buscadora (Ligero) a su arma y tratar al blanco como no ofuscado. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "servidor-irruptor-de-clado-de-batalla": {
+   "cabeza": "automata",
+   "atributo": "fuego",
+   "armas": [
+    {
+     "id": "cortadora-laser-corto-alcance",
+     "nombre": "Cortadora láser (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 2\"",
+      "Letal 5+",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "cortadora-laser-largo-alcance",
+     "nombre": "Cortadora láser (largo alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pinza-hidraulica-y-cortadora-laser",
+     "nombre": "Pinza hidráulica y cortadora láser",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Abrir brecha",
+     "pa": 1,
+     "texto": "Deja un marcador de Brecha en su zona de control, pegado a un elemento de terreno. Para quien esté a 1\" o menos del marcador, las partes de ese terreno de hasta 1\" de grosor son Accesibles. Necesita terreno en su zona de control y ningún enemigo encima."
+    }
+   ]
+  },
+  "servidor-tecnomedico-de-clado-de-batalla": {
+   "cabeza": "automata",
+   "atributo": "medico",
+   "habilidades": [
+    {
+     "nombre": "Matriz de mecanosutura",
+     "texto": "Una vez por punto, si otro de los tuyos va a caer a la vista del Tecnomédico y a 3\" o menos, sin enemigos encima de ninguno, aguanta con 1 herida lo que quede de acción y luego puede Correr gratis hasta quedar en su zona de control. Ambos pierden 1 LPA hasta acabar su próxima activación, y si era el turno del salvado, termina. No sirve si el Tecnomédico cae o iba a ser blanco, primario o secundario, de ese disparo."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Reparación conveniente",
+     "pa": 1,
+     "texto": "Uno de los tuyos en su zona de control recupera 1D3+3 heridas, salvo que la Matriz de mecanosutura ya lo haya salvado en este punto. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "servidor-de-armamento-de-clado-de-batalla": {
+   "cabeza": "automata",
+   "atributo": "bomba",
+   "max": 2,
+   "opciones": [
+    {
+     "id": "voltaico",
+     "nombre": "Rifle voltaico pesado y garra augmética",
+     "armas": [
+      "rifle-voltaico-pesado",
+      "garra-augmetica"
+     ],
+     "max": 1
+    },
+    {
+     "id": "bolter",
+     "nombre": "Bólter pesado y garra augmética",
+     "armas": [
+      "bolter-pesado-concentrado",
+      "bolter-pesado-barrido",
+      "garra-augmetica"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  "servidor-de-combate-de-clado-de-batalla": {
+   "cabeza": "automata",
+   "atributo": "fusil",
+   "max": 8,
+   "opciones": [
+    {
+     "id": "phosphor",
+     "nombre": "Bláster phosphor y servogarra",
+     "armas": [
+      "blaster-phosphor",
+      "servogarra"
+     ]
+    },
+    {
+     "id": "incendine",
+     "nombre": "Cebador Incendine y servogarra",
+     "armas": [
+      "cebador-incendine",
+      "servogarra"
+     ],
+     "max": 3
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión y servogarra",
+     "armas": [
+      "rifle-de-fusion",
+      "servogarra"
+     ],
+     "max": 1
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "posesion-noosferica",
+   "nombre": "Posesión noosférica",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Apoyo. Las armas de los Servidores situados a 6\" o menos del Autotransmisor o del Supervisor ganan Certera 1. El Aparato de comunicaciones suma sus 3\" solo si lo controla el agente desde el que mides.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "Es un Servidor a 6\" o menos del Autotransmisor o del Supervisor"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "Es un Servidor a 6\" o menos del Autotransmisor o del Supervisor"
+    }
+   ]
+  },
+  {
+   "id": "deber-de-recuperacion",
+   "nombre": "Deber de recuperación",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Una vez por acción, cuando tire ataque o defensa uno de los tuyos que dispute un objetivo o un marcador de misión tuyo, puedes usar la Repetición de mando por 0 PM."
+  },
+  {
+   "id": "cantico-del-alma-de-hierro",
+   "nombre": "Cántico del alma de hierro",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cada vez que un dado vaya a hacer 3 o más de daño a uno de los tuyos, tira 1D6: con 4+ hace 1 menos."
+  },
+  {
+   "id": "adquisicion-priorizada",
+   "nombre": "Adquisición priorizada",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige un objetivo o un marcador de misión tuyo. Si alguno de los tuyos lo disputa, sumas 1 a su LPA total al decidir quién lo controla. Y tus agentes a 3\" o menos de él ganan +1 Ataque en cuerpo a cuerpo, sin pasar de 4.",
+   "efecto": {
+    "en": "combatir",
+    "tipo": "cuerpo",
+    "ataques": 1,
+    "condicion": "Está a 3\" o menos del marcador elegido"
+   }
+  },
+  {
+   "id": "exorcismo-del-sistema",
+   "nombre": "Exorcismo del sistema",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al ir a activar a uno de los tuyos, quítale antes un efecto o cambio de atributo que le haya puesto el rival: veneno, −1 LPA, no poder activarse… Si son varias fichas iguales, se van todas. No cura, ni quita lesiones, reglas de la misión ni lo que dependa de estar en una zona."
+  },
+  {
+   "id": "acceso-remoto",
+   "nombre": "Acceso remoto",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación del Tecnoarqueólogo o del Supervisor, una sola vez: hace una acción de misión con un marcador a 4\" o menos que no dispute ningún enemigo (no cuentan los que tenga encima otro de los tuyos), sin necesidad de tenerlo en su zona de control; o hace Operar portillo con el acceso a 4\" o menos. No sirve para dejar un marcador a distancia."
+  },
+  {
+   "id": "suplica-autoferrica",
+   "nombre": "Súplica autoférrica",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando disparen al Tecnoarqueólogo o al Supervisor, antes de tirar el ataque: el arma pierde Penetración durante toda la secuencia."
+  },
+  {
+   "id": "suplencia-servil",
+   "nombre": "Suplencia servil",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando el Tecnoarqueólogo o el Supervisor vayan a ser blanco de un disparo o de un combate, un Servidor visible a 3\" o menos ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "capacitadores-electromanticos",
+   "nombre": "Capacitadores electrománticos",
+   "texto": "Las armas de cuerpo a cuerpo de todo el comando ganan Choque. Al contraatacar tienen además Severa.",
+   "efectos": [
+    {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "reglas": [
+      "Choque"
+     ]
+    },
+    {
+     "en": "combatir",
+     "tipo": "cuerpo",
+     "reglas": [
+      "Severa"
+     ],
+     "condicion": "Está contraatacando"
+    }
+   ]
+  },
+  {
+   "id": "equipo-oculto",
+   "nombre": "Equipo oculto",
+   "texto": "Una vez por batalla, un Servidor de combate o de armamento usa otra de las armas de su ficha, aunque no la eligieras al montar el comando.",
+   "usos": 1
+  },
+  {
+   "id": "disfraces",
+   "nombre": "Disfraces",
+   "texto": "Al mostrarlo, tira 1D3. En el primer punto, como gambito estratégico, esa cantidad de agentes que estén enteros en tu zona de descenso se Reposicionan gratis y acaban completamente a 3\" o menos de ella. En esa fase, el Tecnoarqueólogo solo puede Reposicionarse una vez, sea por la regla que sea."
+  },
+  {
+   "id": "celulas-de-reserva-neurociclica",
+   "nombre": "Células de reserva neurocíclica",
+   "texto": "Una vez por punto, un Servidor Transfiere potencia por 0 PA, aunque la Red noosférica pida otra cosa."
+  }
+ ],
+ "correcciones": [
+  "Servidor irruptor: el lector solo tomó un perfil. El PDF llama «corto alcance» a los dos de la cortadora láser; el segundo (Alcance 6\", sin Penetración) se añade como «largo alcance», junto con la pinza hidráulica y cortadora láser de cuerpo a cuerpo.",
+  "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ],
+ "dudas": [
+  "Acumulador datacoronario: el PDF pide «un agente amigo diferente cada vez», pero la acción no elige a ninguno; se deja con esa misma ambigüedad.",
+  "Matriz de mecanosutura: la carta omite el −1 LPA a ambos agentes que sí fijan las erratas. Se sigue la errata."
+ ]
+}

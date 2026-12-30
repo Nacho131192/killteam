@@ -1,0 +1,579 @@
+{
+ "id": "brood-brothers",
+ "composicion": {
+  "total": 13,
+  "lideres": 1,
+  "cupos": [
+   {
+    "id": "tiradores",
+    "nombre": "Tiradores y francotirador",
+    "max": 3,
+    "de": [
+     "tirador-hermano-de-progenie",
+     "francotirador-hermano-de-progenie"
+    ]
+   },
+   {
+    "id": "conciliabulo",
+    "nombre": "Conciliábulo",
+    "max": 1,
+    "de": [
+     "magus",
+     "patriarca",
+     "primus"
+    ]
+   },
+   {
+    "id": "patriarca-o-familiares",
+    "nombre": "Patriarca o la pareja de Familiares, no ambos",
+    "max": 2,
+    "de": [
+     "patriarca",
+     "familiar-psiquico"
+    ]
+   },
+   {
+    "id": "especialistas",
+    "nombre": "Especialistas de la Guardia de Progenie",
+    "max": 9,
+    "de": [
+     "agitador-hermano-de-progenie",
+     "tirador-hermano-de-progenie",
+     "portaicono-hermano-de-progenie",
+     "navajero-hermano-de-progenie",
+     "medico-hermano-de-progenie",
+     "zapador-hermano-de-progenie",
+     "francotirador-hermano-de-progenie",
+     "veterano-hermano-de-progenie",
+     "vocooperador-hermano-de-progenie"
+    ]
+   }
+  ],
+  "notas": [
+   "1 Comandante, 9 plazas de especialistas o Soldados y otras 3 para Magus o Primus (2 cada uno), Patriarca (3), dos Familiares (1 entre ambos) o más Soldados.",
+   "Solo el Soldado puede repetirse. Como mucho 3 entre Tiradores y Francotirador, y uno solo de Magus, Patriarca o Primus.",
+   "Puedes dejar vacías hasta tres de esas 3 últimas plazas: por cada una, un ardid propio a tu elección te cuesta 0 PM toda la batalla. La app aún exige llenarlas."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Fuego cruzado",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Retiras una ficha de Fuego cruzado (cada una de más, otro dado)"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Retiras una ficha de Fuego cruzado (cada una de más, otro dado)"
+    }
+   ],
+   "texto": "Si uno de los tuyos dispara o combate contra un enemigo y este sigue en pie tras resolver tus dados, recibe una ficha de Fuego cruzado. Después, al disparar, combatir o contraatacar contra alguien con fichas, puedes retirarle las que quieras: por cada una repites un dado de ataque."
+  },
+  {
+   "nombre": "Conciliábulo",
+   "texto": "Lo forman el Magus, el Patriarca y el Primus, que son líderes: si llevas a uno de ellos, el Comandante deja de serlo. Guardia de Progenie son todos los demás menos los Familiares."
+  }
+ ],
+ "agentes": {
+  "comandante-hermano-de-progenie": {
+   "cabeza": "casco",
+   "atributo": "mando",
+   "lider": true,
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Pistola bólter, espada sierra y garra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra-y-garra"
+     ]
+    },
+    {
+     "id": "automatico",
+     "nombre": "Rifle automático de tambor y bayoneta",
+     "armas": [
+      "rifle-automatico-de-tambor",
+      "bayoneta"
+     ]
+    },
+    {
+     "id": "laser",
+     "nombre": "Pistola láser, arma de energía y garra",
+     "armas": [
+      "pistola-laser",
+      "arma-de-energia-y-garra"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Coordinar",
+     "texto": "Gambito estratégico mientras esté en mesa: un enemigo a tu elección recibe una ficha de Fuego cruzado."
+    }
+   ]
+  },
+  "agitador-hermano-de-progenie": {
+   "cabeza": "capucha",
+   "atributo": "voz",
+   "habilidades": [
+    {
+     "nombre": "Devoto",
+     "texto": "Una vez por punto, al combatir o contraatacar, anula el daño de un éxito normal del rival."
+    },
+    {
+     "nombre": "Emisor psirena",
+     "efecto": {
+      "en": "combatir",
+      "reglas": [
+       "Equilibrada"
+      ]
+     },
+     "texto": "Cuando cualquiera de los tuyos dispare, combata o contraataque contra un enemigo a 6\" o menos del Agitador, repite uno de sus dados de ataque."
+    }
+   ]
+  },
+  "tirador-hermano-de-progenie": {
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "max": 4,
+   "opciones": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas y bayoneta",
+     "armas": [
+      "lanzallamas",
+      "bayoneta"
+     ],
+     "max": 1
+    },
+    {
+     "id": "lanzagranadas",
+     "nombre": "Lanzagranadas y bayoneta",
+     "armas": [
+      "lanzagranadas-frag",
+      "lanzagranadas-perforante",
+      "bayoneta"
+     ],
+     "max": 1
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión y bayoneta",
+     "armas": [
+      "rifle-de-fusion",
+      "bayoneta"
+     ],
+     "max": 1
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma y bayoneta",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "bayoneta"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  "portaicono-hermano-de-progenie": {
+   "cabeza": "cresta",
+   "atributo": "estandarte",
+   "habilidades": [
+    {
+     "nombre": "Icono del culto",
+     "texto": "Al decidir quién controla un marcador a 4\" o menos de él, sumas 1 a la LPA total de los tuyos si alguno lo disputa."
+    },
+    {
+     "nombre": "Devoción de la Mente progenie",
+     "texto": "Una vez por punto, si cae un Guardia de Progenie que él vea a 6\" o menos, antes de retirarlo puede cambiar de orden y hacer gratis una acción de 1 PA, menos Combatir y Explosivos. No se combina con ¡Sanitario! sobre el mismo agente."
+    }
+   ]
+  },
+  "navajero-hermano-de-progenie": {
+   "cabeza": "capucha",
+   "atributo": "hoja",
+   "armas": [
+    {
+     "id": "cuchillos-de-combate-envenenados",
+     "nombre": "Cuchillos de combate envenenados",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Incesante",
+      "Letal 5+"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Asesino",
+     "texto": "Puede Cargar estando Oculto."
+    },
+    {
+     "nombre": "Contraataque",
+     "texto": "Al combatir o contraatacar, cada éxito normal que resuelva el rival le cuesta a él 1 de daño."
+    }
+   ]
+  },
+  "medico-hermano-de-progenie": {
+   "cabeza": "mascara",
+   "atributo": "medico",
+   "habilidades": [
+    {
+     "nombre": "¡Sanitario!",
+     "texto": "La primera vez que en cada punto vaya a caer otro de los tuyos (menos el Patriarca) a la vista del Médico y a 3\" o menos, sin enemigos encima de ninguno, aguanta con 1 herida lo que quede de acción y luego puede Correr gratis hasta su zona de control. Ambos pierden 1 LPA hasta acabar su próxima activación, y si era el turno del salvado, termina. No sirve si el Médico cae o iba a ser blanco, primario o secundario, de ese disparo."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Botiquín",
+     "pa": 1,
+     "texto": "Uno de los tuyos en su zona de control, menos el Patriarca, recupera 2D3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "zapador-hermano-de-progenie": {
+   "cabeza": "yelmo",
+   "atributo": "bomba",
+   "habilidades": [
+    {
+     "nombre": "Granadero",
+     "texto": "Lanza granadas frag y perforantes del equipo universal aunque no las hayas elegido, y sin gastar las que lleve el resto del comando. En sus manos impactan 1 mejor."
+    },
+    {
+     "nombre": "Desafío final",
+     "texto": "Al caer, antes de retirarlo, puede hacer gratis la acción Explosivos."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Explosivos",
+     "pa": 1,
+     "texto": "La primera vez deja el marcador en su zona de control; la segunda lo detona: 2D6 de daño a cada agente a 2\" o menos (una tirada por cada uno), salvo a quien tape por completo terreno Pesado. Dos usos por batalla. No puede hacerla con un enemigo encima ni en una activación en la que Cargue, Corra o Retroceda."
+    }
+   ]
+  },
+  "francotirador-hermano-de-progenie": {
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "habilidades": [
+    {
+     "nombre": "Posición oculta",
+     "texto": "El perfil «oculto» de su rifle solo vale para la primera acción de Disparar que haga en toda la batalla."
+    }
+   ]
+  },
+  "veterano-hermano-de-progenie": {
+   "cabeza": "yelmo",
+   "atributo": "escudo",
+   "armas": [
+    {
+     "id": "escopeta-de-combate-corto-alcance",
+     "nombre": "Escopeta de combate (corto alcance)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "escopeta-de-combate-largo-alcance",
+     "nombre": "Escopeta de combate (largo alcance)",
+     "ataques": 4,
+     "impactar": 5,
+     "dano": [
+      2,
+      2
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "bayoneta-y-garra",
+     "nombre": "Bayoneta y garra",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Equilibrada"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Resistente",
+     "texto": "Todos los dados de Daño normal de 3 o más le quitan 1 menos."
+    },
+    {
+     "nombre": "Escolta",
+     "texto": "Lealtad incuestionable te cuesta 0 PM si es él quien se pone en medio."
+    }
+   ]
+  },
+  "vocooperador-hermano-de-progenie": {
+   "cabeza": "casco",
+   "atributo": "engranaje",
+   "acciones": [
+    {
+     "nombre": "Señal",
+     "pa": 1,
+     "texto": "Apoyo. Otro Guardia de Progenie visible a 6\" o menos gana 1 LPA hasta que acabe su próxima activación. No puede hacerla con un enemigo encima."
+    },
+    {
+     "nombre": "Interferir comunicaciones",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Un enemigo listo que sea blanco válido, o al que solo vea si gastas 1 PA más. Tira 1D6: durante este punto no puede activarse ni actuar hasta que sea el último de los suyos por activar o el rival haya completado tantas activaciones como marque el dado. Una vez por punto y sin enemigos encima."
+    }
+   ]
+  },
+  "magus": {
+   "cabeza": "cresta",
+   "atributo": "arcano",
+   "plazas": 2,
+   "habilidades": [
+    {
+     "nombre": "Líder espiritual",
+     "texto": "Gambito estratégico mientras esté en mesa. Hasta que acabe el punto o caiga el Magus, los tuyos pueden ignorar, a tu elección, lo que les reste estar lesionados (también en sus armas) o los cambios en su LPA."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Sobrecarga telepática",
+     "pa": 1,
+     "texto": "Psíquica. Un enemigo que sea blanco válido pierde 1 LPA hasta que acabe su próxima activación. No puede hacerla con un enemigo encima."
+    },
+    {
+     "nombre": "Masacre mental",
+     "pa": 1,
+     "texto": "Psíquica. Un enemigo que sea blanco válido sufre 2 de daño, o 4 si está a 6\" o menos. Después tira 1D6: si supera su LPA, vuelve a sufrir lo mismo y tiras otra vez. Se acaba al no superarla, al caer él o al sumar 8 de daño. No puede hacerla con un enemigo encima."
+    }
+   ]
+  },
+  "patriarca": {
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "plazas": 3,
+   "habilidades": [
+    {
+     "nombre": "Depredador Alfa",
+     "texto": "Los disparos contra él pierden Penetración. Puede activarse dos veces por punto mientras le queden PA, y hasta la segunda sigue listo. En todo el punto no mueve más de 9\" ni gasta más de 4 PA.",
+     "activaciones": {
+      "veces": 2,
+      "pa": 4,
+      "mov": 9
+     }
+    },
+    {
+     "nombre": "Monstruo",
+     "texto": "Solo usa las armas de su ficha, y sus únicas acciones especiales son Fundirse en la sombra y Control mental. Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve, pero conserva su salvación por cobertura."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Fundirse en la sombra",
+     "pa": 1,
+     "texto": "Cambia su propia orden. No puede hacerla con un enemigo encima."
+    },
+    {
+     "nombre": "Control mental",
+     "pa": 2,
+     "cercaDeEnemigo": true,
+     "texto": "Psíquica. Contra un enemigo visible a 2\" o menos: cada jugador tira 1D6 y suma la LPA de su agente. Si ganas, y solo una vez por batalla, ese enemigo es tuyo hasta acabar la activación: cámbiale la orden si quieres y haz con él una acción gratis; de movimiento, solo Correr. Con enemigos encima, vale solo sobre el único que lo trabe."
+    }
+   ]
+  },
+  "primus": {
+   "cabeza": "mascara",
+   "atributo": "ojo",
+   "plazas": 2,
+   "habilidades": [
+    {
+     "nombre": "Puño del Patriarca",
+     "doble": {
+      "combatir": true,
+      "disparar": {}
+     },
+     "texto": "En su activación puede Combatir dos veces o Disparar dos veces."
+    },
+    {
+     "nombre": "Cerebro",
+     "texto": "Una vez por punto, tras la tirada de iniciativa y si está en mesa: suma 1 a tu resultado o, si no tuviste la iniciativa en el punto anterior, repite la tirada. Cada opción, una sola vez por batalla."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Conspirar",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Ganas 1 PM. Una vez por punto y sin enemigos encima."
+    }
+   ]
+  },
+  "familiar-psiquico": {
+   "cabeza": "bestia",
+   "atributo": "arcano",
+   "plazas": 0.5,
+   "max": 2,
+   "habilidades": [
+    {
+     "nombre": "Activación en grupo",
+     "texto": "Al terminar su activación tienes que activar enseguida al otro Familiar, si sigue listo, antes de que juegue el rival."
+    },
+    {
+     "nombre": "Pequeño",
+     "texto": "Solo usa sus garras y no tiene acciones únicas. Oculto y a cubierto nadie puede elegirlo como blanco, ni con Buscadora ni desde terreno Aventajado, salvo quien esté a 2\" o menos. Retroceder le cuesta 1 PA menos.",
+     "cuesta": {
+      "retroceder": 1
+     }
+    },
+    {
+     "nombre": "Elusivo",
+     "texto": "Puede hacer acciones de misión con enemigos encima. Atraviesa a los enemigos y sus zonas de control, y al Cargar puede salir de una; eso sí, el movimiento tiene que acabar como siempre."
+    }
+   ]
+  },
+  "soldado-hermano-de-progenie": {
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "max": 12,
+   "habilidades": [
+    {
+     "nombre": "Activación en grupo",
+     "texto": "Al terminar su activación tienes que activar enseguida a otro Soldado listo, si queda alguno, antes de que juegue el rival. Nunca más de dos seguidos."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "penetrante",
+   "nombre": "Penetrante",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "En cada activación, tus agentes no cuentan las primeras 2\" que trepen en vertical."
+  },
+  {
+   "id": "revuelta",
+   "nombre": "Revuelta",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Si uno de los tuyos pasa de Oculto a Trabado al activarse, el primer Disparo o Combate de esa activación pone la ficha de Fuego cruzado al enemigo nada más elegirlo, así que puedes gastarla ya. Solo una vez por activación, y no si la empezó con un enemigo encima."
+  },
+  {
+   "id": "empotrado",
+   "nombre": "Empotrado",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando un enemigo dispare a uno de los tuyos y su cobertura venga de terreno Pesado, guarda una salvación por cobertura más."
+  },
+  {
+   "id": "devocion-hacia-el-culto",
+   "nombre": "Devoción hacia el culto",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Si uno de los tuyos (menos el Patriarca) cae al combatir o contraatacar con éxitos sin usar, tira 1D6 como un dado de ataque más de su arma, sin poder repetirlo. Si impacta, golpea con un éxito normal pendiente; si es crítico, con el que prefieras. Luego se retira."
+  },
+  {
+   "id": "coordinacion-despiadada",
+   "nombre": "Coordinación despiadada",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al elegir blanco, mide el terreno interpuesto (cobertura y ofuscación) desde otro de los tuyos que vea al tirador y al blanco y no tenga enemigos encima. El tirador tiene que ver igualmente al blanco, y no aprovecha el terreno Aventajado que pise el compañero."
+  },
+  {
+   "id": "lealtad-incuestionable",
+   "nombre": "Lealtad incuestionable",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando vayan a disparar o combatir contra un líder tuyo, otro Guardia de Progenie que no sea líder, visible a 3\" o menos, ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga."
+  },
+  {
+   "id": "idolatria",
+   "nombre": "Idolatría",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al tirar el ataque de uno de los tuyos que no sea líder y esté a 6\" o menos de un líder o del Portaicono, dispare, combata o contraataque: convierte un fallo en éxito normal o un éxito normal en crítico."
+  },
+  {
+   "id": "artero",
+   "nombre": "Artero",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Entre una activación y la siguiente, uno de los tuyos Corre gratis si ningún enemigo lo tiene como blanco válido ni al empezar ni al acabar. No en el primer punto de inflexión."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "disfraces",
+   "nombre": "Disfraces",
+   "texto": "Al mostrarlo, tira 1D3. En el primer punto, como gambito estratégico, esa cantidad de Guardias de Progenie que estén enteros en tu zona de descenso se Reposicionan gratis y acaban completamente a 3\" o menos de ella."
+  },
+  {
+   "id": "talisman-del-culto",
+   "nombre": "Talismán del culto",
+   "texto": "Una vez por punto, al tirar la defensa de uno de los tuyos contra un disparo, un éxito normal pasa a crítico. No vale para el Patriarca."
+  },
+  {
+   "id": "cuchillos-del-culto",
+   "nombre": "Cuchillos del culto",
+   "texto": "Toda la Guardia de Progenie lleva además este cuchillo de cuerpo a cuerpo. No es para el Magus, el Patriarca, el Primus ni los Familiares.",
+   "claves": [
+    "Guardia de progenie"
+   ],
+   "armas": [
+    {
+     "id": "cuchillo-de-culto",
+     "nombre": "Cuchillo de culto",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    }
+   ]
+  },
+  {
+   "id": "vigia",
+   "nombre": "Vigía",
+   "texto": "Gambito estratégico: un enemigo que vea alguno de los tuyos recibe una ficha de Fuego cruzado."
+  }
+ ],
+ "correcciones": [
+  "Navajero: el lector no tomó su única arma, los cuchillos de combate envenenados (4 ataques, 3+, 3/4, Incesante, Letal 5+). Se añade.",
+  "Veterano: el lector se dejó los dos perfiles de la escopeta de combate (corto alcance: 4 ataques, 3+, 4/4, Alcance 6\"; largo alcance: 4 ataques, 5+, 2/2). Se añaden.",
+  "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ],
+ "dudas": [
+  "Cambiar plazas de las tres últimas por ardides a 0 PM no cabe en el esquema: total es fijo y no hay ardides gratis por lista. Queda explicado en las notas.",
+  "Si llevas Magus, Patriarca o Primus, el Comandante deja de ser líder; en la app sigue marcado él, porque «lideres» exige uno fijo.",
+  "Devoción de la Mente progenie: la carta exige que el caído esté listo y las erratas quitan esa condición. Se sigue la errata.",
+  "Fuego cruzado: el interruptor repite un solo dado; si gastas más fichas, los demás se repiten a mano."
+ ]
+}

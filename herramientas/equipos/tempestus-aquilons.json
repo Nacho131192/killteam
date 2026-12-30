@@ -1,0 +1,388 @@
+{
+ "id": "tempestus-aquilons",
+ "composicion": {
+  "total": 11,
+  "lideres": 1,
+  "notas": [
+   "Tempestor, Servocentinela y 9 más.",
+   "Solo se repiten el Soldado (los que quieras) y el Tirador (uno con carabina de fusión y otro con carabina de plasma)."
+  ]
+ },
+ "reserva": {
+  "nombre": "En las alturas",
+  "enMesa": 4,
+  "pa": 1,
+  "como": "reposicionarse",
+  "entrada": "zona"
+ },
+ "reglas": [
+  {
+   "nombre": "Descenso de inserción",
+   "texto": "El primer tercio de tu comando se despliega normal. Cada tercio siguiente puedes dejarlo entero en las alturas, fuera de la mesa, poniendo a cambio un marcador de descenso completamente en tu zona de descenso. Gambito estratégico en los puntos de inflexión 1 y 2: mueves tus marcadores hasta 4\" en horizontal, incluso a través de muros en combate cerrado."
+  },
+  {
+   "nombre": "Descenso de inserción (aterrizar)",
+   "texto": "Al activar a quien está en las alturas, o aterriza o queda usado. Aterriza a 3\" o menos en horizontal de un marcador o completamente en tu zona de descenso, con la orden que quieras, sin peana bajo terreno Aventajado ni en zona de control enemiga (el Precursor sí puede). Cuenta como Reposicionarse, con su coste en PA, y sigue activándose. Está ofuscado hasta que acabe la siguiente activación o, si llega antes, el punto de inflexión."
+  },
+  {
+   "nombre": "Descenso de inserción (límites)",
+   "texto": "Al acabar el primer punto de inflexión tiene que quedar arriba menos de la mitad de tu comando. En la preparación del segundo y en la del tercero retiras un marcador de descenso. Quien siga en las alturas al terminar el segundo punto queda incapacitado."
+  },
+  {
+   "nombre": "Paracaídas gravítico",
+   "texto": "Cuando uno de los tuyos se deja caer, la altura no le gasta movimiento."
+  },
+  {
+   "nombre": "Salva",
+   "texto": "Perfil del Pistolero: elige uno o dos blancos válidos distintos, sin compañeros tuyos encima, y dispárales por separado en el orden que prefieras."
+  },
+  {
+   "nombre": "Posición oculta",
+   "texto": "El perfil oculto del Ojo Preciso solo sirve para su primer Disparar de toda la batalla."
+  }
+ ],
+ "agentes": {
+  "tempestor-aquilon": {
+   "nombre": "Tempestor Aquilon",
+   "cabeza": "yelmo",
+   "atributo": "mando",
+   "lider": true,
+   "min": 1,
+   "max": 1,
+   "opciones": [
+    {
+     "id": "laser",
+     "nombre": "Pistola láser potenciada y arma de energía",
+     "armas": [
+      "pistola-laser-potenciada",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "bolter",
+     "nombre": "Pistola bólter reliquia y espada sierra",
+     "armas": [
+      "pistola-bolter-reliquia",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "carabina",
+     "nombre": "Carabina láser potenciada y puños",
+     "armas": [
+      "carabina-laser-potenciada",
+      "punos"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Veterano tempestus",
+     "texto": "Una vez por batalla, un ardid de tiroteo te cuesta 0 PM si lo usas sobre el Tempestor. También sirve para Repetición de mando con un dado suyo de ataque o de defensa."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Mando",
+     "pa": 1,
+     "texto": "Apoyo. Otro compañero visible a 6\" o menos, menos el Servocentinela, gana +1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+    }
+   ]
+  },
+  "servocentinela-aquilon": {
+   "nombre": "Servocentinela Aquilon",
+   "cabeza": "automata",
+   "atributo": "engranaje",
+   "min": 1,
+   "max": 1,
+   "opciones": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas",
+     "armas": [
+      "lanzallamas"
+     ]
+    },
+    {
+     "id": "lanzagranadas",
+     "nombre": "Lanzagranadas",
+     "armas": [
+      "lanzagranadas-frag",
+      "lanzagranadas-perforante"
+     ]
+    },
+    {
+     "id": "fusil",
+     "nombre": "Fusil repetidor potenciado",
+     "armas": [
+      "fusil-repetidor-potenciado-concentrado",
+      "fusil-repetidor-potenciado-barrido"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Máquina",
+     "texto": "Solo puede Correr, Disparar, Reposicionarse y Retroceder. No contraataca, no apoya en combate y no puede usar más armas que las de su ficha."
+    },
+    {
+     "nombre": "Torreta",
+     "texto": "Puede Disparar dos veces en su activación.",
+     "doble": {
+      "disparar": {}
+     }
+    }
+   ]
+  },
+  "granadero-aquilon": {
+   "nombre": "Granadero Aquilon",
+   "cabeza": "mascara",
+   "atributo": "bomba",
+   "habilidades": [
+    {
+     "nombre": "Granadero",
+     "texto": "Lanza granadas de humo, aturdidoras, frag y perforantes aunque no las hayas elegido, y sin gastar las del equipo. En sus manos, las frag y las perforantes impactan 1 mejor."
+    }
+   ]
+  },
+  "pistolero-aquilon": {
+   "nombre": "Pistolero Aquilon",
+   "cabeza": "mascara",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Tirotear",
+     "texto": "Cuando le dispare un enemigo a 8\" o menos, cuenta los dados de ataque que descarte por fallo. Al acabar esa acción, aunque haya caído, puede pasar a Trabado y Disparar gratis solo contra él con las pistolas concentradas, tirando tantos dados como fallos hubo más 1 (máximo 4)."
+    }
+   ]
+  },
+  "tirador-aquilon": {
+   "nombre": "Tirador Aquilon",
+   "cabeza": "casco",
+   "atributo": "fuego",
+   "max": 2,
+   "opciones": [
+    {
+     "id": "fusion",
+     "nombre": "Carabina de fusión y puños",
+     "armas": [
+      "carabina-de-fusion",
+      "punos"
+     ],
+     "max": 1
+    },
+    {
+     "id": "plasma",
+     "nombre": "Carabina de plasma y puños",
+     "armas": [
+      "carabina-de-plasma-normal",
+      "carabina-de-plasma-sobrecarga",
+      "punos"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  "ojo-preciso-aquilon": {
+   "nombre": "Ojo Preciso Aquilon",
+   "cabeza": "casco",
+   "atributo": "mira",
+   "habilidades": [
+    {
+     "nombre": "Ventaja de francotirador",
+     "texto": "Si dispara desde terreno Aventajado contra un blanco Trabado que esté al menos 2\" más abajo, todos los perfiles de su rifle ganan Severa.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "telesc[oó]pico",
+      "reglas": [
+       "Severa"
+      ],
+      "condicion": "Desde terreno Aventajado, blanco Trabado 2\" o más por debajo"
+     }
+    }
+   ]
+  },
+  "precursor-aquilon": {
+   "nombre": "Precursor Aquilon",
+   "cabeza": "casco",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Salvaje luchador a cuchillo",
+     "texto": "Al Combatir puede resolver sus dos primeros dados seguidos, antes de que responda el rival."
+    },
+    {
+     "nombre": "Enérgico",
+     "texto": "Justo después de Combatir o Disparar puede Correr gratis, aunque en esa activación ya haya Cargado."
+    }
+   ]
+  },
+  "soldado-aquilon": {
+   "nombre": "Soldado Aquilon",
+   "cabeza": "casco",
+   "atributo": "fusil",
+   "max": 9,
+   "habilidades": [
+    {
+     "nombre": "Inserción rápida",
+     "texto": "Gambito estratégico del primer punto de inflexión: cada Soldado que esté completamente en tu zona de descenso puede Reposicionarse gratis, siempre que termine completamente a 3\" o menos de ella."
+    },
+    {
+     "nombre": "Aterrizaje raudo",
+     "texto": "Puede aterrizar hasta a 4\" en horizontal de un marcador de descenso, en vez de a 3\"."
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "ofensiva-subita",
+   "nombre": "Ofensiva súbita",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuenta a los tuyos que no hayan caído y quédate con la mitad, redondeando hacia arriba. Ese número de agentes, los primeros que actives en este punto de inflexión, tienen Equilibrada en todas sus armas durante su activación.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Está entre la primera mitad de los tuyos en activarse"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Es su activación y está entre la primera mitad de los tuyos en activarse"
+    }
+   ]
+  },
+  {
+   "id": "mantener-la-dinamica",
+   "nombre": "Mantener la dinámica",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos dispare o Combata contra un enemigo que siga listo, sus armas ganan Severa.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Severa"
+     ],
+     "condicion": "El blanco sigue listo"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Severa"
+     ],
+     "condicion": "Combate (no contraataca) y el enemigo sigue listo"
+    }
+   ]
+  },
+  {
+   "id": "ojos-vigilantes",
+   "nombre": "Ojos vigilantes",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige un enemigo: él y los demás enemigos a 3\" o menos quedan Detectados hasta acabar el punto de inflexión. Si un Detectado dispara a uno de los tuyos, repites un dado de defensa; si Combate o contraataca contra uno, uno de tus bloqueos puede anular dos éxitos pendientes.",
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "El tirador está Detectado"
+   }
+  },
+  {
+   "id": "descender-y-asegurar",
+   "nombre": "Descender y asegurar",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige un marcador. Hasta la próxima preparación, si al menos uno de los tuyos lo disputa, la suma de LPA de tu bando cuenta ahí como 1 más. Además, las armas de combate de los tuyos a 3\" o menos de él tiran 1 dado de ataque más (hasta 4).",
+   "efecto": {
+    "en": "combatir",
+    "ataques": 1,
+    "condicion": "Está a 3\" o menos del marcador elegido"
+   }
+  },
+  {
+   "id": "insercion-en-zona-caliente",
+   "nombre": "Inserción en zona caliente",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras tirar el ataque de uno de los tuyos, si su blanco está a 6\" o menos, repite los dados que quieras. Tiene que estar completamente en territorio rival, o en esta activación haber aterrizado o haberse dejado caer desde terreno Aventajado a 2\" o más del suelo.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Implacable"
+    ],
+    "condicion": "Blanco cercano (6\") y tu agente en territorio rival o recién caído"
+   }
+  },
+  {
+   "id": "ajustar-coordenadas",
+   "nombre": "Ajustar coordenadas",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos aterrice, puede hacerlo hasta a 5\" en horizontal de un marcador de descenso. A cambio, no puede Combatir, Correr ni Disparar en todo el punto de inflexión."
+  },
+  {
+   "id": "tempestus-ejemplares",
+   "nombre": "Tempestus ejemplares",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un compañero con LPA 2 o menos, que no sea el Servocentinela: una acción de misión, o Recoger o Colocar un marcador, le cuesta 1 PA menos."
+  },
+  {
+   "id": "progena",
+   "nombre": "Progena",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Al activar a un compañero que no sea el Servocentinela: recupera 2D3 heridas y, durante esa activación, puedes ignorar los cambios a su LPA."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "dagas-tempestus",
+   "nombre": "Dagas tempestus",
+   "texto": "Todos menos el Servocentinela ganan una daga de combate: 3 ataques, impacta a 4+, daño 3/4. El Precursor usa la suya, que es mejor.",
+   "claves": [
+    "!SERVOCENTINELA",
+    "!PRECURSOR"
+   ],
+   "armas": [
+    {
+     "id": "daga-tempestus-de-equipo",
+     "nombre": "Daga Tempestus (equipo)",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    }
+   ]
+  },
+  {
+   "id": "estimulantes-de-combate",
+   "nombre": "Estimulantes de combate",
+   "texto": "Estar lesionados no les quita Movimiento a los tuyos si no quieres. El peor Impactar sí se mantiene."
+  },
+  {
+   "id": "augurio-preinsercion",
+   "nombre": "Augurio preinserción",
+   "texto": "Una vez por batalla, al activar a uno de los tuyos que esté en las alturas y antes de decidir si aterriza, mueves otra vez uno de tus marcadores de descenso, sin acercarlo a la zona de descenso rival."
+  },
+  {
+   "id": "supervisor-remoto",
+   "nombre": "Supervisor remoto",
+   "texto": "Una vez por batalla, después de tirar por la iniciativa, puedes repetir tu D6."
+  }
+ ],
+ "dudas": [
+  "Supervisor remoto: el PDF habla de «desempatar» la iniciativa; se entiende como la tirada de iniciativa, haya empate o no.",
+  "La app lleva quién espera en las alturas, pero no los marcadores de descenso, ni que cada tercio suba entero, ni cuántos pueden seguir arriba: va a mano."
+ ]
+}

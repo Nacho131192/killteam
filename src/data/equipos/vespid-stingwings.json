@@ -1,0 +1,595 @@
+{
+ "schemaVersion": 1,
+ "id": "vespid-stingwings",
+ "nombre": "Aguijones Alados Véspid",
+ "familia": "casta",
+ "emblema": "escarabajo",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [
+  "Reconocimiento",
+  "Buscar y destruir"
+ ],
+ "composicion": {
+  "total": 11,
+  "lideres": 1,
+  "notas": [
+   "Himenóptero, Dron de vigilancia y 9 véspid más.",
+   "Solo el Combatiente puede repetirse."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Comunión",
+   "texto": "En cada preparación ganas 1D3 puntos de comunión, que se suman a los que te sobraran, más 1 si tu Dron está en la mesa. Pagan lo que explica la regla siguiente, de la que el Dron se libra."
+  },
+  {
+   "nombre": "Comunión (cuándo se gasta)",
+   "texto": "Cuesta 1 punto: Disparar a alguien que no sea el enemigo más cercano a 8\" o menos (sin contar a los que tengan encima a un compañero; con Área o Ráfaga solo cuenta el primer blanco), también si no hay nadie a 8\"; Cargar sin acabar junto al enemigo más cercano al que llegue; y hacer una acción de misión (menos Abrir brecha y Operar portillo) o Recoger marcador. Además, 1 punto como mucho por disparo repite un dado de ataque."
+  },
+  {
+   "nombre": "Carga de neutrones",
+   "texto": "Son de neutrones las armas con esa palabra en el nombre. Cuando uno de los tuyos se mueve o Vuela, las suyas ganan Penetración 1 hasta acabar el punto de inflexión.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "neutrones",
+    "reglas": [
+     "Penetración 1"
+    ],
+    "condicion": "Se ha movido o ha Volado en este punto de inflexión"
+   }
+  },
+  {
+   "nombre": "Volar",
+   "texto": "En cualquier acción que mueva a uno de los tuyos, puedes levantarlo y posarlo donde quepa, completamente a tantas pulgadas en horizontal como su Movimiento (3\" si Corre; Cargar no le da más). Solo cae en zona de control enemiga si Carga. En combate cerrado no se mide a través de los muros ni puede cruzar un punto de acceso."
+  },
+  {
+   "nombre": "Fragmento de neutrones",
+   "texto": "Si el Aguijónlargo resuelve algún dado de ataque y el blanco sobrevive, le deja una ficha de Fragmento. Cada vez que ese agente se active sufre 1D3 por cada ficha que tenga, con una tirada para cada una."
+  },
+  {
+   "nombre": "Bombardeo de neutrones",
+   "texto": "Al disparar el lanzagranadas, coloca un marcador de Lluvia de neutrones en la zona de control del blanco principal."
+  },
+  {
+   "nombre": "Antorcha celeste",
+   "texto": "Solo se dispara con la acción Asalto con antorcha celeste y no se elige blanco: ataca por separado a todos los agentes, también a los tuyos, que queden en la franja entre su posición de salida y la de llegada, del más lejano al más cercano. Nadie cuenta como a cubierto ni ofuscado; solo se libra quien esté completamente bajo terreno Aventajado. Es un arma con Ráfaga para el resto de reglas, pero sin blancos secundarios."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "himenoptero-vespid",
+   "nombre": "Himenóptero véspid",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 10,
+   "peana": 28,
+   "cabeza": "enjambre",
+   "atributo": "mando",
+   "palabras": [
+    "Aguijón alado véspid",
+    "Imperio t'au",
+    "Líder",
+    "Himenóptero"
+   ],
+   "armas": [
+    {
+     "id": "blaster-de-neutrones",
+     "nombre": "Bláster de neutrones",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garras",
+     "nombre": "Garras",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Casco de comunión",
+     "texto": "Una vez en cada una de sus activaciones, elige: usa 1 punto de comunión sin gastarlo; o gasta 1 para que otro compañero a 3\" o menos haga gratis una acción de misión de 1 PA. Esa acción cuesta además su propio punto, y el Estimulante de convergencia no lo evita."
+    },
+    {
+     "nombre": "Entrar en comunión",
+     "texto": "Al formar el comando elige uno de los ardides de estrategia véspid: te cuesta 0 PM siempre que él esté en la mesa sin enemigos encima."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "lider": true,
+   "min": 1
+  },
+  {
+   "id": "dron-de-vigilancia",
+   "nombre": "Dron de vigilancia",
+   "lpa": 2,
+   "mov": 8,
+   "salv": 2,
+   "heridas": 5,
+   "peana": 25,
+   "cabeza": "automata",
+   "atributo": "ojo",
+   "palabras": [
+    "Aguijón alado véspid",
+    "Imperio t'au",
+    "Dron de vigilancia",
+    "Dron"
+   ],
+   "armas": [
+    {
+     "id": "topetazo",
+     "nombre": "Topetazo",
+     "ataques": 3,
+     "impactar": 5,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Dron evasivo",
+     "texto": "Solo puede Cargar, Combatir, Correr, Reposicionarse, Retroceder y usar Guía aérea. Al controlar marcadores de objetivo cuenta con 1 LPA menos. Los disparos contra él pierden Penetración. Oculto y a cubierto, nadie a más de 2\" puede tomarlo como blanco, ni con Buscadora ni desde terreno Aventajado. Lo que ve se mide desde el disco de arriba."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Guía aérea",
+     "pa": 1,
+     "texto": "Apoyo. Hasta su próxima activación, los compañeros a 6\" o menos del Dron ganan Saturación y Letal 5+ al disparar a enemigos que él también vea. Deja de valer mientras tenga un enemigo encima, y así tampoco puede hacer la acción."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "aguijonlargo-vespid",
+   "nombre": "Aguijónlargo véspid",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "enjambre",
+   "atributo": "mira",
+   "palabras": [
+    "Aguijón alado véspid",
+    "Imperio t'au",
+    "Aguijónlargo"
+   ],
+   "armas": [
+    {
+     "id": "rifle-acelerador-de-neutrones-normal",
+     "nombre": "Rifle acelerador de neutrones (normal)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Devastadora 2",
+      "Fragmento de neutrones"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-acelerador-de-neutrones-apuntado",
+     "nombre": "Rifle acelerador de neutrones (apuntado)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [
+      "Devastadora 2",
+      "Letal 5+",
+      "Pesada (solo Correr)",
+      "Fragmento de neutrones"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garras",
+     "nombre": "Garras",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "cepasombria-vespid",
+   "nombre": "Cepasombría véspid",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "escudo",
+   "palabras": [
+    "Aguijón alado véspid",
+    "Imperio t'au",
+    "Cepasombría"
+   ],
+   "armas": [
+    {
+     "id": "aguijon-de-neutrones",
+     "nombre": "Aguijón de neutrones",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Devastadora 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "granada-de-neutrones",
+     "nombre": "Granada de neutrones",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Área 2\"",
+      "Devastadora 2",
+      "Limitada 1",
+      "Saturación"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garras",
+     "nombre": "Garras",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Ingenio espectral",
+     "texto": "Mientras esté Oculto, solo puede elegirlo como blanco quien esté a 6\" o menos. No lo protege si le alcanzan como blanco secundario, por ejemplo con Área."
+    },
+    {
+     "nombre": "Camuflado",
+     "texto": "Los disparos contra él pierden Penetración, y todas sus salvaciones por cobertura se guardan como críticas. Tampoco funciona si es un blanco secundario."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "bombaceleste-vespid",
+   "nombre": "Bombaceleste véspid",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "enjambre",
+   "atributo": "bomba",
+   "palabras": [
+    "Aguijón alado véspid",
+    "Imperio t'au",
+    "Bombaceleste"
+   ],
+   "armas": [
+    {
+     "id": "lanzagranadas-de-neutrones",
+     "nombre": "Lanzagranadas de neutrones",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Área 2\"",
+      "Devastadora 2",
+      "Bombardeo de neutrones"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garras",
+     "nombre": "Garras",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Lluvia de neutrones",
+     "texto": "Una vez en cada activación enemiga, en cuanto ese enemigo tenga a 2\" o menos un marcador tuyo de Lluvia, sufre 1D3. Estar cerca de varios no suma."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "guardiaenjambre-vespid",
+   "nombre": "Guardiaenjambre véspid",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "enjambre",
+   "atributo": "fuego",
+   "palabras": [
+    "Aguijón alado véspid",
+    "Imperio t'au",
+    "Guardiaenjambre"
+   ],
+   "armas": [
+    {
+     "id": "lanzallamas-normal",
+     "nombre": "Lanzallamas (normal)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Ráfaga 2\"",
+      "Saturación"
+     ]
+    },
+    {
+     "id": "lanzallamas-antorcha-celeste",
+     "nombre": "Lanzallamas (antorcha celeste)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Ráfaga 0\"",
+      "Saturación",
+      "Antorcha celeste"
+     ]
+    },
+    {
+     "id": "garras",
+     "nombre": "Garras",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Asalto con antorcha celeste",
+     "pa": 2,
+     "texto": "Se Reposiciona gratis, Volando y con 2\" más de alcance, y después Dispara gratis con la antorcha celeste y ninguna otra arma. No puede hacerlo si está Oculto ni con un enemigo encima."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "combatiente-vespid",
+   "nombre": "Combatiente véspid",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "enjambre",
+   "atributo": "garra",
+   "palabras": [
+    "Aguijón alado véspid",
+    "Imperio t'au",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "blaster-de-neutrones",
+     "nombre": "Bláster de neutrones",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garras",
+     "nombre": "Garras",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Instintos de combatiente",
+     "texto": "Si no gastas puntos de comunión en un disparo suyo, su bláster gana Certera 1 en esa secuencia.",
+     "efecto": {
+      "en": "disparar",
+      "arma": "bl[aá]ster",
+      "reglas": [
+       "Certera 1"
+      ],
+      "condicion": "No gastas comunión en este disparo"
+     }
+    }
+   ],
+   "acciones": [],
+   "max": 9
+  }
+ ],
+ "ardides": [
+  {
+   "id": "exoesqueleto-endurecido",
+   "nombre": "Exoesqueleto endurecido",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos, menos el Dron, Combata o contraataque, cada golpe normal de 4 o más le hace 1 de daño menos."
+  },
+  {
+   "id": "agilidad-aerea",
+   "nombre": "Agilidad aérea",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos que esté reaccionando o interrumpiendo, o lo haga quien se haya movido o desplegado en esa misma activación: si un éxito normal va a hacerle daño, tira 1D6 y con 5+ lo ignora. Solo puede librarse de un dado por secuencia."
+  },
+  {
+   "id": "depredadores-aerotransportados",
+   "nombre": "Depredadores aerotransportados",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Quien se mueva o Vuele en su activación tiene Equilibrada en todas sus armas hasta que la termine.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Se ha movido o ha Volado en esta activación"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Es su activación y en ella se ha movido o ha Volado"
+    }
+   ]
+  },
+  {
+   "id": "aguijon",
+   "nombre": "Aguijón",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las garras de los tuyos impactan 1 mejor y ganan Letal 5+ y Choque."
+  },
+  {
+   "id": "ocelos",
+   "nombre": "Ocelos",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando Dispare uno de los tuyos que haya Volado en esa activación: durante la acción recibe las dos ventajas de tirar desde terreno Aventajado, contando como si estuviera 3\" más alto. No cambia sus líneas de tiro ni la distancia para Comunión."
+  },
+  {
+   "id": "vuelo-raudo",
+   "nombre": "Vuelo raudo",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos se Reposicione, llega 1D3\" más lejos, también Volando. A cambio, en lo que queda de punto de inflexión no puede Combatir ni Disparar."
+  },
+  {
+   "id": "sobrecarga-de-neutrones",
+   "nombre": "Sobrecarga de neutrones",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando resuelvas un crítico con un arma de neutrones de quien se haya movido o haya Volado en esta activación, si el blanco está a 4\" o menos le haces 1D3 de daño más."
+  },
+  {
+   "id": "veneno-agresivo",
+   "nombre": "Veneno agresivo",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos, menos el Dron, golpee con un crítico al Combatir, hace 1D3 de daño más."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "neuroestimulante",
+   "nombre": "Neuroestimulante",
+   "texto": "En cada preparación, para tus puntos de comunión puedes tirar 2D3 y quedarte con el dado que prefieras."
+  },
+  {
+   "id": "estimulante-de-convergencia",
+   "nombre": "Estimulante de convergencia",
+   "texto": "Una vez por punto de inflexión, uno de los tuyos puede Recoger marcador o hacer una acción de misión sin gastar el punto de comunión que costaría."
+  },
+  {
+   "id": "estimulante-acelerador",
+   "nombre": "Estimulante acelerador",
+   "texto": "Todos menos el Dron llegan 1\" más lejos al Cargar y al Correr, también Volando."
+  },
+  {
+   "id": "estimulante-de-agresividad",
+   "nombre": "Estimulante de agresividad",
+   "texto": "Las armas de combate de todos menos el Dron ganan Incesante cuando Combaten.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "garras",
+    "reglas": [
+     "Incesante"
+    ],
+    "condicion": "Tu véspid es quien Combate, no quien contraataca"
+   }
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import misiones from '../data/misiones.json'
 import { useEquipos } from '../estado/equipos'
 import { empezar, usePartida } from '../estado/partida'
@@ -12,9 +12,10 @@ import { useHistorial, visible } from '../estado/historial'
 import { useCuenta } from '../cuenta/cuenta'
 import { crearPartida, listaSugerida, validarLista, type Nivel } from '../motor/partida'
 import { sonar } from '../audio/sonido'
+import { normal } from '../motor/reglasArma'
 import type { Equipo } from '../tipos'
 import { MiniMapa } from '../tablero/Plano'
-import { Emblema, estiloTema } from '../ui/emblemas'
+import { Emblema, estiloTema, temaDe } from '../ui/emblemas'
 import { Escena, Lingote, useEquipoVisto } from '../ui/escena'
 import { Boton } from '../ui/piezas'
 
@@ -30,12 +31,19 @@ export function SelectorNivel({ nivel, onNivel }: { nivel: Nivel; onNivel: (n: N
       </button>) })}</div>
   )
 }
-/** Tira de emblemas para elegir equipo. */
+/** Emblemas para elegir equipo. Con muchos equipos aparece un buscador. */
 export function SelectorEquipo({ equipos, elegido, onElegir, azar, etiqueta }: { equipos: Equipo[]; elegido: string | null; onElegir: (id: string | null) => void; azar?: boolean; etiqueta: string }) {
+  const [q, setQ] = useState(''), muchos = equipos.length > 10, f = normal(q), xs = equipos.filter((x) => !f || normal(x.nombre).includes(f) || normal(temaDe(x.familia).nombre).includes(f)), caja = useRef<HTMLDivElement>(null)
+  // El elegido siempre a la vista al abrir.
+  useEffect(() => { const c = caja.current, b = c?.querySelector<HTMLElement>('[aria-checked="true"]'); if (c && b) c.scrollTop = b.offsetTop - c.clientHeight / 2 + b.clientHeight / 2 }, [])
   return (
-    <div className="selector" role="radiogroup" aria-label={etiqueta}>
-      {azar && <button type="button" role="radio" aria-checked={elegido === null} onClick={() => { sonar('dados'); onElegir(null) }}><Emblema familia="forja" carga="rueda" tam={48} /><span>Al azar</span></button>}
-      {equipos.map((x) => <button key={x.id} type="button" role="radio" aria-checked={x.id === elegido} style={estiloTema(x.familia)} onClick={() => { sonar('seleccionar'); onElegir(x.id) }}><Emblema familia={x.familia} carga={x.emblema} tam={48} /><span>{x.nombre}</span></button>)}
+    <div className="pila">
+      {muchos && <label><span className="oculto-visual">Buscar equipo</span><input className="entrada" type="search" placeholder={`Buscar entre ${equipos.length} equipos, por nombre o familia`} value={q} onChange={(e) => setQ(e.target.value)} /></label>}
+      <div ref={caja} className="selector" data-muchos={muchos || undefined} role="radiogroup" aria-label={etiqueta}>
+        {azar && !f && <button type="button" role="radio" aria-checked={elegido === null} onClick={() => { sonar('dados'); onElegir(null) }}><Emblema familia="forja" carga="rueda" tam={48} /><span>Al azar</span></button>}
+        {xs.map((x) => <button key={x.id} type="button" role="radio" aria-checked={x.id === elegido} style={estiloTema(x.familia)} onClick={() => { sonar('seleccionar'); onElegir(x.id) }}><Emblema familia={x.familia} carga={x.emblema} tam={48} /><span>{x.nombre}</span></button>)}
+        {!xs.length && <p className="nota">Ningún equipo coincide con «{q}».</p>}
+      </div>
     </div>
   )
 }
@@ -51,13 +59,13 @@ export function SelectorLista({ equipo, elegida, onElegir }: { equipo: Equipo; e
 }
 /** Batalla rápida contra la IA: con elegir dificultad y equipo basta; lo demás puede quedar al azar. */
 export function Solo() {
-  const eqs = useEquipos(), aptos = jugables(eqs.values()), { partida } = usePartida(), c = useCuenta(), ver = useEquipoVisto()
-  const [nivel, setNivel] = useState<Nivel>(ajustes().nivelIA), [mio, setMio] = useState(aptos[0].id), [suyo, setSuyo] = useState<string | null>(null), [mapa, setMapa] = useState<string>('azar'), [critica, setCritica] = useState<string | null>(null), [muestra, setMuestra] = useState(() => terrenoAlAzar(Math.random)), [lista, setLista] = useState(() => preajustes(aptos[0])[0]), [lado, setLado] = useState<'mio' | 'suyo'>('mio')
+  const eqs = useEquipos(), aptos = useMemo(() => jugables(eqs.values()).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')), [eqs]), { partida } = usePartida(), c = useCuenta(), ver = useEquipoVisto()
+  const [nivel, setNivel] = useState<Nivel>(ajustes().nivelIA), [mio, setMio] = useState(() => ajustes().equipo && eqs.has(ajustes().equipo!) ? ajustes().equipo! : 'kasrkin'), [suyo, setSuyo] = useState<string | null>(null), [mapa, setMapa] = useState<string>('azar'), [critica, setCritica] = useState<string | null>(null), [muestra, setMuestra] = useState(() => terrenoAlAzar(Math.random)), [lista, setLista] = useState(() => preajustes(eqs.get(mio) ?? aptos[0])[0]), [lado, setLado] = useState<'mio' | 'suyo'>('mio')
   const a = eqs.get(mio) ?? aptos[0], b = suyo ? eqs.get(suyo)! : null, viva = partida && !partida.instruccion && partida.fase !== 'fin' ? partida : null, nombre = c.perfil?.alias ?? a.nombre
   const elegirMio = (id: string) => { setMio(id); setLista(preajustes(eqs.get(id)!)[0]) }
   const empezarBatalla = () => {
     const otros = aptos.filter((e) => e.id !== a.id), r = b ?? de(otros.length ? otros : aptos)
-    cambiarAjustes({ nivelIA: nivel })
+    cambiarAjustes({ nivelIA: nivel, equipo: a.id })
     empezar(crearPartida({
       nombre: `${a.nombre} contra ${r.nombre}`, modo: 'tablero', mapa: mapa === 'azar' ? 'nave' : mapa, terreno: mapa === 'azar' ? muestra : undefined, critica: critica ?? de(criticas).id, ias: [null, nivel],
       bandos: [{ nombre, equipo: a, agentes: lista.agentes, objetos: lista.objetos, tactica: lista.tactica }, { nombre: `Rival ${NIVELES[nivel].nombre}`, equipo: r, ...comandoIA(r, nivel) }],
@@ -71,7 +79,7 @@ export function Solo() {
         <button type="button" aria-expanded={lado === 'mio'} style={estiloTema(a.familia)} onClick={() => { sonar('pulsar'); setLado('mio') }}><Emblema familia={a.familia} carga={a.emblema} tam={104} /><span><strong>{a.nombre}</strong><small>Tu equipo</small></span></button>
         <span className="contra" aria-hidden="true">contra</span>
         <button type="button" aria-expanded={lado === 'suyo'} style={estiloTema(b?.familia ?? 'forja')} onClick={() => { sonar('pulsar'); setLado('suyo') }}><Emblema familia={b ? ver(b.id).familia : 'forja'} carga={b ? b.emblema : 'rueda'} tam={104} /><span><strong>{b?.nombre ?? 'Al azar'}</strong><small>Rival {NIVELES[nivel].nombre}</small></span></button>
-        <div className="losa">{lado === 'mio' ? <SelectorEquipo etiqueta="Tu equipo" equipos={aptos} elegido={a.id} onElegir={(id) => elegirMio(id!)} /> : <SelectorEquipo etiqueta="Equipo rival" azar equipos={aptos} elegido={suyo} onElegir={setSuyo} />}{aptos.length < 4 && <p className="ayuda">¿Quieres más? <a href="#/importar">Importa los PDF de otros equipos</a> y la IA también sabrá llevarlos.</p>}</div>
+        <div className="losa">{lado === 'mio' ? <SelectorEquipo etiqueta="Tu equipo" equipos={aptos} elegido={a.id} onElegir={(id) => elegirMio(id!)} /> : <SelectorEquipo etiqueta="Equipo rival" azar equipos={aptos} elegido={suyo} onElegir={setSuyo} />}</div>
       </section>
       <section className="pila"><h2>Dificultad</h2><SelectorNivel nivel={nivel} onNivel={setNivel} /></section>
       <section className="pila"><h2>Tu lista</h2><SelectorLista equipo={a} elegida={lista.id} onElegir={(id, l) => setLista({ ...lista, ...l, id })} /></section>

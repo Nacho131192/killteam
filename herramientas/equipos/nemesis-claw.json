@@ -1,0 +1,399 @@
+{
+ "id": "nemesis-claw",
+ "composicion": {
+  "total": 6,
+  "lideres": 1,
+  "notas": [
+   "1 Visionario y 5 agentes más.",
+   "Solo el Combatiente puede repetirse; de los demás, uno de cada."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Astartes",
+   "texto": "En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si dispara dos, al menos una tiene que ser con bólter, pistola bólter o pistola bólter con mirilla. Reaccionan tanto Trabados como Ocultos.",
+   "reacciona": true,
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "arma": "^(pistola )?bolter( con mirilla \\((corto|largo) alcance\\))? \\["
+    }
+   }
+  },
+  {
+   "nombre": "Ataviados de medianoche",
+   "texto": "Cuando disparen a uno de los tuyos, está ofuscado si se cumplen las dos condiciones: todos los enemigos que lo ven están a más de 8\", y tiene terreno Pesado a 1\" o menos (el que pisa no cuenta) o parte de la peana bajo terreno Aventajado."
+  },
+  {
+   "nombre": "Terrortoxinas",
+   "texto": "Si el vial o el filo contaminado hacen daño con algún crítico, contando el daño de Devastadora, quien lo recibe se queda una ficha de Terrortoxinas. Nadie puede tener más de una. En la app, márcala como Veneno en la ficha del enemigo: ella tirará el 1D3.",
+   "veneno": "1D3"
+  }
+ ],
+ "agentes": {
+  "visionario-amo-de-la-noche": {
+   "nombre": "Visionario Amo de la Noche",
+   "cabeza": "cresta",
+   "atributo": "mando",
+   "lider": true,
+   "opciones": [
+    {
+     "id": "puno",
+     "nombre": "Pistola bólter y puño de energía",
+     "armas": [
+      "pistola-bolter",
+      "puno-de-energia"
+     ]
+    },
+    {
+     "id": "maza",
+     "nombre": "Pistola bólter y maza de energía",
+     "armas": [
+      "pistola-bolter",
+      "maza-de-energia"
+     ]
+    },
+    {
+     "id": "arma",
+     "nombre": "Pistola bólter y arma de energía",
+     "armas": [
+      "pistola-bolter",
+      "arma-de-energia"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Pistola de plasma y cuchilla sierra de Nostramo",
+     "armas": [
+      "pistola-de-plasma-normal",
+      "pistola-de-plasma-sobrecarga",
+      "cuchilla-sierra-de-nostramo"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Clarividencia",
+     "texto": "Psíquica. En cada preparación ganas 1D3 puntos de Clarividencia; los que no gastes se pierden al acabar el punto de inflexión. Sirven para Corazonada, Portento y Premonición, cada una una vez por punto. Si el Visionario cae, no puedes ganar ni gastar más."
+    },
+    {
+     "nombre": "Corazonada",
+     "texto": "Psíquica. Cuando te toque activar en la fase de tiroteo, gasta 1 punto de Clarividencia y te saltas ese turno."
+    },
+    {
+     "nombre": "Portento",
+     "texto": "Psíquica. En la fase de tiroteo, cuando un dado haga Daño normal al Visionario, gasta 1 punto de Clarividencia y lo anulas."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Premonición",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Psíquica. Cambia 1 punto de Clarividencia por 1 PM. Una vez por punto y nunca con un enemigo encima."
+    }
+   ]
+  },
+  "siembramiedos-amo-de-la-noche": {
+   "nombre": "Siembramiedos Amo de la Noche",
+   "cabeza": "mascara",
+   "atributo": "arcano",
+   "habilidades": [
+    {
+     "nombre": "Veneno de terrortoxinas",
+     "texto": "Quien tenga una ficha de Terrortoxinas sufre 1D3 de daño cada vez que se activa."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Envenenar objetivo",
+     "pa": 1,
+     "texto": "Pone una ficha de Terrortoxinas en un marcador de objetivo que controle, si no la tiene ya ni está en zona de control enemiga. El primer enemigo sin ficha que lo dispute se la queda y sufre 2D3 de daño; si es en mitad de una acción, cuando esta acabe. No con un enemigo encima."
+    }
+   ]
+  },
+  "tirador-amo-de-la-noche": {
+   "nombre": "Tirador Amo de la Noche",
+   "cabeza": "yelmo",
+   "atributo": "mira",
+   "opciones": [
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas, pistola bólter y puños",
+     "armas": [
+      "lanzallamas",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión, pistola bólter y puños",
+     "armas": [
+      "rifle-de-fusion",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma, pistola bólter y puños",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "pistola-bolter",
+      "punos"
+     ]
+    }
+   ]
+  },
+  "tirador-pesado-amo-de-la-noche": {
+   "nombre": "Tirador pesado Amo de la Noche",
+   "cabeza": "yelmo",
+   "atributo": "fuego",
+   "opciones": [
+    {
+     "id": "bolter",
+     "nombre": "Bólter pesado, pistola bólter y puños",
+     "armas": [
+      "bolter-pesado-concentrado",
+      "bolter-pesado-barrido",
+      "pistola-bolter",
+      "punos"
+     ]
+    },
+    {
+     "id": "misiles",
+     "nombre": "Lanzamisiles, pistola bólter y puños",
+     "armas": [
+      "lanzamisiles-frag",
+      "lanzamisiles-perforante",
+      "pistola-bolter",
+      "punos"
+     ]
+    }
+   ]
+  },
+  "aullador-amo-de-la-noche": {
+   "nombre": "Aullador Amo de la Noche",
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "habilidades": [
+    {
+     "nombre": "Aullador",
+     "texto": "Los enemigos a 3\" o menos de él no pueden repetir dados de ataque, ni disparando, ni combatiendo, ni contraatacando."
+    },
+    {
+     "nombre": "Apetito por la crueldad",
+     "texto": "Cuando combate contra un enemigo herido, sus garras relámpago tienen Letal 4+. Al contraatacar no.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "garras relampago",
+      "reglas": [
+       "Letal 4+"
+      ],
+      "condicion": "Combate (no contraataca) contra un enemigo herido"
+     }
+    }
+   ]
+  },
+  "robapieles-amo-de-la-noche": {
+   "nombre": "Robapieles Amo de la Noche",
+   "cabeza": "mascara",
+   "atributo": "hoja",
+   "habilidades": [
+    {
+     "nombre": "Arrancadle la piel",
+     "texto": "Una vez por punto, cuando deje fuera de combate a un enemigo en su zona de control, elige a otro a 6\" o menos del Robapieles o del caído, y a la vista de ese mismo. Hasta que empiece el próximo punto no puede controlar marcadores, recogerlos ni hacer acciones de misión."
+    },
+    {
+     "nombre": "Tirano de los pozos de desollado",
+     "texto": "Al combatir o contraatacar, cada golpe de 3 o más de daño, normal o crítico, le hace 1 menos."
+    }
+   ]
+  },
+  "ventrilokar-amo-de-la-noche": {
+   "nombre": "Ventrilokar Amo de la Noche",
+   "cabeza": "capucha",
+   "atributo": "voz",
+   "habilidades": [
+    {
+     "nombre": "Portaicono",
+     "texto": "Al decidir quién controla un marcador cuenta con 1 LPA más. No es un cambio de LPA, así que se suma a cualquier otro.",
+     "control": 1
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Imitación desconcertante",
+     "pa": 1,
+     "texto": "Psíquica. Elige a un enemigo a 6\" o menos, aunque no lo vea, y uno de estos efectos: pierde 1 LPA hasta que acabe su próxima activación; cambia de orden; o Corre gratis hacia donde tú digas, sin usar reglas propias suyas. Cada efecto, una vez por batalla. No con un enemigo encima."
+    }
+   ]
+  },
+  "combatiente-amo-de-la-noche": {
+   "nombre": "Combatiente Amo de la Noche",
+   "cabeza": "yelmo",
+   "atributo": "fusil",
+   "max": 5,
+   "opciones": [
+    {
+     "id": "espada",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "bolter",
+     "nombre": "Bólter y puños",
+     "armas": [
+      "bolter",
+      "punos"
+     ]
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Atormentador cruel",
+     "texto": "Al disparar, combatir o contraatacar contra un enemigo lesionado, o cuyo atributo Heridas sea 7 o menos, sus armas ganan Letal 5+.",
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Letal 5+"
+       ],
+       "condicion": "Enemigo lesionado o con atributo Heridas de 7 o menos"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Letal 5+"
+       ],
+       "condicion": "Enemigo lesionado o con atributo Heridas de 7 o menos"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "ardides": [
+  {
+   "id": "venimos-a-por-vosotros",
+   "nombre": "Venimos a por vosotros",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Si lo primero que hace uno de los tuyos en su activación es Cargar, al acabar ese movimiento puede hacerle 1D3 de daño a un enemigo en su zona de control."
+  },
+  {
+   "id": "la-caza-negra",
+   "nombre": "La caza negra",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al disparar, combatir o contraatacar contra un enemigo que ya estaba herido cuando empezó la acción, repites uno de los dados de ataque.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El blanco ya estaba herido al empezar la acción"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El blanco ya estaba herido al empezar la acción"
+    }
+   ]
+  },
+  {
+   "id": "avistar-la-presa",
+   "nombre": "Avistar la presa",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cada vez que uno de los tuyos vaya a Disparar, puedes dar a sus armas a distancia Alcance 6\" y Buscadora durante esa acción."
+  },
+  {
+   "id": "volver-a-la-oscuridad",
+   "nombre": "Volver a la oscuridad",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Uno de los tuyos se Reposiciona o Retrocede gratis ahora mismo, 4\" como máximo. Al acabar debe haber terreno Pesado dentro de su zona de control, o terreno Aventajado sobre parte de su peana, y no puede quedar más cerca de los enemigos que antes. En combate cerrado, los muros no cuentan al medir eso."
+  },
+  {
+   "id": "vocogrito",
+   "nombre": "Vocogrito",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando el rival vaya a activar a un enemigo visible para uno de los tuyos, tira 1D6. Si supera su LPA, tiene que activar a otro (si no le queda ningún otro, no pasa nada). Si no la supera, recuperas los PM, pero no puedes repetirlo este punto."
+  },
+  {
+   "id": "muerte-al-falso-emperador",
+   "nombre": "Muerte al falso Emperador",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Tras tirar los dados de ataque contra un enemigo con la clave Imperium, ya sea disparando, combatiendo o contraatacando: ganas Incesante en esa secuencia, o Implacable si además es Adeptus Astartes.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "El enemigo es del Imperium"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "El enemigo es del Imperium"
+    }
+   ]
+  },
+  {
+   "id": "predisposicion-homicida",
+   "nombre": "Predisposición homicida",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos deje fuera de combate a un enemigo en su zona de control, puede Correr gratis, o Cargar gratis sin pasar de 3\", aunque ya hubiera hecho algo que se lo impidiera."
+  },
+  {
+   "id": "luchador-rastrero",
+   "nombre": "Luchador rastrero",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando uno de los tuyos contraataque, justo antes de resolver dados: puedes resolver uno de tus éxitos sin esperar tu turno. Si lo haces, los demás éxitos que tengas no se usan en ese combate."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "piel-desollada",
+   "nombre": "Piel desollada",
+   "texto": "Cuando un enemigo a 2\" o menos de uno de los tuyos le dispare, combata o contraataque contra él, no puede repetir los dados de ataque que hayan sacado un 1."
+  },
+  {
+   "id": "cepo-de-cadena",
+   "nombre": "Cepo de cadena",
+   "texto": "Si un enemigo va a Retroceder desde la zona de control de uno de los tuyos y es el único enemigo que hay en ella, tira 2D6, o solo 1D6 si tiene más Heridas de atributo que tu agente. Con algún 4+ no puede hacerlo en esta activación o reacción, conserva los PA, y el cepo ya no se usa más en este punto."
+  },
+  {
+   "id": "trofeo-atroz",
+   "nombre": "Trofeo atroz",
+   "texto": "Una vez por batalla, cuando uno de los tuyos deje fuera de combate a un enemigo a 2\" o menos, se queda una ficha de Trofeo. Desde entonces, los enemigos a 2\" o menos que lo vean tiran 1 dado de ataque menos."
+  },
+  {
+   "id": "inhibidores-de-comunicaciones",
+   "nombre": "Inhibidores de comunicaciones",
+   "texto": "Mientras un enemigo esté a 3\" o menos de uno de los tuyos, no puede ganar LPA. La que ya hubiera ganado antes la conserva."
+  }
+ ],
+ "dudas": [
+  "Avistar la presa va sin automatizar: la app elige los blancos válidos con las reglas de la ficha, antes de aplicar mejoras, y no vería el Buscadora ganado."
+ ],
+ "correcciones": [
+  "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ]
+}

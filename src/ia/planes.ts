@@ -2,7 +2,7 @@ import type { Orden } from '../tipos'
 import { distancia, enTerritorio, type Punto } from '../motor/geometria'
 import { interpretarReglas, normal } from '../motor/reglasArma'
 import { GUIADAS } from '../motor/unicas'
-import { alcanceDe, basicas, costeTerreno, otro, tieneRegla, umbralesBajas, type Partida } from '../motor/partida'
+import { alcanceDe, basicas, costeTerreno, otro, reglasDe, segundoDisparo, umbralesBajas, type Partida } from '../motor/partida'
 import { alcanzable, rutaHasta, type Alcanzable } from '../motor/proyecciones'
 import { costeRuta } from '../motor/geometria'
 import { alMenos, esperar, esperarLucha, util, type Golpe } from './expectativa'
@@ -101,25 +101,26 @@ export function posicion(c: Campo, f: FichaIA, x: number, y: number, orden: Orde
 /* ───────── generación de planes ───────── */
 const con = (c: Campo, f: FichaIA, x: number, y: number): Campo => ({ ...c, vistas: new Map(), p: { ...c.p, unidades: c.p.unidades.map((u) => (u.id === f.id ? { ...u, pos: { x, y } } : u)) }, mias: c.mias.map((q) => (q.id === f.id ? { ...q, x, y } : q)) })
 /** Segundo disparo: solo si una regla lo permite y con las armas que esa regla admite. */
-function segundo(c: Campo, movido: boolean, uno: ArmaIA): ((w: ArmaIA) => boolean) | null {
-  const bolter = (w: ArmaIA) => /b[oó]lter/i.test(w.w.nombre), psi = (w: ArmaIA) => w.w.reglas.some((r) => /^psiqui/.test(normal(r))), rapida = (w: ArmaIA) => /b[oó]lter|(pistola|rifle) l[aá]ser potenciad/i.test(w.w.nombre)
-  if (tieneRegla(c.p, c.yo, /^astartes/)) return (w) => (bolter(uno) || psi(uno) || bolter(w) || psi(w)) && !(psi(w) && w.w.id === uno.w.id)
-  if (tieneRegla(c.p, c.yo, /^fuego rapido/) && !movido && rapida(uno)) return rapida
-  return null
+function segundo(c: Campo, f: FichaIA, movido: boolean, uno: ArmaIA): ((w: ArmaIA) => boolean) | null {
+  // El motor dice qué parejas de armas valen; las que cuestan PA de más no entran en los planes.
+  const u = c.p.unidades.find((x) => x.id === f.id)!, vale = (w: ArmaIA) => { const s = segundoDisparo(c.p, u, uno.w, w.w, movido); return !s.motivo && !s.pa }
+  return reglasDe(c.p, u).some((h) => h.doble?.disparar) ? vale : null
 }
+/** Contraataque de quien no lleva armas de combate. */
+const NADA = { n: 0, imp: 6, reglas: interpretarReglas([]), dano: [0, 0] as [number, number] }
 interface Borrador { orden: Orden; valor: number; x: number; y: number; hacer: () => PasoPlan[] | null; motivo: Motivo }
 const nombreMeta = (c: Campo, id: string | null) => `el objetivo ${(c.metas.find((m) => m.id === id)?.i ?? 0) + 1}`
 
 /** Todos los planes razonables de un agente, del mejor al peor. `pa` son los puntos que le quedan. */
 export function planear(c: Campo, f: FichaIA, pa: number, hechas: string[], movidoYa: number, ordenFija: Orden | null, reaccion = false): Plan[] {
   const { p } = c, u = f.u, bs: Borrador[] = [], encima = c.suyas.filter((e) => Math.hypot(e.x - f.x, e.y - f.y) - e.r - f.r <= 1), hizo = (x: string) => hechas.includes(x), ordenes: Orden[] = ordenFija ? [ordenFija] : ['trabar', 'ocultar']
-  const doble = tieneRegla(p, c.yo, /^astartes/), azar = (v: number) => v * (1 + (c.azar() - 0.5) * 2 * c.n.ruido) + (c.azar() - 0.5) * 7 * c.n.ruido
+  const dobles = reglasDe(p, u).flatMap((h) => (h.doble ? [h.doble] : [])), doble = dobles.some((d) => d.combatir), dispara2 = dobles.some((d) => d.disparar && !(d.disparar.sinMover && movidoYa > 0)), azar = (v: number) => v * (1 + (c.azar() - 0.5) * 2 * c.n.ruido) + (c.azar() - 0.5) * 7 * c.n.ruido
   const base = posicion(c, f, f.x, f.y, u.orden).valor
   const ruta = (accion: AccionMover, a: Alcanzable, id: number, de: Campo = c, fq = f): PasoPlan | null => { const q = de.p.unidades.find((z) => z.id === fq.id)!, r = rutaHasta(de.p, q, accion, a, id); return r ? { t: 'mover', accion, ruta: r, coste: costeRuta(r) + costeTerreno(de.p, q, r).extra } : null }
   const lucha = (e: FichaIA, veces: number) => {
-    const mia = f.mele.reduce<ArmaIA | null>((m, w) => (!m || w.perfil.n * (7 - w.perfil.imp) * (w.w.dano[0] + w.w.dano[1]) > m.perfil.n * (7 - m.perfil.imp) * (m.w.dano[0] + m.w.dano[1]) ? w : m), null), suya = e.mele[0]
-    if (!mia || !suya) return null
-    const r = esperarLucha(mia.perfil, suya.perfil, f.h, e.h, f.resiste, e.resiste), inicial = p.bandos[e.lado].inicial, sube = umbralesBajas(inicial).includes(inicial - c.suyas.length + 1) ? 7 : 2, mato = veces > 1 ? 1 - (1 - r.mato) ** 1.7 : r.mato, hago = Math.min(e.h, r.hago * (veces > 1 ? 1.6 : 1)), recibo = Math.min(f.h, r.recibo * (veces > 1 ? 1.45 : 1)), caigo = veces > 1 ? Math.min(1, r.caigo * 1.6) : r.caigo
+    const mia = f.mele.reduce<ArmaIA | null>((m, w) => (!m || w.perfil.n * (7 - w.perfil.imp) * (w.w.dano[0] + w.w.dano[1]) > m.perfil.n * (7 - m.perfil.imp) * (m.w.dano[0] + m.w.dano[1]) ? w : m), null), suya = e.mele[0]?.perfil ?? NADA
+    if (!mia) return null
+    const r = esperarLucha(mia.perfil, suya, f.h, e.h, f.resiste, e.resiste), inicial = p.bandos[e.lado].inicial, sube = umbralesBajas(inicial).includes(inicial - c.suyas.length + 1) ? 7 : 2, mato = veces > 1 ? 1 - (1 - r.mato) ** 1.7 : r.mato, hago = Math.min(e.h, r.hago * (veces > 1 ? 1.6 : 1)), recibo = Math.min(f.h, r.recibo * (veces > 1 ? 1.45 : 1)), caigo = veces > 1 ? Math.min(1, r.caigo * 1.6) : r.caigo
     return { mato, valor: c.n.agresion * (e.valor * (0.5 * (hago / e.h) + 0.6 * mato) + mato * (sube + (e.lista ? 3 : 0) + (c.tactica === 'cabeza' && e.a.lider ? 8 : 0))) - f.valor * (0.5 * (recibo / f.h) + 0.7 * caigo) * (0.4 + 0.6 * c.n.miedo) }
   }
   /* ── con un enemigo encima ── */
@@ -133,21 +134,21 @@ export function planear(c: Campo, f: FichaIA, pa: number, hechas: string[], movi
       if (a) for (const [id, x, y] of casillas(c, f, a, 1)) for (const orden of ordenes) { const q = posicion(c, f, x, y, orden), t = pa >= 3 ? mejorTiro(c, f, x, y, true, orden) : null; bs.push({ orden, x, y, valor: q.valor - 0.8 + (t ? t.valor * c.n.agresion : 0), hacer: () => { const m = ruta('retroceder', a, id); return m && [m, ...(t ? [{ t: 'disparar', arma: t.arma.w.id, blanco: t.blanco.id } as PasoPlan] : [])] }, motivo: { tipo: 'cubrirse', texto: `Se separa de ${encima[0].u.nombre}` } }) }
     }
   } else {
-    const tirable = (n: number) => pa >= n && (!hizo('disparar') || doble), puedeMover = !hizo('reposicionarse') && !hizo('cargar') && !hizo('retroceder'), a = pa >= 1 && puedeMover ? alcanzable(p, u, 'reposicionarse', alcanceDe(p, u, 'reposicionarse', reaccion)) : null, sitios = a ? casillas(c, f, a, 1) : []
+    const tirable = (n: number) => pa >= n && (!hizo('disparar') || (dispara2 && hechas.filter((x) => x === 'disparar').length < 2)), puedeMover = !hizo('reposicionarse') && !hizo('cargar') && !hizo('retroceder'), a = pa >= 1 && puedeMover ? alcanzable(p, u, 'reposicionarse', alcanceDe(p, u, 'reposicionarse', reaccion)) : null, sitios = a ? casillas(c, f, a, 1) : []
     const paso = (t: Tiro): PasoPlan => ({ t: 'disparar', arma: t.arma.w.id, blanco: t.blanco.id }), marca = (x: number, y: number) => p.critica === 'ceniza' && p.punto >= 1 && c.metas.some((m) => disputa(f, x, y, m) && p.objetivos[m.i].marca !== c.yo && m.dueno !== otro(c.yo))
     const contar = (t: Tiro, q: { peligro: number }): Motivo => ({ tipo: 'atacar', blanco: t.blanco.id, texto: `${t.k > 0.45 ? 'Busca eliminar' : 'Dispara'} a ${t.blanco.u.nombre}${q.peligro < 1 ? ' desde un sitio seguro' : ''}` })
     for (const orden of ordenes) {
       /* disparar sin moverse, y aprovechar lo que sobre */
       const t0 = tirable(1) ? mejorTiro(c, f, f.x, f.y, movidoYa > 0, orden) : null
       if (t0) {
-        const otra = pa >= 2 && !reaccion && !hizo('disparar') ? segundo(c, movidoYa > 0, t0.arma) : null, t1 = otra ? mejorTiro(c, f, f.x, f.y, movidoYa > 0, orden, otra) : null, q = posicion(c, f, f.x, f.y, orden)
+        const otra = pa >= 2 && !reaccion && !hizo('disparar') ? segundo(c, f, movidoYa > 0, t0.arma) : null, t1 = otra ? mejorTiro(c, f, f.x, f.y, movidoYa > 0, orden, otra) : null, q = posicion(c, f, f.x, f.y, orden)
         bs.push({ orden, x: f.x, y: f.y, valor: t0.valor * c.n.agresion + q.valor, hacer: () => [paso(t0)], motivo: contar(t0, q) })
         if (t1) bs.push({ orden, x: f.x, y: f.y, valor: (t0.valor + t1.valor * (t1.blanco.id === t0.blanco.id ? 1 - t0.k * 0.8 : 0.95)) * c.n.agresion + q.valor, hacer: () => [paso(t0), paso(t1)], motivo: contar(t0, q) })
         if (pa >= 2 && a && !t0.arma.pesada) for (const [id, x, y] of sitios) { const z = posicion(c, f, x, y, orden); bs.push({ orden, x, y, valor: t0.valor * c.n.agresion + z.valor + 0.05, hacer: () => { const m = ruta('reposicionarse', a, id); return m && [paso(t0), m] }, motivo: { ...contar(t0, z), texto: `Dispara a ${t0.blanco.u.nombre} y se recoloca` } }) }
       }
       /* moverse y después lo que convenga */
       if (a) for (const [id, x, y] of sitios) {
-        const q = posicion(c, f, x, y, orden), t = tirable(2) ? mejorTiro(c, f, x, y, true, orden) : null, m = pa >= 2 && marca(x, y) ? 5 * c.n.mision : 0, otra = t && pa >= 3 && !hizo('disparar') ? segundo(c, true, t.arma) : null, t2 = otra ? mejorTiro(c, f, x, y, true, orden, otra) : null
+        const q = posicion(c, f, x, y, orden), t = tirable(2) ? mejorTiro(c, f, x, y, true, orden) : null, m = pa >= 2 && marca(x, y) ? 5 * c.n.mision : 0, otra = t && pa >= 3 && !hizo('disparar') ? segundo(c, f, true, t.arma) : null, t2 = otra ? mejorTiro(c, f, x, y, true, orden, otra) : null
         const lleva = q.meta && Math.hypot(x - f.x, y - f.y) > 0.6, meta = c.metas.find((k) => k.id === q.meta), llega = meta && disputa(f, x, y, meta)
         const motivo: Motivo = t ? contar(t, q) : m ? { tipo: 'mision', meta: q.meta ?? undefined, texto: `Marca ${nombreMeta(c, q.meta)}` } : llega ? { tipo: 'objetivo', meta: q.meta!, texto: `Toma ${nombreMeta(c, q.meta)}` } : lleva && q.peligro < 2.5 ? { tipo: 'avanzar', meta: q.meta!, texto: `Avanza a cubierto hacia ${nombreMeta(c, q.meta)}` } : lleva ? { tipo: 'avanzar', meta: q.meta!, texto: `Avanza hacia ${nombreMeta(c, q.meta)}` } : { tipo: 'cubrirse', texto: 'Busca una posición más segura' }
         const mueve = () => ruta('reposicionarse', a, id)

@@ -7,7 +7,7 @@ import { useCuenta } from '../cuenta/cuenta'
 import { preajustes } from '../motor/preajustes'
 import { ir } from '../estado/ruta'
 import { sonar } from '../audio/sonido'
-import { crearPartida, listaSugerida, maximoObjetos, objetosDisponibles, validarLista, type Nivel, type SeleccionAgente } from '../motor/partida'
+import { crearPartida, listaSugerida, maximoObjetos, noCabe, objetosDisponibles, opcionQueCabe, plazasDe, validarLista, type Nivel, type SeleccionAgente } from '../motor/partida'
 import type { Equipo } from '../tipos'
 import { estiloTema } from '../ui/emblemas'
 import { Medallon } from '../ui/Retrato'
@@ -84,7 +84,7 @@ export function Crear({ inicial }: { inicial?: string }) {
 export function PasoBando({ b, fallos, onCambio, nuevo, ia }: { ia?: { nivel: Nivel | null; poner: (n: Nivel | null) => void }; b: Borrador; fallos: string[]; onCambio: (c: Partial<Borrador>) => void; nuevo: (id: string) => Borrador }) {
   const eqs = useEquipos(), e = eqs.get(b.equipo)!, h = useHistorial(), total = e.composicion.total, [lista, setLista] = useState(''), [nombreLista, setNombreLista] = useState<string | null>(null)
   const suyas = h.listas.filter((l) => l.equipo === e.id && visible(l, h.dueno)), objs = objetosDisponibles(e)
-  const poner = (agente: string) => { sonar('seleccionar'); onCambio({ agentes: [...b.agentes, { agente, opcion: e.agentes.find((a) => a.id === agente)!.opciones?.[0]?.id ?? null }] }) }
+  const poner = (agente: string) => { const o = opcionQueCabe(e, b.agentes, e.agentes.find((a) => a.id === agente)!); if (o === undefined) return; sonar('seleccionar'); onCambio({ agentes: [...b.agentes, { agente, opcion: o }] }) }
   const quitar = (i: number) => { sonar('deshacer'); onCambio({ agentes: b.agentes.filter((_, j) => j !== i) }) }
   const guardar = () => { const nombre = (nombreLista ?? '').trim() || `${e.nombre}, ${new Date().toLocaleDateString('es')}`; sonar(guardarLista({ nombre, equipo: e.id, agentes: b.agentes, objetos: b.objetos, tactica: b.tactica }) ? 'guardar' : 'error'); setNombreLista(null) }
   return (
@@ -92,15 +92,15 @@ export function PasoBando({ b, fallos, onCambio, nuevo, ia }: { ia?: { nivel: Ni
       <section className="pila" data-guia="equipo">
         {ia && <><div className="fila envuelve" role="radiogroup" aria-label="Quién juega este bando"><Boton role="radio" aria-checked={!ia.nivel} onClick={() => ia.poner(null)}>Lo lleva una persona</Boton><Boton role="radio" icono="disparar" aria-checked={!!ia.nivel} onClick={() => ia.poner(ia.nivel ?? ajustes().nivelIA)}>Lo lleva la IA</Boton></div>{ia.nivel && <SelectorNivel nivel={ia.nivel} onNivel={ia.poner} />}</>}
         <label className="campo">Quién lo dirige<input value={b.nombre} maxLength={24} onChange={(x) => onCambio({ nombre: x.target.value })} /></label>
-        <SelectorEquipo etiqueta="Equipo" equipos={[...eqs.values()]} elegido={e.id} onElegir={(id) => { if (id !== e.id) onCambio(nuevo(id!)) }} />
-        <p className="ayuda">¿Falta el tuyo? <a href="#/importar">Importa su PDF</a> y aparecerá aquí.</p>
+        <SelectorEquipo etiqueta="Equipo" equipos={[...eqs.values()].sort((x, y) => x.nombre.localeCompare(y.nombre, 'es'))} elegido={e.id} onElegir={(id) => { if (id !== e.id) onCambio(nuevo(id!)) }} />
+        <p className="ayuda">¿Quieres ver sus retratos oficiales? <a href="#/importar">Importa su PDF</a>: se quedan en este dispositivo.</p>
       </section>
       <section className="pila" data-guia="listas"><h2>Listas</h2>
         <SelectorLista equipo={e} elegida={lista} onElegir={(id, l) => { setLista(id); onCambio({ agentes: l.agentes.filter((s) => e.agentes.some((a) => a.id === s.agente)), objetos: l.objetos.filter((o) => objs.some((x) => x.id === o)), tactica: l.tactica }) }} />
         <div className="fila envuelve">{nombreLista === null ? <Boton chico icono="guardar" disabled={fallos.length > 0} onClick={() => setNombreLista('')}>Guardar este comando como lista</Boton> : <form className="fila envuelve" onSubmit={(x) => { x.preventDefault(); guardar() }}><input className="entrada" autoFocus aria-label="Nombre de la lista" placeholder="Nombre de la lista" maxLength={60} value={nombreLista} onChange={(x) => setNombreLista(x.target.value)} /><button type="submit" className="boton fuerte chico">Guardar</button><Boton chico onClick={() => setNombreLista(null)}>Cancelar</Boton></form>}
           {suyas.some((l) => l.id === lista) && <BotonSeguro chico icono="basura" seguro="Sí, borrar esa lista" onConfirmar={() => { borrarLista(lista); setLista('') }}>Borrar la lista elegida</BotonSeguro>}</div></section>
       <section className="pila" data-guia="comando">
-        <div className="fila entre envuelve"><h2>Comando</h2><span className="cifra recuento" data-ok={!fallos.length || undefined}>{b.agentes.length}{total ? ` de ${total}` : ''}</span></div>
+        <div className="fila entre envuelve"><h2>Comando</h2><span className="cifra recuento" data-ok={!fallos.length || undefined}>{String(plazasDe(e, b.agentes)).replace('.', ',')}{total ? ` de ${total}` : ''}</span></div>
         {fallos.length > 0 ? <ul className="nota mal lista-fallos">{fallos.map((f) => <li key={f}>{f}</li>)}</ul> : <p className="nota bien">Comando válido.</p>}
         <ul className="elegidos">{b.agentes.map((s, i) => { const a = e.agentes.find((x) => x.id === s.agente)!; return (
           <li key={`${s.agente}-${i}`}>
@@ -113,8 +113,7 @@ export function PasoBando({ b, fallos, onCambio, nuevo, ia }: { ia?: { nivel: Ni
       </section>
       <section className="pila">
         <h2>Reclutar</h2>
-        <ul className="recluta">{e.agentes.map((a) => { const n = b.agentes.filter((s) => s.agente === a.id).length, q = e.composicion.cupos?.find((x) => x.id === a.cupo), lleno = !!q && b.agentes.filter((s) => e.agentes.find((y) => y.id === s.agente)?.cupo === q.id).length >= q.max
-          const no = n >= a.max ? (a.max === 1 ? 'Ya está' : 'Máximo') : lleno ? 'Cupo lleno' : total && b.agentes.length >= total ? 'Completo' : null
+        <ul className="recluta">{e.agentes.map((a) => { const cual = opcionQueCabe(e, b.agentes, a), no = cual === undefined ? noCabe(e, b.agentes, a, a.opciones?.[0]?.id ?? null) : null
           return <li key={a.id}><Medallon equipo={e.id} agente={a.id} familia={e.familia} cabeza={a.cabeza} oficio={a.atributo} tam={48} /><div className="crece"><strong>{a.nombre}</strong><small className="cifra">LPA {a.lpa}, mov. {a.mov}", salv. {a.salv}+, {a.heridas} heridas</small></div><Boton chico icono={no ? undefined : 'mas'} disabled={!!no} aria-label={`Añadir ${a.nombre}`} onClick={() => poner(a.id)}>{no}</Boton></li> })}</ul>
       </section>
       <section className="pila">

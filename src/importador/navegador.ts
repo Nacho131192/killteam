@@ -29,7 +29,8 @@ export async function importarArchivo(f: File, conRetratos: boolean): Promise<Eq
     if (base) {
       // El equipo integrado trae automatismos que el PDF no describe: solo se aprovechan sus retratos.
       if (conRetratos) await sacarRetratos(doc as never, { ...l, recortes: asignarRetratos(base, l) })
-      return { ...base, avisos: ['Ya venía integrado con sus reglas automatizadas: se conserva y solo se añaden los retratos.'] }
+      const dia = (x: string) => { const m = x.match(/(\d+)\/(\d+)\/(\d+)/); return m ? Number(m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0')) : 0 }
+      return { ...base, avisos: [dia(l.equipo.actualizado) > dia(base.actualizado) ? `Este PDF es del ${l.equipo.actualizado} y la ficha de la app, del ${base.actualizado}. Se añaden los retratos; en «Revisar datos» puedes ver qué cifras han cambiado.` : 'La app ya trae este equipo con sus reglas: solo se añaden los retratos.'] }
     }
     await guardarEquipo(l.equipo)
     if (conRetratos) await sacarRetratos(doc as never, l)

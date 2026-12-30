@@ -1,0 +1,1135 @@
+{
+ "schemaVersion": 1,
+ "id": "spectre-squad",
+ "nombre": "Escuadra Espectro",
+ "familia": "sombra",
+ "emblema": "espada",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [
+  "Infiltración",
+  "Reconocimiento"
+ ],
+ "composicion": {
+  "total": 11,
+  "lideres": 1,
+  "notas": [
+   "Sargento veterano, Vocobaliza y 9 más.",
+   "Solo el Soldado puede repetirse. Medicae, Granadero, Guía, Soldados y Vocooperador eligen carabina láser o rifle láser pesado; el Tirador, fusión o plasma."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Habilidades de campo de élite",
+   "texto": "En cada preparación ganas 1 punto de habilidades de campo (PHC), o 2 si tu Vocooperador está en la mesa sin enemigos encima; los que sobren se pierden al acabar el punto. Cuando un enemigo Trabado termine una acción en su activación, gasta 1 PHC para interrumpirlo: un compañero listo y sin enemigos encima Dispara, Corre o se Reposiciona gratis. Una interrupción por activación enemiga, contando Ponerse en guardia, y una acción gratis por compañero y punto de inflexión."
+  },
+  {
+   "nombre": "Habilidades de campo de élite (Disparar)",
+   "texto": "Puede cambiar de orden para hacerlo, pero solo contra el enemigo interrumpido. Aunque tenga encima a ese enemigo, y a nadie más, dispara igual, como en un disparo a bocajarro de Ponerse en guardia. No sirve para Ponerse en guardia."
+  },
+  {
+   "nombre": "Habilidades de campo de élite (moverse)",
+   "texto": "Al Correr o Reposicionarse no puede acabar más cerca del enemigo interrumpido ni de la zona de descenso rival, salvo que quede completamente dentro de la tuya. Si se Reposiciona, no repite esa acción en el punto de inflexión. En combate cerrado, los muros no cuentan para medir esa cercanía y no puede teleportarse."
+  },
+  {
+   "nombre": "Capas de camuflaje",
+   "texto": "Cuando disparen a uno de los tuyos, menos la Vocobaliza, que tenga salvación por cobertura, guarda una más o convierte una en crítica. No se suma a la mejora por terreno Aventajado.",
+   "claves": [
+    "!Vocobaliza"
+   ],
+   "efecto": {
+    "en": "defender",
+    "cobertura": "extra"
+   }
+  },
+  {
+   "nombre": "Posición oculta",
+   "texto": "El perfil oculto del Francotirador solo sirve para su primer Disparar de toda la batalla."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "espectro-sargento-veterano",
+   "nombre": "Sargento veterano",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 9,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "mando",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Líder",
+    "Sargento veterano"
+   ],
+   "armas": [
+    {
+     "id": "carabina-laser-con-mirilla",
+     "nombre": "Carabina láser con mirilla",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Desgarradora",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "brazo-bionico",
+     "nombre": "Brazo biónico",
+     "ataques": 3,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Asignar misión",
+     "pa": 0,
+     "texto": "Elige a un compañero ya usado y visible, menos la Vocobaliza, que no haya interrumpido a nadie en este punto de inflexión: podrá hacerlo con las Habilidades de campo de élite pese a estar usado. Si lo hace, no puede reaccionar en este punto, ni Reposicionarse si ya lo había hecho. No puede dar la orden con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "lider": true,
+   "min": 1
+  },
+  {
+   "id": "espectro-vocobaliza",
+   "nombre": "Vocobaliza",
+   "lpa": 1,
+   "mov": 0,
+   "salv": 5,
+   "heridas": 3,
+   "peana": 25,
+   "cabeza": "automata",
+   "atributo": "voz",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Vocobaliza"
+   ],
+   "armas": [],
+   "habilidades": [
+    {
+     "nombre": "Despliegue previo",
+     "texto": "Puedes desplegarla fuera de tu zona de descenso: completamente en tu territorio y a más de 2\" de cualquier marcador y del equipo que sea terreno."
+    },
+    {
+     "nombre": "Prescindible",
+     "texto": "Solo puede hacer Señal: no reacciona, no contraataca, no apoya en combate ni disputa marcadores o zonas. No cuenta como baja ni para el tamaño de tu comando, ni en puntos por escapar, sobrevivir o caer. Cualquiera puede atravesarla. El rival puede ignorar su zona de control, y tú también al elegir blanco para Disparar."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Señal",
+     "pa": 1,
+     "texto": "Otro compañero a 6\" o menos, aunque no lo vea, gana +1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "min": 1,
+   "desarmado": true
+  },
+  {
+   "id": "espectro-medicae-de-campo",
+   "nombre": "Medicae de campo",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "medico",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Medicae de campo"
+   ],
+   "armas": [
+    {
+     "id": "carabina-laser",
+     "nombre": "Carabina láser",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-laser-pesado",
+     "nombre": "Rifle láser pesado",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Pesada (solo Reposicionarse)",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "¡Sanitario!",
+     "texto": "Una vez por punto de inflexión, cuando otro compañero visible a 3\" o menos (no la Vocobaliza) fuera a caer y ninguno de los dos tenga enemigos encima: queda con 1 herida y no cae en esa acción. Después puede Correr gratis si acaba en zona de control del Medicae. Los dos pierden 1 LPA hasta acabar su próxima activación; si ocurre en la del herido, esta termina. No vale si el Medicae ha caído o era blanco, principal o secundario, de ese disparo."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Botiquín",
+     "pa": 0,
+     "texto": "Un compañero en su zona de control (no la Vocobaliza) recupera 2D3 heridas, salvo que ya le aplicaras ¡Sanitario! en este punto de inflexión. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "carabina",
+     "nombre": "Carabina láser y culata",
+     "armas": [
+      "carabina-laser",
+      "culata"
+     ]
+    },
+    {
+     "id": "rifle",
+     "nombre": "Rifle láser pesado y culata",
+     "armas": [
+      "rifle-laser-pesado",
+      "culata"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "espectro-granadero",
+   "nombre": "Granadero",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "bomba",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Granadero"
+   ],
+   "armas": [
+    {
+     "id": "carabina-laser",
+     "nombre": "Carabina láser",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-laser-pesado",
+     "nombre": "Rifle láser pesado",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Pesada (solo Reposicionarse)",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Granadero",
+     "texto": "Puede usar granadas frag, perforantes y de humo aunque no las hayas elegido, y sin gastar las del equipo. En sus manos, las frag y las perforantes impactan 1 mejor."
+    },
+    {
+     "nombre": "Mina de fusión",
+     "texto": "Lleva tu marcador de mina, que puede Recoger como cualquier otro. Al colocarlo puede Correr gratis. No puede dejarlo en zona de control enemiga; si cae llevándolo y no se puede colocar, se retira con él."
+    },
+    {
+     "nombre": "Mina de proximidad",
+     "texto": "El primer otro agente, de cualquier bando, que tenga la mina en su zona de control sufre 2D6+3 y, si sobrevive, termina ahí su acción; la mina se retira. El Granadero ni la activa ni sufre su daño. Si no cabe donde toca, muévela lo mínimo."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "carabina",
+     "nombre": "Carabina láser y culata",
+     "armas": [
+      "carabina-laser",
+      "culata"
+     ]
+    },
+    {
+     "id": "rifle",
+     "nombre": "Rifle láser pesado y culata",
+     "armas": [
+      "rifle-laser-pesado",
+      "culata"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "espectro-guia",
+   "nombre": "Guía",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "ojo",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Guía"
+   ],
+   "armas": [
+    {
+     "id": "carabina-laser",
+     "nombre": "Carabina láser",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-laser-pesado",
+     "nombre": "Rifle láser pesado",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Pesada (solo Reposicionarse)",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Zona preparada",
+     "texto": "Eliges una opción de equipo más de lo normal, que solo puede ser el depósito de munición o alguna que sea terreno."
+    },
+    {
+     "nombre": "Explorar terreno",
+     "texto": "Cuenta como explorado el terreno de tu territorio, aunque el Guía caiga, y el que esté a 3\" o menos de él. Una vez por activación, cada compañero elige: no contar los primeros 2\" de una subida al trepar por terreno explorado, u Operar un portillo explorado por 1 PA menos."
+    }
+   ],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "carabina",
+     "nombre": "Carabina láser y culata",
+     "armas": [
+      "carabina-laser",
+      "culata"
+     ]
+    },
+    {
+     "id": "rifle",
+     "nombre": "Rifle láser pesado y culata",
+     "armas": [
+      "rifle-laser-pesado",
+      "culata"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "espectro-tirador",
+   "nombre": "Tirador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "mascara",
+   "atributo": "fuego",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Tirador"
+   ],
+   "armas": [
+    {
+     "id": "rifle-de-fusion",
+     "nombre": "Rifle de fusión",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      6,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Devastadora 4",
+      "Penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-normal",
+     "nombre": "Rifle de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-de-plasma-sobrecarga",
+     "nombre": "Rifle de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "fusion",
+     "nombre": "Rifle de fusión y culata",
+     "armas": [
+      "rifle-de-fusion",
+      "culata"
+     ]
+    },
+    {
+     "id": "plasma",
+     "nombre": "Rifle de plasma y culata",
+     "armas": [
+      "rifle-de-plasma-normal",
+      "rifle-de-plasma-sobrecarga",
+      "culata"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "espectro-tirador-pesado",
+   "nombre": "Tirador pesado",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "bomba",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Tirador pesado"
+   ],
+   "armas": [
+    {
+     "id": "lanzamisiles-frag",
+     "nombre": "Lanzamisiles (frag)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Área 2\"",
+      "Pesada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzamisiles-perforante",
+     "nombre": "Lanzamisiles (perforante)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Pesada",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-laser",
+     "nombre": "Pistola láser",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8”"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Equipo artillero",
+     "texto": "Si al activarse tiene al Cargador en su zona de control, los dos perfiles de su lanzamisiles pasan a Pesada (solo Correr) durante esa activación."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "espectro-cargador",
+   "nombre": "Cargador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "engranaje",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Cargador"
+   ],
+   "armas": [
+    {
+     "id": "pistola-laser",
+     "nombre": "Pistola láser",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Asistencia en combate",
+     "texto": "Cuando dispare otro compañero que esté en su zona de control, repite uno de los dados de ataque."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Cargar arma",
+     "pa": 1,
+     "texto": "Un compañero en su zona de control y a más de 3\" de todo enemigo Dispara gratis (no vale Ponerse en guardia), cambiando de orden si quiere. El Cargador no puede hacerlo con un enemigo encima, ni al reaccionar, ni en la misma activación en que Cargue, Corra o Dispare."
+    }
+   ],
+   "max": 1
+  },
+  {
+   "id": "espectro-francotirador",
+   "nombre": "Francotirador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "mira",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Francotirador"
+   ],
+   "armas": [
+    {
+     "id": "rifle-laser-telescopico-inmovil",
+     "nombre": "Rifle láser telescópico (inmóvil)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-laser-telescopico-movil",
+     "nombre": "Rifle láser telescópico (móvil)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-laser-telescopico-oculto",
+     "nombre": "Rifle láser telescópico (oculto)",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada",
+      "Silenciosa",
+      "Posición oculta"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "espectro-ametrallador",
+   "nombre": "Ametrallador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "escudo",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Ametrallador"
+   ],
+   "armas": [
+    {
+     "id": "ametralladora-barrido",
+     "nombre": "Ametralladora (barrido)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Pesada (solo Correr)",
+      "Ráfaga 1\""
+     ]
+    },
+    {
+     "id": "ametralladora-concentrado",
+     "nombre": "Ametralladora (concentrado)",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Pesada (solo Correr)"
+     ]
+    },
+    {
+     "id": "ametralladora-supresion",
+     "nombre": "Ametralladora (supresión)",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 5,
+     "dano": [
+      0,
+      0
+     ],
+     "reglas": [
+      "Aturdidora",
+      "Buscadora (Ligero)",
+      "Letal 5+",
+      "Pesada",
+      "Ráfaga 1\""
+     ]
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": []
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Fuego de supresión",
+     "texto": "Mientras esté Trabado y sin enemigos encima, los enemigos visibles a 3\" o menos tiran 1 dado de ataque menos con todas sus armas (mínimo 1). No funciona en un punto de inflexión en el que haya Cargado."
+    }
+   ],
+   "acciones": [],
+   "max": 1
+  },
+  {
+   "id": "espectro-vocooperador",
+   "nombre": "Vocooperador",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "casco",
+   "atributo": "voz",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Vocooperador"
+   ],
+   "armas": [
+    {
+     "id": "carabina-laser",
+     "nombre": "Carabina láser",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-laser-pesado",
+     "nombre": "Rifle láser pesado",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Pesada (solo Reposicionarse)",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Señal",
+     "pa": 1,
+     "texto": "Apoyo. Otro compañero visible, menos la Vocobaliza, gana +1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "opciones": [
+    {
+     "id": "carabina",
+     "nombre": "Carabina láser y culata",
+     "armas": [
+      "carabina-laser",
+      "culata"
+     ]
+    },
+    {
+     "id": "rifle",
+     "nombre": "Rifle láser pesado y culata",
+     "armas": [
+      "rifle-laser-pesado",
+      "culata"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "espectro-soldado",
+   "nombre": "Soldado",
+   "lpa": 2,
+   "mov": 6,
+   "salv": 5,
+   "heridas": 8,
+   "peana": 28,
+   "cabeza": "capucha",
+   "atributo": "fusil",
+   "palabras": [
+    "Escuadra espectro",
+    "Imperium",
+    "Astra militarum",
+    "Soldado"
+   ],
+   "armas": [
+    {
+     "id": "carabina-laser",
+     "nombre": "Carabina láser",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Desgarradora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "rifle-laser-pesado",
+     "nombre": "Rifle láser pesado",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Pesada (solo Reposicionarse)",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "culata",
+     "nombre": "Culata",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Mente fría",
+     "texto": "Una vez por punto de inflexión, uno de tus Soldados puede interrumpir a un enemigo con las Habilidades de campo de élite sin gastar PHC."
+    }
+   ],
+   "acciones": [],
+   "max": 9,
+   "opciones": [
+    {
+     "id": "carabina",
+     "nombre": "Carabina láser y culata",
+     "armas": [
+      "carabina-laser",
+      "culata"
+     ]
+    },
+    {
+     "id": "rifle",
+     "nombre": "Rifle láser pesado y culata",
+     "armas": [
+      "rifle-laser-pesado",
+      "culata"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "desaparecer",
+   "nombre": "Desaparecer",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Un compañero se Reposiciona gratis. No puede acabar más cerca de ningún enemigo ni de la zona de descenso rival, salvo que quede completamente dentro de la tuya, ni repetir esa acción en este punto de inflexión. En combate cerrado, los muros no cuentan para medir esa cercanía."
+  },
+  {
+   "id": "enfrentamiento-oculto",
+   "nombre": "Enfrentamiento oculto",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando dispare uno de los tuyos que esté a cubierto respecto a su blanco, sus armas ganan Equilibrada. Las líneas para comprobar esa cobertura las traza el rival.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Tu agente tiene cobertura frente al blanco"
+   }
+  },
+  {
+   "id": "descarga-en-emboscada",
+   "nombre": "Descarga en emboscada",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Si uno de los tuyos se activa a más de 3\" de todo enemigo y, antes de elegir su orden, no es blanco válido para ninguno, sus armas a distancia ganan Devastadora 1 en esa activación; si ya tenían Devastadora, sube en 1. No vale para la ametralladora en supresión.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "^(?!.*(fusi[oó]n|inm[oó]vil|oculto|supresi[oó]n|fuego de francotirador))",
+    "reglas": [
+     "Devastadora 1"
+    ],
+    "condicion": "Al activarse no era blanco de nadie ni tenía enemigos cerca (3\")"
+   }
+  },
+  {
+   "id": "paciencia",
+   "nombre": "Paciencia",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Elige una opción para este punto de inflexión. O pasas una vez tu turno de activar, siempre que el rival ya haya activado a alguien; o las armas del último de los tuyos en activarse ganan Incesante cuando Dispare o Combata en esa activación.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Elegiste esa opción y es el último de los tuyos en activarse"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "Elegiste esa opción, Combate y es el último de los tuyos en activarse"
+    }
+   ]
+  },
+  {
+   "id": "esquivar",
+   "nombre": "Esquivar",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un compañero: Retroceder le cuesta 1 PA menos."
+  },
+  {
+   "id": "asesinos-silenciosos",
+   "nombre": "Asesinos silenciosos",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de un compañero Oculto que no sea blanco válido para ningún enemigo, antes o después de una acción: hasta que la termine puede Cargar estando Oculto. La primera vez que golpee puede hacer 3 de daño más, pero entonces no resuelve ningún otro éxito en ese combate."
+  },
+  {
+   "id": "reacciones-instantaneas",
+   "nombre": "Reacciones instantáneas",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un enemigo Oculto termine una acción en su activación a 8\" o menos de un compañero, este puede interrumpirlo con las Habilidades de campo de élite pese a esa orden, pagando el PHC normal. No vale si ya habías interrumpido esa activación."
+  },
+  {
+   "id": "defensa-preparada",
+   "nombre": "Defensa preparada",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando contraataque un compañero Oculto o listo, elige: resuelves uno de tus éxitos antes de empezar el orden normal, solo para bloquear; o cada bloqueo tuyo puede anular dos éxitos pendientes en vez de uno."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "fuego-de-francotirador",
+   "nombre": "Fuego de francotirador",
+   "texto": "Una vez por punto de inflexión, uno de los tuyos puede usar esta arma a distancia: 4 ataques a 3+, daño 3/3, con Devastadora 2, Pesada (solo Correr), Saturación y Silenciosa.",
+   "claves": [
+    "!VOCOBALIZA"
+   ],
+   "armas": [
+    {
+     "id": "fuego-de-francotirador",
+     "nombre": "Fuego de francotirador",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 2",
+      "Pesada (solo Correr)",
+      "Saturación",
+      "Silenciosa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "triangulacion-por-video",
+   "nombre": "Triangulación por vídeo",
+   "texto": "Una vez por punto de inflexión, al elegir blanco para Disparar: no cuenta como ofuscado si también es válido para otro de los tuyos o si está a 6\" o menos de tu Vocobaliza."
+  },
+  {
+   "id": "bengala-de-senales",
+   "nombre": "Bengala de señales",
+   "texto": "Gambito estratégico: un compañero lanza gratis una granada aturdidora del equipo universal, sin gastar las que hayas elegido. En cuanto así cambies la LPA de algún enemigo, este equipo se agota para el resto de la batalla."
+  },
+  {
+   "id": "camuflaje-avanzado",
+   "nombre": "Camuflaje avanzado",
+   "texto": "Los tuyos, menos la Vocobaliza, pueden gastar 1 PA si ningún enemigo a 3\" o menos los ve: hasta su próxima activación, mientras sigan Ocultos y a cubierto, nadie a más de 2\" puede tomarlos como blanco, ni con Buscadora ni desde terreno Aventajado."
+  }
+ ]
+}

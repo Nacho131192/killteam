@@ -1,0 +1,578 @@
+{
+ "schemaVersion": 1,
+ "id": "canoptek-circle",
+ "nombre": "Círculo Canóptico",
+ "familia": "necropolis",
+ "emblema": "escarabajo",
+ "origen": "integrado",
+ "actualizado": "28/10/2026",
+ "arquetipos": [
+  "Reconocimiento",
+  "Seguridad"
+ ],
+ "composicion": {
+  "total": 8,
+  "lideres": 1,
+  "notas": [
+   "Siempre los mismos ocho: 1 Geomante, 2 Trepatumbas, 1 Acelerador, 1 Reanimador y 3 Combatientes.",
+   "Solo eliges las armas de cada Trepatumbas y de cada Combatiente, con un aislador transdimensional como mucho."
+  ]
+ },
+ "reglas": [
+  {
+   "nombre": "Nodos de obeliscos",
+   "texto": "Gambito estratégico: en el primer punto colocas tus tres nodos completamente en tu territorio y en los siguientes mueves cada uno hasta 3\" en horizontal. Solo los frenan los muros. Un nodo controla los marcadores a 1\" o menos que no dispute ningún enemigo; si también los reclama un nodo rival, no los controla nadie."
+  },
+  {
+   "nombre": "Matriz de nodos de obeliscos",
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "Está en tu Matriz"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "Está en tu Matriz"
+    }
+   ],
+   "texto": "Entre cada dos nodos a 6\" o menos en horizontal, sin muros en medio, hay una franja de 20 mm de ancho que vale a cualquier altura; las tres se suman. Tus agentes que estén en ella tienen Certera 1 con las armas de su ficha y +1 LPA, hasta 3 como máximo."
+  }
+ ],
+ "agentes": [
+  {
+   "id": "geomante",
+   "nombre": "Geomante",
+   "lpa": 3,
+   "mov": 6,
+   "salv": 3,
+   "heridas": 14,
+   "peana": 50,
+   "cabeza": "mascara",
+   "atributo": "mando",
+   "palabras": [
+    "Círculo canóptico",
+    "Necrón",
+    "Líder",
+    "Criptecnólogo",
+    "Geomante"
+   ],
+   "armas": [
+    {
+     "id": "tembloarcha-partemateria",
+     "nombre": "Tembloarcha (partemateria)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Penetración 1",
+      "Críticos de penetración 2"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "tembloarcha-seismo",
+     "nombre": "Tembloarcha (seísmo)",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      1,
+      2
+     ],
+     "reglas": [
+      "Área 2\"",
+      "Buscadora (Ligero)",
+      "Aturdidora"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "tembloarcha-barrido",
+     "nombre": "Tembloarcha (barrido)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Severa",
+      "Choque",
+      "Aturdidora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Control de Nodo de obeliscos",
+     "texto": "Para las acciones de misión que exijan controlar un objetivo puede contar el control de uno de tus nodos en lugar del suyo, salvo para Recoger marcador o Recuperar. También puede hacer Operar portillo en una escotilla cuyo acceso esté a 1\" o menos de un nodo tuyo, cumpliendo lo demás."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Perturbación geomántica",
+     "pa": 1,
+     "texto": "Elige un punto visible de un elemento de terreno a 8\" o menos. Por cada agente, tuyo o no, a 2\" o menos de ese punto tira 2D6: si superas las heridas que le quedan, sufre la diferencia. No puede hacerla Oculto ni con un enemigo encima."
+    },
+    {
+     "nombre": "Control canóptico",
+     "pa": 1,
+     "texto": "Apoyo. Un Canóptico visible a 6\" o menos, o a cualquier distancia si está en tu Matriz, hace gratis una acción de 1 PA; ni se mueve ni reaparece a más de 2\". No puede hacerla con un enemigo encima ni como reacción."
+    },
+    {
+     "nombre": "Brecha molecular",
+     "pa": 1,
+     "texto": "Apoyo. Elige a uno de los tuyos visible, a 6\" o menos o dentro de tu Matriz. Su próxima acción de movimiento será un salto: reaparece entero a una distancia horizontal de hasta su Movimiento (3\" si Corre), incluso tras un muro en combate cerrado. Cargar no le da distancia de más y es la única forma de acabar en zona de control enemiga. No puede hacerla con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "lider": true
+  },
+  {
+   "id": "trepatumbas-canoptico",
+   "nombre": "Trepatumbas canóptico",
+   "lpa": 2,
+   "mov": 5,
+   "salv": 3,
+   "heridas": 18,
+   "peana": 50,
+   "cabeza": "bestia",
+   "atributo": "garra",
+   "palabras": [
+    "Círculo canóptico",
+    "Necrón",
+    "Canóptico",
+    "Trepatumbas"
+   ],
+   "armas": [
+    {
+     "id": "aislador-transdimensional",
+     "nombre": "Aislador transdimensional",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Destierro dimensional"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "segador-gauss-doble-concentrado",
+     "nombre": "Segador gauss doble (concentrado)",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Penetración 1",
+      "Severa"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "segador-gauss-doble-barrido",
+     "nombre": "Segador gauss doble (barrido)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Penetración 1",
+      "Severa",
+      "Ráfaga 1\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garras",
+     "nombre": "Garras",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Destierro dimensional",
+     "texto": "Tras usar el aislador, si hizo daño o guardaste algún crítico, tira 2D6: si superas las heridas que le quedan, cae, sin que pueda evitarlo ninguna regla como ¡Sanitario! ni dejar marcador de reanimación. No afecta a los agentes Némesis ni a un Ánj Terror Rojo."
+    },
+    {
+     "nombre": "Centinela armado",
+     "texto": "Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. Sí conserva su salvación por cobertura."
+    },
+    {
+     "nombre": "Firmeza",
+     "texto": "Al decidir quién controla un marcador, puede contar como si tuviera LPA 3, pase lo que pase con la suya."
+    }
+   ],
+   "acciones": [],
+   "max": 2,
+   "min": 2,
+   "opciones": [
+    {
+     "id": "segador",
+     "nombre": "Segador gauss doble y garras",
+     "armas": [
+      "segador-gauss-doble-concentrado",
+      "segador-gauss-doble-barrido",
+      "garras"
+     ]
+    },
+    {
+     "id": "aislador",
+     "nombre": "Aislador transdimensional y garras",
+     "armas": [
+      "aislador-transdimensional",
+      "garras"
+     ],
+     "max": 1
+    }
+   ]
+  },
+  {
+   "id": "acelerador-macrocito-canoptico",
+   "nombre": "Acelerador macrocito canóptico",
+   "lpa": 2,
+   "mov": 7,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "automata",
+   "atributo": "engranaje",
+   "palabras": [
+    "Círculo canóptico",
+    "Necrón",
+    "Canóptico",
+    "Macrocito",
+    "Acelerador"
+   ],
+   "armas": [
+    {
+     "id": "chispazo",
+     "nombre": "Chispazo",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Alcance 4\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garras-y-chispazo",
+     "nombre": "Garras y chispazo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Letal 5+",
+      "Aturdidora"
+     ],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [],
+   "acciones": [
+    {
+     "nombre": "Sobrecarga",
+     "pa": 1,
+     "texto": "Un Canóptico visible a 3\" o menos gana 1 LPA hasta que acabe su próxima activación. Si el Acelerador está en tu Matriz, puede dársela a cualquier otro Canóptico que también esté en ella. No puede hacerla con un enemigo encima."
+    },
+    {
+     "nombre": "Sobrecarga craneal",
+     "pa": 1,
+     "texto": "Un enemigo visible a 3\" o menos pierde 1 LPA hasta que acabe su próxima activación. Si el Acelerador está en tu Matriz, puede elegir a cualquier enemigo que también esté en ella. No puede hacerla con un enemigo encima."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "reanimador-macrocito-canoptico",
+   "nombre": "Reanimador macrocito canóptico",
+   "lpa": 2,
+   "mov": 7,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "automata",
+   "atributo": "medico",
+   "palabras": [
+    "Círculo canóptico",
+    "Necrón",
+    "Canóptico",
+    "Macrocito",
+    "Reanimador"
+   ],
+   "armas": [
+    {
+     "id": "rayo-atomizador",
+     "nombre": "Rayo atomizador",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Letal 5+"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garras-y-cola",
+     "nombre": "Garras y cola",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Reanimar",
+     "texto": "Una vez por punto, si otro de los tuyos va a caer a su vista y a 6\" o menos, o estando ambos en tu Matriz, sin enemigos encima de ninguno, aguanta con 1 herida lo que quede de acción y luego puede Correr gratis hasta su zona de control o tu Matriz. Ambos pierden 1 LPA hasta acabar su próxima activación, y si era el turno del salvado, termina. No sirve si el Reanimador cae o iba a ser blanco, primario o secundario, de ese disparo."
+    }
+   ],
+   "acciones": [
+    {
+     "nombre": "Haz de nanoescarabajos",
+     "pa": 1,
+     "vecesPorPunto": 1,
+     "texto": "Uno de los tuyos visible a 6\" o menos recupera 3D3 heridas; si el Reanimador está en tu Matriz, vale cualquier otro que también esté en ella. No sobre quien ya haya salvado con Reanimar en este punto. Una vez por punto y sin enemigos encima."
+    }
+   ],
+   "max": 1,
+   "min": 1
+  },
+  {
+   "id": "combatiente-macrocito-canoptico",
+   "nombre": "Combatiente macrocito canóptico",
+   "lpa": 2,
+   "mov": 7,
+   "salv": 4,
+   "heridas": 7,
+   "peana": 28,
+   "cabeza": "enjambre",
+   "atributo": "fusil",
+   "palabras": [
+    "Círculo canóptico",
+    "Necrón",
+    "Canóptico",
+    "Macrocito",
+    "Combatiente"
+   ],
+   "armas": [
+    {
+     "id": "escalpelo-gauss",
+     "nombre": "Escalpelo gauss",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzaparticulas-tesla-concentrado",
+     "nombre": "Lanzapartículas tesla (concentrado)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [],
+     "tipo": "distancia"
+    },
+    {
+     "id": "lanzaparticulas-tesla-relampago-viviente",
+     "nombre": "Lanzapartículas tesla (relámpago viviente)",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      2,
+      3
+     ],
+     "reglas": [
+      "Área 2\""
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "garras-y-cola",
+     "nombre": "Garras y cola",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [],
+     "tipo": "cuerpo"
+    }
+   ],
+   "habilidades": [
+    {
+     "nombre": "Defensa agresiva",
+     "texto": "Si lo hace caer un enemigo situado a 2\" o menos, antes de retirarlo tira 1D3: con 2+, ese enemigo sufre 1 de daño."
+    },
+    {
+     "nombre": "Constructo prescindible",
+     "texto": "No cuenta para la operación de bajas del rival, ni al caer ni al calcular con cuántos agentes empezaste. Tampoco para victorias o PV que dependan de que alguien escape, sobreviva o caiga ante un enemigo."
+    },
+    {
+     "nombre": "Escabullirse incesantemente",
+     "texto": "Gambito estratégico desde el segundo punto: si te quedan menos de tres Combatientes en pie, aunque sean cero, despliega uno más en tu zona de descenso, listo, Oculto y con las armas que elijas."
+    }
+   ],
+   "acciones": [],
+   "max": 3,
+   "min": 3,
+   "opciones": [
+    {
+     "id": "gauss",
+     "nombre": "Escalpelo gauss, garras y cola",
+     "armas": [
+      "escalpelo-gauss",
+      "garras-y-cola"
+     ]
+    },
+    {
+     "id": "tesla",
+     "nombre": "Lanzapartículas tesla, garras y cola",
+     "armas": [
+      "lanzaparticulas-tesla-concentrado",
+      "lanzaparticulas-tesla-relampago-viviente",
+      "garras-y-cola"
+     ]
+    }
+   ]
+  }
+ ],
+ "ardides": [
+  {
+   "id": "hiperescudos",
+   "nombre": "Hiperescudos",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Cuando disparen a uno de los tuyos y tu Matriz se interponga o esté dentro de tu Matriz, elige un resultado y repite todos los dados de defensa que lo muestren."
+  },
+  {
+   "id": "amplificacion-transdinamica",
+   "nombre": "Amplificación transdinámica",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Al disparar a través de tu Matriz, o contra un blanco que esté en ella, las armas de los tuyos ganan Incesante.",
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Incesante"
+    ],
+    "condicion": "Tu Matriz se interpone o el blanco está en ella"
+   }
+  },
+  {
+   "id": "repulsion-criptogravitica",
+   "nombre": "Repulsión criptogravítica",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Una vez por acción, la primera entrada de un enemigo en tu Matriz al moverse le cuesta 1\" de más. Si no le llega el movimiento para pagarlo, no puede entrar."
+  },
+  {
+   "id": "drenaalmas",
+   "nombre": "Drenaalmas",
+   "fase": "estrategia",
+   "pm": 1,
+   "texto": "Las armas de cuerpo a cuerpo de un enemigo hacen 1 menos de daño normal y crítico, con un mínimo de 2, si está en tu Matriz, si la ha cruzado al moverse o si combate o contraataca contra uno de los tuyos que esté en ella. Le dura hasta que acabe la activación o reacción."
+  },
+  {
+   "id": "estallido-de-escudos",
+   "nombre": "Estallido de escudos",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando un dado vaya a hacer Daño normal a uno de los tuyos y tu Matriz se interponga o esté dentro de tu Matriz, anula ese daño. Es el rival quien elige el punto de su peana desde el que se comprueba si la Matriz se interpone."
+  },
+  {
+   "id": "animar-nodos-de-obeliscos",
+   "nombre": "Animar nodos de obeliscos",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En tu turno, en vez de activar o reaccionar, mueve tus nodos hasta 6\" en horizontal entre todos, redondeando cada trayecto a la pulgada más cercana (1,5\" son 2\"). También puedes dejarlos donde están y pasar así el turno. Luego activa el rival."
+  },
+  {
+   "id": "respuesta-nodal",
+   "nombre": "Respuesta nodal",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "En la activación de uno de los tuyos, antes o después de una acción: cambia uno de los ardides de estrategia que hayas usado en este punto por otro, pagando solo la diferencia si es más caro, o usa uno ahora a su precio normal."
+  },
+  {
+   "id": "esclavo-para-el-sacrificio",
+   "nombre": "Esclavo para el sacrificio",
+   "fase": "tiroteo",
+   "pm": 1,
+   "texto": "Cuando vayan a disparar o combatir contra el Geomante, un Canóptico visible a 3\" o menos ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga."
+  }
+ ],
+ "equipo": [
+  {
+   "id": "manipulador-de-matriz",
+   "nombre": "Manipulador de matriz",
+   "texto": "Una vez por batalla, en la activación o reacción de uno de los tuyos: hasta que acabe, el Geomante cuenta como un cuarto nodo.",
+   "usos": 1
+  },
+  {
+   "id": "nodos-de-obeliscos-despiertos",
+   "nombre": "Nodos de obeliscos despiertos",
+   "texto": "Al mostrarlo, tira 1D3: esas son las veces que puedes usar Animar nodos de obeliscos por 0 PM en la batalla."
+  },
+  {
+   "id": "ataud-de-nanoescarabajos",
+   "nombre": "Ataúd de nanoescarabajos",
+   "texto": "Cada vez que se active uno de los tuyos, recupera 1D3 heridas."
+  },
+  {
+   "id": "cambiafases",
+   "nombre": "Cambiafases",
+   "texto": "Una vez por punto, cuando disparen al Geomante, antes de tirar las defensas: la Penetración del arma baja en 1 para esa secuencia, así que Penetración 1 desaparece."
+  }
+ ]
+}

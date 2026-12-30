@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { calcularLucha, mejorasDe, prepararDisparo, pronosticar, sirve, vetoArma, vetoBlanco, visionDe } from '../motor/asalto'
 import { interpretarReglas } from '../motor/reglasArma'
-import { agenteDe, armasDe, enemigosEncima, nuevaLucha, nuevoDisparo, otro, penalizaImpactar, unidad, vivas, type Partida, type Unidad } from '../motor/partida'
+import { agenteDe, armasDe, enemigosEncima, nuevaLucha, nuevoDisparo, otro, paDisparo, penalizaImpactar, unidad, vivas, type Partida, type Unidad } from '../motor/partida'
 import { mejorMele } from '../ia/decidir'
 import { esDeIA } from '../ia/piloto'
 import { hacer } from '../estado/partida'
@@ -33,7 +33,7 @@ export function PanelApuntar({ p, i, setI, elegida, onElegir }: { p: Partida; i:
   const mias = arma ? mejorasDe(p, yo, 'disparar').filter((m) => sirve(m, arma)) : [], suyas = obj ? mejorasDe(p, obj, 'defender') : [], cond = (c: Partial<Apunta['cond']>) => setI({ ...i, cond: { ...i.cond, ...c } })
   const elegirArma = (id: string) => { const w = armas.find((x) => x.id === id)!; setI({ ...i, arma: id, ...(obj ? prepararDisparo(p, yo, w, obj) : {}) }) }
   const abrir = () => {
-    if (!asalto || !hacer({ t: 'accion', id: 'disparar', nombre: `Disparar con ${arma!.nombre}`, pa: 1 }, { mudo: true })) return
+    if (!asalto || !hacer({ t: 'accion', id: 'disparar', nombre: `Disparar con ${arma!.nombre}`, pa: paDisparo(p, yo, arma!) }, { mudo: true })) return
     hacer({ t: 'usarArma', unidad: yo.id, arma: arma!.id }, { agrupar: true, mudo: true })
     hacer({ t: 'asaltar', asalto }, { agrupar: true, mudo: true })
     setI(null)

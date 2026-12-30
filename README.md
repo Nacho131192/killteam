@@ -43,8 +43,10 @@ El **tutorial** enseña todo con una batalla de prueba en unos cinco minutos. La
 
 ## Equipos, retratos y datos
 
-- **Integrados:** Kasrkin y Marines de Plaga, con sus reglas automatizadas.
-- **Los demás:** descarga su PDF gratuito (cada equipo enlaza al suyo) y suéltalo en **Equipos → Importar PDF**. Se lee en tu navegador: fichas, armas, ardides, equipo y retratos.
+- **Los 50 equipos vienen integrados** y se juegan sin importar nada: fichas, armas, composición, reglas, ardides y equipo. Las cifras salen de los PDF oficiales y los textos son resúmenes propios.
+- **Importar un PDF** (**Equipos → Importar PDF**) añade los retratos oficiales de un equipo, o un equipo nuevo. Se lee en tu navegador y no sale de él.
+- **Qué hace sola la app y qué no:** automatiza composición, armas, bonificaciones de dados, dobles acciones, reservas y activaciones múltiples. Las reglas más particulares (marcas del Caos por agente, Impulso, túneles, VELOCIDAD de los Exoditas, dones y mejoras elegidos antes de la batalla, requisas de los Operativos Inquisitoriales…) se muestran resumidas y se aplican a mano. La IA tampoco usa las que solo son texto.
+- **Fichas curadas:** `herramientas/equipos/<id>.json`, con su guía en `herramientas/equipos/LEEME.md`. `node herramientas/comprobar-fichas.mjs <id>` las contrasta con el PDF y `npm run equipos` juega batallas completas con los 50.
 - **Retratos propios:** abre la ficha de un agente y elige una foto. También puedes importar el PDF de un equipo integrado solo para sus retratos.
 - **Revisar datos:** *Equipos → Revisar datos* detecta agentes sin retrato, armas sin alcance o plantilla y campos incompletos, y compara cada cifra con el PDF oficial que elijas. Nada de eso impide jugar.
 - **Añadir un equipo al código:** crea `src/data/equipos/mi-equipo.json` con el formato de `src/tipos.ts` y aparecerá solo.

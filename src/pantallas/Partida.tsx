@@ -8,7 +8,8 @@ import { NIVELES } from '../ia/niveles'
 import { cerrarSala, mando, miLado, useSesion } from '../red/sesion'
 import { sonar } from '../audio/sonido'
 import { normal } from '../motor/reglasArma'
-import { agenteDe, armasDe, contagiado, escaneado, gradoBajas, lesionado, listas, lpaDe, marcador, movDe, otro, penalizaImpactar, unidad, type Partida, type Unidad } from '../motor/partida'
+import { radioPeana } from '../motor/geometria'
+import { activar, agenteDe, armasDe, contagiado, escaneado, gradoBajas, lesionado, listas, lpaDe, marcador, movDe, otro, penalizaImpactar, unidad, type Partida, type Unidad } from '../motor/partida'
 import type { Camara, Intencion } from '../tablero/intencion'
 import { AvisoTablero, Tablero } from '../tablero/Tablero'
 import { Emblema, estiloTema } from '../ui/emblemas'
@@ -53,7 +54,7 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
       else if (k === 'Enter' && t.tagName !== 'BUTTON' && !t.closest('[data-unidad]')) document.querySelector<HTMLButtonElement>('.franja .fuerte, .muelle .disparar-pie .fuerte')?.click()
       else if (k === 'Tab' && p.fase === 'tiroteo' && !p.activa && !e.shiftKey && (t === document.body || t.closest('.tablero-zona'))) { const xs = listas(p, p.turno); if (xs.length) { e.preventDefault(); sonar('seleccionar'); setElegida(xs[(xs.findIndex((x) => x.id === elegida) + 1) % xs.length].id) } }
       else if (TECLA[m]) usarAccion(p, TECLA[m], i, setIntencion)
-      else if ((m === 't' || m === 'o') && u?.lista && !p.activa && p.fase === 'tiroteo') hacer({ t: 'activar', unidad: u.id, orden: m === 't' ? 'trabar' : 'ocultar' })
+      else if ((m === 't' || m === 'o') && u?.lista && !p.activa && p.fase === 'tiroteo') hacer(activar(p, u, m === 't' ? 'trabar' : 'ocultar'))
       else if (m === 'e' && p.activa && mando(unidad(p, p.activa.unidad).lado)) { setIntencion(null); hacer({ t: 'terminarActivacion' }) }
       else if (m === 'm' && p.modo === 'tablero') setIntencion(i?.t === 'medir' ? null : { t: 'medir', pts: [] })
       else if ('1234'.includes(m) && m) { const c = (['control', 'amenaza', 'alcance', 'rastro'] as const)[+m - 1]; cambiarAjustes({ capas: { ...capasRef.current, [c]: !capasRef.current[c] } }) }
@@ -116,7 +117,7 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
       <nav className="pestanas-mesa" aria-label="Vistas">{([['mesa', 'Mesa', 'mapa'], ['0', p.bandos[0].nombre, 'escudo'], ['1', p.bandos[1].nombre, 'escudo'], ['registro', 'Registro', 'registro']] as [typeof pest, string, NombreIcono][]).map(([id, t, i]) => <button key={id} type="button" aria-current={pest === id || undefined} onClick={() => { sonar('pulsar'); setPest(id) }}><Icono n={i} tam={20} /><span>{t}</span></button>)}</nav>
       {p.asalto?.tipo === 'disparo' && <DialogoDisparo p={p} a={p.asalto} />}
       {p.asalto?.tipo === 'lucha' && <DialogoCombate p={p} a={p.asalto} />}
-      {ficha && !p.asalto && <FichaViva p={p} u={unidad(p, ficha)} onCerrar={() => setFicha(null)} />}
+      {ficha && !p.asalto && <FichaViva p={p} u={unidad(p, ficha)} onCerrar={() => setFicha(null)} onColocar={(u) => { setFicha(null); setPest('mesa'); setIntencion({ t: 'colocar', punto: null, que: { nombre: u.nombre, tipo: 'agente', lado: u.lado, radio: radioPeana(agenteDe(p, u).peana), max: null, desde: null, unidad: u.id, ayuda: 'Toca dónde vuelve a la mesa.' } }) }} />}
       {abierto === 'reglas' && <Dialogo titulo="Reglas en la mesa" onCerrar={() => setAbierto(null)}><Compendio /></Dialogo>}
       {(abierto === 'equipo0' || abierto === 'equipo1') && (() => { const l = abierto === 'equipo0' ? 0 : 1; return <Dialogo titulo={p.equipos[l].nombre} onCerrar={() => setAbierto(null)}><ReglasEquipo e={p.equipos[l]} /></Dialogo> })()}
       {abierto === 'atajos' && <Dialogo titulo="Atajos de teclado" estrecho onCerrar={() => setAbierto(null)}><dl className="atajos">{ATAJOS.map(([k, t]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{t}</dd></div>)}</dl></Dialogo>}
@@ -161,7 +162,7 @@ function Plantel({ p, l, elegida, onElegir, onFicha, onEquipo, plegado, onPlegar
         <li key={u.id} data-elegida={elegida === u.id || undefined} data-activa={p.activa?.unidad === u.id || undefined} data-caida={u.caida || undefined}>
           <button type="button" className="unidad" aria-pressed={elegida === u.id} onClick={() => { sonar('seleccionar'); onElegir(u.id) }}>
             <Cara p={p} u={u} tam={50} />
-            <span className="unidad-datos"><strong>{u.nombre}</strong><span className="vida" role="img" aria-label={`${u.heridas} de ${a.heridas} heridas`} data-mal={lesionado(p, u) || undefined}><i style={{ width: `${(u.heridas / a.heridas) * 100}%` }} /></span><small className="cifra">{u.caida ? 'Incapacitado' : `${u.heridas}/${a.heridas}`}{!u.caida && Object.entries(u.fichas).map(([k, n]) => <em key={k}>{k}{n > 1 ? ` ${n}` : ''}</em>)}{!u.caida && u.efectos.map((x) => <em key={x.id}>{x.lpa ? `${x.lpa > 0 ? '+' : '−'}1 LPA` : x.nombre}</em>)}</small></span>
+            <span className="unidad-datos"><strong>{u.nombre}</strong><span className="vida" role="img" aria-label={`${u.heridas} de ${a.heridas} heridas`} data-mal={lesionado(p, u) || undefined}><i style={{ width: `${(u.heridas / a.heridas) * 100}%` }} /></span><small className="cifra">{u.caida ? 'Incapacitado' : `${u.heridas}/${a.heridas}${u.reserva ? ', fuera de la mesa' : ''}`}{!u.caida && Object.entries(u.fichas).map(([k, n]) => <em key={k}>{k}{n > 1 ? ` ${n}` : ''}</em>)}{!u.caida && u.efectos.map((x) => <em key={x.id}>{x.lpa ? `${x.lpa > 0 ? '+' : '−'}1 LPA` : x.nombre}</em>)}</small></span>
           </button>
           <Boton chico icono="ojo" aria-label={`Ver ficha de ${u.nombre}`} onClick={() => onFicha(u.id)} />
         </li>) })}</ul>
@@ -179,8 +180,10 @@ function Fisica({ p }: { p: Partida }) {
   )
 }
 /** Ficha dentro de la partida, con sus heridas, fichas y efectos. */
-function FichaViva({ p, u, onCerrar }: { p: Partida; u: Unidad; onCerrar: () => void }) {
+function FichaViva({ p, u, onCerrar, onColocar }: { p: Partida; u: Unidad; onCerrar: () => void; onColocar: (u: Unidad) => void }) {
   const a = agenteDe(p, u), e = p.equipos[u.lado], [n, setN] = useState(1), armas = useMemo(() => armasDe(p, u), [p, u]), lpaMod = u.efectos.some((x) => x.id === 'lpa+') ? 1 : 0
+  // Solo los equipos que cambian de forma en plena batalla tienen fichas que no se reclutan.
+  const muta = e.agentes.some((x) => x.max === 0), otras = muta && (a.max === 0 || a.transforma) ? e.agentes.filter((x) => x.id !== a.id && (x.max === 0 || x.transforma)) : []
   const herir = (x: number) => hacer({ t: 'dano', unidad: u.id, dano: x, fuente: 'a mano' }), curar = (x: number, f = 'a mano') => hacer({ t: 'curar', unidad: u.id, heridas: x, fuente: f })
   return (
     <Dialogo titulo={u.nombre} onCerrar={onCerrar} guia="ficha">
@@ -197,6 +200,10 @@ function FichaViva({ p, u, onCerrar }: { p: Partida; u: Unidad; onCerrar: () => 
             {e.gambitos?.opciones.map((g) => { const id = `g-${g.id}`, si = u.efectos.some((x) => x.id === id); return <Boton key={id} chico mudo aria-pressed={si} title="Orden táctica: solo para este agente" onClick={() => hacer(si ? { t: 'quitarEfecto', unidad: u.id, id } : { t: 'efecto', unidad: u.id, efecto: { id, nombre: g.nombre, caduca: 'punto' } })}>{g.nombre}</Boton> })}
           </div>
         </div>
+        {(otras.length > 0 || (p.modo === 'tablero' && p.fase !== 'despliegue' && !u.caida)) && <div className="losa pila">
+          {otras.length > 0 && !u.caida && <div className="fila envuelve"><strong>Convertir en</strong>{otras.map((x) => <Boton key={x.id} chico onClick={() => hacer({ t: 'transformar', unidad: u.id, agente: x.id })}>{x.nombre}</Boton>)}</div>}
+          {p.modo === 'tablero' && p.fase !== 'despliegue' && !u.caida && <div className="fila envuelve">{u.pos ? <Boton chico onClick={() => hacer({ t: 'reserva', unidad: u.id, si: true })}>Retirar de la mesa</Boton> : <Boton chico tono="fuerte" onClick={() => onColocar(u)}>Devolver a la mesa</Boton>}<span className="ayuda">Para reservas, túneles y saltos entre sombras.</span></div>}
+        </div>}
         <Ficha equipo={e} agente={a} armas={armas} titulo={u.nombre === a.nombre ? undefined : `${u.nombre}, ${a.nombre.toLowerCase()}`} lpa={lpaDe(p, u)} mov={movDe(p, u)} heridas={`${u.heridas}/${a.heridas}`} penaliza={penalizaImpactar(p, u)} editable />
       </div>
     </Dialogo>
