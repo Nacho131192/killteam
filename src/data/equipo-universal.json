@@ -1,0 +1,21 @@
+{
+  "maximo": 4,
+  "actualizado": "02/12/2026",
+  "objetos": [
+    { "id": "u-municion", "nombre": "Depósito de munición", "marcador": "municion", "texto": "Coloca el marcador en tu territorio. Quien lo controle, sin enemigos encima, puede usarlo por 0 PA una vez por punto de inflexión: repite un dado de ataque al disparar con armas de su ficha hasta el siguiente punto.", "efecto": { "en": "disparar", "reglas": ["Equilibrada"], "condicion": "Ha recargado en el depósito" } },
+    { "id": "u-alambre", "nombre": "Alambre de púas", "terreno": "alambre", "texto": "Terreno expuesto y obstructor en tu territorio, a más de 2\" de otro equipo y accesos. Cruzarlo o pasar por encima a 1\" o menos cuesta 1\" extra." },
+    { "id": "u-comunicaciones", "nombre": "Aparato de comunicaciones", "marcador": "comunicaciones", "texto": "Coloca el marcador en tu territorio. Mientras un agente tuyo lo controle, tus reglas de Apoyo sobre agentes amigos alcanzan 3\" más." },
+    { "id": "u-minas", "nombre": "Minas", "marcador": "minas", "texto": "Coloca un marcador en tu territorio, a más de 2\" de otros marcadores y accesos. El primer agente que lo tenga en su zona de control sufre 1D3+3 y el marcador se retira." },
+    { "id": "u-barricadas", "nombre": "2 barricadas ligeras", "terreno": "barricada", "texto": "Terreno ligero en tu territorio, en el suelo y a más de 2\" de otro equipo y accesos." },
+    { "id": "u-barricada-pesada", "nombre": "Barricada pesada", "terreno": "barricada-pesada", "texto": "Terreno pesado, completamente a 4\" o menos de tu zona de descenso y a más de 2\" de otro equipo y accesos." },
+    { "id": "u-escaleras", "nombre": "2 escaleras", "texto": "En vertical contra terreno de 2\" o más de altura, en tu territorio. Una vez por acción, trepar pegado a la escalera cuenta como 1\"." },
+    { "id": "u-granadas-humo", "nombre": "Granadas especiales: 2 de humo", "usos": 2, "texto": "1 PA, sin enemigos encima. Coloca un marcador visible a 6\" o menos: crea humo de 1\" alrededor. Quien esté dentro por completo está ofuscado a más de 2\", y viceversa. En la siguiente preparación tira 1D3: dura ese número de activaciones." },
+    { "id": "u-granadas-aturdidoras", "nombre": "Granadas especiales: 2 aturdidoras", "usos": 2, "texto": "1 PA, sin enemigos encima. Cada enemigo a 3\" o menos tira 1D6: con 3+ (2+ si es blanco válido) pierde 1 LPA hasta el final de su próxima activación." },
+    { "id": "u-granadas-mixtas", "nombre": "Granadas especiales: 1 de humo y 1 aturdidora", "usos": 2, "texto": "Una de cada clase, con las mismas reglas que las granadas de humo y aturdidoras." },
+    { "id": "u-frag", "nombre": "Granadas explosivas: 2 frag", "usos": 2, "texto": "Arma a distancia para cualquier agente, dos usos en total.", "armas": [{ "id": "granada-frag", "nombre": "Granada frag", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [2, 4], "reglas": ["Alcance 6\"", "Área 2\"", "Saturación"] }] },
+    { "id": "u-perforantes", "nombre": "Granadas explosivas: 2 perforantes", "usos": 2, "texto": "Arma a distancia para cualquier agente, dos usos en total.", "armas": [{ "id": "granada-perforante", "nombre": "Granada perforante", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [4, 5], "reglas": ["Alcance 6\"", "Penetración 1", "Saturación"] }] },
+    { "id": "u-explosivas-mixtas", "nombre": "Granadas explosivas: 1 frag y 1 perforante", "usos": 2, "texto": "Una de cada clase para cualquier agente.", "armas": [{ "id": "granada-frag", "nombre": "Granada frag", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [2, 4], "reglas": ["Alcance 6\"", "Área 2\"", "Saturación"] }, { "id": "granada-perforante", "nombre": "Granada perforante", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [4, 5], "reglas": ["Alcance 6\"", "Penetración 1", "Saturación"] }] },
+    { "id": "u-demolicion", "nombre": "Carga de demolición", "usos": 1, "texto": "Una vez por batalla, una acción de Brecha cuesta 1 PA menos (mínimo 1)." },
+    { "id": "u-portatil", "nombre": "Barricada portátil", "terreno": "barricada", "texto": "Terreno ligero en tu territorio. Solo cubre a quien esté conectado por dentro y mejora su Salvación en 1 (hasta 2+). Por 1 PA puede moverse con ella hasta su Movimiento menos 2\"." }
+  ]
+}

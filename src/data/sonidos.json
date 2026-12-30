@@ -1,0 +1,22 @@
+{
+  "_ayuda": "Cada clave es un suceso de la app. 'sintesis' nombra la receta de src/audio/recetas.ts. Para usar un archivo propio, pon la ruta en 'archivo' (por ejemplo \"sonidos/dados.mp3\" dentro de public/).",
+  "pulsar":      { "nombre": "Pulsar botón",         "sintesis": "remache",   "archivo": null, "ganancia": 0.35 },
+  "crear":       { "nombre": "Crear partida",        "sintesis": "porton",    "archivo": null, "ganancia": 0.9 },
+  "seleccionar": { "nombre": "Seleccionar agente",   "sintesis": "medallon",  "archivo": null, "ganancia": 0.5 },
+  "orden":       { "nombre": "Cambiar orden",        "sintesis": "cerrojo",   "archivo": null, "ganancia": 0.55 },
+  "mover":       { "nombre": "Mover",                "sintesis": "botas",     "archivo": null, "ganancia": 0.55 },
+  "disparar":    { "nombre": "Disparar",             "sintesis": "descarga",  "archivo": null, "ganancia": 0.7 },
+  "combatir":    { "nombre": "Combatir",             "sintesis": "aceros",    "archivo": null, "ganancia": 0.65 },
+  "dados":       { "nombre": "Tirar dados",          "sintesis": "dados",     "archivo": null, "ganancia": 0.7 },
+  "dano":        { "nombre": "Aplicar daño",         "sintesis": "impacto",   "archivo": null, "ganancia": 0.7 },
+  "baja":        { "nombre": "Agente incapacitado",  "sintesis": "campana",   "archivo": null, "ganancia": 0.8 },
+  "curar":       { "nombre": "Recuperar heridas",    "sintesis": "aliento",   "archivo": null, "ganancia": 0.5 },
+  "mando":       { "nombre": "Gastar mando",         "sintesis": "sello",     "archivo": null, "ganancia": 0.6 },
+  "victoria":    { "nombre": "Ganar puntos",         "sintesis": "metales",   "archivo": null, "ganancia": 0.6 },
+  "fase":        { "nombre": "Completar fase",       "sintesis": "engranaje", "archivo": null, "ganancia": 0.6 },
+  "deshacer":    { "nombre": "Deshacer",             "sintesis": "reverso",   "archivo": null, "ganancia": 0.45 },
+  "guardar":     { "nombre": "Guardar",              "sintesis": "lacre",     "archivo": null, "ganancia": 0.5 },
+  "error":       { "nombre": "Acción no válida",     "sintesis": "traba",     "archivo": null, "ganancia": 0.45 },
+  "final":       { "nombre": "Fin de la batalla",    "sintesis": "coral",     "archivo": null, "ganancia": 0.8 },
+  "ambiente":    { "nombre": "Ambiente",             "sintesis": "nave",      "archivo": null, "ganancia": 0.5 }
+}

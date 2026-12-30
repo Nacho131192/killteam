@@ -1,0 +1,1051 @@
+{
+  "id": "kasrkin",
+  "nombre": "Kasrkin",
+  "familia": "leal",
+  "emblema": "torre",
+  "origen": "integrado",
+  "actualizado": "29/04/2026",
+  "arquetipos": [
+    "Seguridad",
+    "Buscar y destruir"
+  ],
+  "composicion": {
+    "total": 10,
+    "lideres": 1,
+    "cupos": [
+      {
+        "id": "especialistas",
+        "nombre": "Tiradores y francotirador",
+        "max": 4
+      }
+    ],
+    "notas": [
+      "1 sargento y 9 agentes más.",
+      "Solo el Soldado puede repetirse.",
+      "Como mucho 4 entre tiradores y francotirador."
+    ]
+  },
+  "reglas": [
+    {
+      "nombre": "Fuego rápido",
+      "texto": "Si un agente no se mueve en su activación, puede Disparar dos veces. En ambas debe usar pistola bólter, pistola láser potenciada o rifle láser potenciado."
+    },
+    {
+      "nombre": "Armas potenciadas",
+      "texto": "Son todas las armas a distancia que llevan «potenciado» o «potenciada» en el nombre. Varias reglas del equipo dependen de ello."
+    }
+  ],
+  "gambitos": {
+    "nombre": "Habilidad con armas",
+    "opciones": [
+      {
+        "id": "acribilladlos",
+        "nombre": "Acribilladlos",
+        "texto": "Todas las armas a distancia del comando ganan Severa.",
+        "efecto": {
+          "en": "disparar",
+          "tipo": "distancia",
+          "reglas": [
+            "Severa"
+          ]
+        }
+      },
+      {
+        "id": "golpead-deprisa",
+        "nombre": "Golpead deprisa",
+        "texto": "+1\" de Movimiento al Reposicionarse."
+      },
+      {
+        "id": "frios-como-el-hielo",
+        "nombre": "Fríos como el hielo",
+        "texto": "En cada secuencia, el primer dado que inflija Daño normal de 3 o más hace 1 menos.",
+        "efecto": {
+          "en": "defender",
+          "aguante": 1
+        }
+      },
+      {
+        "id": "por-cadia",
+        "nombre": "¡Por Cadia!",
+        "texto": "+1 Ataque en cuerpo a cuerpo (tope 4). Al combatir, el primer golpe de la secuencia hace 1 de daño extra.",
+        "efecto": {
+          "en": "combatir",
+          "tipo": "cuerpo",
+          "ataques": 1
+        }
+      }
+    ]
+  },
+  "agentes": [
+    {
+      "id": "sargento",
+      "nombre": "Sargento",
+      "lpa": 3,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 9,
+      "peana": 28,
+      "cabeza": "casco",
+      "atributo": "mando",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "pistola-bolter",
+          "nombre": "Pistola bólter",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Alcance 8\""
+          ]
+        },
+        {
+          "id": "pistola-de-plasma-normal",
+          "nombre": "Pistola de plasma (normal)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            5
+          ],
+          "reglas": [
+            "Alcance 8\"",
+            "Penetración 1"
+          ]
+        },
+        {
+          "id": "pistola-de-plasma-sobrecarga",
+          "nombre": "Pistola de plasma (sobrecarga)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            4,
+            5
+          ],
+          "reglas": [
+            "Alcance 8\"",
+            "Letal 5+",
+            "Penetración 1",
+            "Sobrecalentamiento"
+          ]
+        },
+        {
+          "id": "pistola-laser-potenciada",
+          "nombre": "Pistola láser potenciada",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Alcance 8\""
+          ]
+        },
+        {
+          "id": "rifle-laser-potenciado",
+          "nombre": "Rifle láser potenciado",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": []
+        },
+        {
+          "id": "espada-sierra",
+          "nombre": "Espada sierra",
+          "tipo": "cuerpo",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            4,
+            5
+          ],
+          "reglas": []
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 3,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        },
+        {
+          "id": "arma-de-energia",
+          "nombre": "Arma de energía",
+          "tipo": "cuerpo",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            4,
+            6
+          ],
+          "reglas": [
+            "Letal 5+"
+          ]
+        }
+      ],
+      "habilidades": [
+        {
+          "nombre": "Liderazgo veterano",
+          "texto": "Mientras esté en mesa, al usar Habilidad con armas eliges dos opciones distintas en lugar de una."
+        }
+      ],
+      "acciones": [
+        {
+          "nombre": "Orden táctica",
+          "pa": 0,
+          "texto": "Un agente amigo recibe además otra Habilidad con armas que no tenga, hasta la próxima preparación. O bien recolocas tu marcador de Barrer área."
+        }
+      ],
+      "max": 1,
+      "lider": true,
+      "opciones": [
+        {
+          "id": "bolter",
+          "nombre": "Pistola bólter y arma de energía",
+          "armas": [
+            "pistola-bolter",
+            "arma-de-energia"
+          ]
+        },
+        {
+          "id": "rifle",
+          "nombre": "Rifle láser potenciado y culata",
+          "armas": [
+            "rifle-laser-potenciado",
+            "culata"
+          ]
+        },
+        {
+          "id": "laser",
+          "nombre": "Pistola láser potenciada y arma de energía",
+          "armas": [
+            "pistola-laser-potenciada",
+            "arma-de-energia"
+          ]
+        },
+        {
+          "id": "plasma",
+          "nombre": "Pistola de plasma y espada sierra",
+          "armas": [
+            "pistola-de-plasma-normal",
+            "pistola-de-plasma-sobrecarga",
+            "espada-sierra"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "medico-de-combate",
+      "nombre": "Médico de combate",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "casco",
+      "atributo": "medico",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "rifle-laser-potenciado",
+          "nombre": "Rifle láser potenciado",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": []
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [
+        {
+          "nombre": "¡Sanitario!",
+          "texto": "Una vez por punto de inflexión: si un compañero visible a 3\" o menos fuera a caer, y ninguno de los dos tiene enemigos en su zona de control, sobrevive con 1 herida. Después puede Correr gratis hasta quedar junto al médico. Ambos pierden 1 LPA hasta acabar su próxima activación."
+        }
+      ],
+      "acciones": [
+        {
+          "nombre": "Botiquín",
+          "pa": 0,
+          "texto": "Un compañero en zona de control recupera 2D3 heridas, salvo que ya se le aplicara ¡Sanitario! en este punto de inflexión."
+        }
+      ],
+      "max": 1
+    },
+    {
+      "id": "soldado-de-demoliciones",
+      "nombre": "Soldado de demoliciones",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "casco",
+      "atributo": "bomba",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "pistola-laser-potenciada",
+          "nombre": "Pistola láser potenciada",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Alcance 8\""
+          ]
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [
+        {
+          "nombre": "Mina de fusión",
+          "texto": "Lleva un marcador de mina. Al colocarlo puede Correr gratis. No puede dejarlo en zona de control enemiga."
+        },
+        {
+          "nombre": "Mina de proximidad",
+          "texto": "El primer otro agente que tenga la mina en su zona de control sufre 2D6+3 de daño y termina su acción; la mina se retira."
+        },
+        {
+          "nombre": "Blindaje antiexplosiones",
+          "texto": "Contra armas con Área o Ráfaga (excepto perfiles de barrido) repite un dado de defensa. Ignora la Devastadora con distancia si no es el blanco.",
+          "efecto": {
+            "en": "defender",
+            "repetirDefensa": 1,
+            "condicion": "El arma tiene Área o Ráfaga (no barrido)"
+          }
+        }
+      ],
+      "acciones": [],
+      "max": 1
+    },
+    {
+      "id": "tirador-lanzallamas",
+      "nombre": "Tirador (lanzallamas)",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "casco",
+      "atributo": "fuego",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "lanzallamas",
+          "nombre": "Lanzallamas",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 2,
+          "dano": [
+            3,
+            3
+          ],
+          "reglas": [
+            "Alcance 8\"",
+            "Ráfaga 2\"",
+            "Saturación"
+          ]
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [],
+      "acciones": [],
+      "max": 1,
+      "cupo": "especialistas"
+    },
+    {
+      "id": "tirador-lanzagranadas",
+      "nombre": "Tirador (lanzagranadas)",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "casco",
+      "atributo": "bomba",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "lanzagranadas-frag",
+          "nombre": "Lanzagranadas (frag)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            2,
+            4
+          ],
+          "reglas": [
+            "Área 2\""
+          ]
+        },
+        {
+          "id": "lanzagranadas-perforante",
+          "nombre": "Lanzagranadas (perforante)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            4,
+            5
+          ],
+          "reglas": [
+            "Penetración 1"
+          ]
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [],
+      "acciones": [],
+      "max": 1,
+      "cupo": "especialistas"
+    },
+    {
+      "id": "tirador-fusil-repetidor",
+      "nombre": "Tirador (fusil repetidor)",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "casco",
+      "atributo": "fusil",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "fusil-repetidor-potenciado-concentrado",
+          "nombre": "Fusil repetidor potenciado (concentrado)",
+          "tipo": "distancia",
+          "ataques": 5,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Críticos de penetración 1"
+          ]
+        },
+        {
+          "id": "fusil-repetidor-potenciado-barrido",
+          "nombre": "Fusil repetidor potenciado (barrido)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Críticos de penetración 1",
+            "Ráfaga 1\""
+          ]
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [],
+      "acciones": [],
+      "max": 1,
+      "cupo": "especialistas"
+    },
+    {
+      "id": "tirador-rifle-de-fusion",
+      "nombre": "Tirador (rifle de fusión)",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "casco",
+      "atributo": "fuego",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "rifle-de-fusion",
+          "nombre": "Rifle de fusión",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            6,
+            3
+          ],
+          "reglas": [
+            "Alcance 6\"",
+            "Devastadora 4",
+            "Penetración 2"
+          ]
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [],
+      "acciones": [],
+      "max": 1,
+      "cupo": "especialistas"
+    },
+    {
+      "id": "tirador-rifle-de-plasma",
+      "nombre": "Tirador (rifle de plasma)",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "casco",
+      "atributo": "fusil",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "rifle-de-plasma-normal",
+          "nombre": "Rifle de plasma (normal)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            4,
+            6
+          ],
+          "reglas": [
+            "Penetración 1"
+          ]
+        },
+        {
+          "id": "rifle-de-plasma-sobrecargado",
+          "nombre": "Rifle de plasma (sobrecargado)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            5,
+            6
+          ],
+          "reglas": [
+            "Letal 5+",
+            "Penetración 1",
+            "Sobrecalentamiento"
+          ]
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [],
+      "acciones": [],
+      "max": 1,
+      "cupo": "especialistas"
+    },
+    {
+      "id": "soldado-de-reconocimiento",
+      "nombre": "Soldado de reconocimiento",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "casco",
+      "atributo": "ojo",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "rifle-laser-potenciado",
+          "nombre": "Rifle láser potenciado",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": []
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [
+        {
+          "nombre": "Reconocer zona",
+          "texto": "Si es el agente elegido para Reubicarse, ese ardid te cuesta 0 PM."
+        }
+      ],
+      "acciones": [
+        {
+          "nombre": "Escaneo auspex",
+          "pa": 1,
+          "texto": "Hasta su próxima activación, los enemigos a 8\" o menos quedan escaneados: tus agentes nunca los consideran ofuscados."
+        }
+      ],
+      "max": 1
+    },
+    {
+      "id": "francotirador",
+      "nombre": "Francotirador",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "capucha",
+      "atributo": "mira",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "rifle-de-francotirador-potenciado-oculto",
+          "nombre": "Rifle de francotirador potenciado (oculto)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 2,
+          "dano": [
+            3,
+            3
+          ],
+          "reglas": [
+            "Devastadora 3",
+            "Pesada",
+            "Silenciosa",
+            "Limitada 1"
+          ]
+        },
+        {
+          "id": "rifle-de-francotirador-potenciado-movil",
+          "nombre": "Rifle de francotirador potenciado (móvil)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": []
+        },
+        {
+          "id": "rifle-de-francotirador-potenciado-inmovil",
+          "nombre": "Rifle de francotirador potenciado (inmóvil)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 2,
+          "dano": [
+            3,
+            3
+          ],
+          "reglas": [
+            "Devastadora 3",
+            "Pesada"
+          ]
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [
+        {
+          "nombre": "Capa de camuflaje",
+          "texto": "Quien le dispare no aplica Saturación. Si tiene salvación por cobertura, guarda una más o convierte una en crítica (no se acumula con terreno aventajado)."
+        },
+        {
+          "nombre": "Posición oculta",
+          "texto": "El perfil oculto solo sirve en su primer disparo de la batalla."
+        }
+      ],
+      "acciones": [],
+      "max": 1,
+      "cupo": "especialistas"
+    },
+    {
+      "id": "soldado",
+      "nombre": "Soldado",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "mascara",
+      "atributo": "fusil",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "rifle-laser-potenciado",
+          "nombre": "Rifle láser potenciado",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": []
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [
+        {
+          "nombre": "Equipo adaptable",
+          "texto": "Una vez por punto de inflexión un Soldado puede lanzar una granada de humo, y otra vez una aturdidora, sin gastar las del equipo universal."
+        }
+      ],
+      "acciones": [],
+      "max": 9
+    },
+    {
+      "id": "vocosoldado",
+      "nombre": "Vocosoldado",
+      "lpa": 2,
+      "mov": 6,
+      "salv": 4,
+      "heridas": 8,
+      "peana": 28,
+      "cabeza": "casco",
+      "atributo": "voz",
+      "palabras": [
+        "Kasrkin",
+        "Imperium",
+        "Astra Militarum"
+      ],
+      "armas": [
+        {
+          "id": "rifle-laser-potenciado",
+          "nombre": "Rifle láser potenciado",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": []
+        },
+        {
+          "id": "culata",
+          "nombre": "Culata",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [],
+      "acciones": [
+        {
+          "nombre": "Comunicaciones de batalla",
+          "pa": 1,
+          "veces": 2,
+          "texto": "Otro agente amigo gana +1 LPA (tope 3) hasta el final de su próxima activación. Puede hacerlo dos veces por activación."
+        }
+      ],
+      "max": 1
+    }
+  ],
+  "ardides": [
+    {
+      "id": "pauta-de-eliminacion",
+      "nombre": "Pauta de eliminación",
+      "fase": "estrategia",
+      "pm": 1,
+      "texto": "Las armas potenciadas ganan Críticos de penetración 1 (el fusil repetidor, Penetración 1) contra blancos sin salvación por cobertura o escaneados.",
+      "efecto": {
+        "en": "disparar",
+        "arma": "potenciad",
+        "reglas": [
+          "Críticos de penetración 1"
+        ],
+        "condicion": "Blanco sin cobertura o escaneado"
+      }
+    },
+    {
+      "id": "pelear-a-cubierto",
+      "nombre": "Pelear a cubierto",
+      "fase": "estrategia",
+      "pm": 1,
+      "texto": "Cuando disparen a un Kasrkin a cubierto, repite uno de sus dados de defensa.",
+      "efecto": {
+        "en": "defender",
+        "repetirDefensa": 1,
+        "condicion": "El blanco está a cubierto"
+      }
+    },
+    {
+      "id": "barrer-area",
+      "nombre": "Barrer área",
+      "fase": "estrategia",
+      "pm": 1,
+      "texto": "Coloca tu marcador. Si tirador y blanco están a 5\" o menos de él en horizontal, el arma gana Incesante. Dura hasta la próxima preparación.",
+      "efecto": {
+        "en": "disparar",
+        "reglas": [
+          "Incesante"
+        ],
+        "condicion": "Ambos a 5\" o menos del marcador"
+      }
+    },
+    {
+      "id": "reubicarse",
+      "nombre": "Reubicarse",
+      "fase": "estrategia",
+      "pm": 1,
+      "texto": "Un agente a más de 3\" de enemigos, y los compañeros a 3\" o menos de él que también lo estén, Corren gratis. No en el primer punto de inflexión."
+    },
+    {
+      "id": "tomar-la-iniciativa",
+      "nombre": "Tomar la iniciativa",
+      "fase": "tiroteo",
+      "pm": 1,
+      "texto": "Al empezar el tiroteo, si no tienes la iniciativa: un agente hace gratis una acción de 1 PA sin moverse."
+    },
+    {
+      "id": "cubrir-la-retirada",
+      "nombre": "Cubrir la retirada",
+      "fase": "tiroteo",
+      "pm": 1,
+      "texto": "Cuando un agente Retrocede a 6\" o menos de otro sin enemigos encima, ese otro puede Disparar gratis al terminar el movimiento y pasar a Trabarse para hacerlo."
+    },
+    {
+      "id": "neutralizar-blanco",
+      "nombre": "Neutralizar blanco",
+      "fase": "tiroteo",
+      "pm": 1,
+      "texto": "Tras tirar para disparar a un blanco sin salvación por cobertura o escaneado, repite los dados de ataque que quieras.",
+      "efecto": {
+        "en": "disparar",
+        "reglas": [
+          "Implacable"
+        ],
+        "condicion": "Blanco sin cobertura o escaneado"
+      }
+    },
+    {
+      "id": "no-cedais-terreno",
+      "nombre": "No cedáis terreno",
+      "fase": "tiroteo",
+      "pm": 1,
+      "texto": "Elige un marcador que disputes con 2 de LPA total: si el enemigo iguala esa suma, lo controlas tú."
+    }
+  ],
+  "equipo": [
+    {
+      "id": "guardamanos",
+      "nombre": "Guardamanos",
+      "texto": "A 3\" o menos, las armas a distancia de la ficha (salvo pistolas) ganan Certera 1.",
+      "efecto": {
+        "en": "disparar",
+        "arma": "^(?!.*pistola)(?!.*granada (frag|perforante))",
+        "reglas": [
+          "Certera 1"
+        ],
+        "condicion": "Blanco a 3\" o menos"
+      }
+    },
+    {
+      "id": "mira-larga",
+      "nombre": "Mira de largo alcance",
+      "texto": "A más de 6\", las armas potenciadas ganan Saturación.",
+      "efecto": {
+        "en": "disparar",
+        "arma": "potenciad",
+        "reglas": [
+          "Saturación"
+        ],
+        "condicion": "Blanco a más de 6\""
+      }
+    },
+    {
+      "id": "reliquias",
+      "nombre": "Reliquias de Cadia",
+      "texto": "Una vez por punto de inflexión, con 2 o más fallos al disparar, combatir o contraatacar, descarta uno para convertir otro en éxito normal."
+    },
+    {
+      "id": "filodagas",
+      "nombre": "Filodagas",
+      "texto": "Todos los agentes ganan un arma de combate: 3 ataques, impacta a 4+, daño 3/4.",
+      "armas": [
+        {
+          "id": "filodaga",
+          "nombre": "Filodaga",
+          "tipo": "cuerpo",
+          "ataques": 3,
+          "impactar": 4,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": []
+        }
+      ]
+    }
+  ]
+}

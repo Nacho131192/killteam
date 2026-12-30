@@ -1,0 +1,12 @@
+node_modules/
+dist/
+# Reglamentos oficiales: solo para uso local, nunca se publican.
+pdf-oficiales/
+*.pdf
+# Equipos y batallas exportados desde la app (pueden contener textos y datos personales).
+/equipo-*.json
+informe-pdf*
+.claude/
+.impeccable/
+*.log
+.DS_Store

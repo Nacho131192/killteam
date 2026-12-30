@@ -1,0 +1,1 @@
+{ "name": "Hierro y Ceniza", "short_name": "Hierro y Ceniza", "lang": "es", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#0c0d0f", "theme_color": "#0c0d0f", "description": "Mesa de guerra digital para escaramuzas de miniaturas.", "icons": [{ "src": "./icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }] }

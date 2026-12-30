@@ -1,0 +1,615 @@
+{
+  "id": "plague-marines",
+  "nombre": "Marines de Plaga",
+  "familia": "plaga",
+  "emblema": "polilla",
+  "origen": "integrado",
+  "actualizado": "28/10/2026",
+  "arquetipos": [
+    "Seguridad",
+    "Buscar y destruir"
+  ],
+  "composicion": {
+    "total": 6,
+    "lideres": 1,
+    "notas": [
+      "1 campeón y 5 agentes más.",
+      "Ningún agente puede repetirse."
+    ]
+  },
+  "reglas": [
+    {
+      "nombre": "Astartes",
+      "texto": "En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si dispara dos veces, al menos una será con bólter, pistola bólter o arma Psíquica, y no puede repetir la misma arma Psíquica. Pueden reaccionar con cualquier orden."
+    },
+    {
+      "nombre": "Veneno",
+      "texto": "Si un arma con esta regla hiere, el blanco recibe una ficha de Veneno (máximo una). Cada vez que un agente con ficha se activa, sufre 1 de daño."
+    },
+    {
+      "nombre": "Asquerosamente resistentes",
+      "texto": "Cada dado de ataque que inflija 3 o más: tira 1D6 y con 4+ hace 1 menos."
+    }
+  ],
+  "agentes": [
+    {
+      "id": "campeon",
+      "nombre": "Campeón",
+      "lpa": 3,
+      "mov": 5,
+      "salv": 3,
+      "heridas": 15,
+      "peana": 32,
+      "cabeza": "yelmo",
+      "atributo": "mando",
+      "palabras": [
+        "Marine de Plaga",
+        "Caos",
+        "Astartes Herejes"
+      ],
+      "armas": [
+        {
+          "id": "pistola-de-plasma-normal",
+          "nombre": "Pistola de plasma (normal)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            5
+          ],
+          "reglas": [
+            "Alcance 8\"",
+            "Penetración 1"
+          ]
+        },
+        {
+          "id": "pistola-de-plasma-sobrecarga",
+          "nombre": "Pistola de plasma (sobrecarga)",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            4,
+            5
+          ],
+          "reglas": [
+            "Alcance 8\"",
+            "Letal 5+",
+            "Penetración 1",
+            "Sobrecalentamiento"
+          ]
+        },
+        {
+          "id": "espada-de-plaga",
+          "nombre": "Espada de plaga",
+          "tipo": "cuerpo",
+          "ataques": 5,
+          "impactar": 3,
+          "dano": [
+            4,
+            5
+          ],
+          "reglas": [
+            "Severa",
+            "Tóxica",
+            "Veneno"
+          ]
+        }
+      ],
+      "habilidades": [
+        {
+          "nombre": "Bendición del Abuelo",
+          "texto": "Cuando un enemigo envenenado a 7\" o menos pierde heridas, el campeón recupera las mismas, hasta 3 por punto de inflexión."
+        },
+        {
+          "nombre": "Tóxica",
+          "texto": "Contra enemigos que ya tenían una ficha de Veneno al empezar la acción, ambos valores de Daño suben 1."
+        }
+      ],
+      "acciones": [],
+      "max": 1,
+      "lider": true
+    },
+    {
+      "id": "bombardero",
+      "nombre": "Bombardero",
+      "lpa": 3,
+      "mov": 5,
+      "salv": 3,
+      "heridas": 14,
+      "peana": 32,
+      "cabeza": "mascara",
+      "atributo": "bomba",
+      "palabras": [
+        "Marine de Plaga",
+        "Caos",
+        "Astartes Herejes"
+      ],
+      "armas": [
+        {
+          "id": "bolter",
+          "nombre": "Bólter",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": []
+        },
+        {
+          "id": "punos",
+          "nombre": "Puños",
+          "tipo": "cuerpo",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [
+        {
+          "nombre": "Granadero",
+          "texto": "Usa granadas de plaga y perforantes sin gastar las del equipo. En sus manos impactan 1 mejor, y las de plaga ganan Tóxica."
+        },
+        {
+          "nombre": "Tóxica",
+          "texto": "Contra enemigos que ya tenían una ficha de Veneno al empezar la acción, ambos valores de Daño suben 1."
+        }
+      ],
+      "acciones": [],
+      "max": 1
+    },
+    {
+      "id": "luchador",
+      "nombre": "Luchador",
+      "lpa": 3,
+      "mov": 5,
+      "salv": 3,
+      "heridas": 14,
+      "peana": 32,
+      "cabeza": "yelmo",
+      "atributo": "hoja",
+      "palabras": [
+        "Marine de Plaga",
+        "Caos",
+        "Astartes Herejes"
+      ],
+      "armas": [
+        {
+          "id": "pistola-bolter",
+          "nombre": "Pistola bólter",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Alcance 8\""
+          ]
+        },
+        {
+          "id": "mayal-de-corrupcion",
+          "nombre": "Mayal de corrupción",
+          "tipo": "cuerpo",
+          "ataques": 5,
+          "impactar": 3,
+          "dano": [
+            4,
+            5
+          ],
+          "reglas": [
+            "Brutal",
+            "Choque",
+            "Severa",
+            "Veneno"
+          ]
+        }
+      ],
+      "habilidades": [],
+      "acciones": [
+        {
+          "nombre": "Mayal giratorio",
+          "pa": 1,
+          "como": "combatir",
+          "cercaDeEnemigo": true,
+          "texto": "Cada otro agente visible a 2\" o menos sufre 1D3+2 (tira por separado). Con un 3 en el dado, los enemigos además reciben Veneno. Cuenta como Combatir y exige orden de Trabarse."
+        }
+      ],
+      "max": 1
+    },
+    {
+      "id": "tirador-pesado",
+      "nombre": "Tirador pesado",
+      "lpa": 3,
+      "mov": 5,
+      "salv": 3,
+      "heridas": 14,
+      "peana": 32,
+      "cabeza": "mascara",
+      "atributo": "fuego",
+      "palabras": [
+        "Marine de Plaga",
+        "Caos",
+        "Astartes Herejes"
+      ],
+      "armas": [
+        {
+          "id": "pistola-bolter",
+          "nombre": "Pistola bólter",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Alcance 8\""
+          ]
+        },
+        {
+          "id": "regurgitador-de-plaga",
+          "nombre": "Regurgitador de plaga",
+          "tipo": "distancia",
+          "ataques": 5,
+          "impactar": 2,
+          "dano": [
+            3,
+            3
+          ],
+          "reglas": [
+            "Alcance 7\"",
+            "Ráfaga 2\"",
+            "Saturación",
+            "Severa",
+            "Veneno"
+          ]
+        },
+        {
+          "id": "punos",
+          "nombre": "Puños",
+          "tipo": "cuerpo",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": []
+        }
+      ],
+      "habilidades": [],
+      "acciones": [],
+      "max": 1
+    },
+    {
+      "id": "portaicono",
+      "nombre": "Portaicono",
+      "lpa": 3,
+      "mov": 5,
+      "salv": 3,
+      "heridas": 14,
+      "peana": 32,
+      "cabeza": "yelmo",
+      "atributo": "estandarte",
+      "palabras": [
+        "Marine de Plaga",
+        "Caos",
+        "Astartes Herejes"
+      ],
+      "armas": [
+        {
+          "id": "pistola-bolter",
+          "nombre": "Pistola bólter",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Alcance 8\""
+          ]
+        },
+        {
+          "id": "cuchillo-de-plaga",
+          "nombre": "Cuchillo de plaga",
+          "tipo": "cuerpo",
+          "ataques": 5,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Severa",
+            "Veneno"
+          ]
+        }
+      ],
+      "habilidades": [
+        {
+          "nombre": "Portador del icono",
+          "texto": "Cuenta como si tuviera 1 LPA más al decidir quién controla un marcador."
+        },
+        {
+          "nombre": "Icono del contagio",
+          "texto": "Mientras esté en territorio enemigo, Contagio te cuesta 0 PM."
+        }
+      ],
+      "acciones": [],
+      "max": 1
+    },
+    {
+      "id": "conjuraplagas-maligno",
+      "nombre": "Conjuraplagas maligno",
+      "lpa": 3,
+      "mov": 5,
+      "salv": 3,
+      "heridas": 14,
+      "peana": 32,
+      "cabeza": "capucha",
+      "atributo": "arcano",
+      "palabras": [
+        "Marine de Plaga",
+        "Caos",
+        "Astartes Herejes"
+      ],
+      "armas": [
+        {
+          "id": "entropia",
+          "nombre": "Entropía",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            7
+          ],
+          "reglas": [
+            "Psíquica",
+            "Alcance 7\"",
+            "Saturación",
+            "Severa",
+            "Veneno"
+          ]
+        },
+        {
+          "id": "viento-de-plaga",
+          "nombre": "Viento de plaga",
+          "tipo": "distancia",
+          "ataques": 6,
+          "impactar": 3,
+          "dano": [
+            2,
+            3
+          ],
+          "reglas": [
+            "Psíquica",
+            "Ráfaga 1\"",
+            "Saturación",
+            "Severa",
+            "Veneno"
+          ]
+        },
+        {
+          "id": "baculo-corrompido",
+          "nombre": "Báculo corrompido",
+          "tipo": "cuerpo",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Psíquica",
+            "Aturdidora",
+            "Choque",
+            "Severa",
+            "Veneno"
+          ]
+        }
+      ],
+      "habilidades": [],
+      "acciones": [
+        {
+          "nombre": "Miasma venenoso",
+          "pa": 1,
+          "texto": "Psíquica. Un enemigo visible a 7\" o menos, o un blanco válido, recibe Veneno; si ya lo tenía, sufre 3 de daño."
+        },
+        {
+          "nombre": "Vitalidad pútrida",
+          "pa": 1,
+          "vecesPorPunto": 1,
+          "texto": "Psíquica. Un amigo visible a 3\" o menos: tira 2D6 y recupera 7 heridas si suman 7; si no, tantas como el dado más alto. Una vez por punto de inflexión."
+        }
+      ],
+      "max": 1
+    },
+    {
+      "id": "combatiente",
+      "nombre": "Combatiente",
+      "lpa": 3,
+      "mov": 5,
+      "salv": 3,
+      "heridas": 14,
+      "peana": 32,
+      "cabeza": "mascara",
+      "atributo": "escudo",
+      "palabras": [
+        "Marine de Plaga",
+        "Caos",
+        "Astartes Herejes"
+      ],
+      "armas": [
+        {
+          "id": "bolter",
+          "nombre": "Bólter",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Tóxica"
+          ]
+        },
+        {
+          "id": "cuchillo-de-plaga",
+          "nombre": "Cuchillo de plaga",
+          "tipo": "cuerpo",
+          "ataques": 4,
+          "impactar": 3,
+          "dano": [
+            3,
+            4
+          ],
+          "reglas": [
+            "Severa",
+            "Veneno"
+          ]
+        }
+      ],
+      "habilidades": [
+        {
+          "nombre": "Fortaleza repugnante",
+          "texto": "Cuando le disparan, sus defensas de 5+ son éxitos críticos."
+        },
+        {
+          "nombre": "Tóxica",
+          "texto": "Contra enemigos que ya tenían una ficha de Veneno al empezar la acción, ambos valores de Daño suben 1."
+        }
+      ],
+      "acciones": [],
+      "max": 1
+    }
+  ],
+  "ardides": [
+    {
+      "id": "contagio",
+      "nombre": "Contagio",
+      "fase": "estrategia",
+      "pm": 1,
+      "texto": "Un enemigo pierde 2\" de Movimiento e impacta 1 peor (sin sumarse a estar lesionado) si está envenenado y a 3\" con visibilidad de un agente tuyo, o a 3\" con visibilidad del Portaicono."
+    },
+    {
+      "id": "lentos-y-mortiferos",
+      "nombre": "Lentos y mortíferos",
+      "fase": "estrategia",
+      "pm": 1,
+      "texto": "Las armas ganan Incesante si el agente no se ha movido más de 3\" en su activación, y siempre que contraataque.",
+      "efecto": {
+        "en": "disparar",
+        "reglas": [
+          "Incesante"
+        ],
+        "condicion": "No se ha movido más de 3\""
+      }
+    },
+    {
+      "id": "nube-de-moscas",
+      "nombre": "Nube de moscas",
+      "fase": "estrategia",
+      "pm": 1,
+      "texto": "Coloca un marcador: tus agentes completamente a 1\" o menos de él están ofuscados para quien dispare desde más de 3\". Dura hasta la próxima preparación."
+    },
+    {
+      "id": "nurgletes",
+      "nombre": "Nurgletes",
+      "fase": "estrategia",
+      "pm": 1,
+      "texto": "Un enemigo a 3\" o menos de un agente tuyo (o a 7\" si está envenenado) pierde 1 LPA hasta el final de su próxima activación."
+    },
+    {
+      "id": "veneno-virulento",
+      "nombre": "Veneno virulento",
+      "fase": "tiroteo",
+      "pm": 1,
+      "texto": "En la activación o reacción de un agente tuyo, antes o después de una acción: envenena a un enemigo a 3\" o menos, o visible a 7\" o menos."
+    },
+    {
+      "id": "final-ponzonoso",
+      "nombre": "Final ponzoñoso",
+      "fase": "tiroteo",
+      "pm": 1,
+      "texto": "Al caer un agente tuyo, cada enemigo visible a 3\" o menos recibe Veneno; los que ya lo tenían sufren 1 de daño."
+    },
+    {
+      "id": "robustez-enfermiza",
+      "nombre": "Robustez enfermiza",
+      "fase": "tiroteo",
+      "pm": 1,
+      "texto": "Cuando hieran a un agente tuyo: hasta el final de la activación, Asquerosamente resistentes funciona sin tirar (daño mínimo 2)."
+    },
+    {
+      "id": "maldicion-de-la-podredumbre",
+      "nombre": "Maldición de la podredumbre",
+      "fase": "tiroteo",
+      "pm": 1,
+      "texto": "Tras la tirada del rival, si está a 3\" o menos (7\" si está envenenado): cada 3 que haya sacado le hace 1 de daño, no puede guardarse ni repetirse."
+    }
+  ],
+  "equipo": [
+    {
+      "id": "campanas",
+      "nombre": "Campanas de la plaga",
+      "texto": "Puedes ignorar las penalizaciones por estar lesionado."
+    },
+    {
+      "id": "granadas-de-plaga",
+      "nombre": "Granadas de plaga",
+      "texto": "Arma a distancia para todo el comando, dos usos en la batalla.",
+      "usos": 2,
+      "armas": [
+        {
+          "id": "granada-de-plaga",
+          "nombre": "Granada de plaga",
+          "tipo": "distancia",
+          "ataques": 4,
+          "impactar": 4,
+          "dano": [
+            2,
+            4
+          ],
+          "reglas": [
+            "Alcance 6\"",
+            "Área 2\"",
+            "Saturación",
+            "Severa",
+            "Veneno"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "municion-de-plaga",
+      "nombre": "Munición de plaga",
+      "texto": "Bólteres y pistolas bólter ganan Severa y Veneno.",
+      "efecto": {
+        "en": "disparar",
+        "arma": "b[oó]lter",
+        "reglas": [
+          "Severa",
+          "Veneno"
+        ]
+      }
+    },
+    {
+      "id": "ventilacion",
+      "nombre": "Ventilación de veneno",
+      "texto": "Cuando un enemigo se active a 3\" o menos de un agente tuyo: sin ficha, tira 1D3 y con 3 recibe Veneno; con ficha, sufre 1D3 en lugar de 1."
+    }
+  ]
+}

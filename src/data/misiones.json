@@ -1,0 +1,65 @@
+{
+  "_ayuda": "Misiones y mapas originales de esta app. Las coordenadas van en pulgadas sobre un tablero de 30 x 22 con el origen arriba a la izquierda. Terreno: x, y = centro; an, al = tamaño; g = giro en grados.",
+  "criticas": [
+    { "id": "faros", "nombre": "Faros muertos", "lema": "Tres faros se apagaron. Quien los encienda verá venir la muerte.", "texto": "Al final de cada punto, desde el segundo: 1 PV si controlas algún objetivo y 1 PV más si controlas más que tu rival.", "auto": "control" },
+    { "id": "ceniza", "nombre": "Ceniza reclamada", "lema": "El suelo pertenece a quien lo pisa.", "texto": "Acción de misión (1 PA): un agente que controle un objetivo lo marca como tuyo. Al final de cada punto, desde el segundo: 1 PV por objetivo marcado por ti, máximo 2.", "auto": "marcados" },
+    { "id": "cierre", "nombre": "Cierre de esclusas", "lema": "El centro decide si la forja respira.", "texto": "Al final de cada punto, desde el segundo: 1 PV si controlas el objetivo central y 1 PV si controlas el más cercano al borde rival.", "auto": "esclusas" },
+    { "id": "mazo", "nombre": "Mazo de cartas propio", "lema": "Jugad con vuestras cartas oficiales.", "texto": "Usad la operación crítica de vuestras cartas y apuntad los PV a mano al final de cada punto.", "auto": "manual" }
+  ],
+  "tacticas": [
+    { "id": "cuna", "nombre": "Cuña", "arquetipo": "Infiltración", "texto": "Al final de cada punto, desde el segundo: 1 PV si un agente tuyo está por completo en territorio rival y sin enemigos encima, 2 PV si son dos o más." },
+    { "id": "ojos", "nombre": "Ojos en la niebla", "arquetipo": "Reconocimiento", "texto": "Al final de cada punto, desde el segundo: 1 PV por cada mitad lateral del territorio rival donde tengas un agente, máximo 2." },
+    { "id": "muralla", "nombre": "Muralla viva", "arquetipo": "Seguridad", "texto": "Al final de cada punto, desde el segundo: 1 PV si no hay enemigos en tu territorio y 1 PV si controlas el objetivo de tu lado." },
+    { "id": "cabeza", "nombre": "Cobrar la cabeza", "arquetipo": "Buscar y destruir", "texto": "Elige en secreto al enemigo con más heridas o al líder. Si cae: 2 PV. Además, 1 PV al final de cada punto en que hayas causado más bajas que tu rival." },
+    { "id": "carta", "nombre": "Carta táctica propia", "arquetipo": "Cualquiera", "texto": "Usa la operación táctica de tus cartas y apunta los PV a mano." }
+  ],
+  "mapas": [
+    {
+      "id": "nave", "nombre": "Nave derrumbada", "suelo": "losa", "texto": "Una catedral de máquinas partida por la mitad. Pasillos largos a los lados y un centro lleno de esquinas.",
+      "objetivos": [[15, 11], [7, 5.5], [23, 16.5]],
+      "terreno": [
+        { "tipo": "muro", "x": 11, "y": 8, "an": 0.6, "al": 5, "g": 0 }, { "tipo": "muro", "x": 13.2, "y": 5.5, "an": 4.4, "al": 0.6, "g": 0 },
+        { "tipo": "muro", "x": 19, "y": 14, "an": 0.6, "al": 5, "g": 0 }, { "tipo": "muro", "x": 16.8, "y": 16.5, "an": 4.4, "al": 0.6, "g": 0 },
+        { "tipo": "plataforma", "x": 5.8, "y": 14.6, "an": 4, "al": 4, "g": 0 }, { "tipo": "plataforma", "x": 24.2, "y": 7.4, "an": 4, "al": 4, "g": 0 },
+        { "tipo": "ruina", "x": 15, "y": 8.2, "an": 3, "al": 0.6, "g": 20 }, { "tipo": "ruina", "x": 15, "y": 13.8, "an": 3, "al": 0.6, "g": 20 },
+        { "tipo": "ruina", "x": 6.5, "y": 8, "an": 3, "al": 0.6, "g": 0 }, { "tipo": "ruina", "x": 23.5, "y": 14, "an": 3, "al": 0.6, "g": 0 },
+        { "tipo": "contenedor", "x": 9.5, "y": 18.4, "an": 3.2, "al": 1.6, "g": 12 }, { "tipo": "contenedor", "x": 20.5, "y": 3.6, "an": 3.2, "al": 1.6, "g": 12 }
+      ]
+    },
+    {
+      "id": "fundicion", "nombre": "Fundición sin fuego", "suelo": "placa", "texto": "Crisoles fríos y pasarelas. Quien domine las plataformas dominará el disparo.",
+      "objetivos": [[15, 11], [8, 16], [22, 6]],
+      "terreno": [
+        { "tipo": "plataforma", "x": 15, "y": 4.6, "an": 6, "al": 3.4, "g": 0 }, { "tipo": "plataforma", "x": 15, "y": 17.4, "an": 6, "al": 3.4, "g": 0 },
+        { "tipo": "pilar", "x": 10, "y": 11, "an": 1.8, "al": 1.8, "g": 45 }, { "tipo": "pilar", "x": 20, "y": 11, "an": 1.8, "al": 1.8, "g": 45 },
+        { "tipo": "muro", "x": 6, "y": 6.5, "an": 5, "al": 0.6, "g": -28 }, { "tipo": "muro", "x": 24, "y": 15.5, "an": 5, "al": 0.6, "g": -28 },
+        { "tipo": "contenedor", "x": 5.6, "y": 12, "an": 1.6, "al": 3.2, "g": 0 }, { "tipo": "contenedor", "x": 24.4, "y": 10, "an": 1.6, "al": 3.2, "g": 0 },
+        { "tipo": "ruina", "x": 11, "y": 14.2, "an": 3, "al": 0.6, "g": -20 }, { "tipo": "ruina", "x": 19, "y": 7.8, "an": 3, "al": 0.6, "g": -20 },
+        { "tipo": "ruina", "x": 7.6, "y": 18.8, "an": 3, "al": 0.6, "g": 0 }, { "tipo": "ruina", "x": 22.4, "y": 3.2, "an": 3, "al": 0.6, "g": 0 }
+      ]
+    },
+    {
+      "id": "osario", "nombre": "Osario inundado", "suelo": "lodo", "texto": "Tumbas abiertas entre barro negro. Mucha cobertura baja y pocos muros: la distancia mata.",
+      "objetivos": [[15, 11], [15, 3.5], [15, 18.5]],
+      "terreno": [
+        { "tipo": "muro", "x": 9, "y": 5, "an": 0.6, "al": 4, "g": 30 }, { "tipo": "muro", "x": 21, "y": 17, "an": 0.6, "al": 4, "g": 30 },
+        { "tipo": "ruina", "x": 6.4, "y": 10, "an": 0.6, "al": 3, "g": 0 }, { "tipo": "ruina", "x": 23.6, "y": 12, "an": 0.6, "al": 3, "g": 0 },
+        { "tipo": "ruina", "x": 12, "y": 13, "an": 3, "al": 0.6, "g": 35 }, { "tipo": "ruina", "x": 18, "y": 9, "an": 3, "al": 0.6, "g": 35 },
+        { "tipo": "contenedor", "x": 11.6, "y": 8.8, "an": 2.4, "al": 1.4, "g": -20 }, { "tipo": "contenedor", "x": 18.4, "y": 13.2, "an": 2.4, "al": 1.4, "g": -20 },
+        { "tipo": "plataforma", "x": 6.4, "y": 17, "an": 4, "al": 3.4, "g": 0 }, { "tipo": "plataforma", "x": 23.6, "y": 5, "an": 4, "al": 3.4, "g": 0 },
+        { "tipo": "pilar", "x": 15, "y": 6.8, "an": 1.4, "al": 1.4, "g": 0 }, { "tipo": "pilar", "x": 15, "y": 15.2, "an": 1.4, "al": 1.4, "g": 0 }
+      ]
+    },
+    { "id": "vacio", "nombre": "Tablero vacío", "suelo": "losa", "texto": "Coloca tú el terreno que tengas en la mesa.", "objetivos": [[15, 11], [7, 11], [23, 11]], "terreno": [] }
+  ],
+  "terrenos": {
+    "muro": { "nombre": "Muro alto", "clase": "pesado", "tapa": true, "aventajado": false },
+    "pilar": { "nombre": "Pilar", "clase": "pesado", "tapa": true, "aventajado": false },
+    "contenedor": { "nombre": "Contenedor", "clase": "pesado", "tapa": false, "aventajado": false },
+    "plataforma": { "nombre": "Plataforma", "clase": "ligero", "tapa": false, "aventajado": true },
+    "ruina": { "nombre": "Ruina baja", "clase": "ligero", "tapa": false, "aventajado": false },
+    "barricada": { "nombre": "Barricada ligera", "clase": "ligero", "tapa": false, "aventajado": false },
+    "barricada-pesada": { "nombre": "Barricada pesada", "clase": "pesado", "tapa": false, "aventajado": false },
+    "alambre": { "nombre": "Alambre de púas", "clase": "expuesto", "tapa": false, "aventajado": false }
+  }
+}

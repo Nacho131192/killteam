@@ -1,0 +1,14 @@
+{
+  "leal":       { "nombre": "Fuerzas leales",        "acento": "#d9ab4a", "vivo": "#f3d387", "fondo": "#5b3f14", "tela": "#23262c", "filo": "#efe3c4", "escudo": "recto" },
+  "fe":         { "nombre": "Órdenes de la fe",      "acento": "#d98a4f", "vivo": "#f7c08d", "fondo": "#6a2a1c", "tela": "#2a1f1c", "filo": "#f3e6d2", "escudo": "ojiva" },
+  "forja":      { "nombre": "Clados de la forja",    "acento": "#cf6a43", "vivo": "#f2a37f", "fondo": "#5c2114", "tela": "#25221f", "filo": "#d7d2c6", "escudo": "octogono" },
+  "caos":       { "nombre": "Herejes y caos",        "acento": "#d0584a", "vivo": "#f09a86", "fondo": "#5e1418", "tela": "#271a18", "filo": "#e0b878", "escudo": "pico" },
+  "plaga":      { "nombre": "Huestes de la plaga",   "acento": "#a3b356", "vivo": "#d3df8f", "fondo": "#3c4617", "tela": "#20231a", "filo": "#d8c48e", "escudo": "pico" },
+  "horda":      { "nombre": "Hordas orkas",          "acento": "#7fae4a", "vivo": "#b9dd86", "fondo": "#2c4a17", "tela": "#24241a", "filo": "#e08c4a", "escudo": "octogono" },
+  "arcano":     { "nombre": "Estirpes arcanas",      "acento": "#4fb892", "vivo": "#98e3c6", "fondo": "#0f4a3a", "tela": "#1a2524", "filo": "#d8b27c", "escudo": "ojiva" },
+  "sombra":     { "nombre": "Cazadores en la sombra","acento": "#a58bd0", "vivo": "#d2c1ef", "fondo": "#352554", "tela": "#1f1d29", "filo": "#c9ccd6", "escudo": "ojiva" },
+  "necropolis": { "nombre": "Dinastías necrópolis",  "acento": "#66bfa0", "vivo": "#a7ecd2", "fondo": "#123f38", "tela": "#1c2222", "filo": "#c7cfc9", "escudo": "octogono" },
+  "casta":      { "nombre": "Castas del vacío",      "acento": "#d99a52", "vivo": "#f5c894", "fondo": "#254257", "tela": "#1d2429", "filo": "#dfe4e2", "escudo": "recto" },
+  "estirpe":    { "nombre": "Estirpes mineras",      "acento": "#e0a23c", "vivo": "#f8cf86", "fondo": "#23405f", "tela": "#1e2329", "filo": "#e6ddcb", "escudo": "octogono" },
+  "enjambre":   { "nombre": "Enjambre y cultos",     "acento": "#c57ab0", "vivo": "#ecb5da", "fondo": "#4d1c48", "tela": "#251d27", "filo": "#e8dcc6", "escudo": "pico" }
+}

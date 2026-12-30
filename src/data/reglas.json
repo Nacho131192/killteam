@@ -1,0 +1,102 @@
+{
+  "acciones": [
+    { "id": "reposicionarse", "nombre": "Reposicionarse", "pa": 1, "mueve": true, "texto": "Mueve hasta su Movimiento. No puede entrar en zona de control enemiga.", "impide": "Con un enemigo encima, o tras Cargar o Retroceder." },
+    { "id": "correr", "nombre": "Correr", "pa": 1, "mueve": true, "texto": "Mueve hasta 3\", sin trepar.", "impide": "Con un enemigo encima, o tras Cargar." },
+    { "id": "retroceder", "nombre": "Retroceder", "pa": 2, "mueve": true, "texto": "Mueve hasta su Movimiento y puede atravesar zonas de control enemigas, pero no acabar en ellas.", "impide": "Sin enemigos encima, o tras Reposicionarse o Cargar." },
+    { "id": "cargar", "nombre": "Cargar", "pa": 1, "mueve": true, "texto": "Mueve hasta su Movimiento +2\" y debe acabar en zona de control enemiga.", "impide": "Oculto, con un enemigo encima, o tras Reposicionarse, Correr o Retroceder." },
+    { "id": "disparar", "nombre": "Disparar", "pa": 1, "texto": "Ataca a un blanco válido con un arma a distancia.", "impide": "Oculto (salvo arma Silenciosa) o con un enemigo encima." },
+    { "id": "combatir", "nombre": "Combatir", "pa": 1, "texto": "Lucha contra un enemigo en su zona de control, que contraataca.", "impide": "Sin enemigos encima." },
+    { "id": "recoger", "nombre": "Recoger marcador", "pa": 1, "texto": "Carga con un marcador que controle. Solo puede llevar uno.", "impide": "Con un enemigo encima o si ya lleva uno." },
+    { "id": "colocar", "nombre": "Colocar marcador", "pa": 1, "texto": "Deja en su zona de control el marcador que lleva.", "impide": "Si no lleva marcador, o si lo recogió en esta activación." },
+    { "id": "mision", "nombre": "Acción de misión", "pa": 1, "texto": "La acción especial de la operación en juego.", "impide": "Normalmente, con un enemigo encima." },
+    { "id": "guardia", "nombre": "Ponerse en guardia", "pa": 1, "texto": "Solo en zonas de combate cerrado. Con orden de Trabarse, queda alerta: cuando un enemigo visible termine una acción, puede interrumpir para Disparar o Combatir gratis.", "impide": "Oculto o con un enemigo encima." }
+  ],
+  "armas": [
+    { "id": "alcance", "nombre": "Alcance x", "texto": "Solo alcanza blancos a x pulgadas o menos." },
+    { "id": "area", "nombre": "Área x", "texto": "Tras el blanco primario, ataca por separado a todos los demás agentes visibles para él a x\" o menos, sean del bando que sean y tengan la orden que tengan. Heredan su cobertura y su ofuscación." },
+    { "id": "aturdidora", "nombre": "Aturdidora", "texto": "Con algún crítico guardado, el blanco pierde 1 LPA hasta el final de su próxima activación." },
+    { "id": "brutal", "nombre": "Brutal", "texto": "El rival solo bloquea con críticos." },
+    { "id": "buscadora", "nombre": "Buscadora", "texto": "Los blancos ocultos no pueden usar terreno (o solo el ligero, si así lo indica) para dejar de ser válidos. Conservan su salvación por cobertura." },
+    { "id": "castigadora", "nombre": "Castigadora", "texto": "Con algún crítico, uno de tus fallos pasa a éxito normal." },
+    { "id": "certera", "nombre": "Certera x", "texto": "Guarda hasta x dados como éxitos normales sin tirarlos. Varias a la vez cuentan como Certera 2." },
+    { "id": "choque", "nombre": "Choque", "texto": "El primer golpe crítico de la secuencia descarta además un éxito normal del rival, o uno crítico si no le quedan normales." },
+    { "id": "desgarradora", "nombre": "Desgarradora", "texto": "Con algún crítico, uno de tus éxitos normales pasa a crítico." },
+    { "id": "devastadora", "nombre": "Devastadora x", "texto": "Cada crítico guardado inflige x al instante. Si lleva distancia, también a todos los agentes visibles que estén a esa distancia del blanco. El dado sigue contando después." },
+    { "id": "equilibrada", "nombre": "Equilibrada", "texto": "Repite un dado de ataque." },
+    { "id": "implacable", "nombre": "Implacable", "texto": "Repite los dados de ataque que quieras." },
+    { "id": "incesante", "nombre": "Incesante", "texto": "Elige un resultado y repite todos los dados que lo muestren." },
+    { "id": "letal", "nombre": "Letal x+", "texto": "Tus éxitos de x o más son críticos." },
+    { "id": "limitada", "nombre": "Limitada x", "texto": "Solo puede usarse x veces en toda la batalla." },
+    { "id": "penetracion", "nombre": "Penetración x", "texto": "El defensor tira x dados menos." },
+    { "id": "criticos-penetracion", "nombre": "Críticos de penetración x", "texto": "Como Penetración, pero solo si guardas algún crítico." },
+    { "id": "pesada", "nombre": "Pesada", "texto": "No se puede usar y mover en la misma activación o reacción, salvo con la acción que indique entre paréntesis." },
+    { "id": "rafaga", "nombre": "Ráfaga x", "texto": "Tras el primario, ataca por separado a los blancos válidos que quieras a x\" o menos de él y sin amigos encima." },
+    { "id": "saturacion", "nombre": "Saturación", "texto": "El defensor no puede guardar salvaciones por cobertura." },
+    { "id": "severa", "nombre": "Severa", "texto": "Si no guardas críticos, convierte un éxito normal en crítico. No activa Castigadora ni Desgarradora; sí Devastadora y Críticos de penetración." },
+    { "id": "silenciosa", "nombre": "Silenciosa", "texto": "Puede disparar estando oculto." },
+    { "id": "sobrecalentamiento", "nombre": "Sobrecalentamiento", "texto": "Tras usarla, tira 1D6: si sale menos que su Impactar, el portador sufre el doble del resultado." },
+    { "id": "veneno", "nombre": "Veneno", "texto": "Si hiere, el blanco recibe una ficha de Veneno: 1 de daño cada vez que se active." },
+    { "id": "toxica", "nombre": "Tóxica", "texto": "+1 a ambos daños contra blancos que ya estaban envenenados al empezar la acción." },
+    { "id": "psiquica", "nombre": "Psíquica", "texto": "Etiqueta que otras reglas mencionan." }
+  ],
+  "capitulos": [
+    { "id": "partida", "titulo": "Cómo se juega una batalla", "puntos": [
+      "Dos comandos se enfrentan durante 4 puntos de inflexión. Cada uno tiene fase de estrategia y fase de tiroteo.",
+      "Despliegue: alternando, cada bando coloca un tercio de su comando (redondeando hacia arriba) en su zona de descenso, con orden de Ocultarse.",
+      "Tablero normal: 30\" × 22\". Zona de descenso: 3\" desde tu borde, salvo que la misión indique otra cosa.",
+      "Gana quien tenga más puntos de victoria al terminar." ] },
+    { "id": "estrategia", "titulo": "Fase de estrategia", "puntos": [
+      "Iniciativa: cada jugador tira 1D6 y el resultado más alto decide quién la tiene. En empate, decide quien no la tenía.",
+      "Mando: se empieza con 2 PM. En el primer punto ambos ganan 1; después gana 1 quien tiene la iniciativa y 2 el otro.",
+      "Preparación: todos los agentes vuelven a estar listos.",
+      "Gambitos: alternando desde quien tiene la iniciativa, usad ardides de estrategia u otros gambitos hasta que los dos paséis seguidos. Cada uno, una vez por punto." ] },
+    { "id": "tiroteo", "titulo": "Fase de tiroteo", "puntos": [
+      "Activad agentes listos de uno en uno, alternando desde quien tiene la iniciativa.",
+      "Al activar, elige su orden: Trabarse u Ocultarse. Luego gasta tantos PA como su LPA. No se repite la misma acción salvo que una regla lo permita.",
+      "Un cambio de LPA nunca lo aparta más de 1 de su valor original, sumando todas las reglas.",
+      "Reaccionar: si ya has usado a todos y el rival aún tiene agentes listos, uno tuyo ya usado y con orden de Trabarse puede hacer gratis una acción de 1 PA, sin mover más de 2\". Una vez por agente y punto de inflexión.",
+      "Repetición de mando: por 1 PM repite un dado tuyo de ataque o defensa. Es el único ardid que puede usarse varias veces por punto." ] },
+    { "id": "ordenes", "titulo": "Órdenes y blancos válidos", "puntos": [
+      "Trabarse: actúa con normalidad y puede reaccionar. Es blanco válido si se le ve.",
+      "Ocultarse: no puede Disparar ni Cargar. Es blanco válido solo si se le ve y no está a cubierto.",
+      "No puedes disparar a un enemigo que tenga encima a un amigo tuyo.",
+      "Visible: hay una línea recta libre desde la cabeza del agente hasta cualquier parte del otro, sin contar peanas." ] },
+    { "id": "cobertura", "titulo": "Cobertura y ofuscación", "puntos": [
+      "A cubierto: hay terreno interpuesto en la zona de control del blanco (1\") y el tirador está a más de 2\".",
+      "Salvación por cobertura: el defensor guarda un dado como éxito normal sin tirarlo.",
+      "Ofuscado: hay terreno pesado o humo interpuesto a más de 1\" de ambos. El atacante descarta un éxito y sus críticos cuentan como normales.",
+      "El mismo elemento no puede dar cobertura y ofuscar a la vez: elige el defensor.",
+      "Aventajado: desde 2\" o más por encima, el arma gana Certera 1 contra blancos Trabados (Certera 2 desde 4\"). Puede apuntar a ocultos tras terreno ligero, pero ellos mejoran su cobertura: una salvación más o una crítica." ] },
+    { "id": "disparo", "titulo": "Disparar, paso a paso", "puntos": [
+      "Elige arma y blanco válido.",
+      "Ataque: tantos D6 como Ataques. Éxito con Impactar o más. El 6 siempre es crítico y el 1 siempre falla.",
+      "Defensa: 3D6 contra la Salvación del blanco, con las mismas excepciones para 6 y 1.",
+      "Bloqueo: normal para normal; dos normales para un crítico; crítico para cualquiera.",
+      "Daño: cada éxito sin bloquear hace su valor normal o crítico." ] },
+    { "id": "combate", "titulo": "Combatir, paso a paso", "puntos": [
+      "Elige un enemigo en tu zona de control. Ambos elegís arma de combate y tiráis a la vez.",
+      "Apoyo: el Impactar mejora en 1 por cada otro amigo que tenga encima a ese enemigo y no tenga encima a otros.",
+      "Empezando por el atacante, resolved un dado cada vez: golpear (inflige daño) o bloquear (anula un éxito rival).",
+      "En combate, un normal solo bloquea normales; un crítico bloquea cualquiera.",
+      "Si alguien queda incapacitado, el combate termina en ese momento." ] },
+    { "id": "heridas", "titulo": "Heridas y estados", "puntos": [
+      "Herido: ha perdido alguna herida.",
+      "Lesionado: le quedan menos de la mitad. Pierde 2\" de Movimiento y sus armas impactan 1 peor.",
+      "Incapacitado: llega a 0 y se retira del tablero." ] },
+    { "id": "marcadores", "titulo": "Marcadores y control", "puntos": [
+      "Zona de control: lo visible a 1\" o menos. Es mutua.",
+      "Disputas un marcador si lo tienes en tu zona de control. Lo controla el bando que sume más LPA entre quienes lo disputan.",
+      "Un agente puede cargar con un solo marcador. Si cae, lo suelta." ] },
+    { "id": "movimiento", "titulo": "Movimiento y terreno", "puntos": [
+      "Mueve en tramos rectos y redondea cada tramo hacia arriba.",
+      "Trepar cuesta la distancia vertical, mínimo 2\". Dejarse caer descuenta 2\" de altura por acción.",
+      "Saltar desde terreno aventajado a 2\" o más de altura: hasta 4\" en línea recta.",
+      "Terreno accesible (puertas, huecos): se atraviesa pagando 1\" más.",
+      "Ligero da cobertura. Pesado además ofusca y suele tapar la visión. Expuesto no cubre. Insignificante se ignora al mover." ] },
+    { "id": "puntuacion", "titulo": "Puntos de victoria", "puntos": [
+      "Hay tres operaciones: crítica (común), táctica (secreta) y de bajas. Cada una da hasta 6 PV.",
+      "La crítica y la táctica suelen puntuar desde el segundo punto de inflexión.",
+      "Operación primaria: en el primer punto cada jugador elige en secreto una de las tres. Al final suma la mitad de lo que obtuvo con ella, redondeando hacia arriba.",
+      "Bajas: hasta 5 PV según el tamaño del comando rival y 1 más para quien termine con el grado más alto." ] }
+  ]
+}
