@@ -53,13 +53,13 @@
     { "id": "vacio", "nombre": "Tablero vacío", "suelo": "losa", "texto": "Coloca tú el terreno que tengas en la mesa.", "objetivos": [[15, 11], [7, 11], [23, 11]], "terreno": [] }
   ],
   "terrenos": {
-    "muro": { "nombre": "Muro alto", "clase": "pesado", "tapa": true, "aventajado": false },
-    "pilar": { "nombre": "Pilar", "clase": "pesado", "tapa": true, "aventajado": false },
-    "contenedor": { "nombre": "Contenedor", "clase": "pesado", "tapa": false, "aventajado": false },
-    "plataforma": { "nombre": "Plataforma", "clase": "ligero", "tapa": false, "aventajado": true },
-    "ruina": { "nombre": "Ruina baja", "clase": "ligero", "tapa": false, "aventajado": false },
-    "barricada": { "nombre": "Barricada ligera", "clase": "ligero", "tapa": false, "aventajado": false },
-    "barricada-pesada": { "nombre": "Barricada pesada", "clase": "pesado", "tapa": false, "aventajado": false },
-    "alambre": { "nombre": "Alambre de púas", "clase": "expuesto", "tapa": false, "aventajado": false }
+    "muro": { "nombre": "Muro alto", "clase": "pesado", "tapa": true, "aventajado": false, "alto": 5 },
+    "pilar": { "nombre": "Pilar", "clase": "pesado", "tapa": true, "aventajado": false, "alto": 5 },
+    "contenedor": { "nombre": "Contenedor", "clase": "pesado", "tapa": false, "aventajado": false, "alto": 2 },
+    "plataforma": { "nombre": "Plataforma", "clase": "ligero", "tapa": false, "aventajado": true, "alto": 3 },
+    "ruina": { "nombre": "Ruina baja", "clase": "ligero", "tapa": false, "aventajado": false, "alto": 1 },
+    "barricada": { "nombre": "Barricada ligera", "clase": "ligero", "tapa": false, "aventajado": false, "alto": 1 },
+    "barricada-pesada": { "nombre": "Barricada pesada", "clase": "pesado", "tapa": false, "aventajado": false, "alto": 1.5 },
+    "alambre": { "nombre": "Alambre de púas", "clase": "expuesto", "tapa": false, "aventajado": false, "alto": 0.4 }
   }
 }

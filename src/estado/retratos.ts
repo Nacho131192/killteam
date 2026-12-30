@@ -8,6 +8,8 @@ export async function cargarRetratos() {
   try { for (const [k, b] of await todos<Blob>('retratos')) urls.set(k, URL.createObjectURL(b)); avisar() } catch { /* sin IndexedDB se usan los bustos */ }
 }
 export const useRetrato = (e: string, a: string) => useSyncExternalStore((f) => { oyentes.add(f); return () => { oyentes.delete(f) } }, () => urls.get(clave(e, a)))
+export const urlRetrato = (e: string, a: string) => urls.get(clave(e, a))
+export const alCambiarRetratos = (f: () => void) => { oyentes.add(f); return () => { oyentes.delete(f) } }
 export const tieneRetrato = (e: string, a: string) => urls.has(clave(e, a))
 function fijar(k: string, b: Blob) { const v = urls.get(k); if (v) URL.revokeObjectURL(v); urls.set(k, URL.createObjectURL(b)) }
 export async function guardarRetrato(e: string, a: string, b: Blob) { fijar(clave(e, a), b); avisar(); await poner('retratos', clave(e, a), b).catch(() => {}) }

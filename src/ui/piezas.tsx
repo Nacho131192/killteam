@@ -15,12 +15,12 @@ export function Interruptor({ activo, onCambio, children, detalle, disabled }: {
   return <button type="button" role="switch" aria-checked={activo} disabled={disabled} className="interruptor" onClick={() => { sonar('pulsar'); onCambio(!activo) }}><span>{children}{detalle && <small>{detalle}</small>}</span></button>
 }
 /** Diálogo nativo: atrapa el foco y se cierra con Escape. */
-export function Dialogo({ titulo, onCerrar, children, estrecho, guia }: { titulo: ReactNode; onCerrar: () => void; children: ReactNode; estrecho?: boolean; guia?: string }) {
+export function Dialogo({ titulo, onCerrar, children, estrecho, guia, fijo }: { titulo: ReactNode; onCerrar: () => void; children: ReactNode; estrecho?: boolean; guia?: string; /** No se puede cerrar sin terminar lo que contiene */ fijo?: boolean }) {
   const r = useRef<HTMLDialogElement>(null)
   useEffect(() => { const d = r.current!; if (!d.open) d.showModal(); return () => d.close() }, [])
   return (
-    <dialog ref={r} className={`dialogo ${estrecho ? 'estrecho' : ''}`} data-guia={guia} onCancel={(e) => { e.preventDefault(); onCerrar() }} onClick={(e) => { if (e.target === r.current) onCerrar() }}>
-      <div className="plancha"><div className="dialogo-cab"><h2>{titulo}</h2><Boton icono="cerrar" aria-label="Cerrar" onClick={onCerrar} /></div>{children}</div>
+    <dialog ref={r} className={`dialogo ${estrecho ? 'estrecho' : ''} ${fijo ? 'asalto' : ''}`} data-guia={guia} onCancel={(e) => { e.preventDefault(); onCerrar() }} onClick={(e) => { if (e.target === r.current) onCerrar() }}>
+      <div className="plancha"><div className="dialogo-cab"><h2>{titulo}</h2>{!fijo && <Boton icono="cerrar" aria-label="Cerrar" onClick={onCerrar} />}</div>{children}</div>
     </dialog>
   )
 }

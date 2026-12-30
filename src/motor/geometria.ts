@@ -1,7 +1,7 @@
 /** Geometría en pulgadas sobre un tablero visto desde arriba. */
 export interface Punto { x: number; y: number }
 export interface Pieza { id: string; tipo: string; x: number; y: number; an: number; al: number; g: number }
-export interface ClaseTerreno { nombre: string; clase: string; tapa: boolean; aventajado: boolean }
+export interface ClaseTerreno { nombre: string; clase: string; tapa: boolean; aventajado: boolean; alto: number }
 export interface Disco extends Punto { r: number }
 
 export const ANCHO = 30
@@ -67,7 +67,7 @@ export interface Vision {
  * Lectura orientativa de la línea de visión. El plano es cenital, así que la mesa física manda:
  * la interfaz deja corregir cada dato antes de tirar.
  */
-export function evaluarVision(de: Disco, a: Disco, piezas: Pieza[], clases: Record<string, ClaseTerreno>, humos: Punto[] = []): Vision {
+export function evaluarVision(de: Disco, a: Disco, piezas: Pieza[], clases: Record<string, ClaseTerreno>, humos: Punto[] = [], moscas: Punto[] = []): Vision {
   const dist = separacion(de, a)
   const motivos: string[] = []
   const sobre = (d: Disco) => piezas.find((z) => clases[z.tipo]?.aventajado && dentro(d, z))
@@ -93,6 +93,8 @@ export function evaluarVision(de: Disco, a: Disco, piezas: Pieza[], clases: Reco
     const enHumo = (d: Disco) => distancia(d, h) + d.r <= 1 + 1e-6
     if ((enHumo(a) || enHumo(de)) && dist > 2) { ofuscado = true; motivos.push('Humo: ofuscado') }
   }
+  // Nube de moscas: solo protege al blanco, y desde más de 3".
+  if (dist > 3 && moscas.some((h) => distancia(a, h) + a.r <= 1 + 1e-6)) { ofuscado = true; motivos.push('Nube de moscas: ofuscado') }
   return { distancia: dist, visible, cubierto, ofuscado, altura, motivos }
 }
 
@@ -102,3 +104,17 @@ export const enTablero = (d: Disco) => d.x - d.r >= 0 && d.y - d.r >= 0 && d.x +
 /** El jugador 0 despliega a la izquierda y el 1 a la derecha. */
 export const enDescenso = (d: Disco, lado: 0 | 1, fondo = 3) => (lado === 0 ? d.x + d.r <= fondo + 0.01 : d.x - d.r >= ANCHO - fondo - 0.01)
 export const enTerritorio = (d: Disco, lado: 0 | 1) => (lado === 0 ? d.x + d.r <= ANCHO / 2 : d.x - d.r >= ANCHO / 2)
+
+/** Punto en que un segmento toca una pieza por primera vez (0..1), o null si no la cruza. */
+export function primerCorte(a: Punto, b: Punto, z: Pieza): number | null {
+  if (dentro(a, z)) return 0
+  const e = esquinas(z), d = { x: b.x - a.x, y: b.y - a.y }
+  let t: number | null = null
+  e.forEach((p, i) => {
+    const q = e[(i + 1) % 4], s = { x: q.x - p.x, y: q.y - p.y }, k = d.x * s.y - d.y * s.x
+    if (Math.abs(k) < 1e-9) return
+    const u = ((p.x - a.x) * s.y - (p.y - a.y) * s.x) / k, v = ((p.x - a.x) * d.y - (p.y - a.y) * d.x) / k
+    if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && (t === null || u < t)) t = u
+  })
+  return t
+}

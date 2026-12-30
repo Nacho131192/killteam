@@ -9,14 +9,17 @@ import type { Equipo } from '../tipos'
 import { Emblema, estiloTema } from '../ui/emblemas'
 import { Medallon } from '../ui/Retrato'
 import { Boton, BotonSeguro, Interruptor } from '../ui/piezas'
-import { MiniMapa } from './Tablero'
+import { MiniMapa } from '../tablero/Plano'
+import { abrirSala } from '../red/sesion'
 
-interface Borrador { nombre: string; equipo: string; agentes: SeleccionAgente[]; objetos: string[]; tactica: string }
-const pasos = ['Primer bando', 'Segundo bando', 'Campo de batalla']
+export interface Borrador { nombre: string; equipo: string; agentes: SeleccionAgente[]; objetos: string[]; tactica: string }
+export const borradorDe = (e: Equipo, nombre: string): Borrador => ({ nombre, equipo: e.id, agentes: listaSugerida(e), objetos: [], tactica: misiones.tacticas[0].id })
 
 export function Crear({ inicial }: { inicial?: string }) {
-  const eqs = useEquipos(), { partida } = usePartida()
-  const nuevo = (nombre: string, id: string): Borrador => ({ nombre, equipo: id, agentes: listaSugerida(eqs.get(id)!), objetos: [], tactica: misiones.tacticas[0].id })
+  // En una sala solo se monta el bando propio: el rival elige el suyo al entrar.
+  const eqs = useEquipos(), { partida } = usePartida(), online = inicial === 'online', pasos = online ? ['Mi bando', 'Campo de batalla'] : ['Primer bando', 'Segundo bando', 'Campo de batalla'], ultimo = pasos.length - 1
+  const [error, setError] = useState<string | null>(null), [abriendo, setAbriendo] = useState(false)
+  const nuevo = (nombre: string, id: string) => borradorDe(eqs.get(id)!, nombre)
   const [paso, setPaso] = useState(0)
   const [bs, setBs] = useState<[Borrador, Borrador]>(() => {
     const ids = [...eqs.keys()], a = inicial && eqs.has(inicial) ? inicial : ids[0]
@@ -26,6 +29,13 @@ export function Crear({ inicial }: { inicial?: string }) {
   const cambiar = (i: number, c: Partial<Borrador>) => setBs((v) => v.map((b, j) => (j === i ? { ...b, ...c } : b)) as [Borrador, Borrador])
   const fallos = bs.map((b) => validarLista(eqs.get(b.equipo)!, b.agentes, b.objetos))
   const mover = (n: number) => { sonar('fase'); setPaso(n); window.scrollTo(0, 0) }
+  const abrirOnline = async () => {
+    const b = bs[0]
+    if (fallos[0].length) { setPaso(0); sonar('error'); return }
+    setAbriendo(true); setError(null)
+    try { await abrirSala({ v: 1, bando: { ...b, nombre: b.nombre.trim() || 'Jugador 1', equipo: eqs.get(b.equipo)! }, campo: { nombre: campo.nombre.trim(), mapa: campo.mapa, critica: campo.critica, cerrado: campo.cerrado, modo: 'tablero' } }); sonar('crear'); ir('sala') }
+    catch (e) { setError((e as Error).message); setAbriendo(false); sonar('error') }
+  }
   const abrir = () => {
     empezar(crearPartida({
       nombre: campo.nombre.trim() || `${eqs.get(bs[0].equipo)!.nombre} contra ${eqs.get(bs[1].equipo)!.nombre}`, modo: campo.modo, mapa: campo.mapa, critica: campo.critica, cerrado: campo.cerrado,
@@ -36,30 +46,31 @@ export function Crear({ inicial }: { inicial?: string }) {
   }
   return (
     <main className="hoja-pagina crear">
-      <h1>Crear partida</h1>
-      <ol className="pasos" data-guia="pasos">{pasos.map((t, i) => <li key={t}><button type="button" aria-current={paso === i ? 'step' : undefined} onClick={() => mover(i)}>{t}{i < 2 && <small>{fallos[i].length ? 'Por completar' : eqs.get(bs[i].equipo)!.nombre}</small>}</button></li>)}</ol>
-      {paso < 2 ? <PasoBando key={paso} b={bs[paso]} fallos={fallos[paso]} onCambio={(c) => cambiar(paso, c)} nuevo={(id) => nuevo(bs[paso].nombre, id)} /> : (
+      <h1>{online ? 'Preparar sala online' : 'Crear partida'}</h1>
+      <ol className="pasos" data-guia="pasos">{pasos.map((t, i) => <li key={t}><button type="button" aria-current={paso === i ? 'step' : undefined} onClick={() => mover(i)}>{t}{i < ultimo && <small>{fallos[i].length ? 'Por completar' : eqs.get(bs[i].equipo)!.nombre}</small>}</button></li>)}</ol>
+      {paso < ultimo ? <PasoBando key={paso} b={bs[paso]} fallos={fallos[paso]} onCambio={(c) => cambiar(paso, c)} nuevo={(id) => nuevo(bs[paso].nombre, id)} /> : (
         <div className="campo-batalla">
           <section className="pila"><h2>Terreno</h2><div className="mapas" role="radiogroup" aria-label="Mapa">{misiones.mapas.map((m) => <button key={m.id} type="button" role="radio" aria-checked={campo.mapa === m.id} onClick={() => { sonar('seleccionar'); setCampo({ ...campo, mapa: m.id }) }}><MiniMapa mapa={m as never} /><strong>{m.nombre}</strong><span>{m.texto}</span></button>)}</div></section>
           <section className="pila"><h2>Operación crítica</h2><div className="opciones" role="radiogroup" aria-label="Operación crítica">{misiones.criticas.map((c) => <button key={c.id} type="button" role="radio" aria-checked={campo.critica === c.id} className="vitela" onClick={() => { sonar('seleccionar'); setCampo({ ...campo, critica: c.id }) }}><h3>{c.nombre}</h3><p><em>{c.lema}</em></p><p>{c.texto}</p></button>)}</div></section>
           <section className="pila losa">
             <h2>Cómo vais a jugar</h2>
-            <Interruptor activo={campo.modo === 'tablero'} onCambio={(v) => setCampo({ ...campo, modo: v ? 'tablero' : 'mesa' })} detalle={campo.modo === 'tablero' ? 'Mide distancias, cobertura y línea de visión en pantalla' : 'Mides tú sobre la mesa; la app lleva turnos, dados, heridas y puntos'}>Usar el tablero digital</Interruptor>
+            {!online && <Interruptor activo={campo.modo === 'tablero'} onCambio={(v) => setCampo({ ...campo, modo: v ? 'tablero' : 'mesa' })} detalle={campo.modo === 'tablero' ? 'Mide distancias, cobertura y línea de visión en pantalla' : 'Mides tú sobre la mesa; la app lleva turnos, dados, heridas y puntos'}>Usar el tablero digital</Interruptor>}
             <Interruptor activo={campo.cerrado} onCambio={(v) => setCampo({ ...campo, cerrado: v })} detalle="Pasillos y escotillas: activa la acción Ponerse en guardia">Zona de combate cerrado</Interruptor>
             <label className="campo">Nombre de la batalla<input value={campo.nombre} maxLength={60} placeholder="Opcional" onChange={(e) => setCampo({ ...campo, nombre: e.target.value })} /></label>
           </section>
-          {partida && !partida.instruccion && partida.fase !== 'fin' && <p className="nota mal">Hay una batalla en curso, «{partida.nombre}». Al abrir esta se sustituye. Si quieres conservarla, archívala antes desde su menú.</p>}
+          {error && <p className="nota mal" role="alert">{error}</p>}
+          {!online && partida && !partida.instruccion && partida.fase !== 'fin' && <p className="nota mal">Hay una batalla en curso, «{partida.nombre}». Al abrir esta se sustituye. Si quieres conservarla, archívala antes desde su menú.</p>}
         </div>
       )}
       <footer className="crear-pie fila entre">
-        <Boton icono="atras" onClick={() => (paso ? mover(paso - 1) : ir(''))}>{paso ? pasos[paso - 1] : 'Inicio'}</Boton>
-        {paso < 2 ? <Boton tono="fuerte" onClick={() => mover(paso + 1)}>Seguir: {pasos[paso + 1].toLowerCase()}</Boton> : <button type="button" className="lingote" onClick={abrir}>Abrir batalla</button>}
+        <Boton icono="atras" onClick={() => (paso ? mover(paso - 1) : ir(online ? 'sala' : ''))}>{paso ? pasos[paso - 1] : online ? 'Partida para dos' : 'Inicio'}</Boton>
+        {paso < ultimo ? <Boton tono="fuerte" onClick={() => mover(paso + 1)}>Seguir: {pasos[paso + 1].toLowerCase()}</Boton> : online ? <button type="button" className="lingote" disabled={abriendo} onClick={() => void abrirOnline()}>{abriendo ? 'Abriendo…' : 'Abrir sala'}</button> : <button type="button" className="lingote" onClick={abrir}>Abrir batalla</button>}
       </footer>
     </main>
   )
 }
 
-function PasoBando({ b, fallos, onCambio, nuevo }: { b: Borrador; fallos: string[]; onCambio: (c: Partial<Borrador>) => void; nuevo: (id: string) => Borrador }) {
+export function PasoBando({ b, fallos, onCambio, nuevo }: { b: Borrador; fallos: string[]; onCambio: (c: Partial<Borrador>) => void; nuevo: (id: string) => Borrador }) {
   const eqs = useEquipos(), e = eqs.get(b.equipo)!, [listas, setListas] = useState(listasGuardadas), total = e.composicion.total
   const suyas = listas.filter((l) => l.equipo === e.id), objs = objetosDisponibles(e)
   const poner = (agente: string) => { sonar('seleccionar'); onCambio({ agentes: [...b.agentes, { agente, opcion: e.agentes.find((a) => a.id === agente)!.opciones?.[0]?.id ?? null }] }) }

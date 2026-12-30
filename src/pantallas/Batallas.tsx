@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import { archivadas, archivar, avisar, borrarArchivada, descargar, empezar, esPartida, usePartida } from '../estado/partida'
+import { archivadas, archivar, avisar, borrarArchivada, descargar, empezar, usePartida } from '../estado/partida'
 import { ir } from '../estado/ruta'
 import { sonar } from '../audio/sonido'
-import { marcador, type Partida } from '../motor/partida'
+import { marcador, sanear, type Partida } from '../motor/partida'
 import { Emblema } from '../ui/emblemas'
 import { Boton, BotonSeguro } from '../ui/piezas'
 
@@ -18,8 +18,8 @@ export function Batallas() {
   const importar = async (x?: File) => {
     if (!x) return
     try {
-      const p: unknown = JSON.parse(await x.text())
-      if (!esPartida(p)) throw new Error()
+      const p = sanear(JSON.parse(await x.text()))
+      if (!p) throw new Error()
       abrir({ ...p, instruccion: undefined })
     } catch { sonar('error'); avisar('Ese archivo no es una batalla exportada desde esta app.') }
   }

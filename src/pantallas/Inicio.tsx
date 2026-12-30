@@ -35,6 +35,7 @@ export function Inicio({ onAjustes, onTutorial }: { onAjustes: () => void; onTut
         <button type="button" className="lingote" data-guia="crear" onClick={() => crear()}>Crear partida</button>
         <div className="fila envuelve inicio-otros">
           {partida && !partida.instruccion && <Boton tono="fuerte" icono="siguiente" onClick={() => ir('partida')}>Continuar «{partida.nombre}»</Boton>}
+          <Boton icono="enlace" data-guia="dos" onClick={() => ir('sala')}>Dos jugadores</Boton>
           <Boton icono="ayuda" onClick={onTutorial}>Tutorial</Boton>
           <Boton icono="registro" onClick={() => ir('batallas')}>Batallas</Boton>
           <Boton icono="libro" onClick={() => ir('reglas')}>Reglas</Boton>

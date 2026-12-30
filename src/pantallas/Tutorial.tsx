@@ -15,7 +15,7 @@ function instruccion() {
   const p = crearPartida({
     nombre: 'Batalla de instrucción', modo: 'tablero', mapa: 'nave', critica: 'faros', instruccion: true,
     bandos: [
-      { nombre: 'Recluta', equipo: k, tactica: 'cuna', objetos: ['guardamanos'], agentes: ['sargento', 'tirador-rifle-de-plasma', 'medico-de-combate', 'soldado'].map((agente) => ({ agente, opcion: null })) },
+      { nombre: 'Recluta', equipo: k, tactica: 'cuna', objetos: ['guardamanos'], agentes: ['sargento', 'tirador-rifle-de-plasma', 'tirador-lanzagranadas', 'soldado'].map((agente) => ({ agente, opcion: null })) },
       { nombre: 'Instructor', equipo: m, tactica: 'muralla', objetos: [], agentes: ['campeon', 'combatiente', 'luchador'].map((agente) => ({ agente, opcion: null })) },
     ],
   })
@@ -24,23 +24,25 @@ function instruccion() {
   p.fase = 'iniciativa'
   return p
 }
-const activa = (p: Partida | null) => p?.activa
+const paso = (p: Partida | null, ...tipos: string[]) => !!p && p.registro.some((r) => tipos.includes(r.tipo))
 const pasos: Paso[] = [
-  { titulo: 'Bienvenido a la mesa de guerra', texto: 'En tres minutos sabrás llevar una batalla entera. Practicarás con una escaramuza de prueba que no toca tus partidas guardadas.', ruta: '' },
-  { titulo: 'Aquí empieza todo', texto: 'Este botón abre los tres pasos para montar una batalla: un bando, el otro y el terreno.', ruta: '', ancla: 'crear' },
-  { titulo: 'Elige equipo', texto: 'Escribe quién lo dirige y toca un emblema. Si te falta alguno, impórtalo desde su PDF.', ruta: 'crear', ancla: 'equipo' },
-  { titulo: 'Arma el comando', texto: 'Ya hay uno sugerido. Puedes quitar, reclutar, poner nombres y cambiar armas. El recuadro avisa si algo no es legal.', ruta: 'crear', ancla: 'comando' },
+  { titulo: 'Bienvenido a la mesa de guerra', texto: 'En cuatro minutos sabrás llevar una batalla entera. Practicarás con una escaramuza de prueba que no toca tus partidas guardadas.', ruta: '' },
+  { titulo: 'Aquí empieza todo', texto: 'Este botón monta una batalla en tres pasos: un bando, el otro y el terreno.', ruta: '', ancla: 'crear' },
+  { titulo: 'Elige equipo y arma el comando', texto: 'Escribe quién lo dirige y toca un emblema. Más abajo puedes reclutar, renombrar y cambiar armas; el recuadro avisa si algo no es legal.', ruta: 'crear', ancla: 'equipo' },
   { titulo: 'El marcador', texto: 'Arriba tienes siempre la fase, el punto de inflexión, los puntos de victoria (PV) y los de mando (PM) de cada bando.', ruta: 'partida', ancla: 'marcador', antes: () => empezar(instruccion()) },
-  { titulo: 'Tira la iniciativa', texto: 'Cada punto empieza así. Tira los dados y elige quién va primero. Para esta práctica, elige que empieces tú.', ruta: 'partida', ancla: 'muelle', haz: 'Tira y elige quién empieza', hecho: (p) => !!p && p.fase !== 'iniciativa' },
+  { titulo: 'El campo de batalla', texto: 'Arrastra para desplazarte, usa la rueda o dos dedos para acercarte y el botón derecho para girar. Los anillos claros son la zona de control de cada agente: 1" alrededor.', ruta: 'partida', ancla: 'tablero' },
+  { titulo: 'Tira la iniciativa', texto: 'Cada punto empieza así. Tira los dados y elige quién va primero. Para esta práctica, empieza tú: Recluta.', ruta: 'partida', ancla: 'muelle', haz: 'Tira y elige quién empieza', hecho: (p) => !!p && p.fase !== 'iniciativa' },
   { titulo: 'Gambitos y mando', texto: 'Aquí se gastan PM en ardides de estrategia. Prueba uno si quieres. Cuando los dos paséis seguidos, empieza el tiroteo.', ruta: 'partida', ancla: 'muelle', haz: 'Pasa con los dos bandos', hecho: (p) => !!p && !['iniciativa', 'gambitos'].includes(p.fase) },
-  { titulo: 'Activa a un agente', texto: 'Toca un medallón listo y dale una orden. Trabarse permite disparar y cargar. Ocultarse protege, pero limita.', ruta: 'partida', ancla: 'muelle', haz: 'Elige un agente y pulsa Trabarse', hecho: (p) => !!activa(p) },
-  { titulo: 'Gasta sus puntos de acción', texto: 'Cada rombo es 1 PA. Las acciones apagadas explican por qué no se pueden hacer. Prueba a Reposicionarte: toca el destino en el tablero y confirma. O dispara al rival.', ruta: 'partida', ancla: 'acciones', haz: 'Haz una acción', hecho: (p) => !!p && (!!p.activa?.hechas.length || p.registro.some((r) => r.tipo === 'accion')) },
-  { titulo: 'Dados y daño', texto: 'Al disparar o combatir, la app calcula críticos, defensas y daño. También puedes tirar tus dados y anotarlos. Lo que la mesa contradiga, se corrige antes de aplicar.', ruta: 'partida', ancla: 'muelle' },
-  { titulo: 'Heridas a mano', texto: 'El botón del ojo abre la ficha de cualquier agente: ahí puedes herir, curar, poner fichas y cambiar su orden o su retrato.', ruta: 'partida', ancla: 'plantel0' },
-  { titulo: '¿Te has equivocado?', texto: 'Deshacer retrocede paso a paso, incluso un disparo entero. En el teclado, Ctrl+Z.', ruta: 'partida', ancla: 'deshacer' },
-  { titulo: 'Cierra la activación', texto: 'Cuando acabes con un agente, pulsa Terminar y le toca al rival. Al agotarse todos, se puntúa y empieza el siguiente punto.', ruta: 'partida', ancla: 'muelle' },
-  { titulo: 'Guarda y exporta', texto: 'La batalla se guarda sola. Desde este menú puedes archivar copias o exportarla para seguir en otro dispositivo.', ruta: 'partida', ancla: 'menu' },
-  { titulo: 'Listo para la guerra', texto: 'Puedes repetir este tutorial cuando quieras desde la portada, los ajustes o el menú de la partida.', ruta: 'partida' },
+  { titulo: 'Activa a un agente', texto: 'Toca un medallón listo y dale una orden. Trabarse permite disparar y cargar; ocultarse protege, pero limita. La gema del medallón lo recuerda: naranja o azul.', ruta: 'partida', ancla: 'muelle', haz: 'Elige a un agente y pulsa Trabarse', hecho: (p) => !!p?.activa || paso(p, 'accion') },
+  { titulo: 'El vector de movimiento', texto: 'Pulsa Reposicionarse. La mancha verde es hasta dónde llega según su Movimiento, sus heridas y el terreno. Toca el destino: la flecha muestra las pulgadas y se pone roja si algo lo impide. Después, confirma.', ruta: 'partida', ancla: 'acciones', haz: 'Mueve a tu agente', hecho: (p) => !!p?.rastro },
+  { titulo: 'Apunta antes de disparar', texto: 'Pulsa Disparar y elige arma. Verás su campo de tiro, y al tocar a un rival, la línea, la distancia y qué la corta. Las armas de Área y Ráfaga dibujan su radio alrededor del blanco. Abajo, el daño medio esperado.', ruta: 'partida', ancla: 'muelle', haz: 'Dispara a un enemigo, o termina y prueba con otro agente', hecho: (p) => p?.asalto?.tipo === 'disparo' || paso(p, 'dados') },
+  { titulo: 'Dados y daño', texto: 'La app calcula críticos, defensas y daño. También puedes tirar tus dados y anotarlos, repetir los que permita una regla y corregir el daño antes de aplicarlo.', ruta: 'partida' },
+  { titulo: 'Capas y cámara', texto: 'Desde aquí enciendes o apagas las zonas de control, la amenaza de carga, el campo de tiro y el último movimiento. También puedes ver el tablero desde arriba o girarlo.', ruta: 'partida', ancla: 'capas' },
+  { titulo: 'Heridas a mano', texto: 'El ojo abre la ficha de cualquier agente: ahí puedes herir, curar, poner fichas y cambiar su orden o su retrato.', ruta: 'partida', ancla: 'plantel0' },
+  { titulo: '¿Te has equivocado?', texto: 'Deshacer retrocede paso a paso, incluso un disparo entero. Con teclado, Ctrl+Z. Pulsa H para ver todos los atajos.', ruta: 'partida', ancla: 'deshacer' },
+  { titulo: 'Guarda, archiva y exporta', texto: 'La batalla se guarda sola, incluso a mitad de un ataque. En este menú puedes archivar copias o exportarla. El registro se filtra por tipo, por bando o buscando un nombre.', ruta: 'partida', ancla: 'menu' },
+  { titulo: 'Jugad cada uno en su pantalla', texto: 'Abre una sala, pasa el código de seis letras a tu rival y cada uno manejará solo a su bando. Si se corta la conexión, vuelves a la sala al recargar. Sin servidor, podéis enviaros paquetes de turno por chat.', ruta: 'sala', ancla: 'unirse' },
+  { titulo: 'Listo para la guerra', texto: 'Puedes repetir este tutorial cuando quieras desde la portada, los ajustes o el menú de la partida.', ruta: '' },
 ]
 
 export function useTutorial() {
@@ -50,46 +52,46 @@ export function useTutorial() {
 }
 export function Tutorial({ n, setN }: { n: number | null; setN: (n: number | null) => void }) {
   const { partida } = usePartida(), ruta = useRuta(), [caja, setCaja] = useState<DOMRect | null>(null), r = useRef<HTMLDivElement>(null)
-  const paso = n === null ? null : pasos[n], cumplido = !!paso?.hecho?.(partida)
+  const pasoActual = n === null ? null : pasos[n], cumplido = !!pasoActual?.hecho?.(partida)
   useEffect(() => {
-    if (n === null || !paso) return
-    paso.antes?.()
-    if (paso.ruta !== undefined && ruta.split('/')[0] !== paso.ruta) ir(paso.ruta)
+    if (n === null || !pasoActual) return
+    pasoActual.antes?.()
+    if (pasoActual.ruta !== undefined && ruta.split('/')[0] !== pasoActual.ruta) ir(pasoActual.ruta)
     // Solo al cambiar de paso: después la persona puede moverse libremente.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n])
   useLayoutEffect(() => {
-    if (!paso?.ancla) { setCaja(null); return }
+    if (!pasoActual?.ancla) { setCaja(null); return }
     let id = 0, veces = 0
     const medir = () => {
-      const el = document.querySelector(`[data-guia="${paso.ancla}"]`)
+      const el = document.querySelector(`[data-guia="${pasoActual.ancla}"]`)
       if (el) { if (veces++ === 0) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = el.getBoundingClientRect(); setCaja((v) => (v && Math.abs(v.top - b.top) + Math.abs(v.left - b.left) + Math.abs(v.width - b.width) + Math.abs(v.height - b.height) < 1 ? v : b)) } else setCaja(null)
       id = window.setTimeout(medir, 220)
     }
     medir()
     return () => clearTimeout(id)
-  }, [paso])
+  }, [pasoActual])
   useEffect(() => { if (cumplido) sonar('victoria') }, [cumplido])
-  if (n === null || !paso) return null
+  if (n === null || !pasoActual) return null
   const cerrar = () => { cambiarAjustes({ tutorialVisto: true }); setN(null); if (partida?.instruccion) { ir(''); setTimeout(terminarInstruccion, 50) } }
   const ultimo = n === pasos.length - 1
   // La tarjeta se coloca donde no tape lo que señala.
   const alto = innerHeight, abajo = caja ? caja.top + caja.height / 2 < alto / 2 : true, ancho = Math.min(430, innerWidth - 24)
   const est: React.CSSProperties = { width: ancho }
   // En los pasos prácticos la mesa tiene que quedar libre: la tarjeta va a la esquina.
-  if (paso.hecho && innerWidth >= 1000) { est.left = 14; est.bottom = 14; est.width = 300 }
+  if (pasoActual.hecho && innerWidth >= 1000) { est.left = 14; est.bottom = 14; est.width = 300 }
   else if (!caja) { est.left = '50%'; est.top = '50%'; est.transform = 'translate(-50%, -50%)' }
   else {
     est.left = Math.max(12, Math.min(innerWidth - ancho - 12, caja.left + caja.width / 2 - ancho / 2))
     if (abajo) est.top = Math.min(alto - 250, caja.bottom + 16); else est.bottom = Math.min(alto - 250, alto - caja.top + 16)
   }
   return (
-    <div className="tutorial" data-libre={paso.hecho ? true : undefined}>
+    <div className="tutorial" data-libre={pasoActual.hecho ? true : undefined}>
       {caja ? <div className="foco" style={{ left: caja.left - 8, top: caja.top - 8, width: caja.width + 16, height: caja.height + 16 }} /> : <div className="foco-total" />}
-      <div ref={r} className="vitela guia" role="dialog" aria-label={paso.titulo} style={est}>
-        <h2>{paso.titulo}</h2><p>{paso.texto}</p>
-        {paso.haz && <p className={`nota ${cumplido ? 'bien' : ''}`}>{cumplido ? 'Hecho. Sigue cuando quieras.' : paso.haz}</p>}
-        <div className="fila entre envuelve"><span className="cifra">{n + 1} de {pasos.length}</span><span className="fila envuelve">{!ultimo && <Boton chico onClick={cerrar}>Salir</Boton>}{n > 0 && <Boton chico icono="atras" aria-label="Paso anterior" onClick={() => setN(n - 1)} />}<Boton chico tono="fuerte" onClick={() => (ultimo ? cerrar() : setN(n + 1))}>{ultimo ? 'Terminar' : n === 0 ? 'Empezar' : paso.hecho && !cumplido ? 'Saltar paso' : 'Siguiente'}</Boton></span></div>
+      <div ref={r} className="vitela guia" role="dialog" aria-label={pasoActual.titulo} style={est}>
+        <h2>{pasoActual.titulo}</h2><p>{pasoActual.texto}</p>
+        {pasoActual.haz && <p className={`nota ${cumplido ? 'bien' : ''}`}>{cumplido ? 'Hecho. Sigue cuando quieras.' : pasoActual.haz}</p>}
+        <div className="fila entre envuelve"><span className="cifra">{n + 1} de {pasos.length}</span><span className="fila envuelve">{!ultimo && <Boton chico onClick={cerrar}>Salir</Boton>}{n > 0 && <Boton chico icono="atras" aria-label="Paso anterior" onClick={() => setN(n - 1)} />}<Boton chico tono="fuerte" onClick={() => (ultimo ? cerrar() : setN(n + 1))}>{ultimo ? 'Terminar' : n === 0 ? 'Empezar' : pasoActual.hecho && !cumplido ? 'Saltar paso' : 'Siguiente'}</Boton></span></div>
       </div>
     </div>
   )

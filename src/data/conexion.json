@@ -1,0 +1,5 @@
+{
+  "_ayuda": "Servidor de las partidas online. La clave es pública por diseño: solo permite llamar a las funciones hyc_* de supabase/migraciones. Para usar otro proyecto, aplica allí esa migración y cambia estos dos valores. Con 'url' vacía se desactiva el modo online.",
+  "url": "https://lucacqqxvkioobypyjge.supabase.co",
+  "clave": "sb_publishable_04HC_5dzlGgmyEqDYSFgvA_rwRa6pZe"
+}

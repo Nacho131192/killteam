@@ -7,6 +7,8 @@ import { Emblema } from './ui/emblemas'
 import { Inicio } from './pantallas/Inicio'
 import { Equipos } from './pantallas/Equipos'
 import { DetalleEquipo } from './pantallas/DetalleEquipo'
+import { Sala } from './pantallas/Sala'
+import { reconectar } from './red/sesion'
 import { Batallas } from './pantallas/Batallas'
 import { Crear } from './pantallas/Crear'
 import { Reglas } from './pantallas/Reglas'
@@ -15,13 +17,15 @@ import { PantallaPartida } from './pantallas/Partida'
 import { Ajustes } from './pantallas/Ajustes'
 import { Tutorial, useTutorial } from './pantallas/Tutorial'
 
-const secciones: [string, string][] = [['batallas', 'Batallas'], ['equipos', 'Equipos'], ['reglas', 'Reglas'], ['importar', 'Importar']]
+const secciones: [string, string][] = [['batallas', 'Batallas'], ['sala', 'Dos jugadores'], ['equipos', 'Equipos'], ['reglas', 'Reglas'], ['importar', 'Importar']]
 
 export function App() {
   const ruta = useRuta(), { partida, aviso } = usePartida(), a = useAjustes(), tutorial = useTutorial()
   const [ajustando, setAjustando] = useState(false)
   const [base, param] = ruta.split('/')
   useEffect(() => { window.scrollTo(0, 0) }, [ruta])
+  // Si este dispositivo estaba en una sala, vuelve a ella solo.
+  useEffect(() => { void reconectar().then((si) => { if (si && location.hash.replace(/^#\/?/, '') === '') ir('partida') }) }, [])
   useEffect(() => { if (!aviso) return; const t = setTimeout(() => avisar(null), 6000); return () => clearTimeout(t) }, [aviso])
   // Sin partida abierta no hay nada que ver en la mesa.
   useEffect(() => { if (base === 'partida' && !partida) ir('') }, [base, partida])
@@ -43,6 +47,7 @@ export function App() {
       {base === '' ? <Inicio onAjustes={() => setAjustando(true)} onTutorial={tutorial.abrir} />
         : base === 'equipos' ? (param ? <DetalleEquipo id={param} /> : <Equipos />)
         : base === 'crear' ? <Crear inicial={param} />
+        : base === 'sala' ? <Sala key={param ?? ''} codigo={param} />
         : base === 'batallas' ? <Batallas />
         : base === 'reglas' ? <Reglas />
         : base === 'importar' ? <Importar />

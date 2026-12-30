@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { aplicar, VERSION, type Lista, type Partida, type Suceso } from '../motor/partida'
+import { aplicar, rechazo, sanear, type Lista, type Partida, type Suceso } from '../motor/partida'
+import { compararPartidas } from '../motor/animaciones'
 import { sonar, type Sonido } from '../audio/sonido'
 import { guardarLocal, leerLocal } from './ajustes'
 
@@ -10,12 +11,13 @@ let estado: Estado = { partida: null, pasado: [], aviso: null }
 const oyentes = new Set<() => void>()
 const poner = (e: Partial<Estado>) => { estado = { ...estado, ...e }; oyentes.forEach((f) => f()) }
 
-export function esPartida(x: unknown): x is Partida {
-  const p = x as Partida
-  return !!p && p.version === VERSION && Array.isArray(p.unidades) && Array.isArray(p.bandos) && p.bandos.length === 2 && Array.isArray(p.equipos) && p.equipos.length === 2 && Array.isArray(p.registro) && typeof p.punto === 'number'
-}
-const guardada = leerLocal<unknown>(ACTUAL, null)
-if (esPartida(guardada)) estado.partida = guardada
+const guardada = sanear(leerLocal<unknown>(ACTUAL, null))
+if (guardada) estado.partida = guardada
+
+/** La sesión online se engancha aquí para enviar cada jugada. */
+export interface Enlace { jugada(s: Suceso): void; deshecho(): void; puede(s: Suceso, p: Partida): string | null }
+let enlace: Enlace | null = null
+export const enlazar = (e: Enlace | null) => { enlace = e }
 
 export const usePartida = () => useSyncExternalStore((f) => { oyentes.add(f); return () => { oyentes.delete(f) } }, () => estado)
 export const partidaActual = () => estado.partida
@@ -30,12 +32,15 @@ window.addEventListener('pagehide', () => { if (estado.partida && !estado.partid
 
 const SONIDOS: Partial<Record<Suceso['t'], Sonido>> = {
   colocar: 'seleccionar', autodesplegar: 'mover', terminarDespliegue: 'fase', iniciativa: 'fase', gambito: 'mando', ardid: 'mando', activar: 'orden', reaccionar: 'orden', mover: 'mover',
-  curar: 'curar', orden: 'orden', pm: 'mando', primaria: 'mando', puntuar: 'victoria', cerrarPunto: 'fase', ficha: 'pulsar', efecto: 'pulsar', objetivo: 'pulsar', accion: 'pulsar', pasar: 'pulsar',
+  curar: 'curar', tirada: 'dados', marcador: 'orden', orden: 'orden', pm: 'mando', primaria: 'mando', puntuar: 'victoria', cerrarPunto: 'fase', ficha: 'pulsar', efecto: 'pulsar', objetivo: 'pulsar', accion: 'pulsar', pasar: 'pulsar',
 }
 /** Único camino para cambiar la partida: guarda el paso anterior, suena y persiste. */
 export function hacer(s: Suceso, o: { agrupar?: boolean; mudo?: boolean } = {}) {
   const antes = estado.partida
-  if (!antes) return
+  if (!antes) return false
+  // Ningún control puede llevar la partida a un estado imposible: el motor tiene la última palabra.
+  const no = rechazo(antes, s) ?? enlace?.puede(s, antes) ?? null
+  if (no) { sonar('error'); avisar(`${no}.`); return false }
   const p = aplicar(antes, s)
   poner({ partida: p, pasado: o.agrupar ? estado.pasado : [...estado.pasado.slice(-PASOS + 1), antes] })
   if (!o.mudo) {
@@ -45,12 +50,27 @@ export function hacer(s: Suceso, o: { agrupar?: boolean; mudo?: boolean } = {}) 
     const id: Sonido | undefined = fin ? 'final' : caen ? 'baja' : s.t === 'dano' ? 'dano' : cambia ? 'fase' : s.t === 'accion' && s.id === 'combatir' ? undefined : SONIDOS[s.t]
     if (id) sonar(id)
   }
+  enlace?.jugada(s)
+  persistir()
+  return true
+}
+/** Estado llegado del rival o de un paquete: se muestra con sus animaciones y sonidos, y no se puede deshacer desde aquí. */
+export function recibir(p: Partida) {
+  const antes = estado.partida
+  poner({ partida: p, pasado: [] })
+  if (antes && antes.id === p.id) {
+    const xs = compararPartidas(antes, p), hay = (t: string) => xs.some((x) => x.t === t)
+    const id: Sonido | null = p.fase === 'fin' && antes.fase !== 'fin' ? 'final' : hay('caer') ? 'baja' : hay('disparo') ? 'disparar' : hay('golpe') ? 'combatir' : hay('dano') ? 'dano' : hay('mover') ? 'mover' : p.fase !== antes.fase ? 'fase' : hay('activar') ? 'orden' : null
+    if (id) sonar(id)
+  }
   persistir()
 }
 export function deshacer() {
   const p = estado.pasado[estado.pasado.length - 1]
   if (!p) return
-  poner({ partida: p, pasado: estado.pasado.slice(0, -1) })
+  // La revisión sigue creciendo para que el rival no confunda un paso atrás con un estado viejo.
+  poner({ partida: { ...p, rev: (estado.partida?.rev ?? p.rev) + 1 }, pasado: estado.pasado.slice(0, -1) })
+  enlace?.deshecho()
   sonar('deshacer')
   persistir()
 }
@@ -67,7 +87,7 @@ export function abandonar() { poner({ partida: null, pasado: [] }); try { localS
 
 /* ── partidas archivadas ── */
 export interface Archivada { id: string; nombre: string; fecha: string; punto: number; partida: Partida }
-export const archivadas = () => leerLocal<Archivada[]>(ARCHIVO, []).filter((a) => esPartida(a.partida))
+export const archivadas = () => leerLocal<Archivada[]>(ARCHIVO, []).flatMap((a) => { const p = sanear(a.partida); return p ? [{ ...a, partida: p }] : [] })
 export function archivar(p: Partida) {
   const ok = guardarLocal(ARCHIVO, [{ id: p.id, nombre: p.nombre, fecha: new Date().toISOString(), punto: p.punto, partida: p }, ...archivadas().filter((a) => a.id !== p.id)].slice(0, 12))
   if (ok) sonar('guardar'); else sonar('error')

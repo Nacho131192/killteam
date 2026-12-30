@@ -3,13 +3,14 @@ import reglas from '../data/reglas.json'
 import universal from '../data/equipo-universal.json'
 import misiones from '../data/misiones.json'
 import { normal } from './reglasArma'
-import { distancia, enTablero, radioPeana, separacion, type ClaseTerreno, type Disco, type Pieza, type Punto } from './geometria'
+import { cruzaPieza, distancia, distanciaPieza, enTablero, radioPeana, separacion, type ClaseTerreno, type Disco, type Pieza, type Punto } from './geometria'
+import { sinRepetir, type Asalto, type AsaltoDisparo, type AsaltoLucha } from './asalto'
 
-export const VERSION = 1
+export const VERSION = 2
 export type Fase = 'despliegue' | 'iniciativa' | 'gambitos' | 'tiroteo' | 'puntuacion' | 'fin'
 export type Operacion = 'critica' | 'tactica' | 'bajas'
 
-export interface EfectoVivo { id: string; nombre: string; lpa?: number; caduca: 'activacion' | 'punto' | 'partida' }
+export interface EfectoVivo { id: string; nombre: string; lpa?: number; /** propia = hasta el inicio de su siguiente activación */ caduca: 'activacion' | 'punto' | 'partida' | 'propia' }
 export interface Unidad {
   id: string
   lado: Lado
@@ -39,8 +40,10 @@ export interface Bando {
   inicial: number
 }
 export interface Objetivo extends Punto { id: string; portador: string | null; marca: Lado | null; control: Lado | null; }
-export interface Marcador extends Punto { id: string; tipo: string; lado: Lado }
+export interface Marcador extends Punto { id: string; tipo: string; lado: Lado; /** Activaciones que le quedan (humo) */ dura?: number }
 export interface Activa { unidad: string; pa: number; hechas: string[]; movido: number; reaccion: boolean }
+/** Último desplazamiento, para dibujar su vector y animarlo igual en las dos pantallas. */
+export interface Rastro { unidad: string; accion: string; ruta: Punto[] }
 export interface Entrada { n: number; punto: number; lado: Lado | null; tipo: string; texto: string }
 
 export interface Partida {
@@ -67,6 +70,12 @@ export interface Partida {
   turno: Lado
   pases: number
   activa: Activa | null
+  asalto: Asalto | null
+  rastro: Rastro | null
+  /** Tirada de iniciativa pendiente de decidir */
+  tirada: [number, number] | null
+  /** Crece con cada cambio: sirve para detectar versiones atrasadas */
+  rev: number
   registro: Entrada[]
 }
 
@@ -100,7 +109,23 @@ export function lpaDe(p: Partida, u: Unidad) {
   const suma = u.efectos.reduce((s, e) => s + (e.lpa ?? 0), 0)
   return Math.max(0, agenteDe(p, u).lpa + Math.max(-1, Math.min(1, suma)))
 }
-export const movDe = (p: Partida, u: Unidad) => Math.max(2, agenteDe(p, u).mov - (penaliza(p, u) ? 2 : 0))
+/** Ardid Contagio del rival: envenenado a 3" de uno de los suyos, o a 3" de su Portaicono. */
+export function contagiado(p: Partida, u: Unidad): boolean {
+  const rival = otro(u.lado), d = u.pos && { ...u.pos, r: radioPeana(agenteDe(p, u).peana) }
+  if (p.modo === 'mesa' || !d || !p.bandos[rival].ardides.includes('contagio')) return false
+  return vivas(p, rival).some((e) => {
+    const o = e.pos && { ...e.pos, r: radioPeana(agenteDe(p, e).peana) }
+    return !!o && separacion(d, o) <= 3 && (!!u.fichas.veneno || agenteDe(p, e).habilidades.some((h) => /^icono del contagio/.test(normal(h.nombre))))
+  })
+}
+/** Escaneado: por ficha o por estar a 8" de un rival con el auspex activo. */
+export function escaneado(p: Partida, u: Unidad): boolean {
+  const d = u.pos && { ...u.pos, r: radioPeana(agenteDe(p, u).peana) }
+  return !!u.fichas.escaneado || (!!d && vivas(p, otro(u.lado)).some((e) => e.pos && e.efectos.some((x) => x.id === 'auspex') && separacion(d, { ...e.pos, r: radioPeana(agenteDe(p, e).peana) }) <= 8))
+}
+/** El peor Impactar por lesión y por Contagio no se suma. */
+export const penalizaImpactar = (p: Partida, u: Unidad) => penaliza(p, u) || contagiado(p, u)
+export const movDe = (p: Partida, u: Unidad) => Math.max(2, agenteDe(p, u).mov - (penaliza(p, u) ? 2 : 0) - (contagiado(p, u) ? 2 : 0))
 export const disco = (p: Partida, u: Unidad): Disco | null => (u.pos ? { ...u.pos, r: radioPeana(agenteDe(p, u).peana) } : null)
 export const tieneRegla = (p: Partida, l: Lado, patron: RegExp) => p.equipos[l].reglas.some((r) => patron.test(normal(r.nombre)))
 
@@ -118,6 +143,17 @@ export function armasDe(p: Partida, u: Unidad): Arma[] {
   const objetos = objetosDisponibles(p.equipos[u.lado]).filter((o) => b.equipo.includes(o.id) && o.armas)
   const extra = objetos.flatMap((o) => (o.usos && (b.usosEquipo[o.id] ?? 0) >= o.usos ? [] : o.armas!))
   return [...propias, ...extra]
+}
+
+/** De dónde sale una granada especial: del equipo elegido (con sus usos) o de la regla Equipo adaptable. */
+export function fuenteGranada(p: Partida, u: Unidad, tipo: 'humo' | 'aturdidora'): { objeto?: string; clave?: string } | null {
+  const b = p.bandos[u.lado], clave = `adaptable-${tipo}`
+  if (agenteDe(p, u).habilidades.some((h) => /^equipo adaptable|^kachivachez/.test(normal(h.nombre))) && !b.ardides.includes(clave)) return { clave }
+  const propia = tipo === 'humo' ? 'u-granadas-humo' : 'u-granadas-aturdidoras'
+  if (b.equipo.includes(propia) && (b.usosEquipo[propia] ?? 0) < 2) return { objeto: propia }
+  // La opción mixta trae una de cada: se cuenta por separado.
+  if (b.equipo.includes('u-granadas-mixtas') && !b.usosEquipo[`u-granadas-mixtas:${tipo}`]) return { objeto: `u-granadas-mixtas:${tipo}` }
+  return null
 }
 
 export type Objeto = Equipo['equipo'][number] & { marcador?: string; terreno?: string }
@@ -245,7 +281,25 @@ export function alcanceMovimiento(p: Partida, id: string): number {
   return a.reaccion ? Math.min(2, max) : max
 }
 
-export function validarDestino(p: Partida, id: string, u: Unidad, destino: Punto, coste: number): Permiso {
+/** Pulgadas de más por trepar o cruzar terreno, con su explicación. */
+export function costeTerreno(p: Partida, u: Unidad, ruta: Punto[]): { extra: number; motivos: string[]; trepa: boolean } {
+  let extra = 0, trepa = false
+  const motivos: string[] = [], r = radioPeana(agenteDe(p, u).peana)
+  for (const z of p.terreno) {
+    const c = clases[z.tipo]
+    if (!c) continue
+    const tramos = ruta.slice(1).map((q, i) => [ruta[i], q] as const), cruza = tramos.some(([a, b]) => cruzaPieza(a, b, z))
+    if (z.tipo === 'alambre') { if (tramos.some(([a, b]) => cruzaPieza(a, b, z) || distanciaPieza(b, z) - r <= 1)) { extra += 1; motivos.push(`+1" por ${c.nombre.toLowerCase()}`) } continue }
+    // Quien ya está encima se deja caer: hasta 2" de altura no cuestan.
+    if (!cruza || distanciaPieza(ruta[0], z) === 0) { if (cruza && c.alto > 2) { extra += Math.ceil(c.alto - 2); motivos.push(`+${Math.ceil(c.alto - 2)}" por bajar de ${c.nombre.toLowerCase()}`) } continue }
+    const sube = Math.max(2, Math.ceil(c.alto))
+    extra += sube
+    trepa = true
+    motivos.push(`+${sube}" por trepar ${c.nombre.toLowerCase()}`)
+  }
+  return { extra, motivos, trepa }
+}
+export function validarDestino(p: Partida, id: string, u: Unidad, destino: Punto, coste: number, ruta: Punto[] = []): Permiso {
   const d: Disco = { ...destino, r: radioPeana(agenteDe(p, u).peana) }
   if (!enTablero(d)) return no('Se sale del tablero')
   if (coste > alcanceMovimiento(p, id)) return no(`Recorre ${coste}" y su máximo es ${alcanceMovimiento(p, id)}"`)
@@ -253,7 +307,14 @@ export function validarDestino(p: Partida, id: string, u: Unidad, destino: Punto
     const e = !o.caida && o.id !== u.id && disco(p, o)
     if (e && distancia(d, e) < d.r + e.r - 0.02) return no(`Choca con ${o.nombre}`)
   }
-  const encima = vivas(p, otro(u.lado)).some((e) => { const x = disco(p, e); return x && separacion(d, x) <= 1 })
+  const enemigos = vivas(p, otro(u.lado)).map((e) => disco(p, e)).filter((x): x is Disco => !!x), encima = enemigos.some((x) => separacion(d, x) <= 1)
+  if (id === 'correr' && ruta.length > 1 && costeTerreno(p, u, ruta).trepa) return no('Al Correr no se puede trepar')
+  // Reposicionarse y Correr tampoco pueden atravesar zonas de control enemigas.
+  if (id !== 'cargar' && id !== 'retroceder')
+    for (let i = 1; i < ruta.length; i++) for (let k = 0; k <= 12; k++) {
+      const q = { x: ruta[i - 1].x + ((ruta[i].x - ruta[i - 1].x) * k) / 12, y: ruta[i - 1].y + ((ruta[i].y - ruta[i - 1].y) * k) / 12, r: d.r }
+      if (enemigos.some((x) => separacion(q, x) <= 1)) return no('El recorrido cruza una zona de control enemiga')
+    }
   if (id === 'cargar' && !encima) return no('Debe acabar a 1" o menos de un enemigo')
   if (id !== 'cargar' && encima) return no('No puede acabar en zona de control enemiga')
   return { ok: true }
@@ -264,7 +325,7 @@ export type Suceso =
   | { t: 'colocar'; unidad: string; pos: Punto | null }
   | { t: 'autodesplegar'; lado: Lado }
   | { t: 'terminarDespliegue' }
-  | { t: 'iniciativa'; ganador: Lado; tiradas?: [number, number] }
+  | { t: 'iniciativa'; ganador: Lado; /** 1D3 por cada humo en mesa */ humos?: number[] }
   | { t: 'gambito'; lado: Lado; ids: string[] }
   | { t: 'ardid'; lado: Lado; id: string; pm: number }
   | { t: 'pasar'; lado: Lado }
@@ -272,7 +333,12 @@ export type Suceso =
   | { t: 'reaccionar'; unidad: string }
   | { t: 'sinReaccion' }
   | { t: 'accion'; id: string; nombre: string; pa: number; como?: string }
-  | { t: 'mover'; id: string; nombre: string; pa: number; destino: Punto; coste: number }
+  | { t: 'mover'; id: string; nombre: string; pa: number; destino: Punto; coste: number; ruta?: Punto[] }
+  | { t: 'tirada'; valores: [number, number] }
+  | { t: 'asaltar'; asalto: Asalto }
+  | { t: 'asalto'; cambio: Partial<AsaltoDisparo> | Partial<AsaltoLucha> }
+  | { t: 'finAsalto' }
+  | { t: 'usarObjeto'; lado: Lado; objeto?: string; clave?: string }
   | { t: 'terminarActivacion' }
   | { t: 'dano'; unidad: string; dano: number; fuente: string }
   | { t: 'curar'; unidad: string; heridas: number; fuente: string }
@@ -284,13 +350,65 @@ export type Suceso =
   | { t: 'pm'; lado: Lado; cambio: number; motivo: string }
   | { t: 'primaria'; lado: Lado; op: Operacion }
   | { t: 'objetivo'; id: string; cambio: Partial<Objetivo>; texto?: string }
-  | { t: 'marcador'; tipo: string; lado: Lado; pos: Punto }
+  | { t: 'marcador'; tipo: string; lado: Lado; pos: Punto; unico?: boolean }
   | { t: 'quitarMarcador'; id: string }
   | { t: 'pieza'; pieza: Pieza }
   | { t: 'quitarPieza'; id: string }
   | { t: 'puntuar'; lado: Lado; op: 'critica' | 'tactica'; punto: number; pv: number }
   | { t: 'cerrarPunto' }
   | { t: 'nota'; texto: string; lado?: Lado; tipo?: string }
+
+/** Fase en la que cada suceso tiene sentido. Los que no aparecen son correcciones de mesa y valen siempre. */
+const FASE_DE: Partial<Record<Suceso['t'], Fase[]>> = {
+  autodesplegar: ['despliegue'], terminarDespliegue: ['despliegue'], tirada: ['iniciativa'], iniciativa: ['iniciativa'], gambito: ['gambitos', 'tiroteo'], pasar: ['gambitos'], ardid: ['gambitos', 'tiroteo'],
+  activar: ['tiroteo'], reaccionar: ['tiroteo'], sinReaccion: ['tiroteo'], accion: ['tiroteo'], mover: ['tiroteo'], terminarActivacion: ['tiroteo'], asaltar: ['tiroteo'], asalto: ['tiroteo'], finAsalto: ['tiroteo'],
+  puntuar: ['puntuacion'], cerrarPunto: ['puntuacion'],
+}
+/** Motivo por el que un suceso no encaja con el estado actual, o null si es válido. */
+export function rechazo(p: Partida, s: Suceso): string | null {
+  const fases = FASE_DE[s.t]
+  if (fases && !fases.includes(p.fase)) return `Eso no corresponde a la fase de ${p.fase}`
+  const existe = (id: string) => p.unidades.some((u) => u.id === id)
+  if ('unidad' in s && !existe(s.unidad)) return 'Ese agente no está en la partida'
+  switch (s.t) {
+    case 'terminarDespliegue': return p.modo === 'tablero' && p.unidades.some((u) => !u.pos) ? 'Faltan agentes por desplegar' : null
+    case 'gambito': return p.fase === 'gambitos' && p.turno !== s.lado ? 'Es el turno de gambito del otro jugador' : null
+    case 'pasar': return p.turno !== s.lado ? 'Es el turno de gambito del otro jugador' : null
+    case 'ardid': return p.bandos[s.lado].pm < s.pm ? 'No quedan puntos de mando' : s.id !== 'repeticion' && p.bandos[s.lado].ardides.includes(s.id) ? 'Ese ardid ya se ha usado en este punto' : p.fase === 'gambitos' && p.turno !== s.lado ? 'Es el turno de gambito del otro jugador' : null
+    case 'activar': { const u = unidad(p, s.unidad); return p.activa ? 'Ya hay un agente activo' : u.caida || !u.lista ? `${u.nombre} no está listo` : u.lado !== p.turno ? 'No es el turno de ese bando' : null }
+    case 'reaccionar': return p.activa ? 'Ya hay un agente activo' : puedenReaccionar(p, p.turno).some((u) => u.id === s.unidad) ? null : 'Ese agente no puede reaccionar'
+    case 'accion': case 'mover': {
+      if (!p.activa) return 'No hay ningún agente activo'
+      if (p.asalto) return 'Resuelve antes el ataque en curso'
+      const limite = p.activa.reaccion ? 1 : lpaDe(p, unidad(p, p.activa.unidad))
+      return p.activa.pa + s.pa > limite ? 'No quedan puntos de acción' : null
+    }
+    case 'asaltar': return !p.activa ? 'No hay ningún agente activo' : p.asalto ? 'Ya hay un ataque en curso' : null
+    case 'asalto': return p.asalto ? null : 'El ataque ya ha terminado'
+    case 'terminarActivacion': return p.asalto ? 'Resuelve antes el ataque en curso' : !p.activa ? 'No hay ningún agente activo' : null
+    case 'dano': return unidad(p, s.unidad).caida ? 'Ese agente ya ha caído' : null
+  }
+  return null
+}
+/** Adapta partidas de versiones anteriores y repara incoherencias. Devuelve null si no es una partida. */
+export function sanear(x: unknown): Partida | null {
+  const o = x as Partida
+  if (!o || typeof o !== 'object' || !Array.isArray(o.unidades) || !Array.isArray(o.bandos) || o.bandos.length !== 2 || !Array.isArray(o.equipos) || o.equipos.length !== 2 || !Array.isArray(o.registro) || typeof o.punto !== 'number' || !(o.version >= 1 && o.version <= VERSION)) return null
+  const p: Partida = { ...structuredClone(o), version: VERSION, asalto: o.asalto ?? null, rastro: o.rastro ?? null, tirada: o.tirada ?? null, rev: o.rev ?? 0 }
+  p.unidades = p.unidades.filter((u) => p.equipos[u.lado]?.agentes.some((a) => a.id === u.agente))
+  if (!p.unidades.length) return null
+  for (const u of p.unidades) {
+    u.heridas = Math.max(0, Math.min(agenteDe(p, u).heridas, Number(u.heridas) || 0))
+    u.caida = u.heridas === 0
+    if (u.caida) u.lista = false
+  }
+  const vivo = (id?: string | null) => p.unidades.some((u) => u.id === id && !u.caida)
+  if (p.activa && (p.fase !== 'tiroteo' || !vivo(p.activa.unidad))) p.activa = null
+  if (p.asalto && !p.unidades.some((u) => u.id === p.asalto!.atacante)) p.asalto = null
+  for (const m of p.objetivos) if (m.portador && !vivo(m.portador)) m.portador = null
+  normalizar(p)
+  return p
+}
 
 export function crearPartida(a: Alta): Partida {
   const mapa = misiones.mapas.find((m) => m.id === a.mapa) ?? misiones.mapas[0]
@@ -319,7 +437,7 @@ export function crearPartida(a: Alta): Partida {
     })) as unknown as [Bando, Bando],
     unidades, terreno: mapa.terreno.map((z, i) => ({ ...z, id: `z${i}` })),
     objetivos: mapa.objetivos.map(([x, y], i) => ({ id: `o${i}`, x, y, portador: null, marca: null, control: null })),
-    marcadores: [], punto: 1, fase: a.modo === 'mesa' ? 'iniciativa' : 'despliegue', iniciativa: null, turno: 0, pases: 0, activa: null, registro: [],
+    marcadores: [], punto: 1, fase: a.modo === 'mesa' ? 'iniciativa' : 'despliegue', iniciativa: null, turno: 0, pases: 0, activa: null, asalto: null, rastro: null, tirada: null, rev: 0, registro: [],
   }
   anotar(p, null, 'fase', `Comienza la batalla: ${a.bandos[0].nombre} contra ${a.bandos[1].nombre}`)
   return p
@@ -357,6 +475,12 @@ function herir(p: Partida, u: Unidad, dano: number, fuente: string) {
   }
 }
 
+/** Evita callejones sin salida: si a quien le toca no le queda nada que hacer, pasa el turno o se cierra el punto. */
+function normalizar(p: Partida) {
+  if (p.fase !== 'tiroteo' || p.activa || p.asalto) return
+  if (!listas(p, 0).length && !listas(p, 1).length) abrirPuntuacion(p)
+  else if (!listas(p, p.turno).length && !puedenReaccionar(p, p.turno).length) p.turno = otro(p.turno)
+}
 /** Decide de quién es el turno después de una activación. */
 function avanzarTurno(p: Partida, desde: Lado) {
   const rival = otro(desde)
@@ -372,6 +496,7 @@ export function puedenReaccionar(p: Partida, l: Lado): Unidad[] {
 function abrirPuntuacion(p: Partida) {
   p.fase = 'puntuacion'
   p.activa = null
+  p.marcadores = p.marcadores.filter((m) => m.dura === undefined)
   if (p.punto >= 2) for (const l of [0, 1] as Lado[]) p.bandos[l].pv.critica[p.punto - 1] = propuestaCritica(p, l)
   anotar(p, null, 'fase', `Termina el tiroteo del punto de inflexión ${p.punto}`)
 }
@@ -383,12 +508,14 @@ function cerrarActivacion(p: Partida) {
   if (a.reaccion) u.reaccionado = true
   else u.efectos = u.efectos.filter((e) => e.caduca !== 'activacion')
   p.activa = null
+  // El humo con cuenta atrás se disipa por activaciones completadas.
+  if (!a.reaccion) p.marcadores = p.marcadores.flatMap((m) => (m.dura === undefined ? [m] : m.dura > 1 ? [{ ...m, dura: m.dura - 1 }] : []))
   avanzarTurno(p, u.lado)
 }
 
 /** Aplica un suceso y devuelve una partida nueva. Nunca modifica la original. */
 export function aplicar(previa: Partida, s: Suceso): Partida {
-  const p: Partida = { ...structuredClone({ ...previa, equipos: null as unknown as Partida['equipos'] }), equipos: previa.equipos }
+  const p: Partida = { ...structuredClone({ ...previa, equipos: null as unknown as Partida['equipos'] }), equipos: previa.equipos, rev: previa.rev + 1 }
   switch (s.t) {
     case 'colocar': unidad(p, s.unidad).pos = s.pos; break
     case 'autodesplegar': sitiosDespliegue(p, s.lado).forEach((pos, id) => { const u = unidad(p, id); u.pos ??= pos }); break
@@ -400,7 +527,8 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
       p.iniciativa = s.ganador
       p.turno = s.ganador
       p.pases = 0
-      if (s.tiradas) anotar(p, null, 'dados', `Iniciativa: ${s.tiradas[0]} contra ${s.tiradas[1]}`)
+      p.tirada = null
+      { let k = 0; p.marcadores = p.marcadores.map((m) => (m.tipo === 'humo' && m.dura === undefined && s.humos ? { ...m, dura: s.humos[k++] ?? 1 } : m)) }
       for (const l of [0, 1] as Lado[]) {
         const gana = p.punto === 1 || l === s.ganador ? 1 : 2
         p.bandos[l].pm += gana
@@ -413,6 +541,7 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
       anotar(p, s.ganador, 'fase', `${p.bandos[s.ganador].nombre} tiene la iniciativa en el punto ${p.punto}`)
       break
     }
+    case 'tirada': p.tirada = s.valores; anotar(p, null, 'dados', `Iniciativa: ${s.valores[0]} contra ${s.valores[1]}`); break
     case 'gambito': {
       const b = p.bandos[s.lado], g = p.equipos[s.lado].gambitos
       b.gambitos = s.ids
@@ -437,6 +566,7 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
     case 'activar': {
       const u = unidad(p, s.unidad)
       if (u.orden !== s.orden) u.orden = s.orden
+      u.efectos = u.efectos.filter((e) => e.caduca !== 'propia')
       p.activa = { unidad: u.id, pa: 0, hechas: [], movido: 0, reaccion: false }
       p.turno = u.lado
       anotar(p, u.lado, 'activar', `${u.nombre} se activa: ${s.orden === 'trabar' ? 'Trabarse' : 'Ocultarse'}`)
@@ -466,12 +596,17 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
       a.pa += s.pa
       a.hechas.push(s.id)
       a.movido += s.coste
+      p.rastro = { unidad: u.id, accion: s.id, ruta: s.ruta ?? (u.pos ? [u.pos, s.destino] : [s.destino]) }
       u.pos = s.destino
       for (const o of p.objetivos) if (o.portador === u.id) { o.x = s.destino.x; o.y = s.destino.y }
       anotar(p, u.lado, 'accion', `${u.nombre}: ${s.nombre}, ${s.coste}" (${s.pa} PA)`)
       break
     }
     case 'terminarActivacion': cerrarActivacion(p); break
+    case 'asaltar': p.asalto = s.asalto; break
+    case 'asalto': p.asalto = { ...p.asalto!, ...s.cambio } as Asalto; break
+    case 'finAsalto': p.asalto = null; break
+    case 'usarObjeto': { const b = p.bandos[s.lado]; if (s.objeto) b.usosEquipo[s.objeto] = (b.usosEquipo[s.objeto] ?? 0) + 1; if (s.clave) b.ardides.push(s.clave); break }
     case 'dano': herir(p, unidad(p, s.unidad), s.dano, s.fuente); break
     case 'curar': {
       const u = unidad(p, s.unidad), max = agenteDe(p, u).heridas, antes = u.heridas
@@ -511,7 +646,7 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
       if (s.texto) anotar(p, null, 'objetivo', s.texto)
       break
     }
-    case 'marcador': p.marcadores.push({ id: `m${Date.now().toString(36)}${p.marcadores.length}`, tipo: s.tipo, lado: s.lado, ...s.pos }); break
+    case 'marcador': if (s.unico) p.marcadores = p.marcadores.filter((m) => m.tipo !== s.tipo || m.lado !== s.lado); p.marcadores.push({ id: `m${Date.now().toString(36)}${p.marcadores.length}`, tipo: s.tipo, lado: s.lado, ...s.pos }); break
     case 'quitarMarcador': p.marcadores = p.marcadores.filter((m) => m.id !== s.id); break
     case 'pieza': p.terreno = [...p.terreno.filter((z) => z.id !== s.pieza.id), s.pieza]; break
     case 'quitarPieza': p.terreno = p.terreno.filter((z) => z.id !== s.id); break
@@ -530,11 +665,17 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
     }
     case 'nota': anotar(p, s.lado ?? null, s.tipo ?? 'nota', s.texto); break
   }
-  // Si el agente activo cae en mitad de su activación, esta termina.
-  if (p.activa && unidad(p, p.activa.unidad).caida) cerrarActivacion(p)
-  // Si un bando se queda sin agentes listos por una baja, el turno avanza.
-  if (p.fase === 'tiroteo' && !p.activa && !listas(p, 0).length && !listas(p, 1).length) abrirPuntuacion(p)
+  // Si el agente activo cae, su activación termina en cuanto se resuelva el ataque en curso.
+  if (p.activa && !p.asalto && unidad(p, p.activa.unidad).caida) cerrarActivacion(p)
+  normalizar(p)
   return p
+}
+
+export function nuevoDisparo(p: Partida, arma: string, blanco: string, x: Pick<AsaltoDisparo, 'cond' | 'activas' | 'extras' | 'manual'>): AsaltoDisparo {
+  return { tipo: 'disparo', atacante: p.activa!.unidad, arma, blanco, primario: { id: blanco, cubierto: x.cond.cubierto, ofuscado: x.cond.ofuscado }, hechos: [], ...x, ataque: null, defensa: null, repA: sinRepetir(), repD: sinRepetir(), resistencia: null, ajuste: 0, calor: null, movido: p.activa!.movido }
+}
+export function nuevaLucha(p: Partida, blanco: string, x: Pick<AsaltoLucha, 'armas' | 'apoyo' | 'quita' | 'manual'>): AsaltoLucha {
+  return { tipo: 'lucha', atacante: p.activa!.unidad, blanco, ...x, dados: [null, null], rep: [sinRepetir(), sinRepetir()], lucha: null, cronica: [], movido: p.activa!.movido }
 }
 
 /* ───────── listas de comando ───────── */
