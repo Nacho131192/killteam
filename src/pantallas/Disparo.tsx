@@ -69,14 +69,17 @@ export function DialogoDisparo({ p, a }: { p: Partida; a: AsaltoDisparo }) {
       {obj ? (
         <div className="pila">
           <div className="enfrentados"><span className="fila"><Cara p={p} u={yo} tam={58} /><strong>{yo.nombre}</strong></span><span className="enfrentados-arma"><strong>{arma.nombre}</strong><small className="cifra">Daño {c.dano[0]}/{c.dano[1]}{arma.reglas.length ? `. ${arma.reglas.join(', ')}` : ''}</small></span><span className="fila"><strong>{obj.nombre}</strong><Cara p={p} u={obj} tam={58} /></span></div>
+          <div className="cara-a-cara"><div className="pila">
           <Tirada titulo="Ataque" etiqueta="Ataque" mia={mia} dados={a.ataque} objetivo={c.impactar} critico={c.reglas.letal ?? 6} n={arma.ataques} manual={a.manual} onTirar={() => { sonar('disparar'); setTimeout(() => sonar('dados'), 200); cambiar({ ataque: a.manual ? tirarAtaque(arma.ataques, c.reglas, manual) : tirarAtaque(arma.ataques, c.reglas) }) }} onDados={(ataque) => cambiar({ ataque })} sel={sA.sel} onSel={(i) => !a.defensa && sA.alternar(i)} />
           {a.ataque && !a.defensa && !a.manual && mia && <><p className="ayuda">Toca los dados que quieras repetir.</p><Repetir dados={a.ataque} sel={sA.sel} rep={a.repA} limpiar={sA.limpiar} o={{ equilibradas: c.reglas.equilibrada ? 1 : 0, incesante: c.reglas.incesante, implacable: c.reglas.implacable }} pm={p.bandos[yo.lado].pm} onMando={() => gastarMando(yo.lado)} onDados={(ataque, repA) => cambiar({ ataque, repA })} /></>}
           {c.guardado && <p className="exitos">Guardas <strong>{contar(c.guardado.exitos)}</strong>.{c.guardado.notas.map((n) => <small key={n}>{n}</small>)}</p>}
+          </div><div className="pila">
           {a.ataque && c.reserva && <>
             <Tirada titulo={`Defensa de ${obj.nombre}`} etiqueta="Defensa" mia={suya} dados={a.defensa} objetivo={c.od.salvacion} critico={c.od.critico ?? 6} n={c.nDef} manual={a.manual} onTirar={() => { sonar('dados'); cambiar({ defensa: a.manual ? tirar(c.nDef, manual) : tirar(c.nDef) }) }} onDados={(defensa) => cambiar({ defensa })} sel={sD.sel} onSel={(i) => !a.resistencia && sD.alternar(i)} />
             {(c.reserva.guardados > 0 || c.reserva.perfora > 0) && <p className="ayuda">{[c.reserva.guardados > 0 && `${c.reserva.guardados} por cobertura sin tirar`, c.reserva.perfora > 0 && `${c.reserva.perfora} menos por penetración`].filter(Boolean).join('; ')}.</p>}
             {a.defensa && !a.manual && !a.resistencia && c.nDef > 0 && suya && <Repetir dados={a.defensa} sel={sD.sel} rep={a.repD} limpiar={sD.limpiar} o={{ equilibradas: c.repDef, incesante: false, implacable: false }} pm={p.bandos[rival].pm} onMando={() => gastarMando(rival)} onDados={(defensa, repD) => cambiar({ defensa, repD })} />}
           </>}
+          </div></div>
           {c.reparto && c.exDef && (
             <div className="vitela desenlace" aria-live="polite">
               <h3>{c.total ? `${c.total} de daño` : 'Aguanta el disparo'}</h3>

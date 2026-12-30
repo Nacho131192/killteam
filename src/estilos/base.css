@@ -94,7 +94,7 @@ input[type='range']::-webkit-slider-thumb { appearance: none; width: 18px; heigh
 dialog { color: inherit; padding: 0; border: 0; background: none; max-width: none; max-height: none; } dialog::backdrop { background: #050506d9; }
 .dialogo { position: fixed; inset: 0; margin: auto; width: min(960px, 100vw); height: fit-content; max-height: 100dvh; overflow: auto; overscroll-behavior: contain; }
 .dialogo > .plancha { margin: 6px; } .dialogo[open] { animation: alzar .34s var(--suave); } @keyframes alzar { from { opacity: 0; transform: translateY(26px); clip-path: inset(12% 0 12% 0); } }
-.dialogo.asalto { margin: auto auto 0; max-height: min(74dvh, 720px); width: min(1040px, 100vw); } .dialogo.asalto::backdrop { background: linear-gradient(180deg, #05050612, #05050630 42%, #050506d9 78%); }
+.dialogo.asalto { margin: auto auto 0; max-height: min(78dvh, 720px); width: min(1100px, 100vw); } .dialogo.asalto::backdrop { background: linear-gradient(180deg, #05050612, #05050630 42%, #050506d9 78%); }
 .dialogo-cab { display: flex; align-items: center; gap: .8rem; justify-content: space-between; margin-bottom: .9rem; } .dialogo.estrecho { width: min(620px, 100vw); }
 
 /* ── avisos ── */
