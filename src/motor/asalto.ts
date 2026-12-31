@@ -7,7 +7,7 @@ import { ajustarImpactar, contarDefensa, danosPorDado, guardarAtaque, repartirDe
 import type { Lucha } from './combate'
 import { evaluarVision, separacion, type Vision } from './geometria'
 import { interpretarReglas, normal, type Reglas } from './reglasArma'
-import { agenteDe, agotada, armasDe, clases, disco, efectosDe, enemigosEncima, escaneado, esSilenciosa, fuentesDe, granadero, objetosDisponibles, otro, paDe, penalizaImpactar, segundoDisparo, sirveA, tieneRegla, unidad, vivas, type Partida, type Unidad } from './partida'
+import { agenteDe, agotada, armasDe, clases, disco, efectosDe, enemigosEncima, enOnda, escaneado, esSilenciosa, fuentesDe, granadero, objetosDisponibles, otro, paDe, penalizaImpactar, segundoDisparo, sirveA, tieneRegla, unidad, vivas, type Partida, type Unidad } from './partida'
 
 export interface Condiciones { cubierto: boolean; ofuscado: boolean; mejorada: false | 'extra' | 'critica'; mod: number; defensa: number }
 export interface Repeticiones { usada: boolean; sueltas: number }
@@ -83,6 +83,14 @@ export function visionDe(p: Partida, yo: Unidad, u: Unidad): Vision | null {
   return evaluarVision(a, b, p.terreno, clases, p.marcadores.filter((m) => m.tipo === 'humo'), p.marcadores.filter((m) => m.tipo === 'moscas' && m.lado === u.lado))
 }
 /** Motivo por el que un arma no puede usarse ahora, o null. */
+/** ¿Ve ese agente un punto del tablero? */
+export function loVe(p: Partida, u: Unidad, q: { x: number; y: number }) { const a = disco(p, u); return !a || evaluarVision(a, { ...q, r: 0.4 }, p.terreno, clases).visible }
+/** Reglas de arma que no hacen daño por dados, sino con su propio efecto. */
+export const conRegla = (w: Arma, regla: 'detonar' | 'indukzion') => w.reglas.some((r) => normal(r) === regla)
+/** Limitada, o de equipo sin usos: ya no se puede elegir. Vale para disparar y para combatir. */
+export const gastada = (p: Partida, u: Unidad, w: Arma) => { const n = interpretarReglas(w.reglas).limitada; return (!!n && (u.usos[w.id] ?? 0) >= n) || agotada(p, u, w) }
+/** Armas de cuerpo a cuerpo que aún se pueden usar. */
+export const armasLucha = (p: Partida, u: Unidad) => armasDe(p, u).filter((w) => w.tipo === 'cuerpo' && !gastada(p, u, w))
 export function vetoArma(p: Partida, yo: Unidad, w: Arma): string | null {
   const r = interpretarReglas(w.reglas), a = p.activa
   if (yo.orden === 'ocultar' && !esSilenciosa(p, yo, w)) return 'Oculto: solo armas Silenciosas'
@@ -138,7 +146,7 @@ export function calcularDisparo(p: Partida, a: AsaltoDisparo) {
   const reglas: Reglas = interpretarReglas([...arma.reglas, ...mias.filter((m) => a.activas[m.id]).flatMap((m) => m.efecto.reglas ?? []), ...a.extras])
   const deOficio = ['plaga', 'frag', 'perforante'].some((t) => normal(arma.nombre).startsWith('granada') && normal(arma.nombre).includes(t) && granadero(p, yo, t))
   const toxica = !!obj?.fichas.veneno && (reglas.toxica || (deOficio && /plaga/.test(normal(arma.nombre))))
-  const impactar = ajustarImpactar(arma.impactar, cambioImpactar(penalizaImpactar(p, yo), mias.filter((m) => a.activas[m.id])) + a.cond.mod - (deOficio ? 1 : 0))
+  const impactar = ajustarImpactar(arma.impactar, cambioImpactar(penalizaImpactar(p, yo), mias.filter((m) => a.activas[m.id])) + Number(enOnda(p, yo)) + a.cond.mod - (deOficio ? 1 : 0))
   const dano: [number, number] = [mejor.dano[0] + (toxica ? 1 : 0), mejor.dano[1] + (toxica ? 1 : 0)]
   const camuflaje = !!agObj?.habilidades.some((h) => /^capa de camuflaje/.test(normal(h.nombre)))
   const od: OpcionesDefensa = { salvacion: Math.max(2, Math.min(6, Math.min(agObj?.salv ?? 4, ...vigentes.map((m) => m.efecto.salv ?? 7)) - vigentes.reduce((s, m) => s + (m.efecto.salvMas ?? 0), 0))), critico: agObj?.habilidades.some((h) => /^fortaleza repugnante/.test(normal(h.nombre))) ? 5 : 6, cobertura: a.cond.cubierto, mejorada: a.cond.mejorada || ((camuflaje || vigentes.some((m) => m.efecto.cobertura)) && a.cond.cubierto ? 'extra' : false) }
@@ -213,7 +221,7 @@ export function calcularLucha(p: Partida, a: AsaltoLucha, i: 0 | 1) {
     u, w, reglas, todas, on, ayuda,
     ataques: mejor.ataques,
     dano: [mejor.dano[0] + tox, mejor.dano[1] + tox] as [number, number],
-    impactar: ajustarImpactar(w.impactar, cambioImpactar(penalizaImpactar(p, u), on) - ayuda),
+    impactar: ajustarImpactar(w.impactar, cambioImpactar(penalizaImpactar(p, u), on) + Number(enOnda(p, u)) - ayuda),
   }
 }
 export const ladoDe = (p: Partida, id: string): Lado => unidad(p, id).lado

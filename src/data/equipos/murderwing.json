@@ -63,6 +63,15 @@
  "reserva": {
   "nombre": "En la disformidad",
   "enMesa": 5,
+  "desde": 2,
+  "marca": {
+   "tipo": "disformidad",
+   "nombre": "Marcador de Disformidad"
+  },
+  "tope": {
+   "pa": 2,
+   "mov": 4
+  },
   "de": [
    "espolon-de-la-disformidad-del-ala-asesina"
   ],

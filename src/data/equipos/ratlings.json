@@ -984,6 +984,9 @@
    "opciones": [
     {
      "id": "maza-paves",
+     "atributos": {
+      "salv": 3
+     },
      "nombre": "Maza de energía y pavés blindado (Salvación 3+)",
      "armas": [
       "maza-de-energia",
@@ -1000,6 +1003,9 @@
     },
     {
      "id": "guantelete-paves",
+     "atributos": {
+      "salv": 3
+     },
      "nombre": "Guantelete granadero y pavés blindado (Salvación 3+)",
      "armas": [
       "guantelete-granadero",

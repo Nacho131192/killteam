@@ -120,7 +120,7 @@ export interface OpcionArmas {
   /** Cuántos agentes del comando pueden llevar esta opción */
   max?: number
   /** Atributos que cambian al llevarla, como la Salvación con un escudo */
-  atributos?: Partial<Pick<Agente, 'mov' | 'salv' | 'heridas'>>
+  atributos?: Partial<Pick<Agente, 'mov' | 'salv' | 'heridas' | 'peana'>>
 }
 
 export type Cabeza = 'casco' | 'mascara' | 'yelmo' | 'capucha' | 'bestia' | 'cresta' | 'automata' | 'enjambre'
@@ -164,6 +164,8 @@ export interface Composicion {
   /** Selecciones del comando, contando las plazas de cada agente */
   total: number
   lideres: number
+  /** Fichas que pasan a ser el líder si van en el comando: quien lo dirigía deja de serlo durante la batalla */
+  relevo?: string[]
   /** Topes compartidos. `de` lista agentes («tirador») u opciones concretas («tirador/fusion»); sin él, cuentan los que llevan ese `cupo` */
   cupos?: { id: string; nombre: string; max: number; min?: number; de?: string[] }[]
   notas: string[]
@@ -213,6 +215,14 @@ export interface Reserva {
   enMesa: number
   /** Fichas que pueden esperar fuera; sin indicarlo, cualquiera */
   de?: string[]
+  /** El tope es un tercio del comando, redondeando al alza, en lugar de `enMesa` */
+  tercio?: boolean
+  /** Primer punto en el que pueden entrar. Antes se les puede activar, pero solo quedan usados */
+  desde?: number
+  /** Marcador que se deja en el territorio propio al activarlos antes de `desde` */
+  marca?: { tipo: string; nombre: string }
+  /** Límites de la activación en la que entran: PA y pulgadas */
+  tope?: { pa: number; mov: number }
   /** Todos los que pasen de `enMesa` tienen que esperar fuera */
   obligatoria?: boolean
   /** Cuántos pueden entrar en cada punto; los demás quedan usados */

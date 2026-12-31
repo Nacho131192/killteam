@@ -68,6 +68,7 @@
  "reserva": {
   "nombre": "Escondidos",
   "enMesa": 8,
+  "tercio": true,
   "de": [
    "lider-neofito",
    "tirador-neofito",

@@ -1,10 +1,10 @@
 import type { Equipo, Lado, Orden } from '../tipos'
-import { calcularDisparo, calcularLucha, prepararDisparo, secundarios, vetoArma, vetoBlanco, type AsaltoDisparo, type AsaltoLucha } from '../motor/asalto'
+import { armasLucha, calcularDisparo, calcularLucha, prepararDisparo, secundarios, vetoArma, vetoBlanco, type AsaltoDisparo, type AsaltoLucha } from '../motor/asalto'
 import { d3, d6, leer, resistir, tirar, tirarAtaque, type Azar, type Dado } from '../motor/dados'
 import { costeRuta, distanciaPieza, radioPeana, separacion } from '../motor/geometria'
 import { interpretarReglas, normal } from '../motor/reglasArma'
 import { abrirLucha, accionMarcador, aplicarDisparo, cerrarLucha, jugarLucha, terminarDisparo } from '../motor/resolver'
-import { activar, agenteDe, armarComando, armasDe, basicas, clases, costeBasica, costeTerreno, disco, efectosDe, enReserva, entradas, enemigosEncima, listaSugerida, listas, maximoObjetos, nuevaLucha, nuevoDisparo, objetosDisponibles, otro, paDe, paDisparo, propuestaTactica, puede, puedenReaccionar, rechazo, unidad, validarDestino, validarLista, vivas, type AltaBando, type Nivel, type Partida, type Suceso, type Unidad } from '../motor/partida'
+import { activar, agenteDe, armarComando, aunNoEntra, armasDe, basicas, clases, costeBasica, costeTerreno, disco, efectosDe, enReserva, entradas, enemigosEncima, listaSugerida, listas, maximoObjetos, nuevaLucha, nuevoDisparo, objetosDisponibles, otro, paDe, paDisparo, propuestaTactica, puede, puedenReaccionar, rechazo, unidad, validarDestino, validarLista, vivas, type AltaBando, type Nivel, type Partida, type Suceso, type Unidad } from '../motor/partida'
 import { GUIADAS } from '../motor/unicas'
 import { crearCampo, fichaIA, mirar, type Campo } from './campo'
 import { mejorJugada } from './expectativa'
@@ -145,6 +145,8 @@ function tiroteo(p: Partida, yo: Lado, nivel: Nivel, plan: Plan | null, azar: Az
 }
 /** Hace entrar a un agente por un sitio que su regla siempre admite: la zona propia, o el borde propio de la mesa. */
 function entrar(p: Partida, c: Campo, yo: Lado, u: Unidad): Suceso[] | null {
+  // Si aún no le toca entrar, activarlo solo lo deja usado, como manda su regla.
+  if (aunNoEntra(p, u)) return [{ t: 'activar', unidad: u.id, orden: 'ocultar' }, { t: 'terminarActivacion' }]
   const r = p.equipos[yo].reserva!, a = agenteDe(p, u), R = radioPeana(a.peana), xs = r.entrada === 'borde' ? [R + 0.01] : [R + 0.05, 1.5, 3 - R - 0.01].filter((x) => x >= R && x <= 3 - R)
   let mejor: { v: number; x: number; y: number; orden: Orden } | null = null
   for (const bx of xs) for (let y = R + 0.1; y <= 22 - R; y += 0.7) {
@@ -157,7 +159,7 @@ function entrar(p: Partida, c: Campo, yo: Lado, u: Unidad): Suceso[] | null {
   }
   return mejor && [{ t: 'activar', unidad: u.id, orden: mejor.orden }, { t: 'colocar', unidad: u.id, pos: { x: mejor.x, y: mejor.y } }, { t: 'accion', id: 'entrar', nombre: 'Entrar en la mesa', pa: r.pa, como: r.como }]
 }
-const mele = (p: Partida, u: Unidad) => armasDe(p, u).filter((w) => w.tipo === 'cuerpo')
+const mele = armasLucha
 /** El arma de cuerpo a cuerpo con más daño esperado. */
 export const mejorMele = (p: Partida, u: Unidad) => mele(p, u).sort((x, y) => y.ataques * (7 - y.impactar) * (y.dano[0] + y.dano[1]) - x.ataques * (7 - x.impactar) * (x.dano[0] + x.dano[1]))[0]
 /** Contra una persona con varias armas de cuerpo a cuerpo, la IA espera a que elija con cuál contraataca. */

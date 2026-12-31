@@ -4,7 +4,7 @@ import type { Capas } from '../motor/proyecciones'
 import { mascaraMovimiento, mascaraTiro, despejar, plantillaArma, plantillaColocar, plantillaIntencion, plantillaLucha, pulgadas, vectorMovimiento, zonasDe, type Mascara, type Primitiva } from '../motor/proyecciones'
 import { costeRuta, distancia, enTablero, radioPeana, type Punto } from '../motor/geometria'
 import { costeBasica, agenteDe, armasDe, clases, enemigosEncima, unidad, type Partida } from '../motor/partida'
-import { hacer } from '../estado/partida'
+import { encadenar, hacer } from '../estado/partida'
 import { mando, miLado } from '../red/sesion'
 import { useAjustes } from '../estado/ajustes'
 import { esDeIA, useIA } from '../ia/piloto'
@@ -63,6 +63,8 @@ export function Tablero({ p, elegida, onElegir, intencion, setIntencion, capas, 
     if (lee?.plan && !asalto && !i && esDeIA(p, unidad(p, lee.plan.unidad).lado) && (!activa || activa.id === lee.plan.unidad)) xs.push(...plantillaIntencion(p, lee.plan.unidad, lee.plan.pasos, lee.motivo?.meta))
     // Al apuntar, cada blanco posible lleva su probabilidad de caer junto a la peana.
     if (mira && i?.t === 'apuntar') for (const [id, k] of mira.bajas) { const u = unidad(p, id); if (u.pos && id !== i.blanco) xs.push({ t: 'texto', x: u.pos.x, y: u.pos.y + radioPeana(agenteDe(p, u).peana) + 0.5, s: `${Math.round(k * 100)} %`, e: 'tiro' }) }
+    // Los marcadores con puntos enseñan hasta dónde alcanzan.
+    for (const m of p.marcadores) if (m.puntos) xs.push({ t: 'circulo', x: m.x, y: m.y, r: m.puntos, e: 'area', trazos: true }, { t: 'texto', x: m.x, y: m.y - 0.7, s: `Indukzión ${m.puntos}`, e: 'area' })
     // A distancia, las heridas se leen encima de cada medallón.
     if (a.distancia) for (const u of p.unidades) { const d = !u.caida && u.pos; if (d) xs.push({ t: 'texto', x: d.x, y: d.y - radioPeana(agenteDe(p, u).peana) - 0.45, s: String(u.heridas), e: 'vida' }) }
     return despejar(xs, p.objetivos.filter((o) => !o.portador))
@@ -124,15 +126,16 @@ export function AvisoTablero({ p, intencion: i, setIntencion }: { p: Partida; in
     )
   }
   if (i.t === 'colocar') {
-    const { ok } = plantillaColocar(i.que.desde, i.que.max, i.punto, i.que.radio, i.que.nombre), q = i.que
+    const { ok: llega } = plantillaColocar(i.que.desde, i.que.max, i.punto, i.que.radio, i.que.nombre), q = i.que, pega = i.punto ? q.pega?.(i.punto) ?? null : null, ok = llega && !pega
     const poner = () => {
       if (!i.punto) return
+      if (q.hace) { encadenar(q.hace(i.punto)); setIntencion(null); return }
       let bien = true
       q.antes?.forEach((s, n) => { bien = bien && !!hacer(s, { agrupar: n > 0, mudo: true }) })
       if (bien) { const g = { agrupar: !!q.antes?.length }; if (q.unidad) hacer({ t: 'colocar', unidad: q.unidad, pos: i.punto }, g); else if (q.terreno) hacer({ t: 'pieza', pieza: { id: `e${Date.now().toString(36)}`, tipo: q.tipo, ...i.punto, ...q.terreno, g: 90 } }, g); else hacer({ t: 'marcador', tipo: q.tipo, lado: q.lado, pos: i.punto, unico: q.unico }, g) }
       setIntencion(null)
     }
-    return <div className="franja losa" role="status"><p><strong>{q.nombre}.</strong> {i.punto ? (ok ? 'Listo para colocar.' : <strong className="alerta">Está fuera de alcance.</strong>) : q.ayuda ?? 'Toca dónde colocarlo.'}</p><div className="fila envuelve">{i.punto && <Boton chico mudo tono="fuerte" onClick={poner}>{ok ? 'Colocar aquí' : 'Colocar igualmente'}</Boton>}<Boton chico onClick={() => setIntencion(null)}>Cancelar</Boton></div></div>
+    return <div className="franja losa" role="status"><p><strong>{q.nombre}.</strong> {i.punto ? (ok ? 'Listo para colocar.' : <strong className="alerta">{pega ?? 'Está fuera de alcance'}.</strong>) : q.ayuda ?? 'Toca dónde colocarlo.'}</p><div className="fila envuelve">{i.punto && <Boton chico mudo tono="fuerte" onClick={poner}>{ok ? 'Colocar aquí' : 'Colocar igualmente'}</Boton>}<Boton chico onClick={() => setIntencion(null)}>Cancelar</Boton></div></div>
   }
   if (i.t === 'medir') return <div className="franja losa" role="status"><p>{i.pts.length === 2 ? <>Distancia: <strong className="cifra">{pulgadas(Math.round(distancia(i.pts[0], i.pts[1]) * 10) / 10)}</strong>, {costeRuta(i.pts)}" al redondear</> : i.pts.length ? 'Toca el segundo punto.' : 'Toca el primer punto.'}</p><Boton chico onClick={() => setIntencion(null)}>Cerrar</Boton></div>
   if (i.t === 'editar') {

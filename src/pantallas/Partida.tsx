@@ -9,7 +9,7 @@ import { cerrarSala, mando, miLado, useSesion } from '../red/sesion'
 import { sonar } from '../audio/sonido'
 import { normal } from '../motor/reglasArma'
 import { radioPeana } from '../motor/geometria'
-import { activar, agenteDe, armasDe, contagiado, escaneado, gradoBajas, lesionado, listas, lpaDe, marcador, movDe, otro, penalizaImpactar, unidad, type Partida, type Unidad } from '../motor/partida'
+import { activar, agenteDe, armasDe, contagiado, escaneado, gradoBajas, lesionado, listas, lpaDe, marcador, movDe, otro, peorImpactar, unidad, type Partida, type Unidad } from '../motor/partida'
 import type { Camara, Intencion } from '../tablero/intencion'
 import { AvisoTablero, Tablero } from '../tablero/Tablero'
 import { Emblema, estiloTema } from '../ui/emblemas'
@@ -226,7 +226,7 @@ function FichaViva({ p, u, onCerrar, onColocar }: { p: Partida; u: Unidad; onCer
           {otras.length > 0 && !u.caida && <div className="fila envuelve"><strong>Convertir en</strong>{otras.map((x) => <Boton key={x.id} chico onClick={() => hacer({ t: 'transformar', unidad: u.id, agente: x.id })}>{x.nombre}</Boton>)}</div>}
           {p.modo === 'tablero' && p.fase !== 'despliegue' && !u.caida && <div className="fila envuelve">{u.pos ? <Boton chico onClick={() => hacer({ t: 'reserva', unidad: u.id, si: true })}>Retirar de la mesa</Boton> : <Boton chico tono="fuerte" onClick={() => onColocar(u)}>Devolver a la mesa</Boton>}<span className="ayuda">Para reservas, túneles y saltos entre sombras.</span></div>}
         </div>}
-        <Ficha equipo={e} agente={a} armas={armas} titulo={u.nombre === a.nombre ? undefined : `${u.nombre}, ${a.nombre.toLowerCase()}`} lpa={lpaDe(p, u)} mov={movDe(p, u)} heridas={`${u.heridas}/${a.heridas}`} penaliza={penalizaImpactar(p, u)} editable />
+        <Ficha equipo={e} agente={a} armas={armas} titulo={u.nombre === a.nombre ? undefined : `${u.nombre}, ${a.nombre.toLowerCase()}`} lpa={lpaDe(p, u)} mov={movDe(p, u)} heridas={`${u.heridas}/${a.heridas}`} penaliza={peorImpactar(p, u)} editable />
       </div>
     </Dialogo>
   )

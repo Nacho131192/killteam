@@ -46,7 +46,7 @@ export interface Bando {
   inicial: number
 }
 export interface Objetivo extends Punto { id: string; portador: string | null; marca: Lado | null; control: Lado | null; }
-export interface Marcador extends Punto { id: string; tipo: string; lado: Lado; /** Activaciones que le quedan (humo) */ dura?: number }
+export interface Marcador extends Punto { id: string; tipo: string; lado: Lado; /** Activaciones que le quedan (humo) */ dura?: number; /** Puntos que acumula, que son también su alcance en pulgadas (Indukzión) */ puntos?: number }
 export interface Activa { unidad: string; pa: number; hechas: string[]; movido: number; reaccion: boolean; /** Armas con las que ya ha disparado */ armas?: string[] }
 /** Último desplazamiento, para dibujar su vector y animarlo igual en las dos pantallas. */
 export interface Rastro { unidad: string; accion: string; ruta: Punto[] }
@@ -126,6 +126,11 @@ export function fichaCon(a: Agente, opcion: string | null): Agente {
   if (!m.has(o.id)) m.set(o.id, { ...a, ...o.atributos })
   return m.get(o.id)!
 }
+/** Quién dirige de verdad el comando: en algunos equipos, llevar a ciertos agentes releva al líder de costumbre. */
+export function esLider(p: Partida, u: Unidad): boolean {
+  const r = p.equipos[u.lado].composicion.relevo
+  return r?.length && p.unidades.some((x) => x.lado === u.lado && r.includes(x.agente)) ? r.includes(u.agente) : !!agenteDe(p, u).lider
+}
 export const agenteDe = (p: Partida, u: Unidad): Agente => fichaCon(p.equipos[u.lado].agentes.find((a) => a.id === u.agente)!, u.opcion)
 /** Agentes listos que siguen fuera de la mesa y si alguno puede entrar ya. */
 export function entradas(p: Partida, l: Lado): { fuera: Unidad[]; pueden: boolean; motivo: string | null } {
@@ -144,8 +149,10 @@ export function lpaDe(p: Partida, u: Unidad) {
 }
 const varias = (p: Partida, u: Unidad) => reglasDe(p, u).find((h) => h.activaciones)?.activaciones
 const gastado = (p: Partida, u: Unidad) => (u.turnos?.punto === p.punto ? u.turnos : { punto: p.punto, veces: 0, pa: 0, mov: 0 })
+/** Límites de quien ha entrado desde la reserva en este mismo punto */
+const topeEntrada = (p: Partida, u: Unidad) => (u.entro === p.punto ? p.equipos[u.lado].reserva?.tope : undefined)
 /** PA que puede gastar en esta activación. Casi siempre es su LPA; quien se activa varias veces la reparte. */
-export function paDe(p: Partida, u: Unidad): number { const r = varias(p, u), lpa = lpaDe(p, u); return r ? Math.max(0, Math.min(r.pa, lpa - gastado(p, u).pa)) : lpa }
+export function paDe(p: Partida, u: Unidad): number { const r = varias(p, u), lpa = Math.min(lpaDe(p, u), topeEntrada(p, u)?.pa ?? Infinity); return r ? Math.max(0, Math.min(r.pa, lpa - gastado(p, u).pa)) : lpa }
 /** Ardid Contagio del rival: envenenado a 3" de uno de los suyos, o a 3" de su Portaicono. */
 export function contagiado(p: Partida, u: Unidad): boolean {
   const rival = otro(u.lado), d = u.pos && { ...u.pos, r: radioPeana(agenteDe(p, u).peana) }
@@ -162,7 +169,11 @@ export function escaneado(p: Partida, u: Unidad): boolean {
 }
 /** El peor Impactar por lesión y por Contagio no se suma. */
 export const penalizaImpactar = (p: Partida, u: Unidad) => penaliza(p, u) || contagiado(p, u)
-export const movDe = (p: Partida, u: Unidad) => Math.max(2, agenteDe(p, u).mov - (penaliza(p, u) ? 2 : 0) - (contagiado(p, u) ? 2 : 0))
+/** Dentro del alcance de un marcador de Indukzión: impacta 1 peor y mueve 2" menos, y se suma a estar lesionado. */
+export const enOnda = (p: Partida, u: Unidad) => p.marcadores.some((m) => { const d = m.puntos ? disco(p, u) : null; return !!d && Math.hypot(d.x - m.x, d.y - m.y) - d.r <= m.puntos! })
+/** Cuánto empeora el Impactar de todas sus armas ahora mismo */
+export const peorImpactar = (p: Partida, u: Unidad) => Number(penalizaImpactar(p, u)) + Number(enOnda(p, u))
+export const movDe = (p: Partida, u: Unidad) => Math.max(2, agenteDe(p, u).mov - (penaliza(p, u) ? 2 : 0) - (contagiado(p, u) ? 2 : 0) - (enOnda(p, u) ? 2 : 0))
 export const disco = (p: Partida, u: Unidad): Disco | null => (u.pos ? { ...u.pos, r: radioPeana(agenteDe(p, u).peana) } : null)
 const conClaves = (a: Agente, claves?: string[]) => { const suyas = a.palabras.map(normal), cumple = (c: string) => (c.startsWith('!') ? !suyas.includes(normal(c.slice(1))) : suyas.includes(normal(c))); return !claves?.length || (claves.every((c) => c.startsWith('!')) ? claves.every(cumple) : claves.some(cumple)) }
 export const efectosDe = (x: { efecto?: Efecto; efectos?: Efecto[] }): Efecto[] => [...(x.efecto ? [x.efecto] : []), ...(x.efectos ?? [])]
@@ -307,7 +318,7 @@ export function propuestaTactica(p: Partida, l: Lado, tactica = p.bandos[l].tact
     case 'ojos': return Number(mios.some(({ d }) => enSuelo(d, otro(l)) && d.y < 11)) + Number(mios.some(({ d }) => enSuelo(d, otro(l)) && d.y >= 11))
     case 'muralla': { const propio = [...p.objetivos].sort((a, b) => (l === 0 ? a.x - b.x : b.x - a.x))[0]; return Number(!rivales.some((d) => (l === 0 ? d.x - d.r < ancho / 2 : d.x + d.r > ancho / 2))) + Number(!!propio && controlDe(p, propio) === l) }
     case 'cabeza': {
-      const caidos = (x: Lado) => p.registro.filter((r) => r.tipo === 'baja' && r.punto === p.punto && r.lado === x).length, us = p.unidades.filter((u) => u.lado === otro(l)), jefe = us.find((u) => agenteDe(p, u).lider) ?? [...us].sort((a, b) => agenteDe(p, b).heridas - agenteDe(p, a).heridas)[0]
+      const caidos = (x: Lado) => p.registro.filter((r) => r.tipo === 'baja' && r.punto === p.punto && r.lado === x).length, us = p.unidades.filter((u) => u.lado === otro(l)), jefe = us.find((u) => esLider(p, u)) ?? [...us].sort((a, b) => agenteDe(p, b).heridas - agenteDe(p, a).heridas)[0]
       const cae = jefe?.caida && p.registro.some((r) => r.tipo === 'baja' && r.punto === p.punto && r.texto.startsWith(`${jefe.nombre} cae`))
       return (cae ? 2 : 0) + Number(caidos(otro(l)) > caidos(l))
     }
@@ -395,7 +406,8 @@ export function alcanceDe(p: Partida, u: Unidad, id: string, reaccion = false): 
   const extra = id === 'reposicionarse' && p.bandos[u.lado].gambitos.includes('golpead-deprisa') ? 1 : 0
   const mas = extra + fuentesDe(p, u).flatMap((x) => x.mueve ?? []).reduce((s, m) => s + ((m.en ?? ['reposicionarse', 'cargar', 'retroceder']).includes(id as 'cargar') ? m.mas : 0), 0), r = varias(p, u)
   const libre = r?.mov === undefined ? Infinity : Math.max(0, r.mov - gastado(p, u).mov - (p.activa?.unidad === u.id ? p.activa.movido : 0))
-  const max = Math.min(libre, (id === 'correr' ? 3 : id === 'cargar' ? mov + 2 : mov) + mas)
+  const entra = topeEntrada(p, u), quedaEntrada = entra ? Math.max(0, entra.mov - (p.activa?.unidad === u.id ? p.activa.movido : 0)) : Infinity
+  const max = Math.min(libre, quedaEntrada, (id === 'correr' ? 3 : id === 'cargar' ? mov + 2 : mov) + mas)
   return reaccion ? Math.min(2, max) : max
 }
 
@@ -474,7 +486,7 @@ export type Suceso =
   | { t: 'pm'; lado: Lado; cambio: number; motivo: string }
   | { t: 'primaria'; lado: Lado; op: Operacion }
   | { t: 'objetivo'; id: string; cambio: Partial<Objetivo>; texto?: string }
-  | { t: 'marcador'; tipo: string; lado: Lado; pos: Punto; unico?: boolean }
+  | { t: 'marcador'; tipo: string; lado: Lado; pos: Punto; unico?: boolean; puntos?: number }
   | { t: 'quitarMarcador'; id: string }
   | { t: 'pieza'; pieza: Pieza }
   | { t: 'quitarPieza'; id: string }
@@ -497,6 +509,7 @@ export function rechazo(p: Partida, s: Suceso): string | null {
   switch (s.t) {
     case 'transformar': { const u = unidad(p, s.unidad); return u.caida ? 'Ese agente ya ha caído' : !p.equipos[u.lado].agentes.some((a) => a.id === s.agente) ? 'Esa ficha no es de su equipo' : u.agente === s.agente ? 'Ya es esa ficha' : null }
     case 'terminarDespliegue': return p.modo === 'tablero' && p.unidades.some((u) => !u.pos && !u.reserva) ? 'Faltan agentes por desplegar' : null
+    case 'colocar': { const u = unidad(p, s.unidad); return p.fase === 'tiroteo' && u.reserva && s.pos ? aunNoEntra(p, u) : null }
     case 'reserva': { const u = unidad(p, s.unidad); return u.caida ? 'Ese agente ya ha caído' : p.fase === 'despliegue' && s.si ? motivoReserva(p, u) : null }
     case 'gambito': return p.fase === 'gambitos' && p.turno !== s.lado ? 'Es el turno de gambito del otro jugador' : null
     case 'pasar': return p.turno !== s.lado ? 'Es el turno de gambito del otro jugador' : null
@@ -619,18 +632,21 @@ function normalizar(p: Partida) {
   else if (!listas(p, p.turno).length && !puedenReaccionar(p, p.turno).length) p.turno = otro(p.turno)
 }
 /** Decide de quién es el turno después de una activación. */
+/** Por qué todavía no puede entrar en la mesa quien espera fuera, o null si ya puede. */
+export function aunNoEntra(p: Partida, u: Unidad): string | null { const d = p.equipos[u.lado].reserva?.desde ?? 1; return p.punto < d ? `${u.nombre} no puede entrar hasta el punto ${d}` : null }
 /** Por qué ese agente no puede empezar fuera, o null si puede. */
 export function motivoReserva(p: Partida, u: Unidad): string | null {
   const r = p.equipos[u.lado].reserva
   if (!r) return 'Su equipo no despliega en reserva'
   if (r.de && !r.de.includes(u.agente)) return `${u.nombre} tiene que empezar en la mesa`
+  if (r.tercio) { const us = p.unidades.filter((x) => x.lado === u.lado), tope = Math.ceil(us.length / 3); return us.filter((x) => x.id !== u.id && x.reserva).length >= tope ? `Solo ${tope} pueden esperar fuera` : null }
   return vivas(p, u.lado).filter((x) => x.id !== u.id && !x.reserva).length < r.enMesa ? `Al menos ${r.enMesa} empiezan en la mesa` : null
 }
 /** Quiénes tienen que esperar fuera por obligación, eligiendo a los que menos falta hacen al principio. */
 export function enReserva(p: Partida, l: Lado): Unidad[] {
   const r = p.equipos[l].reserva, us = vivas(p, l)
   if (!r?.obligatoria || us.some((u) => u.reserva)) return []
-  const dentro = us.filter((u) => u.pos || (r.de && !r.de.includes(u.agente))), sobran = us.filter((u) => !dentro.includes(u)).sort((a, b) => +!!agenteDe(p, b).lider - +!!agenteDe(p, a).lider)
+  const dentro = us.filter((u) => u.pos || (r.de && !r.de.includes(u.agente))), sobran = us.filter((u) => !dentro.includes(u)).sort((a, b) => +esLider(p, b) - +esLider(p, a))
   return sobran.slice(Math.max(0, r.enMesa - dentro.length))
 }
 function avanzarTurno(p: Partida, desde: Lado) {
@@ -715,6 +731,8 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
       }
       for (const u of p.unidades) if (!u.caida) { u.lista = true; u.reaccionado = false; u.efectos = u.efectos.filter((e) => e.caduca !== 'punto') }
       p.marcadores = p.marcadores.filter((m) => !['moscas', 'barrer'].includes(m.tipo))
+      // En cada preparación, los marcadores con puntos pierden uno y a cero se retiran.
+      p.marcadores = p.marcadores.flatMap((m) => (m.puntos === undefined ? [m] : m.puntos > 1 ? [{ ...m, puntos: m.puntos - 1 }] : []))
       p.fase = 'gambitos'
       anotar(p, s.ganador, 'fase', `${p.bandos[s.ganador].nombre} tiene la iniciativa en el punto ${p.punto}`)
       break
@@ -826,7 +844,7 @@ export function aplicar(previa: Partida, s: Suceso): Partida {
       if (s.texto) anotar(p, null, 'objetivo', s.texto)
       break
     }
-    case 'marcador': if (s.unico) p.marcadores = p.marcadores.filter((m) => m.tipo !== s.tipo || m.lado !== s.lado); p.marcadores.push({ id: `m${Date.now().toString(36)}${p.marcadores.length}`, tipo: s.tipo, lado: s.lado, ...s.pos }); break
+    case 'marcador': if (s.unico) p.marcadores = p.marcadores.filter((m) => m.tipo !== s.tipo || m.lado !== s.lado); p.marcadores.push({ id: `m${Date.now().toString(36)}${p.marcadores.length}`, tipo: s.tipo, lado: s.lado, ...s.pos, ...(s.puntos ? { puntos: s.puntos } : {}) }); break
     case 'quitarMarcador': p.marcadores = p.marcadores.filter((m) => m.id !== s.id); break
     case 'pieza': p.terreno = [...p.terreno.filter((z) => z.id !== s.pieza.id), s.pieza]; break
     case 'quitarPieza': p.terreno = p.terreno.filter((z) => z.id !== s.id); break

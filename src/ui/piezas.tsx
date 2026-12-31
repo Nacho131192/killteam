@@ -50,7 +50,7 @@ export function Contador({ valor, onCambio, min = 0, max = 99, etiqueta }: { val
   )
 }
 /** Tabla de armas. Si recibe onElegir, cada fila es seleccionable. */
-export function Armas({ armas, elegida, onElegir, desactivada, propias, penaliza = false }: { armas: Arma[]; /** Textos de la ficha que explican las reglas únicas de estas armas */ propias?: Explicacion[]; elegida?: string; onElegir?: (a: Arma) => void; desactivada?: (a: Arma) => string | null; penaliza?: boolean }) {
+export function Armas({ armas, elegida, onElegir, desactivada, propias, penaliza = 0 }: { armas: Arma[]; /** Textos de la ficha que explican las reglas únicas de estas armas */ propias?: Explicacion[]; elegida?: string; onElegir?: (a: Arma) => void; desactivada?: (a: Arma) => string | null; /** Cuánto empeora ahora su Impactar */ penaliza?: number }) {
   return (
     <table className="armas">
       <thead><tr><th scope="col">Arma</th><th scope="col"><abbr title="Ataques">Ata.</abbr></th><th scope="col"><abbr title="Impactar">Imp.</abbr></th><th scope="col">Daño</th></tr></thead>
@@ -62,7 +62,7 @@ export function Armas({ armas, elegida, onElegir, desactivada, propias, penaliza
               <span className="arma-nombre"><Icono n={a.tipo === 'distancia' ? 'disparar' : 'combatir'} tam={18} />{onElegir ? <button type="button" disabled={!!no} aria-pressed={elegida === a.id} onClick={() => { sonar('seleccionar'); onElegir(a) }}>{a.nombre}</button> : a.nombre}</span>
               {(a.reglas.length > 0 || no) && <span className="arma-reglas"><ReglasArma reglas={a.reglas} propias={propias} />{no && <em> {no}</em>}</span>}
             </th>
-            <td className="cifra">{a.ataques}</td><td className="cifra" data-peor={penaliza || undefined}>{Math.min(6, a.impactar + (penaliza ? 1 : 0))}+</td><td className="cifra">{a.dano[0]}/{a.dano[1]}</td>
+            <td className="cifra">{a.ataques}</td><td className="cifra" data-peor={penaliza || undefined}>{Math.min(6, a.impactar + penaliza)}+</td><td className="cifra">{a.dano[0] || a.dano[1] ? `${a.dano[0]}/${a.dano[1]}` : <abbr title="Lo explica su regla">*</abbr>}</td>
           </tr>
         )
       })}</tbody>

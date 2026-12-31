@@ -13,6 +13,11 @@
  "composicion": {
   "total": 13,
   "lideres": 1,
+  "relevo": [
+   "magus",
+   "patriarca",
+   "primus"
+  ],
   "cupos": [
    {
     "id": "tiradores",

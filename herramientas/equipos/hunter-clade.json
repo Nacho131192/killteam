@@ -613,6 +613,7 @@
     },
     {
      "id": "arcabuz",
+     "atributos": { "peana": 50 },
      "nombre": "Arcabuz transuránico y culata",
      "armas": [
       "arcabuz-transuranico-movil",
@@ -817,6 +818,7 @@
     },
     {
      "id": "arcabuz",
+     "atributos": { "peana": 50 },
      "nombre": "Arcabuz transuránico y culata",
      "armas": [
       "arcabuz-transuranico-movil",
@@ -955,8 +957,7 @@
  ],
  "dudas": [
   "Bombardeo radioactivo: el PDF añade «o en esa zona de descenso» sin decir de cuál habla; se ha dejado solo el objetivo.",
-  "Protector y Conquistador: la app no puede empeorar sola el Impactar a distancia; hay que ajustarlo a mano en cada disparo. Bastión y Agresor tampoco cambian solos daño, Movimiento ni Salvación.",
-  "Peana: la app no admite una distinta según el arma; el Tirador con arcabuz sale con 25 mm y no con 60 × 35.",
+  "Tirador con arcabuz: su peana es ovalada, de 60 × 35 mm; la app solo dibuja círculos y usa 50 mm, la medida habitual con el área más parecida.",
   "Imperativo del Omnissiah: una errata anterior mantenía 1D3+1 de daño al propio agente y otra lo elimina; la carta ya no lo trae y no se ha puesto."
  ]
 }

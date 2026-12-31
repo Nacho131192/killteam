@@ -3,6 +3,7 @@
  "composicion": {
   "total": 13,
   "lideres": 1,
+  "relevo": ["magus", "patriarca", "primus"],
   "cupos": [
    {
     "id": "tiradores",
@@ -572,7 +573,6 @@
  ],
  "dudas": [
   "Cambiar plazas de las tres últimas por ardides a 0 PM no cabe en el esquema: total es fijo y no hay ardides gratis por lista. Queda explicado en las notas.",
-  "Si llevas Magus, Patriarca o Primus, el Comandante deja de ser líder; en la app sigue marcado él, porque «lideres» exige uno fijo.",
   "Devoción de la Mente progenie: la carta exige que el caído esté listo y las erratas quitan esa condición. Se sigue la errata.",
   "Fuego cruzado: el interruptor repite un solo dado; si gastas más fichas, los demás se repiten a mano."
  ]

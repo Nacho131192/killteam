@@ -417,6 +417,7 @@
    "opciones": [
     {
      "id": "maza-paves",
+     "atributos": { "salv": 3 },
      "nombre": "Maza de energía y pavés blindado (Salvación 3+)",
      "armas": [
       "maza-de-energia",
@@ -433,6 +434,7 @@
     },
     {
      "id": "guantelete-paves",
+     "atributos": { "salv": 3 },
      "nombre": "Guantelete granadero y pavés blindado (Salvación 3+)",
      "armas": [
       "guantelete-granadero",
@@ -576,7 +578,6 @@
  ],
  "dudas": [
   "Rifle móvil de Dinamitero, Ojeador y Vocoladrón: la carta dice 4+ y la errata 3+ (el Furriel, casi igual, sigue a 4+); se aplica la errata.",
-  "Óptica: el PDF no dice cuánto dura el efecto.",
-  "El Torogrete con pavés debería tener Salvación 3+ y el esquema no admite atributos por opción: lo dicen el nombre de la opción y la habilidad Escudo."
+  "Óptica: el PDF no dice cuánto dura el efecto."
  ]
 }

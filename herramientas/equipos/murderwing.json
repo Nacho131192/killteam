@@ -450,7 +450,6 @@
   }
  ],
  "dudas": [
-  "El Espolón se despliega normal en la app: la reserva no sabe expresar que solo entra a partir del segundo punto.",
   "La app no sabe mover con Impulso: no salta terreno ni mide la zona de Impulso, así que esos movimientos y sus acciones se resuelven a mano.",
   "Las acciones que dan Filoaletas, Armadura con garras y Vocoemisores no tienen botón: el equipo solo puede dar armas o efectos de dados.",
   "El límite de Astartes con el Golpe cercenador se respeta, pero no el veto cruzado con Rebanar desde lo alto y Cargar con garras."
@@ -461,6 +460,9 @@
  "reserva": {
   "nombre": "En la disformidad",
   "enMesa": 5,
+  "desde": 2,
+  "marca": { "tipo": "disformidad", "nombre": "Marcador de Disformidad" },
+  "tope": { "pa": 2, "mov": 4 },
   "de": [
    "espolon-de-la-disformidad-del-ala-asesina"
   ],

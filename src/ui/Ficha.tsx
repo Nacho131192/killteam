@@ -18,7 +18,7 @@ export function Atributos({ a, lpa = a.lpa, mov = a.mov, heridas }: { a: Agente;
   )
 }
 /** Ficha de vitela de un agente. `extra` permite añadir controles de partida. */
-export function Ficha({ equipo: e, agente: a, armas = a.armas, lpa, mov, heridas, penaliza, titulo, extra, editable }: { equipo: Equipo; agente: Agente; armas?: Arma[]; lpa?: number; mov?: number; heridas?: ReactNode; penaliza?: boolean; titulo?: string; extra?: ReactNode; editable?: boolean }) {
+export function Ficha({ equipo: e, agente: a, armas = a.armas, lpa, mov, heridas, penaliza, titulo, extra, editable }: { equipo: Equipo; agente: Agente; armas?: Arma[]; lpa?: number; mov?: number; heridas?: ReactNode; penaliza?: number; titulo?: string; extra?: ReactNode; editable?: boolean }) {
   const f = useRef<HTMLInputElement>(null), url = useRetrato(e.id, a.id)
   const cargar = async (x?: File) => {
     if (!x) return

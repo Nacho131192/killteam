@@ -18,7 +18,7 @@ export interface Plan { unidad: string; orden: Orden; pasos: PasoPlan[]; valor: 
 /** Lo que vale quitar esas heridas: más si incapacita, si evita una activación o si sube el grado de bajas. */
 export function valorDano(c: Campo, g: Golpe, o: FichaIA): number {
   const m = util(g, o.h) / o.h, k = alMenos(g, o.h), inicial = c.p.bandos[o.lado].inicial, caidos = inicial - (o.lado === c.yo ? c.mias : c.suyas).length, sube = umbralesBajas(inicial).includes(caidos + 1) ? 7 : 2
-  const jefe = c.tactica === 'cabeza' && o.a.lider && o.lado !== c.yo ? 8 : 0
+  const jefe = c.tactica === 'cabeza' && o.lider && o.lado !== c.yo ? 8 : 0
   return o.valor * (0.5 * m + 0.6 * k) + k * (sube + jefe + (o.lista ? 3 : 0))
 }
 export interface Tiro { arma: ArmaIA; blanco: FichaIA; valor: number; k: number }
@@ -121,7 +121,7 @@ export function planear(c: Campo, f: FichaIA, pa: number, hechas: string[], movi
     const mia = f.mele.reduce<ArmaIA | null>((m, w) => (!m || w.perfil.n * (7 - w.perfil.imp) * (w.w.dano[0] + w.w.dano[1]) > m.perfil.n * (7 - m.perfil.imp) * (m.w.dano[0] + m.w.dano[1]) ? w : m), null), suya = e.mele[0]?.perfil ?? NADA
     if (!mia) return null
     const r = esperarLucha(mia.perfil, suya, f.h, e.h, f.resiste, e.resiste), inicial = p.bandos[e.lado].inicial, sube = umbralesBajas(inicial).includes(inicial - c.suyas.length + 1) ? 7 : 2, mato = veces > 1 ? 1 - (1 - r.mato) ** 1.7 : r.mato, hago = Math.min(e.h, r.hago * (veces > 1 ? 1.6 : 1)), recibo = Math.min(f.h, r.recibo * (veces > 1 ? 1.45 : 1)), caigo = veces > 1 ? Math.min(1, r.caigo * 1.6) : r.caigo
-    return { mato, valor: c.n.agresion * (e.valor * (0.5 * (hago / e.h) + 0.6 * mato) + mato * (sube + (e.lista ? 3 : 0) + (c.tactica === 'cabeza' && e.a.lider ? 8 : 0))) - f.valor * (0.5 * (recibo / f.h) + 0.7 * caigo) * (0.4 + 0.6 * c.n.miedo) }
+    return { mato, valor: c.n.agresion * (e.valor * (0.5 * (hago / e.h) + 0.6 * mato) + mato * (sube + (e.lista ? 3 : 0) + (c.tactica === 'cabeza' && e.lider ? 8 : 0))) - f.valor * (0.5 * (recibo / f.h) + 0.7 * caigo) * (0.4 + 0.6 * c.n.miedo) }
   }
   /* ── con un enemigo encima ── */
   if (encima.length) {

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { hacer } from '../estado/partida'
 import { propiasDe } from '../motor/glosario'
-import { activar, agenteDe, armasDe, basicas, costeBasica, enemigosEncima, lpaDe, movDe, paDe, penalizaImpactar, puede, unidad, type Partida, type Unidad } from '../motor/partida'
+import { activar, agenteDe, armasDe, basicas, costeBasica, enemigosEncima, lpaDe, movDe, paDe, peorImpactar, puede, unidad, type Partida, type Unidad } from '../motor/partida'
 import { mando } from '../red/sesion'
 import { sonar } from '../audio/sonido'
 import type { Intencion } from '../tablero/intencion'
@@ -67,7 +67,7 @@ function Vistazo({ p, u, izquierda, estrecha, onCerrar, onFicha }: { p: Partida;
     <section className="vistazo vitela" data-lado={estrecha ? 'abajo' : izquierda ? 'izquierda' : 'derecha'} aria-label={`Vistazo a ${u.nombre}`}>
       <div className="fila entre"><h3>{u.nombre}</h3><Boton chico icono="cerrar" aria-label="Cerrar" onClick={onCerrar} /></div>
       <Atributos a={a} lpa={lpaDe(p, u)} mov={movDe(p, u)} heridas={`${u.heridas}/${a.heridas}`} />
-      <Armas armas={armasDe(p, u)} propias={propiasDe(p.equipos[u.lado], a)} penaliza={penalizaImpactar(p, u)} />
+      <Armas armas={armasDe(p, u)} propias={propiasDe(p.equipos[u.lado], a)} penaliza={peorImpactar(p, u)} />
       <Boton chico icono="ojo" onClick={onFicha}>Ficha completa</Boton>
     </section>
   )

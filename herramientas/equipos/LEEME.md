@@ -48,6 +48,7 @@ El repositorio es público: **no se copia ninguna frase del PDF**. Se lee la reg
 **Composición**
 
 - `total` es la suma de plazas del comando completo. «1 X y 8 de la lista» son 9.
+- `relevo`: ids que pasan a ser el líder si van en el comando. Quien lo dirigía sigue siendo obligatorio al elegir, pero pierde el mando en la batalla.
 - `min`: obligatorios. «1 dron» fijo es `min: 1, max: 1`; «2 trepatumbas» es `min: 2, max: 2`.
 - `max`: 1 salvo los que se pueden repetir; para esos, los que quepan. Fichas que solo aparecen durante la batalla (mutaciones): `max: 0`.
 - `plazas`: 2 si «cuenta como dos selecciones», 0.5 si dos cuentan como una (con `min`/`max` coherentes).
@@ -101,9 +102,9 @@ El repositorio es público: **no se copia ninguna frase del PDF**. Se lee la reg
 "reserva": { "nombre": "En reserva", "enMesa": 2, "de": ["ids que pueden esperar fuera"], "obligatoria": true, "porPunto": 2, "alFinal": true, "pa": 1, "como": "reposicionarse", "entrada": "zona" }
 ```
 
-`enMesa`: mínimo desplegado de forma normal. `obligatoria`: todos los que pasen de ahí esperan fuera. `porPunto`: cuántos entran por punto. `alFinal`: solo cuando no queda nadie listo en la mesa. `pa` y `como`: lo que cuesta entrar y la acción por la que cuenta (0 y nada si es gratis). `entrada`: `zona` (zona de descenso propia) o `borde`.
+`enMesa`: mínimo desplegado de forma normal. `obligatoria`: todos los que pasen de ahí esperan fuera. `porPunto`: cuántos entran por punto. `alFinal`: solo cuando no queda nadie listo en la mesa. `pa` y `como`: lo que cuesta entrar y la acción por la que cuenta (0 y nada si es gratis). `entrada`: `zona` (zona de descenso propia) o `borde`. `tercio: true`: el tope es un tercio del comando, redondeando al alza, y sustituye a `enMesa`. `desde: 2`: antes de ese punto se les puede activar, pero no entrar; `marca: { "tipo", "nombre" }` es el marcador que dejan entonces. `tope: { "pa", "mov" }`: límites de la activación en la que entran.
 
-**Atributos por arma**: si un escudo cambia la Salvación, la opción lleva `"atributos": { "salv": 3 }` (también `mov` y `heridas`).
+**Atributos por arma**: si un escudo cambia la Salvación, la opción lleva `"atributos": { "salv": 3 }` (también `mov`, `heridas` y `peana`).
 
 **Transformaciones**: quien puede convertirse durante la batalla en una ficha de `max: 0` lleva `"transforma": true`.
 

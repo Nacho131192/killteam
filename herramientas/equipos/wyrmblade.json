@@ -37,6 +37,7 @@
  "reserva": {
   "nombre": "Escondidos",
   "enMesa": 8,
+  "tercio": true,
   "de": ["lider-neofito", "tirador-neofito", "tirador-pesado-neofito", "portador-del-icono-neofito", "combatiente-neofito"],
   "pa": 1,
   "como": "reposicionarse",
@@ -323,7 +324,5 @@
  "correcciones": [
   "Kelermorfo y Francotirador Sanctus: se añaden los perfiles «largo alcance», «corto alcance» e «inmóvil», que el lector no recogió."
  ],
- "dudas": [
-  "Escondidos: el tope es un tercio del comando, que varía (12 a 14 agentes según los Activos), y «enMesa» es un número fijo: se pone 8, justo con dos Activos; con menos Activos la app deja esconder a alguno de más."
- ]
+ "dudas": []
 }

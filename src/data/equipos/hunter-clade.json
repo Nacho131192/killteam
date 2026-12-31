@@ -1180,6 +1180,9 @@
     },
     {
      "id": "arcabuz",
+     "atributos": {
+      "peana": 50
+     },
      "nombre": "Arcabuz transuránico y culata",
      "armas": [
       "arcabuz-transuranico-movil",
@@ -1525,6 +1528,9 @@
     },
     {
      "id": "arcabuz",
+     "atributos": {
+      "peana": 50
+     },
      "nombre": "Arcabuz transuránico y culata",
      "armas": [
       "arcabuz-transuranico-movil",

@@ -238,9 +238,10 @@
   }
  ],
  "correcciones": [
-  "Tronchademoledor y Kobeteador: se añaden el perfil «detonar» del palokabum y el kobete induktor, que el lector descartó porque en la tabla no traen un daño fijo. Van con daño 0/0: el real se tira aparte según Detonar e Indukzión."
+  "Tronchademoledor y Kobeteador: se añaden el perfil «detonar» del palokabum y el kobete induktor, que el lector descartó porque en la tabla no traen un daño fijo. Van con daño 0/0: el real lo tira la app según Detonar e Indukzión."
  ],
  "dudas": [
-  "Trabajo de demolizión: la carta dice «zona de combate» del blanco, término que no existe; se entiende zona de control («junto al blanco»)."
+  "Trabajo de demolizión: la carta dice «zona de combate» del blanco, término que no existe; se entiende zona de control («junto al blanco»).",
+  "La IA no usa Detonar ni el kobete induktor: no sabe valorar un daño que también alcanza a los suyos."
  ]
 }
