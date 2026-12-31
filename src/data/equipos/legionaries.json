@@ -33,7 +33,10 @@
     "reglas": [
      "Severa"
     ],
-    "condicion": "Lleva la marca de Khorne"
+    "condicion": "Lleva la marca de Khorne",
+    "si": [
+     "ficha:khorne"
+    ]
    }
   },
   {
@@ -42,7 +45,11 @@
   },
   {
    "nombre": "Marcas del Caos: Slaanesh",
-   "texto": "Agilidad antinatural: +1\" de Movimiento."
+   "texto": "Agilidad antinatural: +1\" de Movimiento.",
+   "mov": 1,
+   "si": [
+    "ficha:slaanesh"
+   ]
   },
   {
    "nombre": "Marcas del Caos: Tzeentch",
@@ -53,7 +60,10 @@
     "reglas": [
      "Severa"
     ],
-    "condicion": "Lleva la marca de Tzeentch"
+    "condicion": "Lleva la marca de Tzeentch",
+    "si": [
+     "ficha:tzeentch"
+    ]
    }
   },
   {
@@ -65,14 +75,21 @@
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Lleva la marca del Absoluto y el blanco está a 6\" como mucho"
+     "condicion": "Lleva la marca del Absoluto y el blanco está a 6\" como mucho",
+     "si": [
+      "ficha:absoluto",
+      "d:6"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Lleva la marca del Absoluto"
+     "condicion": "Lleva la marca del Absoluto",
+     "si": [
+      "ficha:absoluto"
+     ]
     }
    ]
   },
@@ -90,6 +107,33 @@
   {
    "nombre": "Drenar vida",
    "texto": "Al usar el drenaje vital o la daga impía puedes señalar a un compañero Legionario visible a 6\" o menos del Acólito. Recupera 1 herida por cada dado tuyo que haga daño, o 1D3 si ese dado es crítico. Una vez por punto entre las dos armas."
+  }
+ ],
+ "fichas": [
+  {
+   "id": "khorne",
+   "nombre": "Marca: Khorne",
+   "grupo": "marca"
+  },
+  {
+   "id": "nurgle",
+   "nombre": "Marca: Nurgle",
+   "grupo": "marca"
+  },
+  {
+   "id": "slaanesh",
+   "nombre": "Marca: Slaanesh",
+   "grupo": "marca"
+  },
+  {
+   "id": "tzeentch",
+   "nombre": "Marca: Tzeentch",
+   "grupo": "marca"
+  },
+  {
+   "id": "absoluto",
+   "nombre": "Marca: Absoluto",
+   "grupo": "marca"
   }
  ],
  "agentes": [
@@ -1197,23 +1241,36 @@
    "efectos": [
     {
      "en": "combatir",
-     "tipo": "cuerpo",
      "arma": "^(puno de energia|filo daemonico|hacha sierra)",
      "dano": [
       1,
       0
      ],
+     "si": [
+      "ficha:khorne"
+     ],
      "condicion": "Lleva la marca de Khorne"
     },
     {
      "en": "combatir",
-     "tipo": "cuerpo",
      "arma": "^(?!pu[nñ]o de energ|filo daem|hacha sierra)",
      "dano": [
       1,
       1
      ],
+     "si": [
+      "ficha:khorne"
+     ],
      "condicion": "Lleva la marca de Khorne"
+    },
+    {
+     "en": "combatir",
+     "primerGolpe": 1,
+     "si": [
+      "combate",
+      "ficha:-khorne"
+     ],
+     "condicion": "Combate y no lleva la marca de Khorne"
     }
    ]
   },
@@ -1222,14 +1279,45 @@
    "nombre": "Implacable",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparen a cualquiera de tus Legionarios, la Penetración 1 del arma se queda en Críticos de penetración 1. La Penetración 2 no cambia."
+   "texto": "Cuando disparen a cualquiera de tus Legionarios, la Penetración 1 del arma se queda en Críticos de penetración 1. La Penetración 2 no cambia.",
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "perforaCrit": true
+    }
+   }
   },
   {
    "id": "velocidad-mercurial",
    "nombre": "Velocidad mercurial",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Vale para quien se haya movido en este punto. Si uno de tus Legionarios Combate (contraatacando no vale), el arma cuerpo a cuerpo de su rival impacta 1 peor. Si es de Slaanesh, los disparos desde más de 6\" también le impactan 1 peor. No se suma a estar lesionado."
+   "texto": "Vale para quien se haya movido en este punto. Si uno de tus Legionarios Combate (contraatacando no vale), el arma cuerpo a cuerpo de su rival impacta 1 peor. Si es de Slaanesh, los disparos desde más de 6\" también le impactan 1 peor. No se suma a estar lesionado.",
+   "efectos": [
+    {
+     "en": "combatir",
+     "rival": {
+      "impactar": 1
+     },
+     "si": [
+      "combate",
+      "movio-punto"
+     ],
+     "condicion": "Combate y se ha movido en este punto"
+    },
+    {
+     "en": "defender",
+     "rival": {
+      "impactar": 1
+     },
+     "si": [
+      "ficha:slaanesh",
+      "movio-punto",
+      "lejano:6"
+     ],
+     "condicion": "Es de Slaanesh, se ha movido y le disparan desde más de 6\""
+    }
+   ]
   },
   {
    "id": "hados-caprichosos",
@@ -1243,7 +1331,10 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "El blanco sigue listo"
+    "condicion": "El blanco sigue listo",
+    "si": [
+     "rival-listo"
+    ]
    }
   },
   {
@@ -1251,14 +1342,41 @@
    "nombre": "Masacre sin fin",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un Legionario de Khorne caiga combatiendo o contraatacando, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran."
+   "texto": "Cuando un Legionario de Khorne caiga combatiendo o contraatacando, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran.",
+   "uso": {
+    "en": "baja",
+    "si": [
+     "ficha:khorne"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "golpe"
+     }
+    ]
+   }
   },
   {
    "id": "mutabilidad-y-cambio",
    "nombre": "Mutabilidad y cambio",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un Legionario de Tzeentch: tiene +1 LPA en esta activación, pero no puede repetir en ella ninguna acción, ni siquiera gracias a Astartes. Si es un Combatiente, su marca ya no puede cambiar en este punto."
+   "texto": "Al activar a un Legionario de Tzeentch: tiene +1 LPA en esta activación, pero no puede repetir en ella ninguna acción, ni siquiera gracias a Astartes. Si es un Combatiente, su marca ya no puede cambiar en este punto.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar",
+     "ficha:tzeentch"
+    ],
+    "haz": [
+     {
+      "lpa": 1
+     },
+     {
+      "nota": "En esta activación no puede repetir ninguna acción"
+     }
+    ]
+   }
   },
   {
    "id": "aura-maligna",
@@ -1272,7 +1390,18 @@
     "reglas": [
      "Penetración 1"
     ],
-    "condicion": "Dispara uno de Nurgle y el blanco está a 3\" como mucho"
+    "condicion": "Dispara uno de Nurgle y el blanco está a 3\" como mucho",
+    "si": [
+     "ficha:nurgle",
+     "d:3"
+    ]
+   },
+   "uso": {
+    "en": "antes",
+    "si": [
+     "dispara",
+     "ficha:nurgle"
+    ]
    }
   },
   {
@@ -1280,14 +1409,51 @@
    "nombre": "Fascinación enfermiza",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un Legionario de Slaanesh, antes o después de una de sus acciones: un enemigo que vea a 4\" o menos pierde 1 LPA hasta que acabe su próxima activación."
+   "texto": "En la activación de un Legionario de Slaanesh, antes o después de una de sus acciones: un enemigo que vea a 4\" o menos pierde 1 LPA hasta que acabe su próxima activación.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "ficha:slaanesh"
+    ],
+    "elige": {
+     "que": "enemigo",
+     "rango": 4,
+     "ve": true
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "lpa": -1
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "armadura-con-salvaguardas",
    "nombre": "Armadura con salvaguardas",
-   "texto": "Gambito estratégico: elige a uno de tus Legionarios. Su Salvación es 2+ hasta la próxima preparación."
+   "texto": "Gambito estratégico: elige a uno de tus Legionarios. Su Salvación es 2+ hasta la próxima preparación.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 1
+    },
+    "dura": "punto",
+    "elige": {
+     "que": "amigo"
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "pone": true
+     }
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "salv": 2
+   }
   },
   {
    "id": "balas-corrompidas",
@@ -1300,12 +1466,79 @@
      "Desgarradora"
     ],
     "condicion": "Gastas las balas corrompidas en este disparo"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    }
    }
   },
   {
    "id": "talismanes-del-caos",
    "nombre": "Talismanes del Caos",
-   "texto": "Gambito estratégico: elige una marca. Una vez en cada una de sus activaciones, si un Legionario con ella falla dos o más dados al disparar, combatir o contraatacar, puedes hacerle 1D3 de daño para descartar un fallo y convertir otro en éxito normal. Si eso lo tumba mientras Dispara, el ataque se resuelve igualmente."
+   "texto": "Gambito estratégico: elige una marca. Una vez en cada una de sus activaciones, si un Legionario con ella falla dos o más dados al disparar, combatir o contraatacar, puedes hacerle 1D3 de daño para descartar un fallo y convertir otro en éxito normal. Si eso lo tumba mientras Dispara, el ataque se resuelve igualmente.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 1
+    },
+    "opciones": [
+     {
+      "id": "khorne",
+      "nombre": "Khorne"
+     },
+     {
+      "id": "nurgle",
+      "nombre": "Nurgle"
+     },
+     {
+      "id": "slaanesh",
+      "nombre": "Slaanesh"
+     },
+     {
+      "id": "tzeentch",
+      "nombre": "Tzeentch"
+     },
+     {
+      "id": "absoluto",
+      "nombre": "Absoluto"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "tirada",
+     "sinCoste": true,
+     "veces": {
+      "agentePunto": 1
+     },
+     "si": [
+      "marca-elegida:talismanes-del-caos"
+     ],
+     "haz": [
+      {
+       "dano": "1D3"
+      }
+     ]
+    }
+   ],
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "dos-fallos",
+     "si": [
+      "gastado:talismanes-del-caos"
+     ]
+    },
+    {
+     "en": "combatir",
+     "mejora": "dos-fallos",
+     "si": [
+      "gastado:talismanes-del-caos"
+     ]
+    }
+   ]
   },
   {
    "id": "filos-maleficos",

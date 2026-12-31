@@ -284,7 +284,28 @@
    "nombre": "Venimos a por vosotros",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Si lo primero que hace uno de los tuyos en su activación es Cargar, al acabar ese movimiento puede hacerle 1D3 de daño a un enemigo en su zona de control."
+   "texto": "Si lo primero que hace uno de los tuyos en su activación es Cargar, al acabar ese movimiento puede hacerle 1D3 de daño a un enemigo en su zona de control.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "cargo",
+     "primera-accion",
+     "encima"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "elige": {
+     "que": "enemigo",
+     "rango": 1
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "dano": "1D3"
+     }
+    ]
+   }
   },
   {
    "id": "la-caza-negra",
@@ -298,14 +319,20 @@
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "El blanco ya estaba herido al empezar la acción"
+     "condicion": "El blanco ya estaba herido al empezar la acción",
+     "si": [
+      "rival-herido"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "El blanco ya estaba herido al empezar la acción"
+     "condicion": "El blanco ya estaba herido al empezar la acción",
+     "si": [
+      "rival-herido"
+     ]
     }
    ]
   },
@@ -314,21 +341,96 @@
    "nombre": "Avistar la presa",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cada vez que uno de los tuyos vaya a Disparar, puedes dar a sus armas a distancia Alcance 6\" y Buscadora durante esa acción."
+   "texto": "Cada vez que uno de los tuyos vaya a Disparar, puedes dar a sus armas a distancia Alcance 6\" y Buscadora durante esa acción.",
+   "uso": {
+    "en": "gambito"
+   },
+   "usos2": [
+    {
+     "en": "activacion",
+     "veces": {
+      "activacion": 1
+     },
+     "opciones": [
+      {
+       "id": "si",
+       "nombre": "Alcance 6\" y Buscadora"
+      },
+      {
+       "id": "no",
+       "nombre": "Disparo normal"
+      }
+     ],
+     "haz": [
+      {
+       "reelige": "avistar-la-presa"
+      }
+     ]
+    }
+   ],
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Alcance 6\"",
+     "Buscadora"
+    ],
+    "tipo": "distancia",
+    "si": [
+     "opcion:avistar-la-presa:si",
+     "d:6"
+    ]
+   }
   },
   {
    "id": "volver-a-la-oscuridad",
    "nombre": "Volver a la oscuridad",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Uno de los tuyos se Reposiciona o Retrocede gratis ahora mismo, 4\" como máximo. Al acabar debe haber terreno Pesado dentro de su zona de control, o terreno Aventajado sobre parte de su peana, y no puede quedar más cerca de los enemigos que antes. En combate cerrado, los muros no cuentan al medir eso."
+   "texto": "Uno de los tuyos se Reposiciona o Retrocede gratis ahora mismo, 4\" como máximo. Al acabar debe haber terreno Pesado dentro de su zona de control, o terreno Aventajado sobre parte de su peana, y no puede quedar más cerca de los enemigos que antes. En combate cerrado, los muros no cuentan al medir eso.",
+   "uso": {
+    "en": "gambito",
+    "actor": true,
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "reposicionarse",
+        "retroceder"
+       ],
+       "max": 4,
+       "acaba": [
+        "sombra",
+        "no-cerca"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "vocogrito",
    "nombre": "Vocogrito",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando el rival vaya a activar a un enemigo visible para uno de los tuyos, tira 1D6. Si supera su LPA, tiene que activar a otro (si no le queda ningún otro, no pasa nada). Si no la supera, recuperas los PM, pero no puedes repetirlo este punto."
+   "texto": "Cuando el rival vaya a activar a un enemigo visible para uno de los tuyos, tira 1D6. Si supera su LPA, tiene que activar a otro (si no le queda ningún otro, no pasa nada). Si no la supera, recuperas los PM, pero no puedes repetirlo este punto.",
+   "uso": {
+    "en": "activa-rival",
+    "si": [
+     "ve"
+    ],
+    "haz": [
+     {
+      "tira": {
+       "dado": "1D6",
+       "con": "lpa"
+      },
+      "devuelve": true
+     },
+     {
+      "impide": true
+     }
+    ]
+   }
   },
   {
    "id": "muerte-al-falso-emperador",
@@ -336,20 +438,49 @@
    "fase": "tiroteo",
    "pm": 1,
    "texto": "Tras tirar los dados de ataque contra un enemigo con la clave Imperium, ya sea disparando, combatiendo o contraatacando: ganas Incesante en esa secuencia, o Implacable si además es Adeptus Astartes.",
+   "uso": {
+    "en": "tirada"
+   },
    "efectos": [
     {
      "en": "disparar",
      "reglas": [
       "Incesante"
      ],
-     "condicion": "El enemigo es del Imperium"
+     "si": [
+      "rival-clave:imperium",
+      "!rival-clave:adeptus astartes"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Incesante"
      ],
-     "condicion": "El enemigo es del Imperium"
+     "si": [
+      "rival-clave:imperium",
+      "!rival-clave:adeptus astartes"
+     ]
+    },
+    {
+     "en": "disparar",
+     "reglas": [
+      "Implacable"
+     ],
+     "si": [
+      "rival-clave:imperium",
+      "rival-clave:adeptus astartes"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Implacable"
+     ],
+     "si": [
+      "rival-clave:imperium",
+      "rival-clave:adeptus astartes"
+     ]
     }
    ]
   },
@@ -358,40 +489,126 @@
    "nombre": "Predisposición homicida",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos deje fuera de combate a un enemigo en su zona de control, puede Correr gratis, o Cargar gratis sin pasar de 3\", aunque ya hubiera hecho algo que se lo impidiera."
+   "texto": "Cuando uno de los tuyos deje fuera de combate a un enemigo en su zona de control, puede Correr gratis, o Cargar gratis sin pasar de 3\", aunque ya hubiera hecho algo que se lo impidiera.",
+   "uso": {
+    "en": "mata",
+    "si": [
+     "d:1"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "correr",
+        "cargar"
+       ],
+       "max": 3
+      }
+     }
+    ]
+   }
   },
   {
    "id": "luchador-rastrero",
    "nombre": "Luchador rastrero",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos contraataque, justo antes de resolver dados: puedes resolver uno de tus éxitos sin esperar tu turno. Si lo haces, los demás éxitos que tengas no se usan en ese combate."
+   "texto": "Cuando uno de los tuyos contraataque, justo antes de resolver dados: puedes resolver uno de tus éxitos sin esperar tu turno. Si lo haces, los demás éxitos que tengas no se usan en ese combate.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "contraataca"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "lucha": "previo"
+   }
   }
  ],
  "equipo": [
   {
    "id": "piel-desollada",
    "nombre": "Piel desollada",
-   "texto": "Cuando un enemigo a 2\" o menos de uno de los tuyos le dispare, combata o contraataque contra él, no puede repetir los dados de ataque que hayan sacado un 1."
+   "texto": "Cuando un enemigo a 2\" o menos de uno de los tuyos le dispare, combata o contraataque contra él, no puede repetir los dados de ataque que hayan sacado un 1.",
+   "efectos": [
+    {
+     "en": "defender",
+     "si": [
+      "d:2"
+     ],
+     "rival": {
+      "sinRepetir": "unos"
+     }
+    },
+    {
+     "en": "combatir",
+     "si": [
+      "d:2"
+     ],
+     "rival": {
+      "sinRepetir": "unos"
+     }
+    }
+   ]
   },
   {
    "id": "cepo-de-cadena",
    "nombre": "Cepo de cadena",
-   "texto": "Si un enemigo va a Retroceder desde la zona de control de uno de los tuyos y es el único enemigo que hay en ella, tira 2D6, o solo 1D6 si tiene más Heridas de atributo que tu agente. Con algún 4+ no puede hacerlo en esta activación o reacción, conserva los PA, y el cepo ya no se usa más en este punto."
+   "texto": "Si un enemigo va a Retroceder desde la zona de control de uno de los tuyos y es el único enemigo que hay en ella, tira 2D6, o solo 1D6 si tiene más Heridas de atributo que tu agente. Con algún 4+ no puede hacerlo en esta activación o reacción, conserva los PA, y el cepo ya no se usa más en este punto.",
+   "uso": {
+    "en": "retrocede-rival",
+    "veces": {
+     "punto": 1,
+     "exito": true
+    },
+    "si": [
+     "d:1",
+     "solo-combate"
+    ],
+    "haz": [
+     {
+      "tira": {
+       "dado": "2D6",
+       "con": 4,
+       "alguno": true,
+       "grande": true
+      }
+     },
+     {
+      "impide": true
+     }
+    ]
+   }
   },
   {
    "id": "trofeo-atroz",
    "nombre": "Trofeo atroz",
-   "texto": "Una vez por batalla, cuando uno de los tuyos deje fuera de combate a un enemigo a 2\" o menos, se queda una ficha de Trofeo. Desde entonces, los enemigos a 2\" o menos que lo vean tiran 1 dado de ataque menos."
+   "texto": "Una vez por batalla, cuando uno de los tuyos deje fuera de combate a un enemigo a 2\" o menos, se queda una ficha de Trofeo. Desde entonces, los enemigos a 2\" o menos que lo vean tiran 1 dado de ataque menos.",
+   "aura": {
+    "radio": 2,
+    "menosDados": 1
+   },
+   "uso": {
+    "en": "mata",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "d:2"
+    ],
+    "dura": "partida"
+   }
   },
   {
    "id": "inhibidores-de-comunicaciones",
    "nombre": "Inhibidores de comunicaciones",
-   "texto": "Mientras un enemigo esté a 3\" o menos de uno de los tuyos, no puede ganar LPA. La que ya hubiera ganado antes la conserva."
+   "texto": "Mientras un enemigo esté a 3\" o menos de uno de los tuyos, no puede ganar LPA. La que ya hubiera ganado antes la conserva.",
+   "aura": {
+    "radio": 3,
+    "sinLpa": true
+   }
   }
- ],
- "dudas": [
-  "Avistar la presa va sin automatizar: la app elige los blancos válidos con las reglas de la ficha, antes de aplicar mejoras, y no vería el Buscadora ganado."
  ],
  "correcciones": [
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."

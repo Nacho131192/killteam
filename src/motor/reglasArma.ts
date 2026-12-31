@@ -31,8 +31,17 @@ export interface Reglas {
   otras: string[]
 }
 
-export const normal = (s: string) =>
-  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[”“″]/g, '"').replace(/\s+/g, ' ').trim()
+const yaNormal = new Map<string, string>()
+/** Texto sin tildes, en minúsculas y con comillas rectas. Se pregunta siempre por los mismos, así que se recuerdan. */
+export const normal = (s: string) => {
+  let n = yaNormal.get(s)
+  if (n === undefined) {
+    n = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[”“″]/g, '"').replace(/\s+/g, ' ').trim()
+    if (yaNormal.size > 8000) yaNormal.clear()
+    yaNormal.set(s, n)
+  }
+  return n
+}
 
 const num = (s: string, defecto = 1) => {
   const m = s.match(/(\d+)/)

@@ -14,7 +14,7 @@ function pasoEnPalabras(p: Partida, quien: string, x: PasoPlan) {
   const nombre = (id: string | null) => p.unidades.find((u) => u.id === id)?.nombre ?? 'su blanco'
   if (x.t === 'mover') return `${basicas.find((b) => b.id === x.accion)!.nombre}, ${x.coste}"`
   if (x.t === 'disparar') { const w = agenteDe(p, unidad(p, quien)).armas.find((y) => y.id === x.arma); return `Disparar a ${nombre(x.blanco)}${w ? ` con ${w.nombre.toLowerCase()}` : ''}` }
-  return x.t === 'combatir' ? `Combatir contra ${nombre(x.blanco)}` : x.t === 'mision' ? 'Acción de misión' : x.nombre
+  return x.t === 'combatir' ? `Combatir contra ${nombre(x.blanco)}` : x.t === 'mision' ? 'Acción de misión' : x.t === 'estallar' ? 'Hacer estallar sus explosivos' : x.t === 'indukzion' ? 'Lanzar el induktor' : x.nombre
 }
 /** Qué pretende la IA, con los pasos que le quedan y a qué ritmo juega. Nunca revela su operación secreta. */
 export function PanelIA({ p, children }: { p: Partida; children?: ReactNode }) {

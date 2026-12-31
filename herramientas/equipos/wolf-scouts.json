@@ -17,7 +17,13 @@
    "nombre": "Astartes a la caza",
    "texto": "En su activación, cada agente puede Combatir dos veces o Disparar dos veces. Si los dos disparos son con rifle o pistola de plasma, el segundo cuesta 1 PA más, y no valen dos armas psíquicas. Reaccionan con cualquier orden; completamente dentro de tu tormenta pueden además cambiarla antes de actuar, o en vez de actuar (cuenta como su reacción).",
    "reacciona": true,
-   "doble": { "combatir": true, "disparar": { "paExtra": "(rifle|pistola) de plasma", "arma": "^(?!.*psiquica)" } }
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "paExtra": "(rifle|pistola) de plasma",
+     "arma": "^(?!.*psiquica)"
+    }
+   }
   }
  ],
  "agentes": {
@@ -25,7 +31,9 @@
    "nombre": "Jefe de manada",
    "cabeza": "casco",
    "atributo": "mando",
-   "atributos": { "heridas": 13 },
+   "atributos": {
+    "heridas": 13
+   },
    "habilidades": [
     {
      "nombre": "Astucia lupina",
@@ -82,7 +90,14 @@
     {
      "nombre": "Furia de la tempestad",
      "texto": "Completamente dentro de tu tormenta, su rifle de plasma gana Castigadora en los dos perfiles y el de sobrecarga pierde Sobrecalentamiento.",
-     "efecto": { "en": "disparar", "arma": "rifle de plasma", "reglas": ["Castigadora"], "condicion": "Está completamente dentro de tu tormenta" }
+     "efecto": {
+      "en": "disparar",
+      "arma": "rifle de plasma",
+      "reglas": [
+       "Castigadora"
+      ],
+      "condicion": "Está completamente dentro de tu tormenta"
+     }
     }
    ]
   },
@@ -129,8 +144,20 @@
      "nombre": "Temperamento fiero",
      "texto": "Completamente dentro de tu tormenta, todas sus armas ganan Severa, tanto a distancia como cuerpo a cuerpo.",
      "efectos": [
-      { "en": "disparar", "reglas": ["Severa"], "condicion": "Está completamente dentro de tu tormenta" },
-      { "en": "combatir", "reglas": ["Severa"], "condicion": "Está completamente dentro de tu tormenta" }
+      {
+       "en": "disparar",
+       "reglas": [
+        "Severa"
+       ],
+       "condicion": "Está completamente dentro de tu tormenta"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Severa"
+       ],
+       "condicion": "Está completamente dentro de tu tormenta"
+      }
      ]
     }
    ]
@@ -161,14 +188,32 @@
    "fase": "estrategia",
    "pm": 1,
    "texto": "Cuando disparen a uno de los tuyos que esté completamente dentro de la tormenta, repites uno de tus dados de defensa.",
-   "efecto": { "en": "defender", "repetirDefensa": 1, "condicion": "El blanco está completamente dentro de tu tormenta" }
+   "efecto": {
+    "en": "defender",
+    "repetirDefensa": 1,
+    "condicion": "El blanco está completamente dentro de tu tormenta",
+    "si": [
+     "marca:tormenta:6t"
+    ]
+   }
   },
   {
    "id": "mordisco-de-la-tormenta",
    "nombre": "Mordisco de la tormenta",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos Combata contra un enemigo que esté completamente dentro de la tormenta, ese enemigo contraataca con 1 dado de ataque menos, sin bajar de 3."
+   "texto": "Cuando uno de los tuyos Combata contra un enemigo que esté completamente dentro de la tormenta, ese enemigo contraataca con 1 dado de ataque menos, sin bajar de 3.",
+   "efecto": {
+    "en": "combatir",
+    "rival": {
+     "ataques": -1
+    },
+    "si": [
+     "combate",
+     "rival-dentro:tormenta:6"
+    ],
+    "condicion": "El enemigo está completamente en la tormenta"
+   }
   },
   {
    "id": "ira-tempestuosa",
@@ -176,42 +221,141 @@
    "fase": "estrategia",
    "pm": 1,
    "texto": "Las armas de combate de los tuyos ganan Equilibrada, al Combatir y al contraatacar, si están completamente dentro de la tormenta o lo estaban cuando empezó la activación.",
-   "efecto": { "en": "combatir", "reglas": ["Equilibrada"], "condicion": "Está completamente dentro de tu tormenta, o lo estaba al empezar la activación" }
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Equilibrada"
+    ],
+    "condicion": "Está completamente dentro de tu tormenta, o lo estaba al empezar la activación",
+    "si": [
+     "marca:tormenta:6t"
+    ]
+   }
   },
   {
    "id": "luchadores-salvajes",
    "nombre": "Luchadores salvajes",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos acabe de contraatacar, si sigue en pie y continúa en la zona de control de ese enemigo, puedes hacerle 1D3+1 de daño."
+   "texto": "Cuando uno de los tuyos acabe de contraatacar, si sigue en pie y continúa en la zona de control de ese enemigo, puedes hacerle 1D3+1 de daño.",
+   "uso": {
+    "en": "combatio-rival",
+    "si": [
+     "d:1"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "1D3+1"
+     }
+    ]
+   }
   },
   {
    "id": "sentidos-aguzados",
    "nombre": "Sentidos aguzados",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al Disparar con uno de los tuyos, cuando elijas blanco: durante esa acción sus armas a distancia tienen Alcance 6\" y Buscadora (Ligero), y nadie puede estar ofuscado para él."
+   "texto": "Al Disparar con uno de los tuyos, cuando elijas blanco: durante esa acción sus armas a distancia tienen Alcance 6\" y Buscadora (Ligero), y nadie puede estar ofuscado para él.",
+   "rasgos": [
+    "sin-ofuscar"
+   ],
+   "uso": {
+    "en": "activacion"
+   },
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Alcance 6\"",
+     "Buscadora (ligero)"
+    ],
+    "si": [
+     "d:6"
+    ]
+   }
   },
   {
    "id": "devolver-el-ataque",
    "nombre": "Devolver el ataque",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo acabe su activación o una acción de Combatir: uno de los tuyos puede Combatir gratis en ese momento, pero únicamente contra él."
+   "texto": "Cuando un enemigo acabe su activación o una acción de Combatir: uno de los tuyos puede Combatir gratis en ese momento, pero únicamente contra él.",
+   "uso": {
+    "en": "fin-rival",
+    "si": [
+     "encima",
+     "d:1"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "combatir"
+       ],
+       "contra": "rival"
+      }
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "combatio-rival",
+     "si": [
+      "d:1"
+     ],
+     "haz": [
+      {
+       "libre": {
+        "acciones": [
+         "combatir"
+        ],
+        "contra": "rival"
+       }
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "tocado-por-lokyar",
    "nombre": "Tocado por Lokyar",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Tras tirar el ataque de uno de los tuyos que esté Combatiendo a más de 5\" de todos sus compañeros: repite los dados que quieras. No vale para el Lobo fenrisiano."
+   "texto": "Tras tirar el ataque de uno de los tuyos que esté Combatiendo a más de 5\" de todos sus compañeros: repite los dados que quieras. No vale para el Lobo fenrisiano.",
+   "uso": {
+    "en": "tirada",
+    "quien": [
+     "!lobo fenrisiano"
+    ],
+    "si": [
+     "combate",
+     "solo:5"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Implacable"
+    ]
+   }
   },
   {
    "id": "fisiologia-transhumana",
    "nombre": "Fisiología transhumana",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando disparen a uno de los tuyos, al tirar la defensa: uno de tus éxitos normales pasa a ser crítico. No vale para el Lobo fenrisiano."
+   "texto": "Cuando disparen a uno de los tuyos, al tirar la defensa: uno de tus éxitos normales pasa a ser crítico. No vale para el Lobo fenrisiano.",
+   "uso": {
+    "en": "tirada",
+    "quien": [
+     "!lobo fenrisiano"
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "mejora": "normal"
+   }
   }
  ],
  "equipo": [
@@ -219,22 +363,80 @@
    "id": "armas-gelidas",
    "nombre": "Armas gélidas",
    "texto": "Los filopuñales ganan Letal 5+ mientras quien los lleva esté completamente dentro de tu tormenta.",
-   "efecto": { "en": "combatir", "arma": "filopunal", "reglas": ["Letal 5+"], "condicion": "Está completamente dentro de tu tormenta" }
+   "efecto": {
+    "en": "combatir",
+    "arma": "filopunal",
+    "reglas": [
+     "Letal 5+"
+    ],
+    "condicion": "Está completamente dentro de tu tormenta",
+    "si": [
+     "marca:tormenta:6t"
+    ]
+   }
   },
   {
    "id": "colgantes-runicos",
    "nombre": "Colgantes rúnicos",
-   "texto": "Una vez por punto, cuando disparen a uno de los tuyos que esté completamente dentro de la tormenta, antes de tirar la defensa: la Penetración del arma baja en 1 durante ese disparo, así que Penetración 1 desaparece. No vale para el Lobo fenrisiano."
+   "texto": "Una vez por punto, cuando disparen a uno de los tuyos que esté completamente dentro de la tormenta, antes de tirar la defensa: la Penetración del arma baja en 1 durante ese disparo, así que Penetración 1 desaparece. No vale para el Lobo fenrisiano.",
+   "uso": {
+    "en": "guarda",
+    "veces": {
+     "punto": 1
+    },
+    "quien": [
+     "!lobo fenrisiano"
+    ],
+    "si": [
+     "marca:tormenta:6t"
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "perfora": 1
+    }
+   }
   },
   {
    "id": "collares-de-dientes-de-lobo",
    "nombre": "Collares de dientes de lobo",
-   "texto": "Una vez por punto, si uno de los tuyos saca dos fallos o más al Disparar, Combatir o contraatacar, descarta uno de ellos y guarda otro como éxito normal. No vale para el Lobo fenrisiano."
+   "texto": "Una vez por punto, si uno de los tuyos saca dos fallos o más al Disparar, Combatir o contraatacar, descarta uno de ellos y guarda otro como éxito normal. No vale para el Lobo fenrisiano.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    },
+    "quien": [
+     "!lobo fenrisiano"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "dos-fallos"
+    },
+    {
+     "en": "combatir",
+     "mejora": "dos-fallos"
+    }
+   ]
   },
   {
    "id": "trofeos-y-talismanes",
    "nombre": "Trofeos y talismanes",
-   "texto": "En cada combate de uno de los tuyos completamente dentro de la tormenta, ataque o contraataque, puedes restar 1 al daño de uno de los éxitos normales que reciba. No vale para el Lobo fenrisiano."
+   "texto": "En cada combate de uno de los tuyos completamente dentro de la tormenta, ataque o contraataque, puedes restar 1 al daño de uno de los éxitos normales que reciba. No vale para el Lobo fenrisiano.",
+   "claves": [
+    "!lobo fenrisiano"
+   ],
+   "efecto": {
+    "en": "combatir",
+    "aguante": 1,
+    "si": [
+     "marca:tormenta:6t"
+    ],
+    "condicion": "Está completamente dentro de la tormenta"
+   }
   }
  ],
  "correcciones": [
@@ -243,5 +445,12 @@
  ],
  "dudas": [
   "Armas gélidas: la carta dice Letal 4+ y la errata Letal 5+; se sigue la errata."
+ ],
+ "marcas": [
+  {
+   "tipo": "tormenta",
+   "nombre": "Marcador de Tormenta",
+   "radio": 0.4
+  }
  ]
 }

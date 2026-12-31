@@ -261,14 +261,20 @@
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "El rival ya estaba herido"
+     "condicion": "El rival ya estaba herido",
+     "si": [
+      "rival-herido"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "El rival ya estaba herido"
+     "condicion": "El rival ya estaba herido",
+     "si": [
+      "rival-herido"
+     ]
     }
    ]
   },
@@ -277,7 +283,42 @@
    "nombre": "Desde la oscuridad, muerte",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Al activar a un agente, antes de darle orden, elige a un enemigo que no lo tenga como blanco válido. La primera vez que le Dispare o Combata contra él en esa activación, uno de los éxitos normales que guardes pasa a crítico."
+   "texto": "Al activar a un agente, antes de darle orden, elige a un enemigo que no lo tenga como blanco válido. La primera vez que le Dispare o Combata contra él en esa activación, uno de los éxitos normales que guardes pasa a crítico.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "activacion": 1
+    },
+    "si": [
+     "sin-actuar"
+    ],
+    "elige": {
+     "que": "enemigo",
+     "si": [
+      "no-me-ve"
+     ]
+    }
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "normal",
+     "si": [
+      "activo",
+      "rival-elegido:desde-la-oscuridad-muerte"
+     ],
+     "condicion": "Es el enemigo que elegiste al activarlo"
+    },
+    {
+     "en": "combatir",
+     "mejora": "normal",
+     "si": [
+      "activo",
+      "rival-elegido:desde-la-oscuridad-muerte"
+     ],
+     "condicion": "Es el enemigo que elegiste al activarlo"
+    }
+   ]
   },
   {
    "id": "moradores-de-la-noche",
@@ -288,7 +329,11 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "A más de 2\" de enemigos, con terreno por medio o bajo Aventajado"
+    "condicion": "A más de 2\" de enemigos, con terreno por medio o bajo Aventajado",
+    "si": [
+     "lejos:2",
+     "amparo"
+    ]
    }
   },
   {
@@ -296,21 +341,43 @@
    "nombre": "Engaño cruel",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un agente tuyo, antes o después de una acción: Retroceder le cuesta 1 PA menos hasta que termine."
+   "texto": "En la activación de un agente tuyo, antes o después de una acción: Retroceder le cuesta 1 PA menos hasta que termine.",
+   "rebaja": {
+    "retroceder": 1
+   },
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "argucia-retorcida",
    "nombre": "Argucia retorcida",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Responde a un ardid de tiroteo del rival que no sea de 0 PM: la próxima vez que quiera ese mismo ardid pagará 1 PM más, y ahí se acaba el efecto. Mientras siga pendiente no puedes repetir la Argucia."
+   "texto": "Responde a un ardid de tiroteo del rival que no sea de 0 PM: la próxima vez que quiera ese mismo ardid pagará 1 PM más, y ahí se acaba el efecto. Mientras siga pendiente no puedes repetir la Argucia.",
+   "uso": {
+    "en": "turno",
+    "haz": [
+     {
+      "nota": "La próxima vez que el rival quiera repetir su último ardid de tiroteo pagará 1 PM más"
+     }
+    ]
+   }
   },
   {
    "id": "arrogancia-atroz",
    "nombre": "Arrogancia atroz",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando te toque activar, pasas: no activas a nadie en ese turno."
+   "texto": "Cuando te toque activar, pasas: no activas a nadie en ese turno.",
+   "uso": {
+    "en": "turno",
+    "haz": [
+     {
+      "pasa": true
+     }
+    ]
+   }
   },
   {
    "id": "depredar-a-los-heridos",
@@ -324,23 +391,57 @@
      "reglas": [
       "Implacable"
      ],
-     "condicion": "El blanco ya estaba herido"
+     "condicion": "El blanco ya estaba herido",
+     "si": [
+      "rival-herido"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Implacable"
      ],
-     "condicion": "Combates (no contraatacas) y el rival ya estaba herido"
+     "condicion": "Combates (no contraatacas) y el rival ya estaba herido",
+     "si": [
+      "combate",
+      "rival-herido"
+     ]
     }
-   ]
+   ],
+   "uso": {
+    "en": "tirada"
+   }
   }
  ],
  "equipo": [
   {
    "id": "cepo-de-cadena",
    "nombre": "Cepo de cadena",
-   "texto": "Si un enemigo va a Retroceder y tiene encima a un agente tuyo que no esté trabado con nadie más, tira 2D6, o 1D6 si él tiene más Heridas de atributo. Con algún 4+ se queda sin esa acción en esta activación o reacción, sin gastar los PA, y el cepo no vuelve a usarse en este punto."
+   "texto": "Si un enemigo va a Retroceder y tiene encima a un agente tuyo que no esté trabado con nadie más, tira 2D6, o 1D6 si él tiene más Heridas de atributo. Con algún 4+ se queda sin esa acción en esta activación o reacción, sin gastar los PA, y el cepo no vuelve a usarse en este punto.",
+   "uso": {
+    "en": "retrocede-rival",
+    "veces": {
+     "punto": 1,
+     "exito": true
+    },
+    "si": [
+     "d:1",
+     "solo-combate"
+    ],
+    "haz": [
+     {
+      "tira": {
+       "dado": "2D6",
+       "con": 4,
+       "alguno": true,
+       "grande": true
+      }
+     },
+     {
+      "impide": true
+     }
+    ]
+   }
   },
   {
    "id": "hojas-mezquinas",
@@ -362,6 +463,15 @@
      "Letal 5+"
     ],
     "condicion": "Gastas uno de sus dos usos del punto"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 2
+    },
+    "si": [
+     "combate|contraataca"
+    ]
    }
   },
   {
@@ -376,11 +486,18 @@
      0
     ],
     "condicion": "Gastas uno de sus dos usos del punto"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 2
+    }
    }
   }
  ],
  "dudas": [
-  "Adrenaluz: la carta dice gambito estratégico y la errata, paso de preparación. Se ha seguido la errata."
+  "Adrenaluz: la carta dice gambito estratégico y la errata, paso de preparación. Se ha seguido la errata.",
+  "A mano todavía: Argucia retorcida."
  ],
  "extra": [
   {

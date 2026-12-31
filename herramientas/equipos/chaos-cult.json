@@ -182,7 +182,10 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "El agente ya está herido"
+    "condicion": "El agente ya está herido",
+    "si": [
+     "herido"
+    ]
    }
   },
   {
@@ -204,42 +207,146 @@
    "nombre": "Criaturas de pesadilla",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Al decidir el control de un marcador, si algún enemigo que lo dispute está a 2\" o menos de un Mutante o de un Tormento, la LPA total del enemigo cuenta 1 menos. Se suma a cualquier cambio de LPA."
+   "texto": "Al decidir el control de un marcador, si algún enemigo que lo dispute está a 2\" o menos de un Mutante o de un Tormento, la LPA total del enemigo cuenta 1 menos. Se suma a cualquier cambio de LPA.",
+   "claves": [
+    "mutante",
+    "tormento"
+   ],
+   "aura": {
+    "radio": 2,
+    "control": 1
+   }
   },
   {
    "id": "aura-enfermiza",
    "nombre": "Aura enfermiza",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "El enemigo que esté en la zona de control de un Mutante o de un Tormento impacta 1 peor con sus armas. No se suma a estar lesionado."
+   "texto": "El enemigo que esté en la zona de control de un Mutante o de un Tormento impacta 1 peor con sus armas. No se suma a estar lesionado.",
+   "claves": [
+    "mutante",
+    "tormento"
+   ],
+   "aura": {
+    "radio": 1,
+    "impactar": 1
+   }
   },
   {
    "id": "fiel-seguidor",
    "nombre": "Fiel seguidor",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando elijan para Disparar o Combatir a alguien de la Congregación Oscura (Demagogo, Iconarca, Brujo o Filo), lo sustituye otro agente que no sea de ella, visible y a 3\" o menos, aunque no fuera un blanco válido. En combate se da por hecho que el atacante lo tiene en su zona de control; ante disparos, solo tiene la cobertura u ofuscación del original. No sirve contra disparos con Área o Ráfaga."
+   "texto": "Cuando elijan para Disparar o Combatir a alguien de la Congregación Oscura (Demagogo, Iconarca, Brujo o Filo), lo sustituye otro agente que no sea de ella, visible y a 3\" o menos, aunque no fuera un blanco válido. En combate se da por hecho que el atacante lo tiene en su zona de control; ante disparos, solo tiene la cobertura u ofuscación del original. No sirve contra disparos con Área o Ráfaga.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "congregacion oscura"
+    ],
+    "si": [
+     "atacado"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "!congregacion oscura"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "cubre": true
+     }
+    ]
+   }
   },
   {
    "id": "mutacion-horrenda",
    "nombre": "Mutación horrenda",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un agente ajeno a la Congregación Oscura: gana un don maldito a tu elección, aparte de los que ya tenga, y lo conserva aunque luego mute. Una vez por batalla para cada agente."
+   "texto": "Al activar a un agente ajeno a la Congregación Oscura: gana un don maldito a tu elección, aparte de los que ya tenga, y lo conserva aunque luego mute. Una vez por batalla para cada agente.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!congregacion oscura"
+    ],
+    "veces": {
+     "agente": 1
+    },
+    "si": [
+     "sin-actuar"
+    ],
+    "haz": [
+     {
+      "nota": "Elige un don maldito para este agente y apúntalo: lo conserva aunque mute"
+     }
+    ]
+   }
   },
   {
    "id": "muerte-y-frenesi",
    "nombre": "Muerte y frenesí",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando cae un Mutante o un Tormento, antes de retirarlo hiere a un enemigo visible a 2\" o menos: 1D3 de daño, o 1D6 si el caído es un Tormento."
+   "texto": "Cuando cae un Mutante o un Tormento, antes de retirarlo hiere a un enemigo visible a 2\" o menos: 1D3 de daño, o 1D6 si el caído es un Tormento.",
+   "uso": {
+    "en": "baja",
+    "quien": [
+     "mutante"
+    ],
+    "elige": {
+     "que": "enemigo",
+     "rango": 2,
+     "ve": true
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "dano": "1D3"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "baja",
+     "quien": [
+      "tormento"
+     ],
+     "elige": {
+      "que": "enemigo",
+      "rango": 2,
+      "ve": true
+     },
+     "haz": [
+      {
+       "a": "elegido",
+       "dano": "1D6"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "desata-al-daemon",
    "nombre": "Desata al daemon",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un Mutante o de un Tormento, antes o después de una acción: esta vez puede Combatir dos veces, y una de ellas sin gastar PA."
+   "texto": "En la activación de un Mutante o de un Tormento, antes o después de una acción: esta vez puede Combatir dos veces, y una de ellas sin gastar PA.",
+   "doble": {
+    "combatir": true
+   },
+   "rebaja": {
+    "segundo-combatir": 1
+   },
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "mutante",
+     "tormento"
+    ]
+   }
   }
  ],
  "equipo": [
@@ -247,27 +354,94 @@
    "id": "escritura-siniestra",
    "nombre": "Escritura siniestra",
    "texto": "Gambito estratégico, una vez por batalla: cambias uno de tus dones malditos por otro. Si cambias el que dio Mutación horrenda, solo le afecta a ese agente.",
-   "usos": 1
+   "usos": 1,
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "nota": "Cambia uno de tus dones malditos por otro y apúntalo"
+     }
+    ]
+   }
   },
   {
    "id": "disfraces",
    "nombre": "Disfraces",
    "texto": "Al revelar el equipo, tira 1D3. En el primer punto, como gambito estratégico, ese número de Devotos situados por completo en tu zona de descenso se Reposicionan gratis; deben quedar del todo a 3\" o menos de ella.",
-   "usos": 1
+   "usos": 1,
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "hasta:1"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "reposicionarse"
+      ],
+      "acaba": [
+       "zona"
+      ]
+     },
+     "cuantos": "1D3",
+     "quien": [
+      "devoto"
+     ],
+     "si": [
+      "zona"
+     ]
+    }
+   }
   },
   {
    "id": "talisman-impio",
    "nombre": "Talismán impío",
-   "texto": "Una vez por punto, al tirar la defensa de uno de los tuyos contra un disparo, conviertes un éxito normal en crítico."
+   "texto": "Una vez por punto, al tirar la defensa de uno de los tuyos contra un disparo, conviertes un éxito normal en crítico.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efecto": {
+    "en": "defender",
+    "mejora": "normal"
+   }
   },
   {
    "id": "bendicion-vil",
    "nombre": "Bendición vil",
    "texto": "Una vez por batalla, anulas el Daño normal que un dado iba a hacer a un agente que no sea Devoto. Con un Mutante o un Tormento, para ese dado eliges entre esto y la Regeneración antinatural: no valen las dos.",
-   "usos": 1
+   "usos": 1,
+   "uso": {
+    "en": "dano",
+    "quien": [
+     "!devoto"
+    ],
+    "veces": {
+     "batalla": 1
+    }
+   },
+   "efectos": [
+    {
+     "en": "defender",
+     "anula": 1
+    },
+    {
+     "en": "combatir",
+     "anula": 1
+    }
+   ]
   }
  ],
  "dudas": [
-  "La carta permite que cualquier agente del Culto mute y elija curarse; se ha entendido que incluye a la Congregación Oscura y a los Tormentos."
+  "La carta permite que cualquier agente del Culto mute y elija curarse; se ha entendido que incluye a la Congregación Oscura y a los Tormentos.",
+  "A mano todavía: los dones de Mutación horrenda y Escritura siniestra."
  ]
 }

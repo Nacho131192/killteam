@@ -1155,7 +1155,15 @@
    "nombre": "Ponerse a cubierto",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparan a un Korps que puede guardar alguna salvación por cobertura, su Salvación mejora en 1."
+   "texto": "Cuando disparan a un Korps que puede guardar alguna salvación por cobertura, su Salvación mejora en 1.",
+   "efecto": {
+    "en": "defender",
+    "salvMas": 1,
+    "si": [
+     "cubierto"
+    ],
+    "condicion": "Está a cubierto"
+   }
   },
   {
    "id": "acabad-con-ellos",
@@ -1176,14 +1184,52 @@
    "nombre": "Reagruparse",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Apoyo. Elige a un Korps que tenga a todos los enemigos a más de 3\". Los demás que estén a 5\" o menos de él y sin enemigos encima pueden Correr gratis, siempre que acaben más cerca de él. El Aparato de comunicaciones solo alarga los 5\". No se puede usar en el mismo punto que el gambito del Cronómetro."
+   "texto": "Apoyo. Elige a un Korps que tenga a todos los enemigos a más de 3\". Los demás que estén a 5\" o menos de él y sin enemigos encima pueden Correr gratis, siempre que acaben más cerca de él. El Aparato de comunicaciones solo alarga los 5\". No se puede usar en el mismo punto que el gambito del Cronómetro.",
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "amigo",
+     "si": [
+      "lejos:3"
+     ]
+    },
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr"
+      ],
+      "acaba": [
+       "elegido"
+      ]
+     },
+     "del": 5,
+     "si": [
+      "libre"
+     ]
+    }
+   }
   },
   {
    "id": "liderazgo-inspirador",
    "nombre": "Liderazgo inspirador",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Apoyo. En la activación del Vigía o del Sólido, antes o después de una de sus acciones: ese agente da una Orden de guardia."
+   "texto": "Apoyo. En la activación del Vigía o del Sólido, antes o después de una de sus acciones: ese agente da una Orden de guardia.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "vigia",
+     "solido"
+    ],
+    "opciones": "gambitos",
+    "haz": [
+     {
+      "a": "amigos",
+      "radio": 6,
+      "da": "opcion"
+     }
+    ]
+   }
   },
   {
    "id": "disparos-combinados",
@@ -1191,12 +1237,21 @@
    "fase": "tiroteo",
    "pm": 1,
    "texto": "Tras tirar los dados de un disparo contra un enemigo al que ya haya disparado otro Korps en este punto: repite todos los que quieras.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "dispara"
+    ]
+   },
    "efecto": {
     "en": "disparar",
     "reglas": [
      "Implacable"
     ],
-    "condicion": "Otro Korps ya le ha disparado en este punto"
+    "condicion": "Otro Korps ya le ha disparado en este punto",
+    "si": [
+     "tirado"
+    ]
    }
   },
   {
@@ -1204,14 +1259,48 @@
    "nombre": "Vergüenza en vida",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un Korps con orden de Trabarse: recibe las cuatro Órdenes de guardia a la vez y se beneficia de todas."
+   "texto": "Al activar a un Korps con orden de Trabarse: recibe las cuatro Órdenes de guardia a la vez y se beneficia de todas.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "trabado",
+     "sin-actuar"
+    ],
+    "haz": [
+     {
+      "da": "todos"
+     }
+    ]
+   }
   },
   {
    "id": "expiacion-en-la-muerte",
    "nombre": "Expiación en la muerte",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando cae un Korps que estaba listo y sin enemigos encima, antes de retirarlo hace una acción gratis, y puede cambiar de orden para ella. Durante esa acción cuenta como lesionado."
+   "texto": "Cuando cae un Korps que estaba listo y sin enemigos encima, antes de retirarlo hace una acción gratis, y puede cambiar de orden para ella. Durante esa acción cuenta como lesionado.",
+   "uso": {
+    "en": "baja",
+    "si": [
+     "listo",
+     "libre"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "reposicionarse",
+        "correr",
+        "cargar",
+        "disparar",
+        "recoger",
+        "colocar",
+        "mision"
+       ]
+      }
+     }
+    ]
+   }
   }
  ],
  "equipo": [
@@ -1219,7 +1308,30 @@
    "id": "cronometro",
    "nombre": "Cronómetro",
    "texto": "Gambito estratégico, una vez por batalla y solo en el punto 1 o en el 2: los Korps que estén por completo en tu territorio pueden Correr gratis, siempre que así se acerquen al borde de mesa del rival o a su zona de descenso. No se puede usar en el mismo punto que Reagruparse.",
-   "usos": 1
+   "usos": 1,
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "hasta:2"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr"
+      ],
+      "acaba": [
+       "rival"
+      ]
+     },
+     "si": [
+      "territorio",
+      "libre"
+     ]
+    }
+   }
   },
   {
    "id": "comunicador-portatil",
@@ -1249,7 +1361,25 @@
    "id": "bombardeo-con-gas",
    "nombre": "Bombardeo con gas",
    "texto": "Gambito estratégico, solo una vez en la batalla: pones el marcador de Gas donde quieras, menos bajo terreno Aventajado. Cualquier agente, también los tuyos, tiene 1 LPA menos solo mientras esté a 3\" o menos de él. Se retira en la siguiente preparación.",
-   "usos": 1
+   "usos": 1,
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1
+    },
+    "elige": {
+     "que": "sitio"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "gas",
+       "nombre": "Gas",
+       "radio": 3
+      }
+     }
+    ]
+   }
   }
  ]
 }

@@ -43,7 +43,7 @@ El **tutorial** enseña todo con una batalla de prueba en unos cinco minutos. La
 
 ## Equipos, retratos y datos
 
-- **Los 50 equipos vienen integrados** y se juegan sin importar nada: fichas, armas, composición, reglas, ardides y equipo. Las cifras salen de los PDF oficiales y los textos son resúmenes propios.
+- **Los 50 equipos vienen integrados** y se juegan sin importar nada: fichas, armas, composición, reglas, ardides y equipo. Las cifras salen de los PDF oficiales y los textos son resúmenes propios. La mayoría de sus ardides y objetos se aplican solos, se ofrecen en su momento y la IA también los usa.
 - **Importar un PDF** (**Equipos → Importar PDF**) añade los retratos oficiales de un equipo, o un equipo nuevo. Se lee en tu navegador y no sale de él.
 - **Qué hace sola la app y qué no:** automatiza composición, armas, bonificaciones de dados, dobles acciones, reservas y activaciones múltiples. Las reglas más particulares (marcas del Caos por agente, Impulso, túneles, VELOCIDAD de los Exoditas, dones y mejoras elegidos antes de la batalla, requisas de los Operativos Inquisitoriales…) se muestran resumidas y se aplican a mano. La IA tampoco usa las que solo son texto.
 - **Fichas curadas:** `herramientas/equipos/<id>.json`, con su guía en `herramientas/equipos/LEEME.md`. `node herramientas/comprobar-fichas.mjs <id>` las contrasta con el PDF y `npm run equipos` juega batallas completas con los 50.

@@ -3,6 +3,7 @@ import kasrkin from '../src/data/equipos/kasrkin.json'
 import plaga from '../src/data/equipos/plague-marines.json'
 import type { Equipo, Lado } from '../src/tipos'
 import * as M from '../src/motor/partida'
+import { resolverOferta, usable, usar, vetoUso } from '../src/motor/usos'
 
 const K = kasrkin as unknown as Equipo, P = plaga as unknown as Equipo
 const semilla = (s: number) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296)
@@ -19,11 +20,11 @@ export function invariantes(p: M.Partida) {
   if (p.activa) {
     const u = M.unidad(p, p.activa.unidad)
     if (!u || u.caida) f.push('activa inválida')
-    if (p.fase !== 'tiroteo') f.push('activa fuera de tiroteo')
+    if (p.fase !== 'tiroteo' && !p.activa.libre) f.push('activa fuera de tiroteo')
     if (p.activa.pa < 0) f.push('PA negativos')
   }
   if (p.bandos.some((b) => b.pm < 0)) f.push('PM negativos')
-  if (p.fase === 'tiroteo' && !p.activa && !M.listas(p, p.turno).length && !M.puedenReaccionar(p, p.turno).length) f.push('turno sin nada que hacer')
+  if (p.fase === 'tiroteo' && !p.activa && !p.ofertas?.length && !p.tanda && !M.listas(p, p.turno).length && !M.puedenReaccionar(p, p.turno).length) f.push('turno sin nada que hacer')
   for (const o of p.objetivos) if (o.portador && M.unidad(p, o.portador).caida) f.push('marcador en manos de un caído')
   return f
 }
@@ -39,8 +40,12 @@ describe('partidas al azar', () => {
       const paso = (x: M.Suceso) => { p = M.aplicar(p, x); const f = invariantes(p); if (f.length) throw new Error(`semilla ${s}, paso ${n}, ${JSON.stringify(x)}: ${f.join('; ')}`) }
       if (p.fase === 'despliegue') { paso({ t: 'autodesplegar', lado: 0 }); paso({ t: 'autodesplegar', lado: 1 }); paso({ t: 'terminarDespliegue' }) }
       while (p.fase !== 'fin' && n++ < 3000) {
-        if (p.fase === 'iniciativa') paso({ t: 'iniciativa', ganador: r() < 0.5 ? 0 : 1 })
-        else if (p.fase === 'gambitos') r() < 0.3 && p.bandos[p.turno].pm ? paso({ t: 'ardid', lado: p.turno, id: de(p.equipos[p.turno].ardides).id, pm: 1 }) : paso({ t: 'pasar', lado: p.turno })
+        // Lo que una regla deja pendiente se contesta a cara o cruz, con cualquier elección que valga.
+        if (p.ofertas?.length && !p.activa?.libre) { const o = p.ofertas[0], x = usable(p, o.lado, o.id, o.k), actores = x ? p.unidades.filter((u) => u.lado === o.lado && !u.caida && !vetoUso(p, x, u)) : []; for (const e of resolverOferta(p, r() < 0.5 && !!actores.length && !x?.uso.elige, { actor: actores.length ? de(actores).id : undefined }, r)) if (!M.rechazo(p, e)) paso(e) }
+        else if (p.tanda) paso({ t: 'finTanda' })
+        else if (p.activa?.libre && p.fase !== 'tiroteo') paso({ t: 'terminarActivacion' })
+        else if (p.fase === 'iniciativa') paso({ t: 'iniciativa', ganador: r() < 0.5 ? 0 : 1 })
+        else if (p.fase === 'gambitos') { const a = de(p.equipos[p.turno].ardides), x = usable(p, p.turno, a.id); if (x?.uso.en === 'gambito') { if (!vetoUso(p, x, null)) { const amigos = p.unidades.filter((u) => u.lado === p.turno && !u.caida); for (const e of usar(p, x, { u: null, elegido: x.uso.elige?.que === 'enemigo' ? de(p.unidades.filter((u) => u.lado !== p.turno && !u.caida)).id : de(amigos).id }, r).sucesos) if (!M.rechazo(p, e)) paso(e) } else paso({ t: 'pasar', lado: p.turno }) } else r() < 0.3 && p.bandos[p.turno].pm && !p.bandos[p.turno].ardides.includes(a.id) ? paso({ t: 'ardid', lado: p.turno, id: a.id, pm: 1 }) : paso({ t: 'pasar', lado: p.turno }) }
         else if (p.fase === 'puntuacion') paso({ t: 'cerrarPunto' })
         else if (!p.activa) {
           const xs = M.listas(p, p.turno)

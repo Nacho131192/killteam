@@ -340,14 +340,44 @@
    "nombre": "Barrido de reconocimiento",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Elige un borde del tablero que no sea el tuyo. Los Rastreadores que estén a 6\" o menos de él pueden Correr gratis, pero deben acabar completamente a 6\" o menos de alguno de esos bordes ajenos. No en el primer punto de inflexión."
+   "texto": "Elige un borde del tablero que no sea el tuyo. Los Rastreadores que estén a 6\" o menos de él pueden Correr gratis, pero deben acabar completamente a 6\" o menos de alguno de esos bordes ajenos. No en el primer punto de inflexión.",
+   "uso": {
+    "en": "gambito",
+    "si": [
+     "desde:2"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr"
+      ],
+      "acaba": [
+       "borde"
+      ]
+     },
+     "si": [
+      "libre",
+      "borde:6"
+     ]
+    }
+   }
   },
   {
    "id": "fuego-de-supresion",
    "nombre": "Fuego de supresión",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Un enemigo que Dispare a un blanco que no sea el válido más cercano no puede repetir dados de ataque; con Área o Ráfaga se mira solo el blanco principal. Para medirlo no cuentan tus Rastreadores Ocultos u ofuscados."
+   "texto": "Un enemigo que Dispare a un blanco que no sea el válido más cercano no puede repetir dados de ataque; con Área o Ráfaga se mira solo el blanco principal. Para medirlo no cuentan tus Rastreadores Ocultos u ofuscados.",
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "sinRepetir": "todo"
+    },
+    "si": [
+     "no-es-el-mas-cercano"
+    ],
+    "condicion": "No es el blanco válido más cercano del tirador"
+   }
   },
   {
    "id": "vinculo",
@@ -361,7 +391,11 @@
     "reglas": [
      "Certera 1"
     ],
-    "condicion": "No es un dron y tiene a 3\" a otro Rastreador que tampoco lo es"
+    "condicion": "No es un dron y tiene a 3\" a otro Rastreador que tampoco lo es",
+    "si": [
+     "!clave:dron",
+     "amigo:!dron:3"
+    ]
    }
   },
   {
@@ -369,61 +403,244 @@
    "nombre": "¡A cubierto!",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparen a uno de tus Rastreadores y pueda guardar alguna salvación por cobertura, su Salvación mejora en 1: a 4+, o a 3+ si es un dron."
+   "texto": "Cuando disparen a uno de tus Rastreadores y pueda guardar alguna salvación por cobertura, su Salvación mejora en 1: a 4+, o a 3+ si es un dron.",
+   "efecto": {
+    "en": "defender",
+    "salvMas": 1,
+    "si": [
+     "cubierto"
+    ],
+    "condicion": "Está a cubierto"
+   }
   },
   {
    "id": "una-causa-valiosa",
    "nombre": "Una causa valiosa",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Solo al empezar la fase de tiroteo: un Rastreador que no sea dron hace gratis una acción de misión."
+   "texto": "Solo al empezar la fase de tiroteo: un Rastreador que no sea dron hace gratis una acción de misión.",
+   "uso": {
+    "en": "empieza",
+    "actor": true,
+    "quien": [
+     "!dron"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "mision"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "fuego-de-apoyo",
    "nombre": "Fuego de apoyo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un Rastreador Dispare a un blanco a 6\" o menos, puede elegir a un enemigo aunque tenga encima a otros Rastreadores tuyos."
+   "texto": "Cuando un Rastreador Dispare a un blanco a 6\" o menos, puede elegir a un enemigo aunque tenga encima a otros Rastreadores tuyos.",
+   "rasgos": [
+    "apunta-trabados-6"
+   ],
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "protocolos-de-salvamento",
    "nombre": "Protocolos de salvamento",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un disparo elija como blanco a un Rastreador que no sea dron, un dron tuyo visible para él y a 3\" o menos ocupa su lugar, aunque no fuera blanco válido. El dron está a cubierto u ofuscado solo si lo estaba el otro. No sirve contra armas con Área o Ráfaga."
+   "texto": "Cuando un disparo elija como blanco a un Rastreador que no sea dron, un dron tuyo visible para él y a 3\" o menos ocupa su lugar, aunque no fuera blanco válido. El dron está a cubierto u ofuscado solo si lo estaba el otro. No sirve contra armas con Área o Ráfaga.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "!dron"
+    ],
+    "si": [
+     "recibe"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "dron"
+     ],
+     "rango": 3
+    },
+    "haz": [
+     {
+      "cubre": true
+     }
+    ]
+   }
   },
   {
    "id": "descarga-a-bocajarro",
    "nombre": "Descarga a bocajarro",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Un Rastreador (no un dron) que no tuviera enemigos encima al empezar esa activación o reacción contraataca con un arma a distancia que no sea granada. En ese combate no puedes bloquear y su arma pierde Devastadora, Penetración y Ráfaga. Además, si está listo, Trabado y contraataca con inducción, su dado se resuelve antes que el del atacante."
+   "texto": "Un Rastreador (no un dron) que no tuviera enemigos encima al empezar esa activación o reacción contraataca con un arma a distancia que no sea granada. En ese combate no puedes bloquear y su arma pierde Devastadora, Penetración y Ráfaga. Además, si está listo, Trabado y contraataca con inducción, su dado se resuelve antes que el del atacante.",
+   "rasgos": [
+    "tiro-al-contraatacar"
+   ],
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "!dron"
+    ],
+    "si": [
+     "contraataca"
+    ],
+    "haz": [
+     {
+      "especial": "a-tiros"
+     }
+    ]
+   },
+   "efectos": [
+    {
+     "en": "combatir",
+     "lucha": "no-bloquea"
+    },
+    {
+     "en": "combatir",
+     "lucha": "primero",
+     "si": [
+      "listo",
+      "trabado",
+      "lleva:induccion"
+     ]
+    }
+   ]
   }
  ],
  "equipo": [
   {
    "id": "visor-de-analisis-de-tiro",
    "nombre": "Visor de análisis de tiro",
-   "texto": "Una vez por punto, al elegir blanco para un Rastreador (no un dron) que Dispara: si ya tiene algún Marcador telemétrico, en esa acción cuenta como si tuviera uno más. Con Área o Ráfaga solo se aplica al blanco principal."
+   "texto": "Una vez por punto, al elegir blanco para un Rastreador (no un dron) que Dispara: si ya tiene algún Marcador telemétrico, en esa acción cuenta como si tuviera uno más. Con Área o Ráfaga solo se aplica al blanco principal.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "!dron"
+    ],
+    "si": [
+     "dispara",
+     "rival-ficha:telemetrico"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "a": "rival",
+      "ficha": "telemetrico",
+      "apila": true
+     },
+     {
+      "nota": "Retira esa ficha de más al acabar la acción"
+     }
+    ]
+   }
   },
   {
    "id": "marcador-telemetrico-de-alta-intensidad",
    "nombre": "Marcador telemétrico de alta intensidad",
-   "texto": "Hasta dos veces por punto, cuando un Rastreador ponga un Marcador telemétrico, el enemigo recibe dos fichas en vez de una. No vale para el dron MV7, que ya lo hace siempre."
+   "texto": "Hasta dos veces por punto, cuando un Rastreador ponga un Marcador telemétrico, el enemigo recibe dos fichas en vez de una. No vale para el dron MV7, que ya lo hace siempre.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 2
+    },
+    "elige": {
+     "que": "enemigo",
+     "si": [
+      "ficha:telemetrico"
+     ]
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "ficha": "telemetrico",
+      "apila": true
+     }
+    ]
+   }
   },
   {
    "id": "granada-fotonica",
    "nombre": "Granada fotónica",
-   "texto": "Una vez por punto, quien tenga la acción de Marcador telemétrico (no un dron) puede gastar 1 PA, sin enemigos encima, contra un enemigo visible: tira 1D6 y con 3+ pierde 2\" de Movimiento hasta que acabe su próxima activación."
+   "texto": "Una vez por punto, quien tenga la acción de Marcador telemétrico (no un dron) puede gastar 1 PA, sin enemigos encima, contra un enemigo visible: tira 1D6 y con 3+ pierde 2\" de Movimiento hasta que acabe su próxima activación.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!dron"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "libre"
+    ],
+    "elige": {
+     "que": "enemigo",
+     "ve": true
+    },
+    "haz": [
+     {
+      "gasta": 1
+     },
+     {
+      "tira": {
+       "dado": "1D6",
+       "con": 3
+      }
+     },
+     {
+      "a": "elegido",
+      "mov": "-2"
+     }
+    ]
+   }
   },
   {
    "id": "enlace-de-rastreo-orbital",
    "nombre": "Enlace de rastreo orbital",
-   "texto": "Una vez por punto, al poner un Marcador telemétrico puedes elegir a cualquier enemigo del tablero, aunque no se le vea. Recibe solo una ficha: no se combina con la alta intensidad ni con Analizar."
+   "texto": "Una vez por punto, al poner un Marcador telemétrico puedes elegir a cualquier enemigo del tablero, aunque no se le vea. Recibe solo una ficha: no se combina con la alta intensidad ni con Analizar.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "elige": {
+     "que": "enemigo"
+    },
+    "haz": [
+     {
+      "gasta": 1
+     },
+     {
+      "a": "elegido",
+      "ficha": "telemetrico",
+      "apila": true
+     }
+    ]
+   }
   }
  ],
  "dudas": [],
  "correcciones": [
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ],
+ "fichas": [
+  {
+   "id": "telemetrico",
+   "nombre": "Marcador telemétrico",
+   "rival": true,
+   "max": 5
+  }
  ]
 }

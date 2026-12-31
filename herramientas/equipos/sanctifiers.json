@@ -472,7 +472,15 @@
    "nombre": "El Emperador protege",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparen a un compañero con Sermón, elige un resultado y repite todos sus dados de defensa que lo muestren."
+   "texto": "Cuando disparen a un compañero con Sermón, elige un resultado y repite todos sus dados de defensa que lo muestren.",
+   "efecto": {
+    "en": "defender",
+    "repiteIguales": true,
+    "si": [
+     "sermon"
+    ],
+    "condicion": "Recibe el Sermón"
+   }
   },
   {
    "id": "pelea-ferviente",
@@ -485,7 +493,10 @@
     "reglas": [
      "Incesante"
     ],
-    "condicion": "Recibe el Sermón"
+    "condicion": "Recibe el Sermón",
+    "si": [
+     "sermon"
+    ]
    }
   },
   {
@@ -499,7 +510,10 @@
     "reglas": [
      "Letal 5+"
     ],
-    "condicion": "Ha Cargado en esta activación"
+    "condicion": "Ha Cargado en esta activación",
+    "si": [
+     "cargo"
+    ]
    }
   },
   {
@@ -507,14 +521,46 @@
    "nombre": "Arengar a los fieles",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cada compañero con Sermón, menos el Orador, puede Correr gratis, o Retroceder gratis hasta 3\", en el orden que quieras. Tiene que acabar más cerca del Orador y viéndolo, o visto por él. No en el primer punto de inflexión."
+   "texto": "Cada compañero con Sermón, menos el Orador, puede Correr gratis, o Retroceder gratis hasta 3\", en el orden que quieras. Tiene que acabar más cerca del Orador y viéndolo, o visto por él. No en el primer punto de inflexión.",
+   "uso": {
+    "en": "gambito",
+    "si": [
+     "desde:2"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr",
+       "retroceder"
+      ],
+      "max": 3
+     },
+     "si": [
+      "sermon",
+      "ficha:-orador"
+     ]
+    }
+   }
   },
   {
    "id": "rosarius",
    "nombre": "Rosarius",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un dado de ataque haga daño normal a uno de los tuyos, anula por completo ese daño."
+   "texto": "Cuando un dado de ataque haga daño normal a uno de los tuyos, anula por completo ese daño.",
+   "uso": {
+    "en": "dano"
+   },
+   "efectos": [
+    {
+     "en": "defender",
+     "anula": 1
+    },
+    {
+     "en": "combatir",
+     "anula": 1
+    }
+   ]
   },
   {
    "id": "erradicacion-ardiente",
@@ -528,52 +574,188 @@
      "reglas": [
       "Implacable"
      ],
-     "condicion": "Blanco cerca del Orador: 3\", o 6\" si es el Confesor"
+     "condicion": "Blanco cerca del Orador: 3\", o 6\" si es el Confesor",
+     "si": [
+      "cerca-orador"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Implacable"
      ],
-     "condicion": "Combates tú, y el enemigo está cerca del Orador: 3\", o 6\" si es el Confesor"
+     "condicion": "Combates tú, y el enemigo está cerca del Orador: 3\", o 6\" si es el Confesor",
+     "si": [
+      "combate",
+      "cerca-orador"
+     ]
     }
-   ]
+   ],
+   "uso": {
+    "en": "tirada"
+   }
   },
   {
    "id": "redimir-mediante-el-fuego",
    "nombre": "Redimir mediante el fuego",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando caiga un compañero que lleve algún arma con Llamarada, antes de retirarlo pon una ficha de Llamarada a cada enemigo visible a 2\" o menos que no la tenga."
+   "texto": "Cuando caiga un compañero que lleve algún arma con Llamarada, antes de retirarlo pon una ficha de Llamarada a cada enemigo visible a 2\" o menos que no la tenga.",
+   "uso": {
+    "en": "baja",
+    "si": [
+     "cerca:2",
+     "lleva-regla:llamarada"
+    ],
+    "haz": [
+     {
+      "a": "cerca",
+      "radio": 2,
+      "ve": true,
+      "ficha": "llamarada"
+     }
+    ]
+   }
   },
   {
    "id": "devocion-inquebrantable",
    "nombre": "Devoción inquebrantable",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando el rival elija a tu Orador o a tu Milagrero para dispararle o Combatir contra él, lo sustituye otro compañero visible a 3\" o menos, aunque no fuera válido (nunca el Confesor, el Milagrero ni el Orador). No sirve contra disparos con Área o Ráfaga. El sustituto solo tiene cobertura u ofuscación si las tenía el blanco original."
+   "texto": "Cuando el rival elija a tu Orador o a tu Milagrero para dispararle o Combatir contra él, lo sustituye otro compañero visible a 3\" o menos, aunque no fuera válido (nunca el Confesor, el Milagrero ni el Orador). No sirve contra disparos con Área o Ráfaga. El sustituto solo tiene cobertura u ofuscación si las tenía el blanco original.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "milagrero",
+     "confesor"
+    ],
+    "si": [
+     "atacado"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "!confesor",
+      "!milagrero"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "cubre": true
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "orbes-de-santificacion",
    "nombre": "Orbes de santificación",
-   "texto": "Una vez por punto de inflexión, uno de los tuyos (menos el Querubín, el Asesino y el Milagrero) puede gastar 1 PA sin enemigos encima: un enemigo visible a 6\" o menos y cada enemigo a 1\" o menos de él tiran 1D6 y con 3+ quedan Empapados. Las armas con Llamarada ganan Buscadora contra un Empapado, y la ficha se retira tras usar una contra él."
+   "texto": "Una vez por punto de inflexión, uno de los tuyos (menos el Querubín, el Asesino y el Milagrero) puede gastar 1 PA sin enemigos encima: un enemigo visible a 6\" o menos y cada enemigo a 1\" o menos de él tiran 1D6 y con 3+ quedan Empapados. Las armas con Llamarada ganan Buscadora contra un Empapado, y la ficha se retira tras usar una contra él.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!querubin",
+     "!asesino del culto de la muerte",
+     "!milagrero"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "libre"
+    ],
+    "elige": {
+     "que": "enemigo",
+     "rango": 6,
+     "ve": true
+    },
+    "haz": [
+     {
+      "gasta": 1
+     },
+     {
+      "a": "elegido",
+      "cadaUno": {
+       "dado": "1D6",
+       "con": 3
+      },
+      "ficha": "empapado"
+     },
+     {
+      "a": "cerca",
+      "desde": "elegido",
+      "radio": 1,
+      "cadaUno": {
+       "dado": "1D6",
+       "con": 3
+      },
+      "ficha": "empapado"
+     }
+    ]
+   }
   },
   {
    "id": "sellos-de-pureza",
    "nombre": "Sellos de pureza",
-   "texto": "Una vez por punto de inflexión, si al Disparar o Combatir fallas dos dados o más, descarta uno de esos fallos y convierte otro en éxito normal."
+   "texto": "Una vez por punto de inflexión, si al Disparar o Combatir fallas dos dados o más, descarta uno de esos fallos y convierte otro en éxito normal.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "dos-fallos"
+    },
+    {
+     "en": "combatir",
+     "mejora": "dos-fallos"
+    }
+   ]
   },
   {
    "id": "textos-de-la-eclesiarquia",
    "nombre": "Textos de la Eclesiarquía",
-   "texto": "En cada preparación tira 3D6: si suman menos que las heridas que le quedan a tu Orador, ganas 1 PM. Va antes de los gambitos, así que sin Orador vivo no funciona; en el primer punto de inflexión aún no lo hay."
+   "texto": "En cada preparación tira 3D6: si suman menos que las heridas que le quedan a tu Orador, ganas 1 PM. Va antes de los gambitos, así que sin Orador vivo no funciona; en el primer punto de inflexión aún no lo hay.",
+   "uso": {
+    "en": "preparacion",
+    "si": [
+     "ficha:orador"
+    ],
+    "haz": [
+     {
+      "especial": "textos"
+     },
+     {
+      "pm": 1
+     }
+    ]
+   }
   },
   {
    "id": "simbolos-del-culto-imperial",
    "nombre": "Símbolos del Culto Imperial",
-   "texto": "Una vez por punto de inflexión, al reunir los dados de defensa de un compañero con Sermón, uno de los críticos que guardó el tirador pasa a ser normal. Las reglas de arma ya aplicadas, como Críticos de penetración, no se deshacen."
+   "texto": "Una vez por punto de inflexión, al reunir los dados de defensa de un compañero con Sermón, uno de los críticos que guardó el tirador pasa a ser normal. Las reglas de arma ya aplicadas, como Críticos de penetración, no se deshacen.",
+   "uso": {
+    "en": "guarda",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "sermon"
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "menosCriticos": 1
+    }
+   }
   }
  ],
  "correcciones": [
@@ -582,6 +764,24 @@
   "Misionero: el importador perdió el perfil de combate del brasero de fuego sagrado (4 ataques, 4+, 4/4, Choque, Llamarada)."
  ],
  "dudas": [
-  "Ráfaga doble: la carta excluye blancos en zona de control «de ningún enemigo» y la errata, los que tengan encima a un amigo tuyo. Se sigue la errata."
+  "Ráfaga doble: la carta excluye blancos en zona de control «de ningún enemigo» y la errata, los que tengan encima a un amigo tuyo. Se sigue la errata.",
+  "Quitarse la ficha de Llamarada (1D6 o 1 LPA menos) se apunta a mano en la ficha del agente."
+ ],
+ "fichas": [
+  {
+   "id": "orador",
+   "nombre": "Orador"
+  },
+  {
+   "id": "llamarada",
+   "nombre": "Llamarada",
+   "rival": true,
+   "quema": "1D3"
+  },
+  {
+   "id": "empapado",
+   "nombre": "Empapado",
+   "rival": true
+  }
  ]
 }

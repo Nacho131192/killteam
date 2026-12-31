@@ -54,6 +54,14 @@ Reglas de lectura: la orden se distingue por forma y color, nada tapa el número
 - **La rueda de mando es un atajo, no el único camino.** El dedo tapa parte de un menú radial, así que solo aparece si se pide y todo lo que ofrece está también en el panel.
 - **La IA espera a los dados** (`src/estado/tirada.ts`), con un tope por si la pestaña deja de dibujar.
 
+## Ardides y objetos con uso propio
+
+- **Se ofrecen cuando tocan.** Los de un ataque salen dentro de su ventana, en «Puedes usar ahora»; los que responden a algo (una baja, una carga, una retirada) abren una ventana en cuanto ocurre. Nadie tiene que acordarse de ellos ni buscarlos en una lista.
+- **La mesa espera.** Mientras alguien decide, lo demás se bloquea y se dice a quién se espera. Contra la IA o en una sala, quien va a tirar no puede adelantarse si el otro aún puede gastar algo.
+- **Se elige sobre lo que hay.** Solo aparecen los agentes, enemigos u objetivos que cumplen las condiciones, con su distancia. Si no se puede usar, el botón dice por qué.
+- **Acciones gratis.** Se hacen con los mismos botones de siempre, limitados a lo que permite la regla, y se cierran solas. En una tanda se va eligiendo a cada agente hasta pulsar «Terminar».
+- **Lo que no resuelve la app** deja un recordatorio en el registro, no se da por hecho.
+
 ## De dónde sale
 
 Se estudiaron pantallas públicas y críticas de Warhammer 40,000: Mechanicus, Chaos Gate - Daemonhunters, Rogue Trader, XCOM 2 y Darkest Dungeon II. Se tomaron ideas de estructura, nunca arte ni textos. Lo que más se les reprocha es lo que aquí se evita: paneles que tapan la mesa, datos escondidos tras el cursor, selección dudosa y letra pequeña.

@@ -573,20 +573,55 @@
    "fase": "estrategia",
    "pm": 1,
    "texto": "Elige una doctrina: con ella, tus Ángeles tienen Equilibrada. Devastadora, al disparar a más de 6\"; táctica, al disparar a 6\" o menos; de asalto, al combatir y contraatacar.",
+   "uso": {
+    "en": "gambito",
+    "opciones": [
+     {
+      "id": "devastadora",
+      "nombre": "Devastadora"
+     },
+     {
+      "id": "tactica",
+      "nombre": "Táctica"
+     },
+     {
+      "id": "asalto",
+      "nombre": "De asalto"
+     }
+    ]
+   },
    "efectos": [
     {
      "en": "disparar",
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "La doctrina elegida cubre esta distancia"
+     "condicion": "Elegiste la devastadora y el blanco está a más de 6\"",
+     "si": [
+      "opcion:doctrina-de-combate:devastadora",
+      "lejano:6"
+     ]
+    },
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Elegiste la táctica y el blanco está a 6\" o menos",
+     "si": [
+      "opcion:doctrina-de-combate:tactica",
+      "d:6"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "Elegiste la doctrina de asalto"
+     "condicion": "Elegiste la de asalto",
+     "si": [
+      "opcion:doctrina-de-combate:asalto"
+     ]
     }
    ]
   },
@@ -595,7 +630,11 @@
    "nombre": "Y no conocerán el miedo",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Estar lesionado no penaliza a tus Ángeles: puedes ignorar lo que les reste, también en sus armas."
+   "texto": "Estar lesionado no penaliza a tus Ángeles: puedes ignorar lo que les reste, también en sus armas.",
+   "rasgos": [
+    "ignora-movimiento",
+    "ignora-armas"
+   ]
   },
   {
    "id": "tacticas-flexibles",
@@ -609,57 +648,169 @@
    "nombre": "Indomitus",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparen a uno de tus Ángeles y falles dos o más dados de defensa, pierdes uno de esos fallos y otro pasa a ser un éxito normal."
+   "texto": "Cuando disparen a uno de tus Ángeles y falles dos o más dados de defensa, pierdes uno de esos fallos y otro pasa a ser un éxito normal.",
+   "efecto": {
+    "en": "defender",
+    "mejora": "dos-fallos"
+   }
   },
   {
    "id": "ajustar-doctrina",
    "nombre": "Ajustar doctrina",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un Ángel, antes o después de una de sus acciones: si en este punto usaste Doctrina de combate, cambia la doctrina que elegiste."
+   "texto": "En la activación de un Ángel, antes o después de una de sus acciones: si en este punto usaste Doctrina de combate, cambia la doctrina que elegiste.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "usada:doctrina-de-combate"
+    ],
+    "opciones": [
+     {
+      "id": "devastadora",
+      "nombre": "Devastadora"
+     },
+     {
+      "id": "tactica",
+      "nombre": "Táctica"
+     },
+     {
+      "id": "asalto",
+      "nombre": "De asalto"
+     }
+    ],
+    "haz": [
+     {
+      "reelige": "doctrina-de-combate"
+     }
+    ]
+   }
   },
   {
    "id": "fisiologia-transhumana",
    "nombre": "Fisiología transhumana",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al tirar la defensa de un Ángel contra un disparo, uno de tus éxitos normales pasa a crítico."
+   "texto": "Al tirar la defensa de un Ángel contra un disparo, uno de tus éxitos normales pasa a crítico.",
+   "uso": {
+    "en": "tirada"
+   },
+   "efecto": {
+    "en": "defender",
+    "mejora": "normal"
+   }
   },
   {
    "id": "asalto-de-choque",
    "nombre": "Asalto de choque",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Si un Ángel que ha Cargado en esta activación Combate, antes de resolver los dados: hasta que acabe esa acción su arma gana Choque y el primer golpe que dé hace 1 de daño más, sin pasar de 7."
+   "texto": "Si un Ángel que ha Cargado en esta activación Combate, antes de resolver los dados: hasta que acabe esa acción su arma gana Choque y el primer golpe que dé hace 1 de daño más, sin pasar de 7.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "combate",
+     "cargo"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Choque"
+    ],
+    "primerGolpe": 1
+   }
   },
   {
    "id": "ira-de-venganza",
    "nombre": "Ira de venganza",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un Ángel reaccione, hace además otra acción de 1 PA gratis en esa misma reacción. Tienen que ser dos acciones distintas."
+   "texto": "Cuando un Ángel reaccione, hace además otra acción de 1 PA gratis en esa misma reacción. Tienen que ser dos acciones distintas.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "reaccion"
+    ],
+    "haz": [
+     {
+      "extra": 1
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "sellos-de-pureza",
    "nombre": "Sellos de pureza",
-   "texto": "Una vez por punto, al disparar, combatir o contraatacar con dos o más fallos, un Ángel pierde uno de ellos y otro cuenta como éxito normal."
+   "texto": "Una vez por punto, al disparar, combatir o contraatacar con dos o más fallos, un Ángel pierde uno de ellos y otro cuenta como éxito normal.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "dos-fallos"
+    },
+    {
+     "en": "combatir",
+     "mejora": "dos-fallos"
+    }
+   ]
   },
   {
    "id": "relicarios-del-capitulo",
    "nombre": "Relicarios del Capítulo",
-   "texto": "Ira de venganza te cuesta 0 PM si el Ángel que reacciona está Trabado."
+   "texto": "Ira de venganza te cuesta 0 PM si el Ángel que reacciona está Trabado.",
+   "gratis": {
+    "ardid": [
+     "ira-de-venganza"
+    ],
+    "si": [
+     "trabado"
+    ]
+   }
   },
   {
    "id": "auspex",
    "nombre": "Auspex",
-   "texto": "Una vez por punto, al elegir blanco para el disparo de un Ángel: ningún enemigo a 8\" o menos de él cuenta como ofuscado hasta que acabe su activación o reacción."
+   "texto": "Una vez por punto, al elegir blanco para el disparo de un Ángel: ningún enemigo a 8\" o menos de él cuenta como ofuscado hasta que acabe su activación o reacción.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "efecto": "auspex"
+     }
+    ]
+   }
   },
   {
    "id": "escudos-decorativos",
    "nombre": "Escudos decorativos",
-   "texto": "Una vez por punto, cuando un Ángel combata o contraataque, justo tras la tirada del rival y antes de que repita nada: en esa secuencia solo sus 6 pueden ser críticos, aunque tenga Letal, Desgarradora o Severa."
+   "texto": "Una vez por punto, cuando un Ángel combata o contraataque, justo tras la tirada del rival y antes de que repita nada: en esa secuencia solo sus 6 pueden ser críticos, aunque tenga Letal, Desgarradora o Severa.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efecto": {
+    "en": "combatir",
+    "rival": {
+     "quita": [
+      "Letal",
+      "Desgarradora",
+      "Severa"
+     ]
+    }
+   }
   }
  ],
  "correcciones": [
@@ -668,6 +819,7 @@
  "dudas": [
   "Las cartas de Resueltos, Tiradores certeros y Especialistas en asedios no recogen lo que añaden las erratas (inmunidad a Choque, Certera 1 y sin asistencia enemiga). Se sigue la errata.",
   "Robustos: la errata de agosto de 2026 «deshace el cambio previo» y cita la reducción de daño al contraatacar. Como la carta actual la incluye, se mantiene.",
-  "La app no deja elegir las dos Tácticas de Capítulo; sus efectos van como interruptores con condición."
+  "La app no deja elegir las dos Tácticas de Capítulo; sus efectos van como interruptores con condición.",
+  "A mano todavía: Tácticas flexibles."
  ]
 }

@@ -1018,57 +1018,225 @@
    "nombre": "Instilar miedo",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos combata, cada golpe de Daño normal de 3 o más le hace 1 menos. Al contraatacar no."
+   "texto": "Cuando uno de los tuyos combata, cada golpe de Daño normal de 3 o más le hace 1 menos. Al contraatacar no.",
+   "efecto": {
+    "en": "combatir",
+    "aguante": 1,
+    "cada": true,
+    "si": [
+     "combate"
+    ],
+    "condicion": "Combate, no contraataca"
+   }
   },
   {
    "id": "narcisismo-malicioso",
    "nombre": "Narcisismo malicioso",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando te toque activar y solo te quede un agente listo: hasta que acabe el punto puedes pasar mientras tengas menos agentes listos que el rival, es decir, retrasarlo hasta que a él también le quede uno."
+   "texto": "Cuando te toque activar y solo te quede un agente listo: hasta que acabe el punto puedes pasar mientras tengas menos agentes listos que el rival, es decir, retrasarlo hasta que a él también le quede uno.",
+   "uso": {
+    "en": "turno",
+    "repite": true,
+    "si": [
+     "un-listo",
+     "menos-listos"
+    ],
+    "haz": [
+     {
+      "pasa": true
+     }
+    ]
+   }
   },
   {
    "id": "descenso-asesino",
    "nombre": "Descenso asesino",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo termine cualquier movimiento (Reposicionarse, Correr, Cargar o Retroceder) a 3\" o menos en horizontal de uno de los tuyos y más de 2\" por debajo, interrumpes su activación y el tuyo Carga gratis contra él; tiene que acabar en su zona de control. En combate cerrado hacen falta 2\" o menos y que el enemigo haya cambiado de estancia. Si no puedes llegar, el ardid no se gasta."
+   "texto": "Cuando un enemigo termine cualquier movimiento (Reposicionarse, Correr, Cargar o Retroceder) a 3\" o menos en horizontal de uno de los tuyos y más de 2\" por debajo, interrumpes su activación y el tuyo Carga gratis contra él; tiene que acabar en su zona de control. En combate cerrado hacen falta 2\" o menos y que el enemigo haya cambiado de estancia. Si no puedes llegar, el ardid no se gasta.",
+   "uso": {
+    "en": "mueve-rival",
+    "si": [
+     "alto",
+     "!rival-alto",
+     "d:3"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "cargar"
+       ],
+       "contra": "rival"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "luchar-sin-honor",
    "nombre": "Luchar sin honor",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al resolver un crítico combatiendo o contraatacando, en vez de golpear o bloquear puedes dar por acabado el combate: se descartan los dados que queden y tu agente Retrocede gratis hasta 3\", aunque ya hubiera hecho algo que se lo impidiera. Si otra regla frena esa retirada, no recuperas el PM."
+   "texto": "Al resolver un crítico combatiendo o contraatacando, en vez de golpear o bloquear puedes dar por acabado el combate: se descartan los dados que queden y tu agente Retrocede gratis hasta 3\", aunque ya hubiera hecho algo que se lo impidiera. Si otra regla frena esa retirada, no recuperas el PM.",
+   "uso": {
+    "en": "dano",
+    "si": [
+     "combate|contraataca",
+     "queda-critico"
+    ],
+    "haz": [
+     {
+      "acaba": true
+     },
+     {
+      "libre": {
+       "acciones": [
+        "retroceder"
+       ],
+       "max": 3
+      }
+     }
+    ]
+   }
   },
   {
    "id": "alas-de-oscuridad",
    "nombre": "Alas de oscuridad",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos se dé un Impulso al Retroceder o Reposicionarse, puede llegar hasta 3\" más lejos. A cambio no puede Disparar, Combatir ni dar el Golpe cercenador hasta el punto siguiente. No vale en el primer punto de inflexión."
+   "texto": "Cuando uno de los tuyos se dé un Impulso al Retroceder o Reposicionarse, puede llegar hasta 3\" más lejos. A cambio no puede Disparar, Combatir ni dar el Golpe cercenador hasta el punto siguiente. No vale en el primer punto de inflexión.",
+   "mueve": {
+    "mas": 3,
+    "en": [
+     "reposicionarse",
+     "retroceder"
+    ]
+   },
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "desde:2"
+    ],
+    "haz": [
+     {
+      "veta": [
+       "disparar",
+       "combatir"
+      ]
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "filoaletas",
    "nombre": "Filoaletas",
-   "texto": "Todos ganan una acción de Impulso, Rebanar desde lo alto (1 PA), solo al Retroceder o Reposicionarse: un enemigo en su zona de Impulso sufre 1D3+1. El Depredador no puede hacerla en la misma activación que el Golpe cercenador."
+   "texto": "Todos ganan una acción de Impulso, Rebanar desde lo alto (1 PA), solo al Retroceder o Reposicionarse: un enemigo en su zona de Impulso sufre 1D3+1. El Depredador no puede hacerla en la misma activación que el Golpe cercenador.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "hizo:reposicionarse/retroceder"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "elige": {
+     "que": "enemigo",
+     "rango": 3
+    },
+    "haz": [
+     {
+      "gasta": 1
+     },
+     {
+      "a": "elegido",
+      "dano": "1D3+1"
+     }
+    ]
+   }
   },
   {
    "id": "armadura-con-garras",
    "nombre": "Armadura con garras",
-   "texto": "Todos ganan una acción de Impulso, Cargar con garras (0 PA), solo al Cargar: tras caer, un enemigo en su zona de control sufre 1 de daño y la Carga termina ahí."
+   "texto": "Todos ganan una acción de Impulso, Cargar con garras (0 PA), solo al Cargar: tras caer, un enemigo en su zona de control sufre 1 de daño y la Carga termina ahí.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "cargo",
+     "encima"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "elige": {
+     "que": "enemigo",
+     "rango": 1
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "dano": "1"
+     }
+    ]
+   }
   },
   {
    "id": "combustible-disforme",
    "nombre": "Combustible disforme",
-   "texto": "Una vez por punto, cuando un enemigo acabe de Retroceder en su propia activación, uno de los tuyos que lo tuviera en su zona de control al empezar puede Reposicionarse o Cargar gratis, moviendo 3\" como máximo."
+   "texto": "Una vez por punto, cuando un enemigo acabe de Retroceder en su propia activación, uno de los tuyos que lo tuviera en su zona de control al empezar puede Reposicionarse o Cargar gratis, moviendo 3\" como máximo.",
+   "uso": {
+    "en": "mueve-rival",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "rival-hizo:retroceder",
+     "cerca-antes:1"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "reposicionarse",
+        "cargar"
+       ],
+       "max": 3
+      }
+     }
+    ]
+   }
   },
   {
    "id": "vocoemisores",
    "nombre": "Vocoemisores",
-   "texto": "Una vez por punto, uno de los tuyos que esté Trabado puede gastar 1 PA en el Vocogrito: tira 1D6 por cada enemigo a 2\" o menos; con 3+ pierde 1 LPA hasta que acabe su próxima activación."
+   "texto": "Una vez por punto, uno de los tuyos que esté Trabado puede gastar 1 PA en el Vocogrito: tira 1D6 por cada enemigo a 2\" o menos; con 3+ pierde 1 LPA hasta que acabe su próxima activación.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "trabado",
+     "cerca:2"
+    ],
+    "haz": [
+     {
+      "gasta": 1
+     },
+     {
+      "a": "cerca",
+      "radio": 2,
+      "cadaUno": {
+       "dado": "1D6",
+       "con": 3
+      },
+      "lpa": -1
+     }
+    ]
+   }
   }
  ]
 }

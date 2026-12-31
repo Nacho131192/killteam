@@ -209,7 +209,11 @@
     "reglas": [
      "Incesante"
     ],
-    "condicion": "Combate (no contraataca) desde tu Túnel. Si ha Excavado, añade Equilibrada"
+    "condicion": "Combate (no contraataca) desde tu Túnel. Si ha Excavado, añade Equilibrada",
+    "si": [
+     "combate",
+     "tunel"
+    ]
    }
   },
   {
@@ -229,77 +233,192 @@
    "nombre": "Acechadores desde el túnel",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Tus Mántifex cuentan como a cubierto mientras estén en tu Túnel, salvo para un agente activo a 2\" o menos. Es cobertura de terreno ligero: Buscadora (ligero) y el terreno Aventajado la afectan como siempre."
+   "texto": "Tus Mántifex cuentan como a cubierto mientras estén en tu Túnel, salvo para un agente activo a 2\" o menos. Es cobertura de terreno ligero: Buscadora (ligero) y el terreno Aventajado la afectan como siempre.",
+   "efecto": {
+    "en": "defender",
+    "cubre": true,
+    "si": [
+     "tunel",
+     "lejano:2"
+    ],
+    "condicion": "Está en tu Túnel y le disparan a más de 2\""
+   }
   },
   {
    "id": "desaparicion-sibilina",
    "nombre": "Desaparición sibilina",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Uno de tus Mántifex en mesa puede Excavar gratis ahora mismo. Si tiene tu Túnel a 2\" o menos, antes puede Retroceder o Reposicionarse gratis para llegar a él."
+   "texto": "Uno de tus Mántifex en mesa puede Excavar gratis ahora mismo. Si tiene tu Túnel a 2\" o menos, antes puede Retroceder o Reposicionarse gratis para llegar a él.",
+   "uso": {
+    "en": "gambito",
+    "actor": true,
+    "si": [
+     "tunel"
+    ],
+    "haz": [
+     {
+      "especial": "excava"
+     }
+    ]
+   }
   },
   {
    "id": "evasion-serpenteante",
    "nombre": "Evasión serpenteante",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación o reacción de un Mántifex, antes o después de una acción: hasta que acabe, Retroceder le cuesta 1 PA menos y puede Cargar aunque tenga un enemigo encima, saliendo de su zona de control. El resto de requisitos de esa Carga no cambia."
+   "texto": "En la activación o reacción de un Mántifex, antes o después de una acción: hasta que acabe, Retroceder le cuesta 1 PA menos y puede Cargar aunque tenga un enemigo encima, saliendo de su zona de control. El resto de requisitos de esa Carga no cambia.",
+   "rebaja": {
+    "retroceder": 1
+   },
+   "rasgos": [
+    "cargar-trabado"
+   ],
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "horror-subterraneo",
    "nombre": "Horror subterráneo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo Combata contra un Mántifex que esté en tu Túnel, resuelves tú el primer dado aunque te estés defendiendo."
+   "texto": "Cuando un enemigo Combata contra un Mántifex que esté en tu Túnel, resuelves tú el primer dado aunque te estés defendiendo.",
+   "uso": {
+    "en": "antes",
+    "si": [
+     "contraataca",
+     "tunel"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "lucha": "primero"
+   }
   },
   {
    "id": "frenesi-de-muerte",
    "nombre": "Frenesí de muerte",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando caiga un Mántifex, antes de retirarlo: cada enemigo en su zona de control sufre 1D3 (tira por cada uno). Son 2D3 si es un Escupeveneno con el Saco dorsal distendido activo."
+   "texto": "Cuando caiga un Mántifex, antes de retirarlo: cada enemigo en su zona de control sufre 1D3 (tira por cada uno). Son 2D3 si es un Escupeveneno con el Saco dorsal distendido activo.",
+   "uso": {
+    "en": "baja",
+    "si": [
+     "cerca:1"
+    ],
+    "haz": [
+     {
+      "a": "cerca",
+      "radio": 1,
+      "dano": "1D3"
+     }
+    ]
+   }
   },
   {
    "id": "golpe-cavador",
    "nombre": "Golpe cavador",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un Mántifex Excave, justo antes de enterrarse o justo después de salir: cada enemigo en su zona de control sufre 1D3+1 (tira por cada uno). No en la fase de estrategia, ni en la misma activación o reacción en la que un Garravil use Embestida tóxica."
+   "texto": "Cuando un Mántifex Excave, justo antes de enterrarse o justo después de salir: cada enemigo en su zona de control sufre 1D3+1 (tira por cada uno). No en la fase de estrategia, ni en la misma activación o reacción en la que un Garravil use Embestida tóxica.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "cerca:1"
+    ],
+    "haz": [
+     {
+      "a": "cerca",
+      "radio": 1,
+      "dano": "1D3+1"
+     },
+     {
+      "nota": "Solo justo antes o justo después de Excavar"
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "camuflaje-de-cromatoesporas",
    "nombre": "Camuflaje de cromatoesporas",
-   "texto": "Cuando disparen a un Mántifex que pueda guardar alguna salvación por cobertura, guarda una más. No se suma a la mejora de cobertura que da el terreno Aventajado."
+   "texto": "Cuando disparen a un Mántifex que pueda guardar alguna salvación por cobertura, guarda una más. No se suma a la mejora de cobertura que da el terreno Aventajado.",
+   "efecto": {
+    "en": "defender",
+    "cobertura": "extra"
+   }
   },
   {
    "id": "sangre-acida",
    "nombre": "Sangre ácida",
-   "texto": "Cada vez que un dado enemigo hiera a un Mántifex que combate o contraataca, tira 1D6: con 5+ el enemigo sufre 1 de daño."
+   "texto": "Cada vez que un dado enemigo hiera a un Mántifex que combate o contraataca, tira 1D6: con 5+ el enemigo sufre 1 de daño.",
+   "efecto": {
+    "en": "combatir",
+    "lucha": "acido"
+   }
   },
   {
    "id": "sentidos-agudizados",
    "nombre": "Sentidos agudizados",
    "usos": 1,
-   "texto": "Una vez por batalla puedes repetir tu tirada de iniciativa, si tienes algún Mántifex bajo tierra y hay un enemigo a 5\" o menos de tu Túnel."
+   "texto": "Una vez por batalla puedes repetir tu tirada de iniciativa, si tienes algún Mántifex bajo tierra y hay un enemigo a 5\" o menos de tu Túnel.",
+   "uso": {
+    "en": "iniciativa",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "bajo-tierra",
+     "enemigo-marca:tunel:5"
+    ],
+    "haz": [
+     {
+      "iniciativa": "repite"
+     }
+    ]
+   }
   },
   {
    "id": "carne-metamorfica",
    "nombre": "Carne metamórfica",
-   "texto": "Cada Mántifex recupera 1D3 heridas al activarse."
+   "texto": "Cada Mántifex recupera 1D3 heridas al activarse.",
+   "uso": {
+    "en": "activa",
+    "fijo": true,
+    "si": [
+     "herido"
+    ],
+    "haz": [
+     {
+      "cura": "1D3"
+     }
+    ]
+   }
   }
  ],
  "correcciones": [
   "Demoledor: el lector se salta su arma de combate; se añade «Espolones afilados y garras aplastadoras» con las cifras del PDF (5 ataques, 3+, 4/5, Machacar)."
  ],
  "dudas": [
-  "Embestida tóxica: el PDF da dos fichas de Veneno a quien no tenga, pero ninguna regla dice que la segunda haga algo."
+  "Embestida tóxica: el PDF da dos fichas de Veneno a quien no tenga, pero ninguna regla dice que la segunda haga algo.",
+  "A mano todavía: que Golpe cavador vaya pegado a Excavar.",
+  "Desaparición sibilina: la app Excava a quien ya está en el Túnel; el movimiento previo para llegar a él va a mano."
  ],
  "reserva": {
   "nombre": "Bajo tierra",
   "enMesa": 2,
   "pa": 1,
   "entrada": "zona"
- }
+ },
+ "marcas": [
+  {
+   "tipo": "tunel",
+   "nombre": "Marcador de Túnel",
+   "radio": 0.4,
+   "cuantos": 5
+  }
+ ]
 }

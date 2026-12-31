@@ -52,7 +52,7 @@ window.addEventListener('storage', (e) => {
 
 const SONIDOS: Partial<Record<Suceso['t'], Sonido>> = {
   colocar: 'seleccionar', autodesplegar: 'mover', terminarDespliegue: 'fase', iniciativa: 'fase', gambito: 'mando', ardid: 'mando', activar: 'orden', reaccionar: 'orden', mover: 'mover',
-  curar: 'curar', tirada: 'dados', marcador: 'orden', orden: 'orden', pm: 'mando', primaria: 'mando', puntuar: 'victoria', cerrarPunto: 'fase', ficha: 'pulsar', efecto: 'pulsar', objetivo: 'pulsar', accion: 'pulsar', pasar: 'pulsar',
+  usar: 'mando', libre: 'orden', ceder: 'pulsar', curar: 'curar', tirada: 'dados', marcador: 'orden', orden: 'orden', pm: 'mando', primaria: 'mando', puntuar: 'victoria', cerrarPunto: 'fase', ficha: 'pulsar', efecto: 'pulsar', objetivo: 'pulsar', accion: 'pulsar', pasar: 'pulsar',
 }
 /** Único camino para cambiar la partida: guarda el paso anterior, suena y persiste. */
 export function hacer(s: Suceso, o: { agrupar?: boolean; mudo?: boolean; ia?: boolean } = {}) {

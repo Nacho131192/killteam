@@ -34,7 +34,9 @@ export function zonasDe(p: Partida, u: Unidad, c: Capas): Primitiva[] {
 
 /** Vector de movimiento: ruta, coste real con terreno y si se puede acabar ahí. */
 export function vectorMovimiento(p: Partida, accion: string, ruta: Punto[], cursor: Punto | null) {
-  const u = unidad(p, p.activa!.unidad), r = agenteDe(p, u).peana / 50.8, pts = cursor && ruta.length ? [...ruta, cursor] : ruta
+  // Una acción gratis se cierra sola al hacerla: por un instante puede no haber nadie activo.
+  if (!p.activa) return { ps: [] as Primitiva[], coste: 0, max: 0, permiso: null, motivos: [] as string[], pts: ruta }
+  const u = unidad(p, p.activa.unidad), r = agenteDe(p, u).peana / 50.8, pts = cursor && ruta.length ? [...ruta, cursor] : ruta
   const max = alcanceMovimiento(p, accion), ps: Primitiva[] = []
   if (!u.pos) return { ps, coste: 0, max, permiso: null, motivos: [] as string[], pts }
   ps.push({ t: 'circulo', x: u.pos.x, y: u.pos.y, r: max, e: 'mov', trazos: true })

@@ -47,6 +47,12 @@
    "texto": "Contra un agente con la clave Psíquico, el arma gana Letal 5+."
   }
  ],
+ "fichas": [
+  {
+   "id": "inspirada",
+   "nombre": "Inspirada"
+  }
+ ],
  "agentes": [
   {
    "id": "insidiadora-superiora",
@@ -624,13 +630,48 @@
    "fase": "estrategia",
    "pm": 1,
    "texto": "Señala a un enemigo: él y los otros enemigos que vea a 2\" o menos quedan bajo Sospecha. O señala un marcador: quedan bajo Sospecha los enemigos que lo disputen. Hasta acabar el punto, tus Insidiadoras tienen Castigadora al disparar o combatir contra ellos (no al contraatacar).",
-   "efecto": {
-    "en": "disparar",
-    "reglas": [
-     "Castigadora"
-    ],
-    "condicion": "El blanco está bajo Sospecha"
-   }
+   "uso": {
+    "en": "gambito",
+    "dura": "punto",
+    "elige": {
+     "que": "enemigo"
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "pone": true
+     },
+     {
+      "a": "cerca",
+      "desde": "elegido",
+      "radio": 2,
+      "pone": true
+     }
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Castigadora"
+     ],
+     "condicion": "El blanco está bajo Sospecha",
+     "si": [
+      "rival-efecto:a:sospechar-y-eliminar"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Castigadora"
+     ],
+     "condicion": "Combate contra quien está bajo Sospecha",
+     "si": [
+      "combate",
+      "rival-efecto:a:sospechar-y-eliminar"
+     ]
+    }
+   ]
   },
   {
    "id": "sufrimiento-y-sacrificio",
@@ -643,7 +684,10 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "La Insidiadora está herida"
+    "condicion": "La Insidiadora está herida",
+    "si": [
+     "herido"
+    ]
    }
   },
   {
@@ -655,7 +699,10 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "La Insidiadora está Trabada"
+    "condicion": "La Insidiadora está Trabada",
+    "si": [
+     "trabado"
+    ]
    }
   },
   {
@@ -663,28 +710,82 @@
    "nombre": "Resiliencia santa",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Al combatir o contraatacar, una Insidiadora inspirada sufre 1 menos por cada golpe de 4 o más de daño, sea normal o crítico."
+   "texto": "Al combatir o contraatacar, una Insidiadora inspirada sufre 1 menos por cada golpe de 4 o más de daño, sea normal o crítico.",
+   "efecto": {
+    "en": "combatir",
+    "aguante": 1,
+    "cada": true,
+    "umbral": 4,
+    "aguanteCrit": true,
+    "si": [
+     "ficha:inspirada"
+    ],
+    "condicion": "Está inspirada"
+   }
   },
   {
    "id": "gloria-a-las-martires",
    "nombre": "Gloria a las mártires",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Si una Insidiadora cae al combatir o contraatacar, antes de retirarla golpea a su rival con uno de los éxitos que le quedaban. Si ese golpe lo deja fuera de combate, ella se inspira a tiempo de resolver Martirio."
+   "texto": "Si una Insidiadora cae al combatir o contraatacar, antes de retirarla golpea a su rival con uno de los éxitos que le quedaban. Si ese golpe lo deja fuera de combate, ella se inspira a tiempo de resolver Martirio.",
+   "uso": {
+    "en": "baja",
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "golpe"
+     }
+    ]
+   }
   },
   {
    "id": "persecucion-inquebrantable",
    "nombre": "Persecución inquebrantable",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de una Insidiadora, antes o después de una acción: hasta que termine puedes ignorar los cambios a su Movimiento y, si está inspirada, gana 1\" más. Si se inspira al Cargar, puedes jugarlo justo antes de moverla y ya aprovecha ese 1\"."
+   "texto": "En la activación de una Insidiadora, antes o después de una acción: hasta que termine puedes ignorar los cambios a su Movimiento y, si está inspirada, gana 1\" más. Si se inspira al Cargar, puedes jugarlo justo antes de moverla y ya aprovecha ese 1\".",
+   "rasgos": [
+    "ignora-movimiento"
+   ],
+   "mueve": {
+    "mas": 1,
+    "en": [
+     "reposicionarse",
+     "correr",
+     "cargar",
+     "retroceder"
+    ],
+    "si": [
+     "ficha:inspirada"
+    ]
+   },
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "fe-y-furia",
    "nombre": "Fe y furia",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando una Insidiadora que está combatiendo (no contraatacando) golpea con un crítico: tras ese golpe, cada otro enemigo visible a 2\" o menos de ella sufre 1D3, con una tirada para cada uno. Si así cae alguien con atributo Heridas 6 o más, ella queda inspirada."
+   "texto": "Cuando una Insidiadora que está combatiendo (no contraatacando) golpea con un crítico: tras ese golpe, cada otro enemigo visible a 2\" o menos de ella sufre 1D3, con una tirada para cada uno. Si así cae alguien con atributo Heridas 6 o más, ella queda inspirada.",
+   "uso": {
+    "en": "critico",
+    "si": [
+     "combate",
+     "cerca:2"
+    ],
+    "haz": [
+     {
+      "a": "cerca",
+      "radio": 2,
+      "ve": true,
+      "menosRival": true,
+      "dano": "1D3"
+     }
+    ]
+   }
   },
   {
    "id": "odio-ardiente",
@@ -692,13 +793,51 @@
    "fase": "tiroteo",
    "pm": 1,
    "texto": "Tras tirar tus dados al disparar, combatir o contraatacar contra un enemigo sin la clave Imperium: Incesante durante esa secuencia, o Implacable si además es Caos o Psíquico.",
-   "efecto": {
-    "en": "disparar",
-    "reglas": [
-     "Incesante"
-    ],
-    "condicion": "Enemigo sin Imperium; si es Caos o Psíquico, repite los que quieras"
-   }
+   "uso": {
+    "en": "tirada"
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "si": [
+      "!rival-clave:imperium",
+      "!rival-clave:caos/psiquico"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "si": [
+      "!rival-clave:imperium",
+      "!rival-clave:caos/psiquico"
+     ]
+    },
+    {
+     "en": "disparar",
+     "reglas": [
+      "Implacable"
+     ],
+     "si": [
+      "!rival-clave:imperium",
+      "rival-clave:caos/psiquico"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Implacable"
+     ],
+     "si": [
+      "!rival-clave:imperium",
+      "rival-clave:caos/psiquico"
+     ]
+    }
+   ]
   }
  ],
  "equipo": [
@@ -706,12 +845,68 @@
    "id": "granadas-antipsiquicos",
    "nombre": "Granadas antipsíquicos",
    "texto": "Llevas 2 granadas aturdidoras; si también eliges las granadas especiales universales, no pueden ser aturdidoras. En los chequeos de aturdimiento que provoquen, un 3+ causa además un daño igual a la mitad de la tirada (hacia arriba), o a la tirada entera si el agente es Psíquico.",
-   "usos": 2
+   "usos": 2,
+   "granadas": {
+    "aturdidora": 2,
+    "hiere": "psiquico"
+   }
   },
   {
    "id": "reliquias-santas",
    "nombre": "Reliquias santas",
-   "texto": "Cuando un dado de ataque vaya a herir a una Insidiadora puedes tirar 1D6, o 2D6 si está inspirada: con algún 6, ese dado no hace daño. Como mucho anulas un dado por punto y dos en toda la batalla."
+   "texto": "Cuando un dado de ataque vaya a herir a una Insidiadora puedes tirar 1D6, o 2D6 si está inspirada: con algún 6, ese dado no hace daño. Como mucho anulas un dado por punto y dos en toda la batalla.",
+   "uso": {
+    "en": "dano",
+    "si": [
+     "ficha:-inspirada"
+    ],
+    "veces": {
+     "punto": 1,
+     "batalla": 2,
+     "exito": true
+    },
+    "haz": [
+     {
+      "tira": {
+       "dado": "1D6",
+       "con": 6,
+       "alguno": true
+      }
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "dano",
+     "si": [
+      "ficha:inspirada"
+     ],
+     "veces": {
+      "punto": 1,
+      "batalla": 2,
+      "exito": true
+     },
+     "haz": [
+      {
+       "tira": {
+        "dado": "2D6",
+        "con": 6,
+        "alguno": true
+       }
+      }
+     ]
+    }
+   ],
+   "efectos": [
+    {
+     "en": "defender",
+     "anulaMayor": 1
+    },
+    {
+     "en": "combatir",
+     "anulaMayor": 1
+    }
+   ]
   },
   {
    "id": "vocifera-mortis",
@@ -722,7 +917,38 @@
   {
    "id": "autoflagelante",
    "nombre": "Autoflagelante",
-   "texto": "Al activar a una Insidiadora puedes tirar 1D6: sufre la mitad del resultado (hacia arriba) y, con 4+, queda inspirada. Así solo puedes inspirar a una por punto."
+   "texto": "Al activar a una Insidiadora puedes tirar 1D6: sufre la mitad del resultado (hacia arriba) y, con 4+, queda inspirada. Así solo puedes inspirar a una por punto.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar",
+     "ficha:-inspirada"
+    ],
+    "veces": {
+     "punto": 1,
+     "exito": true
+    },
+    "haz": [
+     {
+      "tira": {
+       "dado": "1D6",
+       "con": 1
+      }
+     },
+     {
+      "dano": "mitad"
+     },
+     {
+      "tira": {
+       "dado": "dado",
+       "con": 4
+      }
+     },
+     {
+      "ficha": "inspirada"
+     }
+    ]
+   }
   }
  ]
 }

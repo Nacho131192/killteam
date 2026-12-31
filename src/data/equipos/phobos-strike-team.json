@@ -900,14 +900,40 @@
    "nombre": "Guerra de guerrillas",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "En este punto, tus Asaltantes pueden gastar 1 PA en cambiar su propia orden, de Oculto a Trabado o al revés. No con un enemigo encima."
+   "texto": "En este punto, tus Asaltantes pueden gastar 1 PA en cambiar su propia orden, de Oculto a Trabado o al revés. No con un enemigo encima.",
+   "uso": {
+    "en": "gambito"
+   },
+   "usos2": [
+    {
+     "en": "activacion",
+     "veces": {
+      "activacion": 1
+     },
+     "si": [
+      "libre"
+     ],
+     "haz": [
+      {
+       "gasta": 1
+      },
+      {
+       "orden": "otra"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "y-no-conoceran-el-miedo",
    "nombre": "Y no conocerán el miedo",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Puedes ignorar lo que cambie por estar lesionados en tus Asaltantes: ni pierden Movimiento ni impactan peor."
+   "texto": "Puedes ignorar lo que cambie por estar lesionados en tus Asaltantes: ni pierden Movimiento ni impactan peor.",
+   "rasgos": [
+    "ignora-movimiento",
+    "ignora-armas"
+   ]
   },
   {
    "id": "disparos-letales",
@@ -921,7 +947,10 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "Aún no se ha movido (Correr sí vale), o blanco al descubierto y lejos (más de 6 pulgadas)"
+    "condicion": "Aún no se ha movido (Correr sí vale), o blanco al descubierto y lejos (más de 6 pulgadas)",
+    "si": [
+     "quieto|lejano:6"
+    ]
    }
   },
   {
@@ -936,7 +965,10 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "Combate él, no contraataca. Si ha Cargado, añade Letal 5+"
+    "condicion": "Combate él, no contraataca. Si ha Cargado, añade Letal 5+",
+    "si": [
+     "combate"
+    ]
    }
   },
   {
@@ -944,41 +976,102 @@
    "nombre": "Emboscada paciente",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando te toque activar a un agente, pasas el turno sin activar a ninguno."
+   "texto": "Cuando te toque activar a un agente, pasas el turno sin activar a ninguno.",
+   "uso": {
+    "en": "turno",
+    "haz": [
+     {
+      "pasa": true
+     }
+    ]
+   }
   },
   {
    "id": "disparo-critico",
    "nombre": "Disparo crítico",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al hacer daño con un crítico de un arma bólter, ese impacto hace 1D3 más."
+   "texto": "Al hacer daño con un crítico de un arma bólter, ese impacto hace 1D3 más.",
+   "uso": {
+    "en": "dano",
+    "si": [
+     "dispara",
+     "critico",
+     "lleva:bolter"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "1D3"
+     }
+    ]
+   }
   },
   {
    "id": "fisiologia-transhumana",
    "nombre": "Fisiología transhumana",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando disparen a uno de tus Asaltantes, tras tirar la defensa, uno de sus éxitos normales pasa a crítico."
+   "texto": "Cuando disparen a uno de tus Asaltantes, tras tirar la defensa, uno de sus éxitos normales pasa a crítico.",
+   "uso": {
+    "en": "tirada"
+   },
+   "efecto": {
+    "en": "defender",
+    "mejora": "normal"
+   }
   },
   {
    "id": "asalto-sigiloso",
    "nombre": "Asalto sigiloso",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Si un Asaltante que estaba Oculto se activa Trabado, Carga y Combate, sin ninguna otra acción antes: tras resolver su primer dado de ataque resuelve otro seguido, sin esperar al rival. Después puede seguir actuando."
+   "texto": "Si un Asaltante que estaba Oculto se activa Trabado, Carga y Combate, sin ninguna otra acción antes: tras resolver su primer dado de ataque resuelve otro seguido, sin esperar al rival. Después puede seguir actuando.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "combate",
+     "emboscado",
+     "cargo",
+     "solo-hizo:cargar/combatir"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "lucha": "doblete"
+   }
   }
  ],
  "equipo": [
   {
    "id": "sellos-de-pureza",
    "nombre": "Sellos de pureza",
-   "texto": "Una vez por punto, si un Asaltante saca dos o más fallos al Disparar o Combatir, descartas uno y otro se queda como éxito normal."
+   "texto": "Una vez por punto, si un Asaltante saca dos o más fallos al Disparar o Combatir, descartas uno y otro se queda como éxito normal.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "dos-fallos"
+    },
+    {
+     "en": "combatir",
+     "mejora": "dos-fallos"
+    }
+   ]
   },
   {
    "id": "granadas-especiales-adicionales",
    "nombre": "Granadas especiales adicionales",
    "usos": 4,
-   "texto": "Llevas cuatro granadas especiales del equipo universal, de humo o aturdidoras en la mezcla que prefieras. A cambio no puedes elegir además ese equipo universal."
+   "texto": "Llevas cuatro granadas especiales del equipo universal, de humo o aturdidoras en la mezcla que prefieras. A cambio no puedes elegir además ese equipo universal.",
+   "granadas": {
+    "aElegir": 4
+   }
   },
   {
    "id": "municion-especial",
@@ -991,6 +1084,13 @@
      "Penetración 1"
     ],
     "condicion": "Esta arma lleva la munición especial en este punto"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    },
+    "dura": "punto"
    }
   },
   {

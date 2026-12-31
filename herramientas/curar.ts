@@ -2,6 +2,7 @@
  * Une lo que se lee de un PDF (cifras y nombres) con la ficha curada a mano de `herramientas/equipos/<id>.json`
  * (composición, opciones de armas y reglas resumidas con palabras propias), y comprueba que todo cuadre.
  */
+import { revisarUsos } from './revisar-usos'
 import type { AccionUnica, Agente, Ardid, Arma, Composicion, Equipo, EquipoObjeto, Habilidad, OpcionArmas, Reserva } from '../src/tipos'
 import { comandoIA } from '../src/ia/decidir'
 import { semillado } from '../src/motor/azar'
@@ -17,7 +18,7 @@ export interface AgenteCurado {
   atributos?: Partial<Pick<Agente, 'lpa' | 'mov' | 'salv' | 'heridas'>>; armas?: Arma[]
 }
 export interface Curado {
-  id: string; arquetipos?: string[]; composicion: Composicion; reglas: Habilidad[]; gambitos?: Equipo['gambitos']; reserva?: Reserva
+  id: string; arquetipos?: string[]; composicion: Composicion; reglas: Habilidad[]; gambitos?: Equipo['gambitos']; reserva?: Reserva; fichas?: Equipo['fichas']; marcas?: Equipo['marcas']
   agentes: Record<string, AgenteCurado>; ardides: Ardid[]; equipo: EquipoObjeto[]
   /** Fichas que faltan en el PDF y salen de otra edición oficial. Hay que explicarlo en `correcciones` */
   extra?: Agente[]
@@ -39,7 +40,7 @@ export function curar(base: Equipo, c: Curado): Equipo {
   // El líder abre la lista y el resto sigue el orden de la ficha curada.
   const orden = Object.keys(c.agentes), pos = (a: Agente) => (a.lider ? -100 : 0) + (orden.indexOf(a.id) + 1 || 99)
   agentes.sort((a, b) => pos(a) - pos(b))
-  return JSON.parse(JSON.stringify({ schemaVersion: 1, id: base.id, nombre: base.nombre, familia: base.familia, emblema: base.emblema, origen: 'integrado', actualizado: base.actualizado, arquetipos: c.arquetipos ?? base.arquetipos, composicion: c.composicion, reglas: c.reglas, gambitos: c.gambitos, reserva: c.reserva, agentes, ardides: c.ardides, equipo: c.equipo }))
+  return JSON.parse(JSON.stringify({ schemaVersion: 1, id: base.id, nombre: base.nombre, familia: base.familia, emblema: base.emblema, origen: 'integrado', actualizado: base.actualizado, arquetipos: c.arquetipos ?? base.arquetipos, composicion: c.composicion, reglas: c.reglas, gambitos: c.gambitos, reserva: c.reserva, fichas: c.fichas, marcas: c.marcas, agentes, ardides: c.ardides, equipo: c.equipo }))
 }
 
 const palabras = (s: string) => normal(s).replace(/[^a-z0-9ñ+"]+/g, ' ').trim().split(' ')
@@ -103,11 +104,11 @@ export function comprobar(base: Equipo, c: Curado, crudo: string): Informe {
     if (!['disparar', 'combatir', 'defender'].includes(f.en)) mal(`${x.nombre}: efecto.en «${f.en}»`)
     if (f.arma) { try { const r = new RegExp(f.arma, 'i'); if (!armas.some((w) => r.test(w.nombre) || r.test(normal(w.nombre)))) mal(`${x.nombre}: efecto.arma no encuentra ningún arma`) } catch { mal(`${x.nombre}: efecto.arma no es una expresión válida`) } }
     if (f.reglas) { const o = interpretarReglas(f.reglas).otras; if (o.length) mal(`${x.nombre}: el motor no entiende ${o.join(', ')}`) }
-    if (!f.reglas && !f.ataques && !f.dano && !f.impactar && !f.salv && !f.salvMas && !f.cobertura && !f.aguante && !f.repetirDefensa) mal(`${x.nombre}: efecto vacío`)
+    if (!Object.keys(f).some((k) => !['en', 'arma', 'tipo', 'condicion', 'si', 'tope', 'umbral', 'cada', 'minimo', 'aguanteCrit', 'topeImpactar'].includes(k))) mal(`${x.nombre}: efecto vacío`)
   }
   /* segunda acción, reacción y claves */
   const reglasHab = [...e.reglas, ...e.agentes.flatMap((a) => a.habilidades)], etiqueta = (w: Arma) => normal(`${w.nombre} [${w.reglas.join(', ')}]`), claves = new Set(e.agentes.flatMap((a) => a.palabras.map(normal)))
-  for (const x of e.equipo) for (const k of x.claves ?? []) if (!claves.has(normal(k.replace(/^!/, '')))) mal(`${x.nombre}: ninguna ficha tiene la clave «${k}»`)
+  for (const m of revisarUsos(e)) mal(m)
   for (const x of reglasHab) {
     for (const [k, v] of Object.entries(x.doble?.disparar ?? {})) if (typeof v === 'string') { try { const r = new RegExp(v); if (!armas.some((w) => w.tipo === 'distancia' && r.test(etiqueta(w)))) mal(`${x.nombre}: doble.disparar.${k} no encuentra ningún arma a distancia (va sin tildes y en minúsculas)`) } catch { mal(`${x.nombre}: doble.disparar.${k} no es una expresión válida`) } }
     for (const k of x.claves ?? []) if (!claves.has(normal(k.replace(/^!/, '')))) mal(`${x.nombre}: ninguna ficha tiene la clave «${k}»`)

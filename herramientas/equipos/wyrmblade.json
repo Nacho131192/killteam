@@ -1,11 +1,24 @@
 {
  "id": "wyrmblade",
- "arquetipos": ["Infiltración", "Buscar y destruir"],
+ "arquetipos": [
+  "Infiltración",
+  "Buscar y destruir"
+ ],
  "composicion": {
   "total": 14,
   "lideres": 1,
   "cupos": [
-   { "id": "activos", "nombre": "Activos del Culto", "max": 2, "de": ["kelermorfo", "locus", "francotirador-sanctus", "zarpa-sanctus"] }
+   {
+    "id": "activos",
+    "nombre": "Activos del Culto",
+    "max": 2,
+    "de": [
+     "kelermorfo",
+     "locus",
+     "francotirador-sanctus",
+     "zarpa-sanctus"
+    ]
+   }
   ],
   "notas": [
    "Un Líder neófito y 13 plazas más. Kelermorfo, Locus y los dos Sanctus son Activos del Culto: dos como mucho, y cada uno ocupa dos plazas.",
@@ -25,8 +38,28 @@
    "nombre": "Emboscada del Culto",
    "texto": "Al Disparar o Combatir en su activación, las armas de uno de los tuyos ganan Incesante si al empezarla pasó de Oculto a Trabado, o si en ese momento ningún enemigo lo veía.",
    "efectos": [
-    { "en": "disparar", "reglas": ["Incesante"], "condicion": "En su activación: pasó de Oculto a Trabado al empezarla, o ningún enemigo lo veía" },
-    { "en": "combatir", "reglas": ["Incesante"], "condicion": "En su activación: pasó de Oculto a Trabado al empezarla, o ningún enemigo lo veía" }
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "En su activación: pasó de Oculto a Trabado al empezarla, o ningún enemigo lo veía",
+     "si": [
+      "activo",
+      "emboscado"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "condicion": "En su activación: pasó de Oculto a Trabado al empezarla, o ningún enemigo lo veía",
+     "si": [
+      "activo",
+      "emboscado"
+     ]
+    }
    ]
   },
   {
@@ -38,7 +71,13 @@
   "nombre": "Escondidos",
   "enMesa": 8,
   "tercio": true,
-  "de": ["lider-neofito", "tirador-neofito", "tirador-pesado-neofito", "portador-del-icono-neofito", "combatiente-neofito"],
+  "de": [
+   "lider-neofito",
+   "tirador-neofito",
+   "tirador-pesado-neofito",
+   "portador-del-icono-neofito",
+   "combatiente-neofito"
+  ],
   "pa": 1,
   "como": "reposicionarse",
   "entrada": "zona"
@@ -50,17 +89,94 @@
    "atributo": "mando",
    "lider": true,
    "opciones": [
-    { "id": "rifle", "nombre": "Rifle automático y culata", "armas": ["rifle-automatico", "culata"] },
-    { "id": "escopeta", "nombre": "Escopeta y culata", "armas": ["escopeta", "culata"] },
-    { "id": "artesanal-sierra", "nombre": "Pistola automática artesanal y espada sierra", "armas": ["pistola-automatica-artesanal", "espada-sierra"] },
-    { "id": "artesanal-maza", "nombre": "Pistola automática artesanal y maza de energía", "armas": ["pistola-automatica-artesanal", "maza-de-energia"] },
-    { "id": "artesanal-pico", "nombre": "Pistola automática artesanal y pico de energía", "armas": ["pistola-automatica-artesanal", "pico-de-energia"] },
-    { "id": "bolter-sierra", "nombre": "Pistola bólter y espada sierra", "armas": ["pistola-bolter", "espada-sierra"] },
-    { "id": "bolter-maza", "nombre": "Pistola bólter y maza de energía", "armas": ["pistola-bolter", "maza-de-energia"] },
-    { "id": "bolter-pico", "nombre": "Pistola bólter y pico de energía", "armas": ["pistola-bolter", "pico-de-energia"] },
-    { "id": "telarana-sierra", "nombre": "Pistola telaraña y espada sierra", "armas": ["pistola-telarana", "espada-sierra"] },
-    { "id": "telarana-maza", "nombre": "Pistola telaraña y maza de energía", "armas": ["pistola-telarana", "maza-de-energia"] },
-    { "id": "telarana-pico", "nombre": "Pistola telaraña y pico de energía", "armas": ["pistola-telarana", "pico-de-energia"] }
+    {
+     "id": "rifle",
+     "nombre": "Rifle automático y culata",
+     "armas": [
+      "rifle-automatico",
+      "culata"
+     ]
+    },
+    {
+     "id": "escopeta",
+     "nombre": "Escopeta y culata",
+     "armas": [
+      "escopeta",
+      "culata"
+     ]
+    },
+    {
+     "id": "artesanal-sierra",
+     "nombre": "Pistola automática artesanal y espada sierra",
+     "armas": [
+      "pistola-automatica-artesanal",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "artesanal-maza",
+     "nombre": "Pistola automática artesanal y maza de energía",
+     "armas": [
+      "pistola-automatica-artesanal",
+      "maza-de-energia"
+     ]
+    },
+    {
+     "id": "artesanal-pico",
+     "nombre": "Pistola automática artesanal y pico de energía",
+     "armas": [
+      "pistola-automatica-artesanal",
+      "pico-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-sierra",
+     "nombre": "Pistola bólter y espada sierra",
+     "armas": [
+      "pistola-bolter",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "bolter-maza",
+     "nombre": "Pistola bólter y maza de energía",
+     "armas": [
+      "pistola-bolter",
+      "maza-de-energia"
+     ]
+    },
+    {
+     "id": "bolter-pico",
+     "nombre": "Pistola bólter y pico de energía",
+     "armas": [
+      "pistola-bolter",
+      "pico-de-energia"
+     ]
+    },
+    {
+     "id": "telarana-sierra",
+     "nombre": "Pistola telaraña y espada sierra",
+     "armas": [
+      "pistola-telarana",
+      "espada-sierra"
+     ]
+    },
+    {
+     "id": "telarana-maza",
+     "nombre": "Pistola telaraña y maza de energía",
+     "armas": [
+      "pistola-telarana",
+      "maza-de-energia"
+     ]
+    },
+    {
+     "id": "telarana-pico",
+     "nombre": "Pistola telaraña y pico de energía",
+     "armas": [
+      "pistola-telarana",
+      "pico-de-energia"
+     ]
+    }
    ],
    "habilidades": [
     {
@@ -75,16 +191,76 @@
    "atributo": "fusil",
    "plazas": 2,
    "armas": [
-    { "id": "revolveres-libertador-hipersentido", "nombre": "Revólveres libertador (hipersentido)", "tipo": "distancia", "ataques": 5, "impactar": 3, "dano": [3, 4], "reglas": ["Alcance 6\"", "Buscadora (Ligero)", "Saturación", "Hipersentido"] },
-    { "id": "revolveres-libertador-largo-alcance", "nombre": "Revólveres libertador (largo alcance)", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [3, 4], "reglas": ["Críticos de penetración 1", "Desgarradora"] },
-    { "id": "revolveres-libertador-corto-alcance", "nombre": "Revólveres libertador (corto alcance)", "tipo": "distancia", "ataques": 5, "impactar": 3, "dano": [3, 4], "reglas": ["Alcance 8\"", "Desgarradora", "Penetración 1"] },
-    { "id": "cuchillo-de-kelermorfo", "nombre": "Cuchillo de Kelermorfo", "tipo": "cuerpo", "ataques": 3, "impactar": 4, "dano": [3, 4], "reglas": ["Desgarradora"] }
+    {
+     "id": "revolveres-libertador-hipersentido",
+     "nombre": "Revólveres libertador (hipersentido)",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Buscadora (Ligero)",
+      "Saturación",
+      "Hipersentido"
+     ]
+    },
+    {
+     "id": "revolveres-libertador-largo-alcance",
+     "nombre": "Revólveres libertador (largo alcance)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Críticos de penetración 1",
+      "Desgarradora"
+     ]
+    },
+    {
+     "id": "revolveres-libertador-corto-alcance",
+     "nombre": "Revólveres libertador (corto alcance)",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Desgarradora",
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "cuchillo-de-kelermorfo",
+     "nombre": "Cuchillo de Kelermorfo",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Desgarradora"
+     ]
+    }
    ],
    "habilidades": [
     {
      "nombre": "Pistolero experto",
      "texto": "Puede Disparar dos veces en su activación, pagando cada una.",
-     "doble": { "disparar": {} }
+     "doble": {
+      "disparar": {}
+     }
     },
     {
      "nombre": "Inspiración heroica",
@@ -101,7 +277,9 @@
     {
      "nombre": "Espadachín experto",
      "texto": "Puede Combatir dos veces en su activación. Cada vez que acabe de Combatir y ya no tenga enemigos encima, puede Cargar gratis hasta 3\", aunque ya hubiera Cargado. Esa carga no le quita poder Correr más tarde.",
-     "doble": { "combatir": true }
+     "doble": {
+      "combatir": true
+     }
     },
     {
      "nombre": "Golpe veloz",
@@ -119,9 +297,46 @@
    "atributo": "mira",
    "plazas": 2,
    "armas": [
-    { "id": "rifle-francotirador-sanctus-movil", "nombre": "Rifle francotirador Sanctus (móvil)", "tipo": "distancia", "ataques": 4, "impactar": 3, "dano": [3, 4], "reglas": [] },
-    { "id": "rifle-francotirador-sanctus-inmovil", "nombre": "Rifle francotirador Sanctus (inmóvil)", "tipo": "distancia", "ataques": 4, "impactar": 2, "dano": [3, 3], "reglas": ["Devastadora 3", "Pesada (solo Correr)", "Silenciosa"] },
-    { "id": "punos", "nombre": "Puños", "tipo": "cuerpo", "ataques": 4, "impactar": 3, "dano": [2, 4], "reglas": [] }
+    {
+     "id": "rifle-francotirador-sanctus-movil",
+     "nombre": "Rifle francotirador Sanctus (móvil)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    },
+    {
+     "id": "rifle-francotirador-sanctus-inmovil",
+     "nombre": "Rifle francotirador Sanctus (inmóvil)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 2,
+     "dano": [
+      3,
+      3
+     ],
+     "reglas": [
+      "Devastadora 3",
+      "Pesada (solo Correr)",
+      "Silenciosa"
+     ]
+    },
+    {
+     "id": "punos",
+     "nombre": "Puños",
+     "tipo": "cuerpo",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      2,
+      4
+     ],
+     "reglas": []
+    }
    ],
    "acciones": [
     {
@@ -166,9 +381,34 @@
    "atributo": "fuego",
    "max": 2,
    "opciones": [
-    { "id": "lanzagranadas", "nombre": "Lanzagranadas y culata", "armas": ["lanzagranadas-frag", "lanzagranadas-perforante", "culata"], "max": 1 },
-    { "id": "lanzallamas", "nombre": "Lanzallamas y culata", "armas": ["lanzallamas", "culata"], "max": 1 },
-    { "id": "lanzarredes", "nombre": "Lanzarredes y culata", "armas": ["lanzarredes", "culata"], "max": 1 }
+    {
+     "id": "lanzagranadas",
+     "nombre": "Lanzagranadas y culata",
+     "armas": [
+      "lanzagranadas-frag",
+      "lanzagranadas-perforante",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "lanzallamas",
+     "nombre": "Lanzallamas y culata",
+     "armas": [
+      "lanzallamas",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "lanzarredes",
+     "nombre": "Lanzarredes y culata",
+     "armas": [
+      "lanzarredes",
+      "culata"
+     ],
+     "max": 1
+    }
    ]
   },
   "tirador-pesado-neofito": {
@@ -177,17 +417,57 @@
    "atributo": "engranaje",
    "max": 2,
    "opciones": [
-    { "id": "ametralladora", "nombre": "Ametralladora pesada y culata", "armas": ["ametralladora-pesada-concentrada", "ametralladora-pesada-barrido", "culata"], "max": 1 },
-    { "id": "laser", "nombre": "Láser de minería y culata", "armas": ["laser-de-mineria", "culata"], "max": 1 },
-    { "id": "sismico", "nombre": "Cañón sísmico y culata", "armas": ["canon-sismico-onda-larga", "canon-sismico-onda-corta", "culata"], "max": 1 }
+    {
+     "id": "ametralladora",
+     "nombre": "Ametralladora pesada y culata",
+     "armas": [
+      "ametralladora-pesada-concentrada",
+      "ametralladora-pesada-barrido",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "laser",
+     "nombre": "Láser de minería y culata",
+     "armas": [
+      "laser-de-mineria",
+      "culata"
+     ],
+     "max": 1
+    },
+    {
+     "id": "sismico",
+     "nombre": "Cañón sísmico y culata",
+     "armas": [
+      "canon-sismico-onda-larga",
+      "canon-sismico-onda-corta",
+      "culata"
+     ],
+     "max": 1
+    }
    ],
    "habilidades": [
     {
      "nombre": "Bípode de arma pesada",
      "texto": "Si no se ha movido en esta activación, o si está reaccionando, las armas de su ficha disparan con Incesante; si ya la tenían, por ejemplo por la Emboscada del Culto, con Implacable. Después de disparar sí puede moverse.",
      "efectos": [
-      { "en": "disparar", "arma": "ametralladora pesada|laser de mineria|canon sismico", "reglas": ["Incesante"], "condicion": "No se ha movido en esta activación, o está reaccionando" },
-      { "en": "disparar", "arma": "ametralladora pesada|laser de mineria|canon sismico", "reglas": ["Implacable"], "condicion": "Quieto o reaccionando, y ya tenía Incesante por otra regla" }
+      {
+       "en": "disparar",
+       "arma": "ametralladora pesada|laser de mineria|canon sismico",
+       "reglas": [
+        "Incesante"
+       ],
+       "condicion": "No se ha movido en esta activación, o está reaccionando"
+      },
+      {
+       "en": "disparar",
+       "arma": "ametralladora pesada|laser de mineria|canon sismico",
+       "reglas": [
+        "Implacable"
+       ],
+       "condicion": "Quieto o reaccionando, y ya tenía Incesante por otra regla"
+      }
      ]
     }
    ]
@@ -197,8 +477,22 @@
    "cabeza": "mascara",
    "atributo": "estandarte",
    "opciones": [
-    { "id": "rifle", "nombre": "Rifle automático y culata", "armas": ["rifle-automatico", "culata"] },
-    { "id": "escopeta", "nombre": "Escopeta y culata", "armas": ["escopeta", "culata"] }
+    {
+     "id": "rifle",
+     "nombre": "Rifle automático y culata",
+     "armas": [
+      "rifle-automatico",
+      "culata"
+     ]
+    },
+    {
+     "id": "escopeta",
+     "nombre": "Escopeta y culata",
+     "armas": [
+      "escopeta",
+      "culata"
+     ]
+    }
    ],
    "habilidades": [
     {
@@ -217,8 +511,22 @@
    "atributo": "fusil",
    "max": 13,
    "opciones": [
-    { "id": "rifle", "nombre": "Rifle automático y culata", "armas": ["rifle-automatico", "culata"] },
-    { "id": "escopeta", "nombre": "Escopeta y culata", "armas": ["escopeta", "culata"] }
+    {
+     "id": "rifle",
+     "nombre": "Rifle automático y culata",
+     "armas": [
+      "rifle-automatico",
+      "culata"
+     ]
+    },
+    {
+     "id": "escopeta",
+     "nombre": "Escopeta y culata",
+     "armas": [
+      "escopeta",
+      "culata"
+     ]
+    }
    ],
    "habilidades": [
     {
@@ -236,8 +544,27 @@
    "pm": 1,
    "texto": "Si uno de los tuyos pasa de Oculto a Trabado al activarse, durante toda esa activación sus armas a distancia ganan Desgarradora y las de combate tiran 1 dado de ataque más, con un máximo de 5.",
    "efectos": [
-    { "en": "disparar", "reglas": ["Desgarradora"], "condicion": "Pasó de Oculto a Trabado al empezar esta activación" },
-    { "en": "combatir", "ataques": 1, "tope": 5, "condicion": "Pasó de Oculto a Trabado al empezar esta activación" }
+    {
+     "en": "disparar",
+     "reglas": [
+      "Desgarradora"
+     ],
+     "condicion": "Pasó de Oculto a Trabado al empezar esta activación",
+     "si": [
+      "activo",
+      "emboscado"
+     ]
+    },
+    {
+     "en": "combatir",
+     "ataques": 1,
+     "tope": 5,
+     "condicion": "Pasó de Oculto a Trabado al empezar esta activación",
+     "si": [
+      "activo",
+      "emboscado"
+     ]
+    }
    ]
   },
   {
@@ -246,49 +573,151 @@
    "fase": "estrategia",
    "pm": 1,
    "texto": "Al disparar a un enemigo que ya haya recibido en este punto un disparo de otro de los tuyos, ganas Certera 1.",
-   "efecto": { "en": "disparar", "reglas": ["Certera 1"], "condicion": "Otro de los tuyos ya ha disparado a este blanco en el punto" }
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Certera 1"
+    ],
+    "condicion": "Otro de los tuyos ya ha disparado a este blanco en el punto",
+    "si": [
+     "tirado"
+    ]
+   }
   },
   {
    "id": "uno-con-las-sombras",
    "nombre": "Uno con las sombras",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Los tuyos que estén Ocultos quedan ofuscados ante un disparo si hay terreno Ligero por medio, a no ser que ese terreno esté a 1\" o menos del tirador o del blanco."
+   "texto": "Los tuyos que estén Ocultos quedan ofuscados ante un disparo si hay terreno Ligero por medio, a no ser que ese terreno esté a 1\" o menos del tirador o del blanco.",
+   "rasgos": [
+    "ofuscado-ligero"
+   ]
   },
   {
    "id": "distraer-y-desvanecerse",
    "nombre": "Distraer y desvanecerse",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Hasta tres de los tuyos, uno tras otro, pueden Correr gratis o Cargar gratis hasta 3\". Un Activo del Culto cuenta como dos de esos tres y puede en su lugar Retroceder hasta 3\"; si Retrocede, tiene 1 LPA menos hasta acabar su próxima activación."
+   "texto": "Hasta tres de los tuyos, uno tras otro, pueden Correr gratis o Cargar gratis hasta 3\". Un Activo del Culto cuenta como dos de esos tres y puede en su lugar Retroceder hasta 3\"; si Retrocede, tiene 1 LPA menos hasta acabar su próxima activación.",
+   "uso": {
+    "en": "gambito",
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr",
+       "cargar"
+      ],
+      "max": 3
+     },
+     "cuantos": "3",
+     "pesa": {
+      "activo del culto": 2
+     }
+    }
+   }
   },
   {
    "id": "desvanecerse-en-la-oscuridad",
    "nombre": "Desvanecerse en la oscuridad",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando acabe la activación de uno de los tuyos que esté Trabado: pasa a estar Oculto. Solo una vez por batalla con cada agente."
+   "texto": "Cuando acabe la activación de uno de los tuyos que esté Trabado: pasa a estar Oculto. Solo una vez por batalla con cada agente.",
+   "uso": {
+    "en": "fin",
+    "si": [
+     "trabado"
+    ],
+    "veces": {
+     "agente": 1
+    },
+    "haz": [
+     {
+      "orden": "ocultar"
+     }
+    ]
+   }
   },
   {
    "id": "serpiente-enroscada",
    "nombre": "Serpiente enroscada",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Tras tirar el ataque de uno de los tuyos al Disparar o Combatir: si pasó de Oculto a Trabado al activarse y esa acción aún no la había hecho en la activación, uno de tus éxitos normales pasa a crítico. Una sola vez por activación, aunque Dispare y Combata."
+   "texto": "Tras tirar el ataque de uno de los tuyos al Disparar o Combatir: si pasó de Oculto a Trabado al activarse y esa acción aún no la había hecho en la activación, uno de tus éxitos normales pasa a crítico. Una sola vez por activación, aunque Dispare y Combata.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "activo",
+     "emboscado",
+     "dispara|combate"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "normal"
+    },
+    {
+     "en": "combatir",
+     "mejora": "normal"
+    }
+   ]
   },
   {
    "id": "lealtad-incuestionable",
    "nombre": "Lealtad incuestionable",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando elijan a tu líder o a un Activo del Culto para Dispararle o Combatir contra él: otro Neófito visible para él y a 3\" o menos ocupa su lugar, aunque no fuera un objetivo legal. Ante un disparo solo está a cubierto u ofuscado si lo estaba el original; en combate se le considera encima del atacante. No sirve contra armas de Área o Ráfaga."
+   "texto": "Cuando elijan a tu líder o a un Activo del Culto para Dispararle o Combatir contra él: otro Neófito visible para él y a 3\" o menos ocupa su lugar, aunque no fuera un objetivo legal. Ante un disparo solo está a cubierto u ofuscado si lo estaba el original; en combate se le considera encima del atacante. No sirve contra armas de Área o Ráfaga.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "lider",
+     "activo del culto"
+    ],
+    "si": [
+     "atacado"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "neofito",
+      "!lider"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "cubre": true
+     }
+    ]
+   }
   },
   {
    "id": "un-plan-gestado-hace-generaciones",
    "nombre": "Un plan gestado hace generaciones",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando caiga un Neófito: hace gratis una acción de misión justo antes de que lo retires."
+   "texto": "Cuando caiga un Neófito: hace gratis una acción de misión justo antes de que lo retires.",
+   "uso": {
+    "en": "baja",
+    "quien": [
+     "neofito"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "mision"
+       ],
+       "rasgos": [
+        "mision-trabado"
+       ]
+      }
+     }
+    ]
+   }
   }
  ],
  "equipo": [
@@ -296,18 +725,48 @@
    "id": "cargas-explosivas",
    "nombre": "Cargas explosivas",
    "texto": "Una vez por punto, un Neófito puede lanzar una carga explosiva. Los Activos del Culto no pueden.",
-   "claves": ["Neófito"],
+   "claves": [
+    "Neófito"
+   ],
    "armas": [
-    { "id": "carga-explosiva", "nombre": "Carga explosiva", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [3, 5], "reglas": ["Alcance 4\"", "Área 1\"", "Saturación"] }
+    {
+     "id": "carga-explosiva",
+     "nombre": "Carga explosiva",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      5
+     ],
+     "reglas": [
+      "Alcance 4\"",
+      "Área 1\"",
+      "Saturación"
+     ]
+    }
    ]
   },
   {
    "id": "cuchillos-del-culto",
    "nombre": "Cuchillos del culto",
    "texto": "Todos tus Neófitos llevan además un cuchillo de culto para el cuerpo a cuerpo. Los Activos del Culto no.",
-   "claves": ["Neófito"],
+   "claves": [
+    "Neófito"
+   ],
    "armas": [
-    { "id": "cuchillo-de-culto", "nombre": "Cuchillo de culto", "tipo": "cuerpo", "ataques": 3, "impactar": 4, "dano": [3, 4], "reglas": [] }
+    {
+     "id": "cuchillo-de-culto",
+     "nombre": "Cuchillo de culto",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": []
+    }
    ]
   },
   {
@@ -318,11 +777,16 @@
   {
    "id": "reflectores",
    "nombre": "Reflectores",
-   "texto": "Cuando dispare uno de los tuyos, el blanco no puede estar ofuscado si lo ve un Neófito que esté a 6\" o menos de él y no tenga enemigos encima."
+   "texto": "Cuando dispare uno de los tuyos, el blanco no puede estar ofuscado si lo ve un Neófito que esté a 6\" o menos de él y no tenga enemigos encima.",
+   "rasgos": [
+    "reflectores"
+   ]
   }
  ],
  "correcciones": [
   "Kelermorfo y Francotirador Sanctus: se añaden los perfiles «largo alcance», «corto alcance» e «inmóvil», que el lector no recogió."
  ],
- "dudas": []
+ "dudas": [
+  "A mano todavía: Trampas explosivas."
+ ]
 }

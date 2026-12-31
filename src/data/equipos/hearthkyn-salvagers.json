@@ -28,6 +28,14 @@
    "texto": "Cada crítico que guardes hace al momento 1D3, tirado por separado, a cada otro agente, sea de quien sea, que quede en la línea del haz. Esa línea es una sola: sale del Tirador, cruza la peana del blanco y llega a la suya sin pasar por terreno Pesado. Al blanco no le hace este daño extra."
   }
  ],
+ "fichas": [
+  {
+   "id": "agravio",
+   "nombre": "Agravio",
+   "rival": true,
+   "max": 6
+  }
+ ],
  "agentes": [
   {
    "id": "theyn-sucesor",
@@ -1189,7 +1197,10 @@
     {
      "en": "combatir",
      "ataques": 1,
-     "condicion": "Está junto al marcador elegido"
+     "condicion": "Está junto al marcador elegido",
+     "si": [
+      "junto:la-necesidad-mantiene:3"
+     ]
     },
     {
      "en": "combatir",
@@ -1197,51 +1208,143 @@
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "Junto al marcador elegido y con un arma que ya tenía 4 Ataques"
+     "condicion": "Junto al marcador elegido y con un arma que ya tenía 4 Ataques",
+     "si": [
+      "junto:la-necesidad-mantiene:3"
+     ]
     }
-   ]
+   ],
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "objetivo"
+    },
+    "haz": [
+     {
+      "controla": 1
+     }
+    ]
+   }
   },
   {
    "id": "el-trabajo-obtiene",
    "nombre": "El trabajo obtiene",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Elige un objetivo o un marcador de misión tuyo: los enemigos a 3\" o menos de él cuentan como si llevaran 1 ficha de Agravio más."
+   "texto": "Elige un objetivo o un marcador de misión tuyo: los enemigos a 3\" o menos de él cuentan como si llevaran 1 ficha de Agravio más.",
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "objetivo"
+    }
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "normal",
+     "condicion": "El enemigo está a 3\" del marcador elegido: un Agravio más",
+     "si": [
+      "rival-junto:el-trabajo-obtiene:3"
+     ]
+    },
+    {
+     "en": "combatir",
+     "mejora": "normal",
+     "condicion": "El enemigo está a 3\" del marcador elegido: un Agravio más",
+     "si": [
+      "rival-junto:el-trabajo-obtiene:3"
+     ]
+    }
+   ]
   },
   {
    "id": "defensa-templada",
    "nombre": "Defensa templada",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Si disparan a uno de los tuyos y, después de repetir, solo tienes 1 éxito de defensa o ninguno, puedes convertir un fallo en éxito."
+   "texto": "Si disparan a uno de los tuyos y, después de repetir, solo tienes 1 éxito de defensa o ninguno, puedes convertir un fallo en éxito.",
+   "efecto": {
+    "en": "defender",
+    "mejora": "pocos"
+   }
   },
   {
    "id": "potencia-de-fuego-cercana",
    "nombre": "Potencia de fuego cercana",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "El Impactar de tus armas a distancia mejora en 1, hasta un máximo de 3+, contra blancos a 6\" o menos. Se mira blanco por blanco, aunque la acción tenga varios."
+   "texto": "El Impactar de tus armas a distancia mejora en 1, hasta un máximo de 3+, contra blancos a 6\" o menos. Se mira blanco por blanco, aunque la acción tenga varios.",
+   "efecto": {
+    "en": "disparar",
+    "impactar": 1,
+    "topeImpactar": 3,
+    "tipo": "distancia",
+    "si": [
+     "d:6"
+    ],
+    "condicion": "Blanco a 6\" o menos"
+   }
   },
   {
    "id": "los-ancestros-nos-observan",
    "nombre": "Los Ancestros nos observan",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de uno de los tuyos: hasta que termine puede Combatir o Disparar una vez gratis, y no le afecta lo que estar lesionado haga a sus armas."
+   "texto": "En la activación de uno de los tuyos: hasta que termine puede Combatir o Disparar una vez gratis, y no le afecta lo que estar lesionado haga a sus armas.",
+   "rasgos": [
+    "ignora-armas"
+   ],
+   "uso": {
+    "en": "activacion",
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "combatir",
+        "disparar"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "esfuerzo-final",
    "nombre": "Esfuerzo final",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando cae uno de los tuyos: hace gratis una acción de misión antes de que lo retires."
+   "texto": "Cuando cae uno de los tuyos: hace gratis una acción de misión antes de que lo retires.",
+   "uso": {
+    "en": "baja",
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "mision"
+       ],
+       "rasgos": [
+        "mision-trabado"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "robusto",
    "nombre": "Robusto",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al ir a tirar la defensa de uno de los tuyos contra un disparo: todos los críticos que guardó el atacante pasan a éxitos normales. Lo que ya hubieran activado, como Críticos de penetración, se mantiene."
+   "texto": "Al ir a tirar la defensa de uno de los tuyos contra un disparo: todos los críticos que guardó el atacante pasan a éxitos normales. Lo que ya hubieran activado, como Críticos de penetración, se mantiene.",
+   "uso": {
+    "en": "guarda"
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "sinCriticos": true
+    }
+   }
   },
   {
    "id": "trabarse-por-la-recompensa",
@@ -1255,16 +1358,26 @@
      "reglas": [
       "Implacable"
      ],
-     "condicion": "El blanco controla un objetivo o marcador de misión"
+     "condicion": "El blanco controla un objetivo o marcador de misión",
+     "si": [
+      "rival-controla"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Implacable"
      ],
-     "condicion": "Combates (no contraatacas) contra quien controla un marcador"
+     "condicion": "Combates (no contraatacas) contra quien controla un marcador",
+     "si": [
+      "combate",
+      "rival-controla"
+     ]
     }
-   ]
+   ],
+   "uso": {
+    "en": "tirada"
+   }
   }
  ],
  "equipo": [
@@ -1295,17 +1408,41 @@
   {
    "id": "anclajes",
    "nombre": "Anclajes",
-   "texto": "En cada activación de uno de los tuyos eliges una ventaja: que cada subida le cuente como 2\" sin importar su altura, o no contar la altura cuando se deja caer."
+   "texto": "En cada activación de uno de los tuyos eliges una ventaja: que cada subida le cuente como 2\" sin importar su altura, o no contar la altura cuando se deja caer.",
+   "rasgos": [
+    "sube-2",
+    "baja-libre"
+   ]
   },
   {
    "id": "herramientas-de-excavacion",
    "nombre": "Herramientas de excavación",
-   "texto": "Recoger cuesta 1 PA menos a tu comando, y basta con disputar el marcador: no hace falta controlarlo."
+   "texto": "Recoger cuesta 1 PA menos a tu comando, y basta con disputar el marcador: no hace falta controlarlo.",
+   "rasgos": [
+    "recoger-disputa"
+   ],
+   "rebaja": {
+    "recoger": 1
+   }
   },
   {
    "id": "mandato-de-reclamacion",
    "nombre": "Mandato de reclamación",
-   "texto": "Una vez por batalla, si los tuyos disputan dos o más objetivos, puedes repetir tu tirada de iniciativa una vez vistos los dos resultados."
+   "texto": "Una vez por batalla, si los tuyos disputan dos o más objetivos, puedes repetir tu tirada de iniciativa una vez vistos los dos resultados.",
+   "uso": {
+    "en": "iniciativa",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "disputados:2"
+    ],
+    "haz": [
+     {
+      "iniciativa": "repite"
+     }
+    ]
+   }
   }
  ]
 }

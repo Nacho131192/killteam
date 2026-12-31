@@ -300,7 +300,10 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "Blanco a 8\" o menos de quien dispara"
+    "condicion": "Blanco a 8\" o menos de quien dispara",
+    "si": [
+     "d:8"
+    ]
    }
   },
   {
@@ -308,7 +311,15 @@
    "nombre": "Androides imperecederos",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Si disparan a uno de los tuyos y no puede guardar por cobertura, uno de sus dados de defensa cuenta como éxito normal sin lanzarlo."
+   "texto": "Si disparan a uno de los tuyos y no puede guardar por cobertura, uno de sus dados de defensa cuenta como éxito normal sin lanzarlo.",
+   "efecto": {
+    "en": "defender",
+    "fijo": 1,
+    "si": [
+     "!cubierto"
+    ],
+    "condicion": "No tiene cobertura"
+   }
   },
   {
    "id": "eliminacion-metodica",
@@ -337,63 +348,219 @@
    "nombre": "Dirigir subordinados",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Apoyo. Elige: o cada otro agente tuyo a 6\" o menos de tu Criptecnólogo y a su vista Corre gratis, o lo hacen los que estén a 3\" o menos del Aprentecnólogo y a su vista, menos el Criptecnólogo. Los mueves en el orden que prefieras."
+   "texto": "Apoyo. Elige: o cada otro agente tuyo a 6\" o menos de tu Criptecnólogo y a su vista Corre gratis, o lo hacen los que estén a 3\" o menos del Aprentecnólogo y a su vista, menos el Criptecnólogo. Los mueves en el orden que prefieras.",
+   "uso": {
+    "en": "gambito",
+    "actor": true,
+    "quien": [
+     "criptecnologo"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr"
+      ]
+     },
+     "del": 6,
+     "si": [
+      "libre"
+     ]
+    }
+   },
+   "usos2": [
+    {
+     "en": "gambito",
+     "actor": true,
+     "quien": [
+      "aprentecnologo"
+     ],
+     "tanda": {
+      "libre": {
+       "acciones": [
+        "correr"
+       ]
+      },
+      "del": 3,
+      "quien": [
+       "!criptecnologo"
+      ],
+      "si": [
+       "libre"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "control-cortical",
    "nombre": "Control cortical",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando tu Criptecnólogo o tu Aprentecnólogo haga una acción única de Apoyo: durante esa acción puede elegir a otro agente tuyo a cualquier distancia, siempre que lo vea."
+   "texto": "Cuando tu Criptecnólogo o tu Aprentecnólogo haga una acción única de Apoyo: durante esa acción puede elegir a otro agente tuyo a cualquier distancia, siempre que lo vea.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "criptecnologo",
+     "aprentecnologo"
+    ],
+    "haz": [
+     {
+      "nota": "Su acción de Apoyo puede elegir a otro de los tuyos a cualquier distancia, si lo ve"
+     }
+    ]
+   }
   },
   {
    "id": "funcion-reanimada",
    "nombre": "Función reanimada",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al resolver quién controla un marcador: uno de tus marcadores de Reanimación vale como un agente tuyo de LPA 1 para controlar marcadores hasta el inicio del próximo punto. No cuenta para la operación táctica Mártires."
+   "texto": "Al resolver quién controla un marcador: uno de tus marcadores de Reanimación vale como un agente tuyo de LPA 1 para controlar marcadores hasta el inicio del próximo punto. No cuenta para la operación táctica Mártires.",
+   "uso": {
+    "en": "turno",
+    "haz": [
+     {
+      "nota": "Uno de tus marcadores de Reanimación cuenta como un agente de LPA 1 para controlar marcadores hasta el próximo punto"
+     }
+    ]
+   }
   },
   {
    "id": "emboscada-dimensional",
    "nombre": "Emboscada dimensional",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un Omnicida Oculto: puede Ponerse en guardia en cualquier zona de aniquilación y sin dejar de estar Oculto. Cuando interrumpa para Disparar o Combatir gratis, tendrás que pasarlo a Trabado."
+   "texto": "En la activación de un Omnicida Oculto: puede Ponerse en guardia en cualquier zona de aniquilación y sin dejar de estar Oculto. Cuando interrumpa para Disparar o Combatir gratis, tendrás que pasarlo a Trabado.",
+   "rasgos": [
+    "guardia-oculto"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "omnicida"
+    ],
+    "si": [
+     "oculto"
+    ]
+   }
   },
   {
    "id": "rayo-viviente",
    "nombre": "Rayo viviente",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un Inmortal tuyo Dispara con carabina tesla: durante esa acción su Devastadora pierde la distancia de 2\" y el arma gana Área 2\"."
+   "texto": "Cuando un Inmortal tuyo Dispara con carabina tesla: durante esa acción su Devastadora pierde la distancia de 2\" y el arma gana Área 2\".",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "inmortal"
+    ]
+   },
+   "efecto": {
+    "en": "disparar",
+    "arma": "tesla",
+    "pierde": [
+     "Devastadora"
+    ],
+    "reglas": [
+     "Devastadora 1",
+     "Área 2\""
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "conductos-magnificadores",
    "nombre": "Conductos magnificadores",
-   "texto": "Una vez por punto, cuando dispare tu Criptecnólogo o tu Aprentecnólogo, puede usar Magnificar a través de cualquier agente tuyo que vea, Trabado y sin enemigos encima. Los Plasmacitas no valen."
+   "texto": "Una vez por punto, cuando dispare tu Criptecnólogo o tu Aprentecnólogo, puede usar Magnificar a través de cualquier agente tuyo que vea, Trabado y sin enemigos encima. Los Plasmacitas no valen.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "quien": [
+     "criptecnologo",
+     "aprentecnologo"
+    ],
+    "haz": [
+     {
+      "nota": "Puede Magnificar a través de cualquier agente tuyo que vea, Trabado y sin enemigos encima"
+     }
+    ]
+   }
   },
   {
    "id": "cambiafases",
    "nombre": "Cambiafases",
-   "texto": "Una vez por punto, cuando disparen a tu Criptecnólogo, antes de tirar la defensa: la Penetración del arma baja 1 durante esa secuencia. Penetración 1 se queda en nada."
+   "texto": "Una vez por punto, cuando disparen a tu Criptecnólogo, antes de tirar la defensa: la Penetración del arma baja 1 durante esa secuencia. Penetración 1 se queda en nada.",
+   "uso": {
+    "en": "guarda",
+    "veces": {
+     "punto": 1
+    },
+    "quien": [
+     "criptecnologo"
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "perfora": 1
+    }
+   }
   },
   {
    "id": "cubo-teseractico",
    "nombre": "Cubo teseráctico",
-   "texto": "En cada preparación, al ganar PM, si tu Criptecnólogo sigue en pie, sin enemigos encima y no se ha reanimado en este punto, puedes tirar 1D6: con 4+ ganas 1 PM; con un 1 el cubo deja de funcionar. También se agota cuando ya te ha dado 2 PM."
+   "texto": "En cada preparación, al ganar PM, si tu Criptecnólogo sigue en pie, sin enemigos encima y no se ha reanimado en este punto, puedes tirar 1D6: con 4+ ganas 1 PM; con un 1 el cubo deja de funcionar. También se agota cuando ya te ha dado 2 PM.",
+   "uso": {
+    "en": "preparacion",
+    "quien": [
+     "criptecnologo"
+    ],
+    "si": [
+     "libre"
+    ],
+    "veces": {
+     "batalla": 2,
+     "exito": true
+    },
+    "haz": [
+     {
+      "tira": {
+       "dado": "1D6",
+       "con": 4
+      }
+     },
+     {
+      "pm": 1
+     }
+    ]
+   }
   },
   {
    "id": "tejido-tesla",
    "nombre": "Tejido tesla",
-   "texto": "Una vez por punto, cuando un enemigo acabe de Cargar con alguno de los tuyos en su zona de control: sufre 1D3+1 de daño."
+   "texto": "Una vez por punto, cuando un enemigo acabe de Cargar con alguno de los tuyos en su zona de control: sufre 1D3+1 de daño.",
+   "uso": {
+    "en": "carga-rival",
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "1D3+1"
+     }
+    ]
+   }
   }
  ],
  "dudas": [
   "Aprentecnólogo: la app no sabe heredar acciones. Solo tiene el botón de Orden interpuesta, común a los tres líderes; las otras tres se hacen a mano según el líder.",
   "Reanimar cuesta 1 o 2 PA a elegir; en la app figura con 1 y el segundo hay que gastarlo aparte.",
-  "Rayo viviente: la app no puede quitarle la distancia a la Devastadora de la carabina tesla; se aplica a mano."
+  "A mano todavía: Control cortical; Función reanimada; Conductos magnificadores."
  ],
  "correcciones": [
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."

@@ -965,21 +965,87 @@
       "nombre": "Reubicarse",
       "fase": "estrategia",
       "pm": 1,
-      "texto": "Un agente a más de 3\" de enemigos, y los compañeros a 3\" o menos de él que también lo estén, Corren gratis. No en el primer punto de inflexión."
+      "texto": "Un agente a más de 3\" de enemigos, y los compañeros a 3\" o menos de él que también lo estén, Corren gratis. No en el primer punto de inflexión.",
+      "uso": {
+        "en": "gambito",
+        "si": [
+          "desde:2"
+        ],
+        "elige": {
+          "que": "amigo",
+          "si": [
+            "lejos:3"
+          ]
+        },
+        "tanda": {
+          "libre": {
+            "acciones": [
+              "correr"
+            ]
+          },
+          "del": 3,
+          "conElegido": true,
+          "si": [
+            "lejos:3",
+            "libre"
+          ]
+        }
+      }
     },
     {
       "id": "tomar-la-iniciativa",
       "nombre": "Tomar la iniciativa",
       "fase": "tiroteo",
       "pm": 1,
-      "texto": "Al empezar el tiroteo, si no tienes la iniciativa: un agente hace gratis una acción de 1 PA sin moverse."
+      "texto": "Al empezar el tiroteo, si no tienes la iniciativa: un agente hace gratis una acción de 1 PA sin moverse.",
+      "uso": {
+        "en": "empieza",
+        "actor": true,
+        "si": [
+          "!iniciativa"
+        ],
+        "haz": [
+          {
+            "libre": {
+              "acciones": [
+                "disparar",
+                "combatir",
+                "recoger",
+                "colocar",
+                "mision"
+              ]
+            }
+          }
+        ]
+      }
     },
     {
       "id": "cubrir-la-retirada",
       "nombre": "Cubrir la retirada",
       "fase": "tiroteo",
       "pm": 1,
-      "texto": "Cuando un agente Retrocede a 6\" o menos de otro sin enemigos encima, ese otro puede Disparar gratis al terminar el movimiento y pasar a Trabarse para hacerlo."
+      "texto": "Cuando un agente Retrocede a 6\" o menos de otro sin enemigos encima, ese otro puede Disparar gratis al terminar el movimiento y pasar a Trabarse para hacerlo.",
+      "uso": {
+        "en": "retirada",
+        "elige": {
+          "que": "amigo",
+          "rango": 6,
+          "si": [
+            "libre"
+          ]
+        },
+        "haz": [
+          {
+            "a": "elegido",
+            "libre": {
+              "acciones": [
+                "disparar"
+              ],
+              "trabarse": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "neutralizar-blanco",
@@ -992,7 +1058,16 @@
         "reglas": [
           "Implacable"
         ],
-        "condicion": "Blanco sin cobertura o escaneado"
+        "condicion": "Blanco sin cobertura o escaneado",
+        "si": [
+          "!blanco-cubierto|rival-escaneado"
+        ]
+      },
+      "uso": {
+        "en": "tirada",
+        "si": [
+          "dispara"
+        ]
       }
     },
     {
@@ -1000,7 +1075,18 @@
       "nombre": "No cedáis terreno",
       "fase": "tiroteo",
       "pm": 1,
-      "texto": "Elige un marcador que disputes con 2 de LPA total: si el enemigo iguala esa suma, lo controlas tú."
+      "texto": "Elige un marcador que disputes con 2 de LPA total: si el enemigo iguala esa suma, lo controlas tú.",
+      "uso": {
+        "en": "turno",
+        "elige": {
+          "que": "objetivo"
+        },
+        "haz": [
+          {
+            "firme": true
+          }
+        ]
+      }
     }
   ],
   "equipo": [
@@ -1033,7 +1119,23 @@
     {
       "id": "reliquias",
       "nombre": "Reliquias de Cadia",
-      "texto": "Una vez por punto de inflexión, con 2 o más fallos al disparar, combatir o contraatacar, descarta uno para convertir otro en éxito normal."
+      "texto": "Una vez por punto de inflexión, con 2 o más fallos al disparar, combatir o contraatacar, descarta uno para convertir otro en éxito normal.",
+      "uso": {
+        "en": "tirada",
+        "veces": {
+          "punto": 1
+        }
+      },
+      "efectos": [
+        {
+          "en": "disparar",
+          "mejora": "dos-fallos"
+        },
+        {
+          "en": "combatir",
+          "mejora": "dos-fallos"
+        }
+      ]
     },
     {
       "id": "filodagas",

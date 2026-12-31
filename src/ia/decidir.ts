@@ -1,15 +1,18 @@
 import type { Equipo, Lado, Orden } from '../tipos'
-import { armasLucha, calcularDisparo, calcularLucha, prepararDisparo, secundarios, vetoArma, vetoBlanco, type AsaltoDisparo, type AsaltoLucha } from '../motor/asalto'
+import { armasLucha, calcularDisparo, calcularLucha, conRegla, foco, prepararDisparo, secundarios, vetoArma, vetoBlanco, type AsaltoDisparo, type AsaltoLucha } from '../motor/asalto'
 import { d3, d6, leer, resistir, tirar, tirarAtaque, type Azar, type Dado } from '../motor/dados'
 import { costeRuta, distanciaPieza, radioPeana, separacion } from '../motor/geometria'
 import { interpretarReglas, normal } from '../motor/reglasArma'
-import { abrirLucha, accionMarcador, aplicarDisparo, cerrarLucha, jugarLucha, terminarDisparo } from '../motor/resolver'
-import { activar, agenteDe, armarComando, aunNoEntra, armasDe, basicas, clases, costeBasica, costeTerreno, disco, efectosDe, enReserva, entradas, enemigosEncima, listaSugerida, listas, maximoObjetos, nuevaLucha, nuevoDisparo, objetosDisponibles, otro, paDe, paDisparo, propuestaTactica, puede, puedenReaccionar, rechazo, unidad, validarDestino, validarLista, vivas, type AltaBando, type Nivel, type Partida, type Suceso, type Unidad } from '../motor/partida'
+import { abrirLucha, accionMarcador, aplicarDisparo, cerrarLucha, indukzion, jugarLucha, terminarDisparo } from '../motor/resolver'
+import { activables, activar, agenteDe, armarComando, aunNoEntra, armasDe, basicas, clases, costeBasica, costeTerreno, disco, efectosDe, enReserva, entradas, enemigosEncima, limitePA, listaSugerida, listas, maximoObjetos, nuevaLucha, nuevoDisparo, objetosDisponibles, otro, paCombate, paDisparo, propuestaTactica, puede, puedenReaccionar, reaccionOculta, rechazo, unidad, validarDestino, validarLista, vivas, type AltaBando, type Nivel, type Partida, type Suceso, type Unidad } from '../motor/partida'
 import { GUIADAS } from '../motor/unicas'
+import { conClaves } from '../motor/requisitos'
+import { usar, usosAsalto } from '../motor/usos'
 import { crearCampo, fichaIA, mirar, type Campo } from './campo'
+import { decidirOferta, decidirTanda, mejorUso, pasoLibre, usoEnAsalto } from './usos'
 import { mejorJugada } from './expectativa'
 import { NIVELES } from './niveles'
-import { mejorTiro, planear, posicion, replica, type Motivo, type PasoPlan, type Plan } from './planes'
+import { mejorTiro, planear, posicion, replica, valorDetonar, type Motivo, type PasoPlan, type Plan } from './planes'
 
 export interface Decision { sucesos: Suceso[]; plan: Plan | null; motivo: Motivo | null; /** Tiempo de lectura sugerido, en milisegundos */ pausa: number }
 const nada = (sucesos: Suceso[], pausa = 500, motivo: Motivo | null = null, plan: Plan | null = null): Decision => ({ sucesos, plan, motivo, pausa })
@@ -18,6 +21,15 @@ const esIA = (p: Partida, l: Lado) => !!p.ias?.[l]
 /** ¿Le toca decidir algo a la IA de ese bando? Devuelve qué hacer, o null si debe esperar. */
 export function decidir(p: Partida, yo: Lado, nivel: Nivel, plan: Plan | null, azar: Azar = Math.random): Decision | null {
   const n = NIVELES[nivel], rival = otro(yo)
+  if (!p.asalto && !p.activa?.libre) {
+    if (p.ofertas?.length) return p.ofertas[0].lado === yo ? nada(decidirOferta(p, yo, n, azar), 700) : null
+    if (p.tanda) return p.tanda.lado === yo ? nada(decidirTanda(p, yo, n, azar), 700, { tipo: 'avanzar', texto: 'Mueve gratis a los suyos' }) : null
+  }
+  if (!p.asalto && p.activa?.libre) {
+    if (unidad(p, p.activa.unidad).lado !== yo) return null
+    const paso = pasoLibre(p, yo, n, azar), xs = paso && ejecutar(p, paso)
+    return nada(xs ?? [{ t: 'terminarActivacion' }], 800)
+  }
   if (p.asalto) return p.asalto.tipo === 'disparo' ? enDisparo(p, p.asalto, yo, nivel, azar) : enLucha(p, p.asalto, yo, nivel, azar)
   switch (p.fase) {
     case 'despliegue': return desplegar(p, yo, nivel, azar)
@@ -67,6 +79,9 @@ function desplegar(p: Partida, yo: Lado, nivel: Nivel, azar: Azar): Decision | n
       if (nota > mejor) { mejor = nota; sitio = { x: px, y } }
     }
     v.pos = sitio
+    // Lo que se elige por agente antes de empezar, como las marcas: Khorne a quien pega y Tzeentch a quien dispara.
+    const grupo = (p.equipos[yo].fichas ?? []).filter((g) => g.grupo && conClaves(a, g.claves))
+    if (grupo.length && !grupo.some((g) => u.fichas[g.id])) { const peso = (t: 'distancia' | 'cuerpo') => Math.max(0, ...armasDe(p, u).filter((w) => w.tipo === t).map((w) => w.ataques * (7 - w.impactar) * (w.dano[0] + w.dano[1]))), quiere = peso('cuerpo') >= peso('distancia') && !a.palabras.some((k) => /ps[ií]quico/i.test(k)) ? 'khorne' : 'tzeentch', g = grupo.find((k) => k.id === quiere && azar() < 0.8) ?? grupo[Math.floor(azar() * grupo.length)]; xs.push({ t: 'ficha', unidad: u.id, ficha: g.id === 'khorne' && quiere !== 'khorne' ? quiere : g.id, cambio: 1 }) }
     xs.push({ t: 'colocar', unidad: u.id, pos: sitio })
   }
   return nada(xs, 700, { tipo: 'cubrirse', texto: 'Despliega a cubierto de tus líneas de tiro' })
@@ -88,29 +103,43 @@ function gambito(p: Partida, yo: Lado, nivel: Nivel, azar: Azar): Decision {
   if (n.ardides && b.pm > reserva) {
     const op: { v: number; xs: Suceso[]; texto: string }[] = [], usa = (id: string): Suceso => ({ t: 'ardid', lado: yo, id, pm: 1 })
     for (const a of e.ardides) {
-      if (a.fase !== 'estrategia' || b.ardides.includes(a.id) || a.pm > b.pm) continue
+      if (a.fase !== 'estrategia' || b.ardides.includes(a.id) || a.pm > b.pm || a.uso?.en === 'gambito') continue
       let v = 0
       const xs: Suceso[] = [usa(a.id)]
       if (a.id === 'contagio') v = c.suyas.filter((s) => s.u.fichas.veneno && c.mias.some((f) => Math.hypot(s.x - f.x, s.y - f.y) - s.r - f.r <= f.mov + 2)).length * 1.7 + cerca * 0.3
       else if (a.id === 'nurgletes') { const o = c.suyas.filter((s) => c.mias.some((f) => { const d = Math.hypot(s.x - f.x, s.y - f.y) - s.r - f.r; return d <= 3 || (s.u.fichas.veneno && d <= 7) })).sort((x, y) => y.valor - x.valor)[0]; if (o) { v = 4; xs.push({ t: 'efecto', unidad: o.id, efecto: { id: 'nurgletes', nombre: 'Nurgletes: −1 LPA', lpa: -1, caduca: 'activacion' } }) } }
       else if (a.id === 'barrer-area') { const o = [...c.suyas].sort((x, y) => c.mias.reduce((s, f) => s + Math.hypot(f.x - x.x, f.y - x.y) - Math.hypot(f.x - y.x, f.y - y.y), 0))[0], f = o && [...c.mias].sort((x, y) => Math.hypot(x.x - o.x, x.y - o.y) - Math.hypot(y.x - o.x, y.y - o.y))[0]; if (o && f && Math.hypot(o.x - f.x, o.y - f.y) < 14) { v = fuego * 0.7; xs.push({ t: 'marcador', tipo: 'barrer', lado: yo, unico: true, pos: { x: (o.x + f.x) / 2, y: (o.y + f.y) / 2 } }) } }
       else if (a.id === 'nube-de-moscas') { const f = [...c.mias].sort((x, y) => y.valor - x.valor)[0]; if (f) { v = p.punto > 1 ? 1.6 : 0.6; xs.push({ t: 'marcador', tipo: 'moscas', lado: yo, unico: true, pos: { x: f.x, y: f.y } }) } }
+      else if (a.rasgos?.length || a.aura || a.doble || a.usos2?.length || a.uso) v = 1.5 + p.punto * 0.3 + (a.doble ? cerca * 0.4 : 0)
       else if (efectosDe(a).length) v = Math.max(...efectosDe(a).map((f) => (f.en === 'defender' ? 1.4 + p.punto * 0.35 : f.en === 'disparar' ? fuego * 0.85 : cerca * 0.9)))
       if (v) op.push({ v: v * (0.85 + azar() * 0.3) + (azar() - 0.5) * n.ruido * 4, xs, texto: a.nombre })
     }
+    const u = mejorUso(p, yo, ['gambito'], null, n, azar)
+    if (u) op.push({ v: u.v * 0.9 + (u.x.pm ? 0 : 2.5), xs: u.sucesos, texto: u.x.nombre })
     const m = op.sort((x, y) => y.v - x.v)[0]
     if (m && m.v > 1.9 + (b.pm <= 2 ? 0.8 : 0)) return nada(m.xs, 1300, { tipo: 'apoyar', texto: `Gasta mando en ${m.texto}` })
   }
+  // Sin mando de sobra, los objetos que no cuestan nada siguen valiendo.
+  if (n.ardides && b.pm <= reserva) { const u = mejorUso(p, yo, ['gambito'], null, n, azar); if (u && !u.x.pm) return nada(u.sucesos, 1100, { tipo: 'apoyar', texto: `Usa ${u.x.nombre}` }) }
   return nada([{ t: 'pasar', lado: yo }], 600)
 }
 
 /* ───────── tiroteo ───────── */
 function tiroteo(p: Partida, yo: Lado, nivel: Nivel, plan: Plan | null, azar: Azar): Decision | null {
   const n = NIVELES[nivel]
+  if (p.siguiente?.ya && p.siguiente.lado === yo && !p.activa) {
+    const u = unidad(p, p.siguiente.unidad), c = crearCampo(p, yo, n, azar), f = c.mias.find((q) => q.id === u.id), m = f && planear(c, f, f.lpa, [], 0, null)[0]
+    return m ? nada([activar(p, u, m.orden, azar)], 900, m.motivo, m) : nada([{ t: 'ceder', lado: yo }], 500)
+  }
   if (p.activa) {
     const u = unidad(p, p.activa.unidad)
     if (u.lado !== yo) return null
-    const quedan = (p.activa.reaccion ? 1 : paDe(p, u)) - p.activa.pa
+    const quedan = limitePA(p) - p.activa.pa
+    // Al empezar, y tras cada acción, mira si algún ardid u objeto mejora lo que le queda por hacer.
+    if ((p.activa.usos?.length ?? 0) < 3) {
+      const m = mejorUso(p, yo, ['activacion'], u, n, azar)
+      if (m) return nada(m.sucesos, 1100, { tipo: 'apoyar', texto: `Usa ${m.x.nombre}` })
+    }
     if (quedan <= 0 && !plan?.pasos.length) return nada([{ t: 'terminarActivacion' }], 450, plan?.motivo ?? null)
     // Se sigue el plan mientras sus pasos sean legales; si algo ha cambiado, se piensa otra vez.
     if (plan?.unidad === u.id) {
@@ -125,10 +154,11 @@ function tiroteo(p: Partida, yo: Lado, nivel: Nivel, plan: Plan | null, azar: Az
     return nada([{ t: 'terminarActivacion' }], 450, plan?.motivo ?? null)
   }
   if (p.turno !== yo) return null
-  const c = crearCampo(p, yo, n, azar), mias = listas(p, yo)
+  { const m = listas(p, yo).length ? mejorUso(p, yo, ['turno'], null, n, azar) : null; if (m) return nada(m.sucesos, 1000, { tipo: 'apoyar', texto: `Usa ${m.x.nombre}` }) }
+  const c = crearCampo(p, yo, n, azar), mias = activables(p, yo)
   if (!mias.length) {
     const rs = puedenReaccionar(p, yo).filter((u) => c.mias.some((q) => q.id === u.id)).map((u) => ({ u, m: planear(c, c.mias.find((q) => q.id === u.id)!, 1, [], 0, u.orden, true).find((m) => m.pasos.length) })).filter((x) => x.m && x.m.ganancia > 0.6).sort((a, b) => b.m!.ganancia - a.m!.ganancia)
-    if (rs[0] && nivel !== 'recluta') return nada([{ t: 'reaccionar', unidad: rs[0].u.id }], 700, rs[0].m!.motivo, rs[0].m!)
+    if (rs[0] && nivel !== 'recluta') return nada([...ocultaDe(p, rs[0].u, azar), { t: 'reaccionar', unidad: rs[0].u.id }], 700, rs[0].m!.motivo, rs[0].m!)
     return nada([{ t: 'sinReaccion' }], 500)
   }
   // Se compara a varios agentes: activa quien más gana haciéndolo ahora.
@@ -143,6 +173,8 @@ function tiroteo(p: Partida, yo: Lado, nivel: Nivel, plan: Plan | null, azar: Az
   if (!m) return nada([activar(p, mias[0], 'ocultar', azar)], 600)
   return nada([activar(p, unidad(p, m.unidad), m.orden, azar)], 900, m.motivo, m)
 }
+/** Reaccionar estando Oculto puede exigir gastar antes un ardid. */
+const ocultaDe = (p: Partida, u: Unidad, azar: Azar): Suceso[] => { const x = reaccionOculta(p, u); return x ? usar(p, x, { u }, azar).sucesos : [] }
 /** Hace entrar a un agente por un sitio que su regla siempre admite: la zona propia, o el borde propio de la mesa. */
 function entrar(p: Partida, c: Campo, yo: Lado, u: Unidad): Suceso[] | null {
   // Si aún no le toca entrar, activarlo solo lo deja usado, como manda su regla.
@@ -163,6 +195,8 @@ const mele = armasLucha
 /** El arma de cuerpo a cuerpo con más daño esperado. */
 export const mejorMele = (p: Partida, u: Unidad) => mele(p, u).sort((x, y) => y.ataques * (7 - y.impactar) * (y.dano[0] + y.dano[1]) - x.ataques * (7 - x.impactar) * (x.dano[0] + x.dano[1]))[0]
 /** Contra una persona con varias armas de cuerpo a cuerpo, la IA espera a que elija con cuál contraataca. */
+/** La persona todavía puede gastar algo antes de que caigan los dados. */
+const puedeAntes = (p: Partida, a: AsaltoDisparo | AsaltoLucha, l: Lado) => !esIA(p, l) && !a.visto && usosAsalto(p, a, l).length > 0
 export const eligeContraataque = (p: Partida, a: AsaltoLucha) => { const u = unidad(p, a.blanco); return !a.dados[0] && !a.listos?.[1] && esIA(p, unidad(p, a.atacante).lado) && !esIA(p, u.lado) && mele(p, u).length > 1 }
 /** Convierte un paso del plan en sucesos del motor, o null si ya no es legal. */
 function ejecutar(p: Partida, paso: PasoPlan): Suceso[] | null {
@@ -183,9 +217,20 @@ function ejecutar(p: Partida, paso: PasoPlan): Suceso[] | null {
       break
     }
     case 'combatir': {
-      const o = enemigosEncima(p, u)?.find((x) => x.id === paso.blanco) ?? enemigosEncima(p, u)?.[0], mia = mejorMele(p, u), suya = o && mejorMele(p, o)
+      const o = enemigosEncima(p, u)?.find((x) => x.id === paso.blanco) ?? enemigosEncima(p, u)?.[0], mia = (paso.arma && mele(p, u).find((w) => w.id === paso.arma)) || mejorMele(p, u), suya = o && mejorMele(p, o)
       if (!o || !puede(p, 'combatir').ok || !mia || !suya) return null
-      xs = [{ t: 'accion', id: 'combatir', nombre: `Combatir contra ${o.nombre}`, pa: 1 }, { t: 'asaltar', asalto: nuevaLucha(p, o.id, { armas: [mia.id, suya.id], apoyo: [0, 0], quita: {}, manual: false }) }]
+      xs = [{ t: 'accion', id: 'combatir', nombre: `Combatir contra ${o.nombre}`, pa: paCombate(p, u) }, { t: 'asaltar', asalto: nuevaLucha(p, o.id, { armas: [mia.id, suya.id], apoyo: [0, 0], quita: {}, manual: false }) }]
+      break
+    }
+    case 'estallar': {
+      const w = armasDe(p, u).find((x) => x.id === paso.arma), o = w && foco(p, u, w)
+      if (!w || !o || !puede(p, 'disparar', paDisparo(p, u, w)).ok || vetoArma(p, u, w)) return null
+      xs = [{ t: 'accion', id: 'disparar', nombre: `Estallar ${w.nombre}`, pa: paDisparo(p, u, w) }, { t: 'usarArma', unidad: u.id, arma: w.id }, { t: 'asaltar', asalto: nuevoDisparo(p, w.id, o.id, { ...prepararDisparo(p, u, w, o), manual: false }) }]
+      break
+    }
+    case 'indukzion': {
+      const w = armasDe(p, u).find((x) => x.id === paso.arma)
+      xs = w && puede(p, 'disparar', paDisparo(p, u, w)).ok && !vetoArma(p, u, w) ? indukzion(p, w, paso.pos, paDisparo(p, u, w)) : null
       break
     }
     case 'mision': xs = puede(p, 'mision').ok ? accionMarcador(p, 'mision') : null; if (xs && xs.length < 2) return null; break
@@ -202,9 +247,10 @@ function ejecutar(p: Partida, paso: PasoPlan): Suceso[] | null {
 
 /* ───────── asaltos ───────── */
 /** Qué dados repetiría y con qué regla. */
-function repetir(ds: Dado[], imp: number, crit: number, o: { implacable: boolean; incesante: boolean; sueltas: number; usada: boolean; mando: boolean }, azar: Azar): { dados: Dado[]; gasta: 'regla' | 'suelta' | 'mando' } | null {
+function repetir(ds: Dado[], imp: number, crit: number, o: { implacable: boolean; incesante: boolean; sueltas: number; usada: boolean; mando: boolean; no?: 'todo' | 'unos' | null }, azar: Azar): { dados: Dado[]; gasta: 'regla' | 'suelta' | 'mando' } | null {
   const mal = ds.map((d, i) => (d.valor !== null && !d.repetido && leer(d, imp, crit) === 'fallo' ? i : -1)).filter((i) => i >= 0)
-  if (!mal.length) return null
+  if (o.no === 'unos') { const xs = mal.filter((i) => ds[i].valor !== 1); mal.length = 0; mal.push(...xs) }
+  if (!mal.length || o.no === 'todo') return null
   const cambia = (is: number[]) => ds.map((d, i) => (is.includes(i) ? { valor: d6(azar), repetido: true } : d))
   if (o.implacable && !o.usada) return { dados: cambia(mal), gasta: 'regla' }
   if (o.incesante && !o.usada) { const v = mal.map((i) => ds[i].valor!), top = [...new Set(v)].sort((a, b) => v.filter((x) => x === b).length - v.filter((x) => x === a).length)[0]; return { dados: cambia(mal.filter((i) => ds[i].valor === top)), gasta: 'regla' } }
@@ -221,17 +267,24 @@ function enDisparo(p: Partida, a: AsaltoDisparo, yo: Lado, nivel: Nivel, azar: A
     return s ? nada([cambio({ blanco: s.id, ...prepararDisparo(p, c.yo, c.arma, s, a) })], 700) : nada(terminarDisparo(p, a, a.hechos, azar), 500)
   }
   const defiendo = c.obj.lado === yo
+  // Cada uno gasta lo suyo antes de que sigan los dados; contra una persona se la espera.
+  if (defiendo && !a.ataque && !a.visto && !ataco) { const xs = usoEnAsalto(p, a, yo, n, azar, true); return xs ? nada(xs, 900) : nada([cambio({ visto: true })], 150) }
+  if (ataco && !defiendo && !a.ataque && puedeAntes(p, a, c.obj.lado)) return null
+  if (ataco && !a.ataque) { const xs = usoEnAsalto(p, a, yo, n, azar); if (xs) return nada(xs, 900) }
+  if (ataco && a.ataque && !a.defensa) { const xs = a.listoA ? null : usoEnAsalto(p, a, yo, n, azar); if (xs) return nada(xs, 900) }
+  if (defiendo && a.ataque && (a.listoA || !rivalIA) && !a.listoD) { const xs = a.defensa || a.listoA ? usoEnAsalto(p, a, yo, n, azar, true) : null; if (xs) return nada(xs, 900) }
+  if (ataco && a.defensa && !c.faltaResistir) { const xs = usoEnAsalto(p, a, yo, n, azar); if (xs) return nada(xs, 900) }
   if (ataco && !a.ataque) return nada([cambio({ ataque: tirarAtaque(c.ataques, c.reglas, azar) })], 900)
   if (ataco && a.ataque && !a.defensa && !a.listoA) {
-    const vale = n.repeticiones && p.bandos[yo].pm > (p.punto < 4 ? 1 : 0) && c.obj.heridas <= c.arma.dano[1] * 2 + 3, x = repetir(a.ataque, c.impactar, c.reglas.letal ?? 6, { implacable: c.reglas.implacable, incesante: c.reglas.incesante, sueltas: (c.reglas.equilibrada ? 1 : 0) - a.repA.sueltas, usada: a.repA.usada, mando: vale && !a.ataque.some((d) => d.repetido) }, azar)
+    const vale = n.repeticiones && p.bandos[yo].pm > (p.punto < 4 ? 1 : 0) && c.obj.heridas <= c.arma.dano[1] * 2 + 3, x = repetir(a.ataque, c.impactar, c.reglas.letal ?? 6, { no: c.sinRepetir, implacable: c.reglas.implacable, incesante: c.reglas.incesante, sueltas: (c.reglas.equilibrada ? 1 : 0) + c.repAta - a.repA.sueltas, usada: a.repA.usada, mando: vale && !a.ataque.some((d) => d.repetido) }, azar)
     if (!x || nivel === 'recluta' && azar() < 0.5) return nada([cambio({ listoA: true })], 350)
     return nada([...(x.gasta === 'mando' ? [mando] : []), cambio({ ataque: x.dados, repA: { usada: a.repA.usada || x.gasta === 'regla', sueltas: a.repA.sueltas + +(x.gasta === 'suelta') } })], 900)
   }
   // Contra una persona, es ella quien da paso a la defensa; así puede usar antes sus repeticiones.
   if (defiendo && a.ataque && !a.defensa && (rivalIA || ataco) && a.listoA) return nada([cambio({ defensa: tirar(c.nDef, azar) })], 800)
   if (defiendo && a.defensa && !a.listoD) {
-    const grave = c.total >= Math.min(c.obj.heridas, 5), x = repetir(a.defensa, c.od.salvacion, c.od.critico ?? 6, { implacable: false, incesante: false, sueltas: c.repDef - a.repD.sueltas, usada: true, mando: n.repeticiones && grave && p.bandos[yo].pm > 0 && !a.defensa.some((d) => d.repetido) }, azar)
-    if (x && c.bruto > 0) return nada([...(x.gasta === 'mando' ? [mando] : []), cambio({ defensa: x.dados, repD: { ...a.repD, sueltas: a.repD.sueltas + +(x.gasta === 'suelta') } })], 800)
+    const grave = c.total >= Math.min(c.obj.heridas, 5), x = repetir(a.defensa, c.od.salvacion, c.od.critico ?? 6, { implacable: false, incesante: c.repIguales, sueltas: c.repDef - a.repD.sueltas, usada: a.repD.usada, mando: n.repeticiones && grave && p.bandos[yo].pm > 0 && !a.defensa.some((d) => d.repetido) }, azar)
+    if (x && c.bruto > 0) return nada([...(x.gasta === 'mando' ? [mando] : []), cambio({ defensa: x.dados, repD: { usada: a.repD.usada || x.gasta === 'regla', sueltas: a.repD.sueltas + +(x.gasta === 'suelta') } })], 800)
     if (c.faltaResistir) return nada([cambio({ resistencia: resistir(c.porDado, c.modo ?? 'tirar', azar) })], 800)
     return nada([cambio({ listoD: true })], 250)
   }
@@ -241,17 +294,31 @@ function enDisparo(p: Partida, a: AsaltoDisparo, yo: Lado, nivel: Nivel, azar: A
 function enLucha(p: Partida, a: AsaltoLucha, yo: Lado, nivel: Nivel, azar: Azar): Decision | null {
   const i = (unidad(p, a.atacante).lado === yo ? 0 : 1) as 0 | 1, n = NIVELES[nivel], rivalIA = esIA(p, otro(yo)), D = [calcularLucha(p, a, 0), calcularLucha(p, a, 1)] as const, l = a.lucha, listos = a.listos ?? [false, false], cambio = (x: Partial<AsaltoLucha>): Suceso => ({ t: 'asalto', cambio: x })
   if (eligeContraataque(p, a)) return null
+  if (!a.dados[0] && i === 1 && !a.visto) { const xs = usoEnAsalto(p, a, yo, n, azar); return xs ? nada(xs, 900) : nada([cambio({ visto: true })], 150) }
+  if (!a.dados[0] && i === 0 && puedeAntes(p, a, otro(yo))) return null
+  // Si va a detonar ya, protegerse no sirve: ese daño no se puede quitar y ahí acaba el combate.
+  const detona = l?.turno === i && conRegla(D[i].w, 'detonar') && !D[i].u.usos[D[i].w.id]
+  if (!detona && !l?.acabada && !(l && l.turno !== i && a.armado?.[i]) && (!listos[i] || !a.dados[0] || l)) { const xs = usoEnAsalto(p, a, yo, n, azar); if (xs) return nada(xs, 900) }
   if (!a.dados[0]) return i === 0 ? nada([cambio({ dados: [tirarAtaque(D[0].ataques, D[0].reglas, azar), tirarAtaque(D[1].ataques, D[1].reglas, azar)] })], 900) : null
   if (!l) {
     if (!listos[i]) {
-      const d = D[i], r = a.rep[i], x = repetir(a.dados[i]!, d.impactar, d.reglas.letal ?? 6, { implacable: d.reglas.implacable, incesante: d.reglas.incesante, sueltas: (d.reglas.equilibrada ? 1 : 0) - r.sueltas, usada: r.usada, mando: n.repeticiones && p.bandos[yo].pm > 1 && !a.dados[i]!.some((q) => q.repetido) }, azar), pon = <T,>(xs: [T, T], v: T): [T, T] => (i ? [xs[0], v] : [v, xs[1]])
+      const d = D[i], r = a.rep[i], x = repetir(a.dados[i]!, d.impactar, d.reglas.letal ?? 6, { no: d.sinRepetir, implacable: d.reglas.implacable, incesante: d.reglas.incesante, sueltas: (d.reglas.equilibrada ? 1 : 0) + d.repAta - r.sueltas, usada: r.usada, mando: n.repeticiones && p.bandos[yo].pm > 1 && !a.dados[i]!.some((q) => q.repetido) }, azar), pon = <T,>(xs: [T, T], v: T): [T, T] => (i ? [xs[0], v] : [v, xs[1]])
       if (x) return nada([...(x.gasta === 'mando' ? [{ t: 'ardid', lado: yo, id: 'repeticion', pm: 1 } as Suceso] : []), cambio({ dados: pon(a.dados, x.dados), rep: pon(a.rep, { usada: r.usada || x.gasta === 'regla', sueltas: r.sueltas + +(x.gasta === 'suelta') }) })], 800)
       return nada([cambio({ listos: pon(listos, true) })], 250)
     }
     return i === 0 && rivalIA && listos[1] ? nada([abrirLucha(p, a)], 500) : null
   }
   if (l.acabada) return i === 0 && rivalIA ? nada(cerrarLucha(p, a), 500) : null
+  // Protegerse de los golpes se decide antes de que lleguen.
+  if (!a.armado?.[i] && !rivalIA) return nada([cambio({ armado: i ? [a.armado?.[0] ?? false, true] : [true, a.armado?.[1] ?? false] })], 120)
   if (l.turno !== i) return null
+  // Si la persona acaba de golpear con un crítico y puede añadirle algo, se le da tiempo.
+  if (!rivalIA && a.golpe?.critico && !a.golpe.visto && a.golpe.de === (i ? a.atacante : a.blanco) && usosAsalto(p, a, otro(yo)).length) return null
+  // Con el arma que detona, el primer éxito golpea: con un crítico hace más daño, pero también a quien la lleva.
+  if (conRegla(D[i].w, 'detonar') && !D[i].u.usos[D[i].w.id]) {
+    const c = crearCampo(p, yo, { ...n, ruido: 0 }, azar), f = c.mias.find((q) => q.id === D[i].u.id), e = c.suyas.find((q) => q.id === D[1 - i].u.id), v = f && e && valorDetonar(c, f, e, D[i].w), g = l.bandos[i].exitos
+    return nada(jugarLucha(p, a, { dado: g.criticos && (!g.normales || !v || v.critico >= v.normal) ? 'critico' : 'normal', hace: 'golpear' }, azar), 1000)
+  }
   const js = mejorJugada(l, i, { mio: 1, suyo: 1.05 }).jugada
   if (!js) return nada([cambio({ lucha: { ...l, turno: (1 - l.turno) as 0 | 1 } })], 200)
   // El recluta golpea siempre que puede, sin pensar en defenderse.
@@ -264,7 +331,7 @@ function enLucha(p: Partida, a: AsaltoLucha, yo: Lado, nivel: Nivel, azar: Azar)
 export function comandoIA(e: Equipo, nivel: Nivel, azar: Azar = Math.random): Pick<AltaBando, 'agentes' | 'objetos' | 'tactica'> {
   const barajar = <T,>(xs: T[]) => xs.map((x) => ({ x, v: azar() })).sort((x, y) => x.v - y.v).map((x) => x.x)
   const al = armarComando(e, barajar(e.agentes), (a) => barajar(a.opciones ?? [])), agentes = validarLista(e, al, []).length ? listaSugerida(e) : al
-  const util = objetosDisponibles(e).filter((o) => (efectosDe(o).length || o.armas || o.id === 'campanas') && o.id !== 'u-municion' && o.id !== 'u-explosivas-mixtas').map((o) => ({ id: o.id, v: (e.equipo.some((q) => q.id === o.id) ? 1 : 0.4) + azar() })).sort((x, y) => y.v - x.v)
+  const util = objetosDisponibles(e).filter((o) => (efectosDe(o).length || o.armas || o.uso || o.gratis || o.rasgos || o.aura || o.mueve || o.granadas || o.id === 'campanas') && o.id !== 'u-municion' && o.id !== 'u-explosivas-mixtas').map((o) => ({ id: o.id, v: (e.equipo.some((q) => q.id === o.id) ? 1 : 0.4) + azar() })).sort((x, y) => y.v - x.v)
   const afin = (n: string) => e.arquetipos.some((a) => normal(a) === n), tacticas = [...(afin('seguridad') ? ['muralla'] : []), ...(afin('buscar y destruir') ? ['cabeza'] : []), ...(afin('infiltracion') ? ['cuna'] : []), ...(afin('reconocimiento') ? ['ojos'] : [])]
   return { agentes, objetos: util.slice(0, nivel === 'recluta' ? 1 : maximoObjetos).map((o) => o.id), tactica: tacticas.length ? tacticas[Math.floor(azar() * tacticas.length)] : ['cuna', 'ojos', 'muralla', 'cabeza'][Math.floor(azar() * 4)] }
 }

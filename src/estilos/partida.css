@@ -171,3 +171,9 @@
 .dialogo.asalto .boton.fuerte, .dialogo.asalto .boton.peligro { scroll-margin-block: 14px; }
 @container (max-width: 640px) { .duelo-dados { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .duelo-dados > .bandeja, .duelo-dados > .dados { grid-column: 1 / -1; grid-row: 2; justify-content: space-around; } .duelo-dados > strong { text-align: center !important; } }
 @container (max-width: 400px) { .intencion .nivel { display: none; } .activa-cab .medallon, .intencion .medallon { width: 56px !important; height: 56px !important; } .activa-cab h2, .intencion h2 { font-size: 1.3rem; } }
+
+/* Ardides y objetos con uso propio */
+.elegir-uso h4 { font-size: 1.05rem; } .elegir-uso .blancos { max-height: min(46vh, 380px); overflow-y: auto; align-content: start; }
+.usos-asalto { display: grid; gap: .5rem; padding: .7rem .9rem; border-left: 3px solid var(--oro, #d9b45c); } .usos-asalto h3 { font-size: 1rem; }
+.oferta-espera { position: fixed; z-index: 30; left: 50%; top: calc(var(--alto-marcador, 84px) + .8rem); translate: -50% 0; max-width: min(92vw, 460px); padding: .7rem 1.1rem; text-align: center; pointer-events: none; }
+.ardides .ardides { display: contents; }

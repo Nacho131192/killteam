@@ -1,11 +1,26 @@
 {
  "id": "xv26-stealth-battlesuits",
- "arquetipos": ["Infiltración", "Reconocimiento"],
+ "arquetipos": [
+  "Infiltración",
+  "Reconocimiento"
+ ],
  "composicion": {
   "total": 7,
   "lideres": 1,
   "cupos": [
-   { "id": "fundidores", "nombre": "Blásteres fundidores", "max": 2, "de": ["shas-vre-xv26/fundidor", "designador-xv26/fundidor", "infiltrador-xv26/fundidor", "liberador-xv26/fundidor", "faro-celeste-xv26/fundidor", "neutralizador-xv26/fundidor"] }
+   {
+    "id": "fundidores",
+    "nombre": "Blásteres fundidores",
+    "max": 2,
+    "de": [
+     "shas-vre-xv26/fundidor",
+     "designador-xv26/fundidor",
+     "infiltrador-xv26/fundidor",
+     "liberador-xv26/fundidor",
+     "faro-celeste-xv26/fundidor",
+     "neutralizador-xv26/fundidor"
+    ]
+   }
   ],
   "notas": [
    "El Shas'vre y los dos drones son fijos; eliges cuatro exoarmaduras más. Solo el Infiltrador puede repetirse.",
@@ -17,16 +32,46 @@
    "nombre": "Kauyon",
    "texto": "Tus disparos ganan Certera según lo cerca que esté el blanco de tu lado: Certera 1 a 3\" o menos de tu territorio, Certera 2 si está dentro de él, y Certera 3 a 3\" o menos de tu propia zona de descenso. Solo se aplica la más alta.",
    "efectos": [
-    { "en": "disparar", "tipo": "distancia", "reglas": ["Certera 1"], "condicion": "El blanco está cerca de tu territorio (3\")" },
-    { "en": "disparar", "tipo": "distancia", "reglas": ["Certera 2"], "condicion": "El blanco está en tu territorio" },
-    { "en": "disparar", "tipo": "distancia", "reglas": ["Certera 3"], "condicion": "El blanco está cerca de tu zona de descenso (3\")" }
+    {
+     "en": "disparar",
+     "tipo": "distancia",
+     "reglas": [
+      "Certera 1"
+     ],
+     "condicion": "El blanco está cerca de tu territorio (3\")"
+    },
+    {
+     "en": "disparar",
+     "tipo": "distancia",
+     "reglas": [
+      "Certera 2"
+     ],
+     "condicion": "El blanco está en tu territorio"
+    },
+    {
+     "en": "disparar",
+     "tipo": "distancia",
+     "reglas": [
+      "Certera 3"
+     ],
+     "condicion": "El blanco está cerca de tu zona de descenso (3\")"
+    }
    ]
   },
   {
    "nombre": "Marcador telemétrico",
    "texto": "Los disparos de todo el comando ganan Severa contra los enemigos que tengan marcados el Designador o el dron MV75; en sus fichas se explica cómo los marcan.",
-   "claves": ["!Designador"],
-   "efecto": { "en": "disparar", "tipo": "distancia", "reglas": ["Severa"], "condicion": "El Designador o el dron MV75 tienen marcado al blanco" }
+   "claves": [
+    "!Designador"
+   ],
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Severa"
+    ],
+    "condicion": "El Designador o el dron MV75 tienen marcado al blanco"
+   }
   },
   {
    "nombre": "Campos de sigilo",
@@ -40,16 +85,117 @@
    "atributo": "mando",
    "lider": true,
    "armas": [
-    { "id": "blaster-fundidor-corto-alcance", "nombre": "Bláster fundidor (corto alcance)", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [6, 3], "reglas": ["Alcance 6\"", "Devastadora 4", "Penetración 2"] },
-    { "id": "blaster-fundidor-largo-alcance", "nombre": "Bláster fundidor (largo alcance)", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [4, 5], "reglas": ["Alcance 12\"", "Penetración 1"] },
-    { "id": "canon-rotativo-concentrado", "nombre": "Cañón rotativo (concentrado)", "tipo": "distancia", "ataques": 5, "impactar": 4, "dano": [3, 4], "reglas": ["Incesante"] },
-    { "id": "canon-rotativo-barrido", "nombre": "Cañón rotativo (barrido)", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [3, 4], "reglas": ["Incesante", "Ráfaga 1\""] },
-    { "id": "pistola-de-induccion-a-distancia", "nombre": "Pistola de inducción (a distancia)", "tipo": "distancia", "ataques": 4, "impactar": 4, "dano": [4, 5], "reglas": ["Alcance 8\""] },
-    { "id": "pistola-de-induccion-a-bocajarro", "nombre": "Pistola de inducción (a bocajarro)", "tipo": "cuerpo", "ataques": 3, "impactar": 4, "dano": [4, 5], "reglas": ["Certera 1"] }
+    {
+     "id": "blaster-fundidor-corto-alcance",
+     "nombre": "Bláster fundidor (corto alcance)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      6,
+      3
+     ],
+     "reglas": [
+      "Alcance 6\"",
+      "Devastadora 4",
+      "Penetración 2"
+     ]
+    },
+    {
+     "id": "blaster-fundidor-largo-alcance",
+     "nombre": "Bláster fundidor (largo alcance)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 12\"",
+      "Penetración 1"
+     ]
+    },
+    {
+     "id": "canon-rotativo-concentrado",
+     "nombre": "Cañón rotativo (concentrado)",
+     "tipo": "distancia",
+     "ataques": 5,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Incesante"
+     ]
+    },
+    {
+     "id": "canon-rotativo-barrido",
+     "nombre": "Cañón rotativo (barrido)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      3,
+      4
+     ],
+     "reglas": [
+      "Incesante",
+      "Ráfaga 1\""
+     ]
+    },
+    {
+     "id": "pistola-de-induccion-a-distancia",
+     "nombre": "Pistola de inducción (a distancia)",
+     "tipo": "distancia",
+     "ataques": 4,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Alcance 8\""
+     ]
+    },
+    {
+     "id": "pistola-de-induccion-a-bocajarro",
+     "nombre": "Pistola de inducción (a bocajarro)",
+     "tipo": "cuerpo",
+     "ataques": 3,
+     "impactar": 4,
+     "dano": [
+      4,
+      5
+     ],
+     "reglas": [
+      "Certera 1"
+     ]
+    }
    ],
    "opciones": [
-    { "id": "canon", "nombre": "Cañón rotativo y pistola de inducción", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "pistola-de-induccion-a-distancia", "pistola-de-induccion-a-bocajarro"] },
-    { "id": "fundidor", "nombre": "Bláster fundidor y pistola de inducción", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "pistola-de-induccion-a-distancia", "pistola-de-induccion-a-bocajarro"], "max": 1 }
+    {
+     "id": "canon",
+     "nombre": "Cañón rotativo y pistola de inducción",
+     "armas": [
+      "canon-rotativo-concentrado",
+      "canon-rotativo-barrido",
+      "pistola-de-induccion-a-distancia",
+      "pistola-de-induccion-a-bocajarro"
+     ]
+    },
+    {
+     "id": "fundidor",
+     "nombre": "Bláster fundidor y pistola de inducción",
+     "armas": [
+      "blaster-fundidor-corto-alcance",
+      "blaster-fundidor-largo-alcance",
+      "pistola-de-induccion-a-distancia",
+      "pistola-de-induccion-a-bocajarro"
+     ],
+     "max": 1
+    }
    ],
    "habilidades": [
     {
@@ -67,14 +213,35 @@
    "cabeza": "casco",
    "atributo": "ojo",
    "opciones": [
-    { "id": "canon", "nombre": "Cañón rotativo y puños", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "punos"] },
-    { "id": "fundidor", "nombre": "Bláster fundidor y puños", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "punos"] }
+    {
+     "id": "canon",
+     "nombre": "Cañón rotativo y puños",
+     "armas": [
+      "canon-rotativo-concentrado",
+      "canon-rotativo-barrido",
+      "punos"
+     ]
+    },
+    {
+     "id": "fundidor",
+     "nombre": "Bláster fundidor y puños",
+     "armas": [
+      "blaster-fundidor-corto-alcance",
+      "blaster-fundidor-largo-alcance",
+      "punos"
+     ]
+    }
    ],
    "habilidades": [
     {
      "nombre": "Marcador telemétrico",
      "texto": "Un enemigo queda marcado si es blanco válido para el Designador, aunque no sea su activación, o si lo ve y tu marcador de Emboscada está a 2\" o menos de ese enemigo. Los disparos de todo tu comando contra los marcados ganan Severa.",
-     "efecto": { "en": "disparar", "reglas": ["Severa"] }
+     "efecto": {
+      "en": "disparar",
+      "reglas": [
+       "Severa"
+      ]
+     }
     }
    ],
    "acciones": [
@@ -91,8 +258,24 @@
    "atributo": "fusil",
    "max": 4,
    "opciones": [
-    { "id": "canon", "nombre": "Cañón rotativo y puños", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "punos"] },
-    { "id": "fundidor", "nombre": "Bláster fundidor y puños", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "punos"] }
+    {
+     "id": "canon",
+     "nombre": "Cañón rotativo y puños",
+     "armas": [
+      "canon-rotativo-concentrado",
+      "canon-rotativo-barrido",
+      "punos"
+     ]
+    },
+    {
+     "id": "fundidor",
+     "nombre": "Bláster fundidor y puños",
+     "armas": [
+      "blaster-fundidor-corto-alcance",
+      "blaster-fundidor-largo-alcance",
+      "punos"
+     ]
+    }
    ],
    "habilidades": [
     {
@@ -107,8 +290,26 @@
    "cabeza": "casco",
    "atributo": "bomba",
    "opciones": [
-    { "id": "canon", "nombre": "Cañón rotativo, bomba PEM y puños", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "bomba-pem", "punos"] },
-    { "id": "fundidor", "nombre": "Bláster fundidor, bomba PEM y puños", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "bomba-pem", "punos"] }
+    {
+     "id": "canon",
+     "nombre": "Cañón rotativo, bomba PEM y puños",
+     "armas": [
+      "canon-rotativo-concentrado",
+      "canon-rotativo-barrido",
+      "bomba-pem",
+      "punos"
+     ]
+    },
+    {
+     "id": "fundidor",
+     "nombre": "Bláster fundidor, bomba PEM y puños",
+     "armas": [
+      "blaster-fundidor-corto-alcance",
+      "blaster-fundidor-largo-alcance",
+      "bomba-pem",
+      "punos"
+     ]
+    }
    ],
    "habilidades": [
     {
@@ -122,8 +323,24 @@
    "cabeza": "casco",
    "atributo": "voz",
    "opciones": [
-    { "id": "canon", "nombre": "Cañón rotativo y puños", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "punos"] },
-    { "id": "fundidor", "nombre": "Bláster fundidor y puños", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "punos"] }
+    {
+     "id": "canon",
+     "nombre": "Cañón rotativo y puños",
+     "armas": [
+      "canon-rotativo-concentrado",
+      "canon-rotativo-barrido",
+      "punos"
+     ]
+    },
+    {
+     "id": "fundidor",
+     "nombre": "Bláster fundidor y puños",
+     "armas": [
+      "blaster-fundidor-corto-alcance",
+      "blaster-fundidor-largo-alcance",
+      "punos"
+     ]
+    }
    ],
    "habilidades": [
     {
@@ -141,8 +358,24 @@
    "cabeza": "casco",
    "atributo": "engranaje",
    "opciones": [
-    { "id": "canon", "nombre": "Cañón rotativo y puños", "armas": ["canon-rotativo-concentrado", "canon-rotativo-barrido", "punos"] },
-    { "id": "fundidor", "nombre": "Bláster fundidor y puños", "armas": ["blaster-fundidor-corto-alcance", "blaster-fundidor-largo-alcance", "punos"] }
+    {
+     "id": "canon",
+     "nombre": "Cañón rotativo y puños",
+     "armas": [
+      "canon-rotativo-concentrado",
+      "canon-rotativo-barrido",
+      "punos"
+     ]
+    },
+    {
+     "id": "fundidor",
+     "nombre": "Bláster fundidor y puños",
+     "armas": [
+      "blaster-fundidor-corto-alcance",
+      "blaster-fundidor-largo-alcance",
+      "punos"
+     ]
+    }
    ],
    "habilidades": [
     {
@@ -204,8 +437,28 @@
    "pm": 1,
    "texto": "Contra un enemigo que ya se haya activado en este punto, los tuyos ganan Equilibrada al Disparar y al Combatir, y sus disparos además Saturación.",
    "efectos": [
-    { "en": "disparar", "reglas": ["Equilibrada", "Saturación"], "condicion": "El blanco ya se ha activado en este punto" },
-    { "en": "combatir", "reglas": ["Equilibrada"], "condicion": "Combate contra un enemigo ya activado en este punto" }
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada",
+      "Saturación"
+     ],
+     "condicion": "El blanco ya se ha activado en este punto",
+     "si": [
+      "rival-usado"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "Combate contra un enemigo ya activado en este punto",
+     "si": [
+      "combate",
+      "rival-usado"
+     ]
+    }
    ]
   },
   {
@@ -213,49 +466,158 @@
    "nombre": "Preparar emboscada",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Pon un marcador de Emboscada entero dentro de tu territorio, a más de 2\" de todo enemigo. Una vez, cuando uno de los tuyos dispare a alguien a 2\" o menos del marcador, sus armas a distancia ganan Buscadora durante esa acción y luego lo retiras. Si no lo aprovechas, se retira en la próxima preparación."
+   "texto": "Pon un marcador de Emboscada entero dentro de tu territorio, a más de 2\" de todo enemigo. Una vez, cuando uno de los tuyos dispare a alguien a 2\" o menos del marcador, sus armas a distancia ganan Buscadora durante esa acción y luego lo retiras. Si no lo aprovechas, se retira en la próxima preparación.",
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "sitio"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "emboscada",
+       "nombre": "Emboscada",
+       "radio": 2
+      }
+     }
+    ]
+   },
+   "efecto": {
+    "en": "disparar",
+    "tipo": "distancia",
+    "reglas": [
+     "Buscadora"
+    ],
+    "si": [
+     "marca-rival:emboscada:2"
+    ],
+    "condicion": "El blanco está a 2\" o menos del marcador"
+   }
   },
   {
    "id": "vinculos-de-unidad",
    "nombre": "Vínculos de unidad",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Al activar a uno de los tuyos que tenga a otro visible a 6\" o menos (los drones no cuentan), ignora los cambios de su LPA y una penalización por estar lesionado, a elegir: la de Movimiento o la de impactar. Dura esa activación."
+   "texto": "Al activar a uno de los tuyos que tenga a otro visible a 6\" o menos (los drones no cuentan), ignora los cambios de su LPA y una penalización por estar lesionado, a elegir: la de Movimiento o la de impactar. Dura esa activación.",
+   "claves": [
+    "!dron"
+   ],
+   "rasgos": [
+    "ignora-lpa",
+    "ignora-armas"
+   ],
+   "si": [
+    "activo",
+    "amigo:!dron:6"
+   ]
   },
   {
    "id": "contramedidas-de-oleada-holografica",
    "nombre": "Contramedidas de oleada holográfica",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Quien dispare a uno de los tuyos desde más de 6\" descarta uno de sus éxitos normales o, si no tiene ninguno, un crítico. No se suma a lo que ya quita estar ofuscado."
+   "texto": "Quien dispare a uno de los tuyos desde más de 6\" descarta uno de sus éxitos normales o, si no tiene ninguno, un crítico. No se suma a lo que ya quita estar ofuscado.",
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "descarta": 1
+    },
+    "si": [
+     "lejano:6"
+    ],
+    "condicion": "Le disparan desde más de 6\""
+   }
   },
   {
    "id": "retropropulsores-vectorizados",
    "nombre": "Retropropulsores vectorizados",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo acabe de Cargar contra uno de los tuyos que no sea un dron: el tuyo puede Retroceder gratis hasta 3\", y ninguna regla del rival lo evita. Después ese enemigo puede Reposicionarse gratis con el movimiento que no gastó en la carga."
+   "texto": "Cuando un enemigo acabe de Cargar contra uno de los tuyos que no sea un dron: el tuyo puede Retroceder gratis hasta 3\", y ninguna regla del rival lo evita. Después ese enemigo puede Reposicionarse gratis con el movimiento que no gastó en la carga.",
+   "uso": {
+    "en": "carga-rival",
+    "quien": [
+     "!dron"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "retroceder"
+       ],
+       "max": 3
+      }
+     }
+    ]
+   }
   },
   {
    "id": "camuflaje-fantasmal",
    "nombre": "Camuflaje fantasmal",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando acabe la activación de uno de los tuyos que esté Trabado: pasa a estar Oculto. Solo una vez por batalla con cada agente."
+   "texto": "Cuando acabe la activación de uno de los tuyos que esté Trabado: pasa a estar Oculto. Solo una vez por batalla con cada agente.",
+   "uso": {
+    "en": "fin",
+    "si": [
+     "trabado"
+    ],
+    "veces": {
+     "agente": 1
+    },
+    "haz": [
+     {
+      "orden": "ocultar"
+     }
+    ]
+   }
   },
   {
    "id": "propulsores-al-maximo",
    "nombre": "Propulsores al máximo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a uno de los tuyos o al reaccionar con él, si no es un dron: hasta que acabe, una sola vez al trepar o al dejarse caer, la distancia vertical no le gasta movimiento."
+   "texto": "Al activar a uno de los tuyos o al reaccionar con él, si no es un dron: hasta que acabe, una sola vez al trepar o al dejarse caer, la distancia vertical no le gasta movimiento.",
+   "rasgos": [
+    "trepa-libre",
+    "baja-libre"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!dron"
+    ]
+   }
   },
   {
    "id": "protocolos-de-salvamento",
    "nombre": "Protocolos de salvamento",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando elijan como blanco de un disparo a uno de los tuyos que no sea un dron: uno de tus drones que él vea a 3\" o menos lo recibe en su lugar, aunque no fuera un objetivo legal. Solo está a cubierto u ofuscado si lo estaba el original. No sirve contra armas de Área o Ráfaga."
+   "texto": "Cuando elijan como blanco de un disparo a uno de los tuyos que no sea un dron: uno de tus drones que él vea a 3\" o menos lo recibe en su lugar, aunque no fuera un objetivo legal. Solo está a cubierto u ofuscado si lo estaba el original. No sirve contra armas de Área o Ráfaga.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "!dron"
+    ],
+    "si": [
+     "recibe"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "dron"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "cubre": true
+     }
+    ]
+   }
   }
  ],
  "equipo": [
@@ -263,22 +625,86 @@
    "id": "multiapuntadores-xv26",
    "nombre": "Multiapuntadores XV26",
    "texto": "Una vez por punto, al Disparar con el barrido de un cañón rotativo, elige: Ráfaga 2\", o Ráfaga 3\" pero con un solo blanco secundario como máximo.",
-   "efecto": { "en": "disparar", "arma": "canon rotativo \\(barrido\\)", "reglas": ["Ráfaga 2\""], "condicion": "Usas los multiapuntadores en este disparo" }
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    },
+    "opciones": [
+     {
+      "id": "dos",
+      "nombre": "Ráfaga 2\""
+     },
+     {
+      "id": "tres",
+      "nombre": "Ráfaga 3\", con un solo blanco más"
+     }
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "arma": "canon rotativo \\(barrido\\)",
+     "reglas": [
+      "Ráfaga 2\""
+     ],
+     "si": [
+      "opcion:multiapuntadores-xv26:dos"
+     ]
+    },
+    {
+     "en": "disparar",
+     "arma": "canon rotativo \\(barrido\\)",
+     "reglas": [
+      "Ráfaga 3\""
+     ],
+     "si": [
+      "opcion:multiapuntadores-xv26:tres"
+     ]
+    }
+   ]
   },
   {
    "id": "interferidores-de-redes",
    "nombre": "Interferidores de redes",
-   "texto": "Gambito estratégico: elige un marcador de objetivo o de misión. Durante todo el punto, los enemigos que se lo disputen suman en total 1 LPA menos si al menos uno de ellos tiene a 3\" o menos a uno de los tuyos. Se acumula con cualquier cambio de LPA."
+   "texto": "Gambito estratégico: elige un marcador de objetivo o de misión. Durante todo el punto, los enemigos que se lo disputen suman en total 1 LPA menos si al menos uno de ellos tiene a 3\" o menos a uno de los tuyos. Se acumula con cualquier cambio de LPA.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 1
+    },
+    "elige": {
+     "que": "objetivo"
+    },
+    "haz": [
+     {
+      "interfiere": 3
+     }
+    ]
+   }
   },
   {
    "id": "filtros-solnegro-avanzados",
    "nombre": "Filtros solnegro avanzados",
-   "texto": "Cuando los tuyos disparen a un blanco ofuscado no descartan ningún éxito por ello. El resto de lo que supone estar ofuscado se mantiene."
+   "texto": "Cuando los tuyos disparen a un blanco ofuscado no descartan ningún éxito por ello. El resto de lo que supone estar ofuscado se mantiene.",
+   "rasgos": [
+    "sin-ofuscar"
+   ]
   },
   {
    "id": "selectores-de-objetivo-integrados",
    "nombre": "Selectores de objetivo integrados",
-   "texto": "Puedes reaccionar con uno de los tuyos que esté Oculto y a más de 3\" de todo enemigo. Antes tiene que pasar a Trabado, y en esa reacción solo puede Disparar."
+   "texto": "Puedes reaccionar con uno de los tuyos que esté Oculto y a más de 3\" de todo enemigo. Antes tiene que pasar a Trabado, y en esa reacción solo puede Disparar.",
+   "rasgos": [
+    "reacciona-oculto"
+   ],
+   "alReaccionar": [
+    "disparar"
+   ],
+   "si": [
+    "oculto",
+    "lejos:3"
+   ]
   }
  ],
  "correcciones": [
@@ -286,5 +712,12 @@
  ],
  "dudas": [
   "La lista de equipo del Liberador solo dice cañón o fundidor y puños, pero su ficha trae la bomba PEM: se da por hecho que la lleva siempre."
+ ],
+ "marcas": [
+  {
+   "tipo": "emboscada",
+   "nombre": "Marcador de Emboscada",
+   "radio": 0.4
+  }
  ]
 }

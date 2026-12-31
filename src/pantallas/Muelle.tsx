@@ -10,7 +10,7 @@ import { normal } from '../motor/reglasArma'
 import { GUIADAS } from '../motor/unicas'
 import { accionMarcador } from '../motor/resolver'
 import { esDeIA } from '../ia/piloto'
-import { activar, agenteDe, aunNoEntra, basicas, costeBasica, disco, enemigosEncima, fuenteGranada, gradoBajas, listas, motivoReserva, movDe, paDe, objetosDisponibles, otro, propuestaCritica, propuestaTactica, puede, puedenReaccionar, umbralesBajas, unidad, vivas, type Operacion, type Partida, type Suceso, type Unidad } from '../motor/partida'
+import { activables, activar, agenteDe, aunNoEntra, basicas, costeBasica, costeUnica, limitePA, reaccionOculta, disco, enemigosEncima, fuenteGranada, gradoBajas, motivoReserva, movDe, objetosDisponibles, otro, propuestaCritica, propuestaTactica, puede, puedenReaccionar, umbralesBajas, unidad, vivas, type Operacion, type Partida, type Suceso, type Unidad } from '../motor/partida'
 import type { Colocable, Intencion } from '../tablero/intencion'
 import { estiloTema } from '../ui/emblemas'
 import { Icono, type NombreIcono } from '../ui/iconos'
@@ -19,6 +19,9 @@ import { Boton, Contador, Dialogo } from '../ui/piezas'
 import { apuntarVacio, PanelApuntar, PanelTrabar, trabarVacio } from './Apuntar'
 import { Cara } from './Cara'
 import { PanelIA } from './PanelIA'
+import { conClaves } from '../motor/requisitos'
+import { usable, usar } from '../motor/usos'
+import { cuandoSeOfrece, MarcasPropias, PanelTanda, PanelUsos } from './Usos'
 
 export interface PropsMuelle { p: Partida; sel: Unidad | null; elegida: string | null; intencion: Intencion; setIntencion: (i: Intencion) => void; onFicha: (id: string) => void; onElegir: (id: string | null) => void }
 export function Muelle(m: PropsMuelle) {
@@ -27,6 +30,8 @@ export function Muelle(m: PropsMuelle) {
     if (i?.t === 'apuntar') return <PanelApuntar p={p} i={i} setI={m.setIntencion} elegida={m.elegida} onElegir={m.onElegir} />
     if (i?.t === 'trabar') return <PanelTrabar p={p} i={i} setI={m.setIntencion} elegida={m.elegida} onElegir={m.onElegir} />
   }
+  if (p.activa?.libre && !p.asalto) return <Activacion {...m} />
+  if (p.tanda) return <PanelTanda p={p} onElegir={m.onElegir} />
   switch (p.fase) {
     case 'despliegue': return <Despliegue {...m} />
     case 'iniciativa': return <Iniciativa key={p.punto} p={p} />
@@ -79,9 +84,11 @@ function costeArdid(p: Partida, l: Lado, id: string, pm: number) {
 /** Ardides que dejan un marcador en mesa: al usarlos se elige dónde. */
 const CON_MARCADOR: Record<string, { tipo: string; radio: number; nombre: string }> = { 'barrer-area': { tipo: 'barrer', radio: 5, nombre: 'Barrer área' }, 'nube-de-moscas': { tipo: 'moscas', radio: 1, nombre: 'Nube de moscas' } }
 function Ardides({ p, l, fase, setIntencion }: { p: Partida; l: Lado; fase: 'estrategia' | 'tiroteo'; setIntencion: (i: Intencion) => void }) {
-  const b = p.bandos[l], xs = p.equipos[l].ardides.filter((a) => a.fase === fase)
+  // Los que se gastan desde el panel como siempre; el resto se ofrece en su momento o desde sus tarjetas.
+  const b = p.bandos[l], xs = p.equipos[l].ardides.filter((a) => a.fase === fase), propio = (id: string) => usable(p, l, id)
   const usar = (id: string, pm: number) => { const m = CON_MARCADOR[id], s: Suceso = { t: 'ardid', lado: l, id, pm }; if (m && p.modo === 'tablero') setIntencion({ t: 'colocar', que: { ...m, lado: l, max: null, desde: null, unico: true, antes: [s] }, punto: null }); else hacer(s) }
-  return <div className="ardides">{xs.map((a) => { const c = costeArdid(p, l, a.id, a.pm), usado = b.ardides.includes(a.id), no = !mando(l) ? 'De tu rival' : usado ? 'Usado' : b.pm < c ? 'Sin PM' : a.id === 'reubicarse' && p.punto === 1 ? 'No en el punto 1' : a.id === 'tomar-la-iniciativa' && p.iniciativa === l ? 'Tienes la iniciativa' : null; return <article key={a.id} className="vitela carta" data-usado={usado || undefined}><h3>{a.nombre}</h3><p>{a.texto || 'Texto en el PDF de este equipo. Impórtalo para leerlo aquí.'}</p><Boton chico mudo disabled={!!no} onClick={() => usar(a.id, c)}>{no ?? `Usar por ${c} PM`}</Boton></article> })}</div>
+  const suyos = xs.filter((a) => !(fase === 'estrategia' && propio(a.id)?.uso.en === 'gambito') && !['turno', 'activacion'].includes(propio(a.id)?.uso.en ?? ''))
+  return <div className="ardides"><PanelUsos p={p} l={l} momentos={fase === 'estrategia' ? ['gambito'] : ['turno']} setIntencion={setIntencion} />{suyos.map((a) => { const espera = fase === 'tiroteo' && propio(a.id), c = costeArdid(p, l, a.id, a.pm), usado = b.ardides.includes(a.id), no = !mando(l) ? 'De tu rival' : usado ? 'Usado' : espera ? cuandoSeOfrece(espera) : b.pm < c ? 'Sin PM' : a.id === 'reubicarse' && p.punto === 1 ? 'No en el punto 1' : a.id === 'tomar-la-iniciativa' && p.iniciativa === l ? 'Tienes la iniciativa' : null; return <article key={a.id} className="vitela carta" data-usado={usado || undefined}><h3>{a.nombre}</h3><p>{a.texto || 'Texto en el PDF de este equipo. Impórtalo para leerlo aquí.'}</p><Boton chico mudo disabled={!!no} onClick={() => usar(a.id, c)}>{no ?? `Usar por ${c} PM`}</Boton></article> })}</div>
 }
 function Gambitos({ p, setIntencion }: PropsMuelle) {
   const l = p.turno, b = p.bandos[l], e = p.equipos[l], [ids, setIds] = useState<string[]>([]), [secreto, setSecreto] = useState(false)
@@ -92,20 +99,22 @@ function Gambitos({ p, setIntencion }: PropsMuelle) {
       <div className="fila entre envuelve"><h2>{b.nombre}: gambito o pasar</h2><Boton mudo tono="fuerte" data-guia="pasar" onClick={() => hacer({ t: 'pasar', lado: l })}>{p.pases ? 'Pasar y empezar el tiroteo' : 'Pasar'}</Boton></div>
       {p.punto === 1 && !b.primaria && (secreto ? <div className="losa pila"><p>Elige tu operación primaria. Al final sumarás la mitad de lo que saques con ella.</p><div className="fila envuelve">{([['critica', 'Crítica'], ['tactica', 'Táctica'], ['bajas', 'Bajas']] as [Operacion, string][]).map(([o, t]) => <Boton key={o} mudo onClick={() => { hacer({ t: 'primaria', lado: l, op: o }); setSecreto(false) }}>{t}</Boton>)}</div></div> : <Boton icono="ocultar" onClick={() => setSecreto(true)}>Elegir operación primaria en secreto</Boton>)}
       {e.gambitos && !b.gambitos.length && <div className="losa pila"><div className="fila entre envuelve"><h3>{e.gambitos.nombre}</h3><span className="apagado">Elige {max === 2 ? 'hasta 2, sin coste' : '1, sin coste'}</span></div><div className="fila envuelve">{e.gambitos.opciones.map((g) => <Boton key={g.id} chico aria-pressed={ids.includes(g.id)} title={g.texto} onClick={() => setIds(ids.includes(g.id) ? ids.filter((x) => x !== g.id) : [...ids, g.id].slice(-max))}>{g.nombre}</Boton>)}</div>{ids.map((i) => <p key={i} className="ayuda">{e.gambitos!.opciones.find((g) => g.id === i)!.texto}</p>)}<Boton mudo tono="fuerte" disabled={!ids.length} onClick={() => hacer({ t: 'gambito', lado: l, ids })}>Aplicar</Boton></div>}
+      <MarcasPropias p={p} l={l} setIntencion={setIntencion} />
       <Ardides p={p} l={l} fase="estrategia" setIntencion={setIntencion} />
     </div>
   )
 }
 function Turno({ p, sel, onFicha, onElegir, setIntencion }: PropsMuelle) {
-  const l = p.turno, b = p.bandos[l], quedan = listas(p, l), reac = puedenReaccionar(p, l), suya = sel && sel.lado === l && !sel.caida ? sel : null
+  const l = p.turno, b = p.bandos[l], quedan = activables(p, l), reac = puedenReaccionar(p, l), suya = sel && sel.lado === l && !sel.caida ? sel : null
   const ardides = ([l, otro(l)] as Lado[]).filter(mando).map((x) => <details key={x}><summary>Ardides de tiroteo de {p.bandos[x].nombre} ({p.bandos[x].pm} PM)</summary><Ardides p={p} l={x} fase="tiroteo" setIntencion={setIntencion} /></details>)
   if (!mando(l)) return <><Espera p={p} l={l} que={quedan.length ? 'Está eligiendo a quién activar.' : 'Está decidiendo si reacciona.'} />{ardides}</>
   if (!quedan.length) return (
     <div className="pila" style={estiloTema(p.equipos[l].familia)}><h2>{b.nombre} puede reaccionar</h2><p>Ya ha usado a todos. Un agente puede hacer gratis una acción de 1 PA, sin mover más de 2".</p>
-      <div className="fila envuelve">{reac.map((u) => <button key={u.id} type="button" className="blanco" onClick={() => { onElegir(u.id); hacer({ t: 'reaccionar', unidad: u.id }) }}><Cara p={p} u={u} tam={46} /><span><strong>{u.nombre}</strong><small>Reaccionar</small></span></button>)}<Boton onClick={() => hacer({ t: 'sinReaccion' })}>No reaccionar</Boton></div></div>)
+      <div className="fila envuelve">{reac.map((u) => <button key={u.id} type="button" className="blanco" onClick={() => { onElegir(u.id); const x = reaccionOculta(p, u); encadenar([...(x ? usar(p, x, { u }).sucesos : []), { t: 'reaccionar', unidad: u.id }]) }}><Cara p={p} u={u} tam={46} /><span><strong>{u.nombre}</strong><small>{reaccionOculta(p, u) ? `Reaccionar con ${reaccionOculta(p, u)!.nombre}` : 'Reaccionar'}</small></span></button>)}<Boton onClick={() => hacer({ t: 'sinReaccion' })}>No reaccionar</Boton></div></div>)
   return (
     <div className="pila" style={estiloTema(p.equipos[l].familia)}>
       <div className="fila entre envuelve"><h2>Turno de {b.nombre}</h2><span className="cifra apagado">{quedan.length} listos</span></div>
+      {p.siguiente?.ya && <div className="losa fila entre envuelve"><p>Ahora le toca a <strong>{unidad(p, p.siguiente.unidad).nombre}</strong>, antes que al rival.</p><Boton chico onClick={() => hacer({ t: 'ceder', lado: l })}>Dejar que siga el rival</Boton></div>}
       {suya?.lista ? <div className="activar fila envuelve"><Cara p={p} u={suya} tam={76} sinOrden /><div className="crece"><h3>{suya.nombre}</h3><p>Dale una orden para activarlo.{suya.fichas.veneno ? ' El veneno le hará 1 de daño.' : ''}</p></div>
         <div className="fila envuelve" data-guia="ordenes"><Boton mudo tono="fuerte" icono="trabar" onClick={() => hacer(activar(p, suya, 'trabar'))}>Trabarse</Boton><Boton mudo icono="ocultar" onClick={() => hacer(activar(p, suya, 'ocultar'))}>Ocultarse</Boton><Boton icono="ojo" aria-label="Ver ficha" onClick={() => onFicha(suya.id)} /></div></div>
         : <><p>{suya ? `${suya.nombre} ya se ha activado. Elige a otro.` : 'Elige a un agente listo, aquí o en el tablero.'}</p><div className="tira" data-guia="listos">{quedan.map((u) => <button key={u.id} type="button" onClick={() => { sonar('seleccionar'); onElegir(u.id) }}><Cara p={p} u={u} tam={62} /><span>{u.nombre}</span></button>)}</div></>}
@@ -143,8 +152,8 @@ function AccionGuiada({ p, u, c, onCerrar }: { p: Partida; u: Unidad; c: AccionU
   )
 }
 function Activacion({ p, intencion, setIntencion, onFicha }: PropsMuelle) {
-  const a = p.activa!, u = unidad(p, a.unidad), ag = agenteDe(p, u), lpa = a.reaccion ? 1 : paDe(p, u), encima = enemigosEncima(p, u), [guiada, setGuiada] = useState<AccionUnica | null>(null), [aturde, setAturde] = useState(false)
-  const cabecera = <div className="crece"><h2>{u.nombre}</h2><p className="fila envuelve"><span>{a.reaccion ? 'Reacciona' : u.orden === 'trabar' ? 'Trabado' : 'Oculto'}</span><span className="cifra">{u.heridas}/{ag.heridas} heridas</span><span className="cifra">{movDe(p, u)}" mov.</span>{!!encima?.length && <span className="alerta">Enemigo encima</span>}</p>
+  const a = p.activa!, u = unidad(p, a.unidad), ag = agenteDe(p, u), lpa = a.libre ? 0 : limitePA(p), encima = enemigosEncima(p, u), [guiada, setGuiada] = useState<AccionUnica | null>(null), [aturde, setAturde] = useState(false)
+  const cabecera = <div className="crece"><h2>{u.nombre}</h2><p className="fila envuelve"><span>{a.libre ? a.libre.nombre : a.reaccion ? 'Reacciona' : u.orden === 'trabar' ? 'Trabado' : 'Oculto'}</span><span className="cifra">{u.heridas}/{ag.heridas} heridas</span><span className="cifra">{movDe(p, u)}" mov.</span>{!!encima?.length && <span className="alerta">Enemigo encima</span>}</p>
     <span className="pas" role="img" aria-label={`${Math.max(0, lpa - a.pa)} de ${lpa} puntos de acción`}>{Array.from({ length: Math.max(lpa, a.pa) }, (_, i) => <i key={i} data-gastado={i < a.pa || undefined} />)}<small>PA</small></span></div>
   if (esDeIA(p, u.lado)) return <PanelIA p={p}>{cabecera}</PanelIA>
   if (!mando(u.lado)) return <div className="pila" style={estiloTema(p.equipos[u.lado].familia)}><div className="activa-cab fila envuelve"><Cara p={p} u={u} tam={78} />{cabecera}<Boton icono="ojo" onClick={() => onFicha(u.id)}>Ficha</Boton></div><p className="apagado">Juega {p.bandos[u.lado].nombre}. Verás cada acción en cuanto la haga.</p><Ardides p={p} l={otro(u.lado)} fase="tiroteo" setIntencion={setIntencion} /></div>
@@ -162,13 +171,16 @@ function Activacion({ p, intencion, setIntencion, onFicha }: PropsMuelle) {
   return (
     <div className="pila" style={estiloTema(p.equipos[u.lado].familia)}>
       <div className="activa-cab fila envuelve"><Cara p={p} u={u} tam={72} />{cabecera}<div className="fila envuelve"><Boton icono="ojo" onClick={() => onFicha(u.id)}>Ficha</Boton><Boton mudo tono={a.pa >= lpa ? 'fuerte' : undefined} icono="check" data-guia="terminar" onClick={() => { setIntencion(null); if (hacer({ t: 'terminarActivacion' }, { mudo: true })) sonar('fase') }}>Terminar</Boton></div></div>
-      <div className="acciones" data-guia="acciones">{basicas.filter((b) => b.id !== 'guardia' || p.cerrado).map((b) => { const x = puede(p, b.id); return <button key={b.id} type="button" className="accion" aria-pressed={intencion?.t === 'mover' && intencion.accion === b.id} disabled={!x.ok} title={b.texto} onClick={() => usarAccion(p, b.id, intencion, setIntencion)}><Icono n={b.id as NombreIcono} tam={26} /><strong>{b.nombre}</strong><small className="cifra">{x.ok ? `${costeBasica(p, u, b.id)} PA` : x.motivo}</small></button> })}
-        {ag.acciones.map((c) => { const id = `u-${normal(c.nombre)}`, veces = a.hechas.filter((h) => h === id).length, enPunto = p.registro.some((r) => c.vecesPorPunto && r.punto === p.punto && r.lado === u.lado && r.texto.startsWith(`${u.nombre}: ${c.nombre}`)), x = veces >= (c.veces ?? 1) ? { ok: false, motivo: 'Ya la ha hecho' } : enPunto ? { ok: false, motivo: 'Una vez por punto' } : !c.cercaDeEnemigo && !libre ? { ok: false, motivo: 'Tiene un enemigo encima' } : puede(p, c.como ?? (c.veces ? `${id}-${veces}` : id), c.pa); return <button key={c.nombre} type="button" className="accion unica" disabled={!x.ok} title={c.texto} onClick={() => { if (GUIADAS[normal(c.nombre)]) { sonar('pulsar'); setGuiada(c) } else if (hacer({ t: 'accion', id, nombre: c.nombre, pa: c.pa, como: c.como })) onFicha(u.id) }}><Icono n="unica" tam={26} /><strong>{c.nombre}</strong><small className="cifra">{x.ok ? `${c.pa} PA` : x.motivo}</small></button> })}
-        {humo && <button type="button" className="accion" disabled={!granada.ok || !libre} onClick={lanzarHumo}><Icono n="gota" tam={26} /><strong>Granada de humo</strong><small className="cifra">{motivo(granada)}</small></button>}
-        {aturdidora && <button type="button" className="accion" disabled={!puede(p, 'aturdidora', 1).ok || !libre} onClick={() => { sonar('pulsar'); setAturde(true) }}><Icono n="unica" tam={26} /><strong>Granada aturdidora</strong><small className="cifra">{motivo(puede(p, 'aturdidora', 1))}</small></button>}
-        {mina && <button type="button" className="accion unica" disabled={!puede(p, 'colocar-mina', 1).ok || !libre} onClick={() => setIntencion({ t: 'colocar', punto: null, que: { nombre: 'Mina de fusión', tipo: 'mina-fusion', lado: u.lado, radio: 0.8, max: 1 + radioPeana(ag.peana) + 0.8, desde: u.pos, antes: [{ t: 'accion', id: 'colocar-mina', nombre: 'Colocar mina de fusión', pa: 1 }, { t: 'usarArma', unidad: u.id, arma: 'mina-fusion' }], ayuda: 'Toca un punto junto al agente. Después puede Correr gratis.' } })}><Icono n="colocar" tam={26} /><strong>Mina de fusión</strong><small className="cifra">1 PA</small></button>}
+      {a.libre && <p className="ayuda">Acción gratis{a.libre.max ? `, ${a.libre.max}" como mucho` : ''}. Hazla o termina.</p>}
+      <div className="acciones" data-guia="acciones">{basicas.filter((b) => (b.id !== 'guardia' || p.cerrado) && (!a.libre || a.libre.acciones.includes(b.id))).map((b) => { const x = puede(p, b.id); return <button key={b.id} type="button" className="accion" aria-pressed={intencion?.t === 'mover' && intencion.accion === b.id} disabled={!x.ok} title={b.texto} onClick={() => usarAccion(p, b.id, intencion, setIntencion)}><Icono n={b.id as NombreIcono} tam={26} /><strong>{b.nombre}</strong><small className="cifra">{x.ok ? `${costeBasica(p, u, b.id)} PA` : x.motivo}</small></button> })}
+        {(a.libre ? [] : ag.acciones).map((c0) => { const c = { ...c0, pa: costeUnica(p, u, c0) }; const id = `u-${normal(c.nombre)}`, veces = a.hechas.filter((h) => h === id).length, enPunto = p.registro.some((r) => c.vecesPorPunto && r.punto === p.punto && r.lado === u.lado && r.texto.startsWith(`${u.nombre}: ${c.nombre}`)), x = veces >= (c.veces ?? 1) ? { ok: false, motivo: 'Ya la ha hecho' } : enPunto ? { ok: false, motivo: 'Una vez por punto' } : !c.cercaDeEnemigo && !libre ? { ok: false, motivo: 'Tiene un enemigo encima' } : puede(p, c.como ?? (c.veces ? `${id}-${veces}` : id), c.pa); return <button key={c.nombre} type="button" className="accion unica" disabled={!x.ok} title={c.texto} onClick={() => { if (GUIADAS[normal(c.nombre)]) { sonar('pulsar'); setGuiada(c) } else if (hacer({ t: 'accion', id, nombre: c.nombre, pa: c.pa, como: c.como })) onFicha(u.id) }}><Icono n="unica" tam={26} /><strong>{c.nombre}</strong><small className="cifra">{x.ok ? `${c.pa} PA` : x.motivo}</small></button> })}
+        {humo && !a.libre && <button type="button" className="accion" disabled={!granada.ok || !libre} onClick={lanzarHumo}><Icono n="gota" tam={26} /><strong>Granada de humo</strong><small className="cifra">{motivo(granada)}</small></button>}
+        {aturdidora && !a.libre && <button type="button" className="accion" disabled={!puede(p, 'aturdidora', 1).ok || !libre} onClick={() => { sonar('pulsar'); setAturde(true) }}><Icono n="unica" tam={26} /><strong>Granada aturdidora</strong><small className="cifra">{motivo(puede(p, 'aturdidora', 1))}</small></button>}
+        {mina && !a.libre && <button type="button" className="accion unica" disabled={!puede(p, 'colocar-mina', 1).ok || !libre} onClick={() => setIntencion({ t: 'colocar', punto: null, que: { nombre: 'Mina de fusión', tipo: 'mina-fusion', lado: u.lado, radio: 0.8, max: 1 + radioPeana(ag.peana) + 0.8, desde: u.pos, antes: [{ t: 'accion', id: 'colocar-mina', nombre: 'Colocar mina de fusión', pa: 1 }, { t: 'usarArma', unidad: u.id, arma: 'mina-fusion' }], ayuda: 'Toca un punto junto al agente. Después puede Correr gratis.' } })}><Icono n="colocar" tam={26} /><strong>Mina de fusión</strong><small className="cifra">1 PA</small></button>}
       </div>
-      {([u.lado, otro(u.lado)] as Lado[]).filter(mando).map((l) => <details key={l} style={estiloTema(p.equipos[l].familia)}><summary>Ardides de tiroteo de {p.bandos[l].nombre} ({p.bandos[l].pm} PM)</summary><Ardides p={p} l={l} fase="tiroteo" setIntencion={setIntencion} /></details>)}
+      {!a.libre && <PanelUsos p={p} l={u.lado} momentos={['activacion']} u={u} setIntencion={setIntencion} solo />}
+      <MarcasPropias p={p} l={u.lado} setIntencion={setIntencion} />
+      {!a.libre && ([u.lado, otro(u.lado)] as Lado[]).filter(mando).map((l) => <details key={l} style={estiloTema(p.equipos[l].familia)}><summary>Ardides de tiroteo de {p.bandos[l].nombre} ({p.bandos[l].pm} PM)</summary><Ardides p={p} l={l} fase="tiroteo" setIntencion={setIntencion} /></details>)}
       {guiada && <AccionGuiada p={p} u={u} c={guiada} onCerrar={() => setGuiada(null)} />}
       {aturde && <Aturdidora p={p} u={u} fuente={aturdidora!} onCerrar={() => setAturde(false)} />}
     </div>
@@ -182,7 +194,7 @@ function Aturdidora({ p, u, fuente, onCerrar }: { p: Partida; u: Unidad; fuente:
     sonar('dados')
     const g = { agrupar: true, mudo: true }
     hacer({ t: 'usarObjeto', lado: u.lado, ...fuente }, g)
-    for (const id of marcados) { const e = unidad(p, id), t = d6(), valido = e.orden === 'trabar', cae = t >= (valido ? 2 : 3); hacer(cae ? { t: 'efecto', unidad: id, efecto: { id: 'aturdido', nombre: `Aturdido (${t}): −1 LPA`, lpa: -1, caduca: 'activacion' } } : { t: 'nota', texto: `${e.nombre} aguanta la aturdidora (${t})` }, g) }
+    for (const id of marcados) { const e = unidad(p, id), t = d6(), valido = e.orden === 'trabar', cae = t >= (valido ? 2 : 3); hacer(cae ? { t: 'efecto', unidad: id, efecto: { id: 'aturdido', nombre: `Aturdido (${t}): −1 LPA`, lpa: -1, caduca: 'activacion' } } : { t: 'nota', texto: `${e.nombre} aguanta la aturdidora (${t})` }, g); const hiere = p.equipos[u.lado].equipo.find((o) => fuente.objeto?.startsWith(`${o.id}:`))?.granadas?.hiere; if (hiere && t >= 3) hacer({ t: 'dano', unidad: id, dano: conClaves(agenteDe(p, e), [hiere]) ? t : Math.ceil(t / 2), fuente: 'granada antipsíquicos' }, { agrupar: true }) }
     onCerrar()
   }
   return <Dialogo titulo="Granada aturdidora" estrecho onCerrar={onCerrar}><div className="pila"><p>Cada enemigo a 3" o menos tira 1D6: con 3 o más pierde 1 LPA (con 2 o más si está Trabado y a la vista).</p>{!rivales.length && <p className="nota mal">No hay enemigos a 3" o menos.</p>}<div className="blancos">{rivales.map((e) => <button key={e.id} type="button" className="blanco" aria-pressed={marcados.includes(e.id)} onClick={() => setMarcados((v) => (v.includes(e.id) ? v.filter((x) => x !== e.id) : [...v, e.id]))}><Cara p={p} u={e} tam={46} /><span><strong>{e.nombre}</strong></span></button>)}</div><Boton tono="fuerte" mudo disabled={!marcados.length} onClick={lanzar}>Lanzar</Boton></div></Dialogo>

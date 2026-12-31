@@ -1033,64 +1033,222 @@
    "nombre": "¡Al lío, chikoz!",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Un Noble Trabado (no un Grot) puede Combatir gratis en este mismo momento. El Jefe Korta también puede Kortar así, y el Jefe Machaka, Machakar."
+   "texto": "Un Noble Trabado (no un Grot) puede Combatir gratis en este mismo momento. El Jefe Korta también puede Kortar así, y el Jefe Machaka, Machakar.",
+   "uso": {
+    "en": "gambito",
+    "actor": true,
+    "quien": [
+     "!grot"
+    ],
+    "si": [
+     "trabado",
+     "encima"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "combatir"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "loz-orkoz-nunka-pierden",
    "nombre": "Loz orkoz nunka pierden",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparen a un Noble (no a un Grot), copias lo que haga el rival con sus dados de ataque. Por cada uno que guarde sin tirar, guardas uno de defensa del mismo tipo, normal o crítico (tu cobertura cuenta dentro de ese total, sin pasar de tus dados). Por cada uno que repita, puedes repetir otro. Por cada fallo que convierta en éxito, conviertes uno tuyo en el mismo tipo."
+   "texto": "Cuando disparen a un Noble (no a un Grot), copias lo que haga el rival con sus dados de ataque. Por cada uno que guarde sin tirar, guardas uno de defensa del mismo tipo, normal o crítico (tu cobertura cuenta dentro de ese total, sin pasar de tus dados). Por cada uno que repita, puedes repetir otro. Por cada fallo que convierta en éxito, conviertes uno tuyo en el mismo tipo.",
+   "claves": [
+    "!grot"
+   ],
+   "efecto": {
+    "en": "defender",
+    "copia": true
+   }
   },
   {
    "id": "kon-ganaz-de-bronka",
    "nombre": "Kon ganaz de bronka",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo acabe de Combatir o Disparar habiendo herido a un Noble sin tumbarlo: si ese Noble está Trabado, a 2\" o menos del enemigo y a su vista, le devuelve 1D3+1 de daño."
+   "texto": "Cuando un enemigo acabe de Combatir o Disparar habiendo herido a un Noble sin tumbarlo: si ese Noble está Trabado, a 2\" o menos del enemigo y a su vista, le devuelve 1D3+1 de daño.",
+   "uso": {
+    "en": "atacado",
+    "quien": [
+     "!grot"
+    ],
+    "si": [
+     "trabado",
+     "d:2"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "1D3+1"
+     }
+    ]
+   }
   },
   {
    "id": "kanijo-zuertudo",
    "nombre": "Kanijo zuertudo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Tras tirar los dados de ataque o defensa de un Grot y antes de repetir ninguno: uno de ellos toma el resultado de cualquier otro dado de la secuencia, incluidos los del rival. A cambio descartas todos tus fallos, sin repetirlos ni convertirlos en éxitos."
+   "texto": "Tras tirar los dados de ataque o defensa de un Grot y antes de repetir ninguno: uno de ellos toma el resultado de cualquier otro dado de la secuencia, incluidos los del rival. A cambio descartas todos tus fallos, sin repetirlos ni convertirlos en éxitos.",
+   "uso": {
+    "en": "tirada",
+    "quien": [
+     "grot"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "suerte"
+    },
+    {
+     "en": "combatir",
+     "mejora": "suerte"
+    },
+    {
+     "en": "defender",
+     "mejora": "suerte"
+    }
+   ]
   },
   {
    "id": "apalizar",
    "nombre": "Apalizar",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un Noble (no un Grot) Combata, justo después de tirar los dados: en ese combate nadie puede bloquear, ni tú ni el rival."
+   "texto": "Cuando un Noble (no un Grot) Combata, justo después de tirar los dados: en ese combate nadie puede bloquear, ni tú ni el rival.",
+   "uso": {
+    "en": "tirada",
+    "quien": [
+     "!grot"
+    ],
+    "si": [
+     "combate"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "lucha": "sin-bloqueo"
+   }
   },
   {
    "id": "alla-vamoz",
    "nombre": "¡Allá vamoz!",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Si un Noble ha Cargado, ha tumbado a alguien al Combatir y ya no tiene enemigos encima, Carga otra vez gratis con el movimiento que le sobró de la primera. No puede haber hecho ninguna otra acción antes, aunque sí después. No vale para Grots."
+   "texto": "Si un Noble ha Cargado, ha tumbado a alguien al Combatir y ya no tiene enemigos encima, Carga otra vez gratis con el movimiento que le sobró de la primera. No puede haber hecho ninguna otra acción antes, aunque sí después. No vale para Grots.",
+   "uso": {
+    "en": "combatio",
+    "quien": [
+     "!grot"
+    ],
+    "si": [
+     "cargo",
+     "libre",
+     "ha-matado"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "cargar"
+       ],
+       "resto": true
+      }
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "paloz-de-jefe",
    "nombre": "Paloz de jefe",
-   "texto": "Tus Noblez (no los Grots) ignoran los cambios a su LPA que quieras, y sus armas nunca impactan peor que a 5+."
+   "texto": "Tus Noblez (no los Grots) ignoran los cambios a su LPA que quieras, y sus armas nunca impactan peor que a 5+.",
+   "claves": [
+    "!grot"
+   ],
+   "rasgos": [
+    "ignora-lpa",
+    "impactar-5"
+   ]
   },
   {
    "id": "garrapato-pikon",
    "nombre": "Garrapato pikón",
-   "texto": "Cuando se active un enemigo visible para un Noble (no un Grot) a 6\" o menos, puedes tirar 1D6. Si superas su LPA, pierde 1 hasta acabar esa activación y el garrapato ya no vuelve a usarse en la batalla; si no, podrás intentarlo con otro."
+   "texto": "Cuando se active un enemigo visible para un Noble (no un Grot) a 6\" o menos, puedes tirar 1D6. Si superas su LPA, pierde 1 hasta acabar esa activación y el garrapato ya no vuelve a usarse en la batalla; si no, podrás intentarlo con otro.",
+   "uso": {
+    "en": "activa-rival",
+    "quien": [
+     "!grot"
+    ],
+    "veces": {
+     "batalla": 1,
+     "exito": true
+    },
+    "si": [
+     "d:6",
+     "ve"
+    ],
+    "haz": [
+     {
+      "tira": {
+       "dado": "1D6",
+       "con": "lpa"
+      }
+     },
+     {
+      "a": "rival",
+      "lpa": -1
+     }
+    ]
+   }
   },
   {
    "id": "ezpezial-del-mekaniko",
    "nombre": "Ezpezial del Mekániko",
-   "texto": "Una vez por punto, cuando uno de los tuyos Dispare con un akribillador (no el pezado ezpezial) o una piztola: el arma hace 1 más en ambos daños durante esa acción, pero al acabar el tirador sufre 1 por cada dado de ataque descartado como fallo. No vale para la repetición de ¡Déjame probar ezo!"
+   "texto": "Una vez por punto, cuando uno de los tuyos Dispare con un akribillador (no el pezado ezpezial) o una piztola: el arma hace 1 más en ambos daños durante esa acción, pero al acabar el tirador sufre 1 por cada dado de ataque descartado como fallo. No vale para la repetición de ¡Déjame probar ezo!",
+   "rasgos": [
+    "recalienta"
+   ],
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "dispara"
+    ]
+   },
+   "efecto": {
+    "en": "disparar",
+    "arma": "^(akribillador(?! pezado)|piztola)",
+    "dano": [
+     1,
+     1
+    ]
+   }
   },
   {
    "id": "armadura-pezada",
    "nombre": "Armadura pezada",
-   "texto": "Tus Noblez (no los Grots) mejoran en 1 su Salvación, de 5+ a 4+, y pierden 1\" de Movimiento."
+   "texto": "Tus Noblez (no los Grots) mejoran en 1 su Salvación, de 5+ a 4+, y pierden 1\" de Movimiento.",
+   "claves": [
+    "!grot"
+   ],
+   "mov": -1,
+   "efecto": {
+    "en": "defender",
+    "salvMas": 1
+   }
   }
  ]
 }

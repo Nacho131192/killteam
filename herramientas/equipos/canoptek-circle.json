@@ -331,7 +331,15 @@
    "nombre": "Hiperescudos",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparen a uno de los tuyos y tu Matriz se interponga o esté dentro de tu Matriz, elige un resultado y repite todos los dados de defensa que lo muestren."
+   "texto": "Cuando disparen a uno de los tuyos y tu Matriz se interponga o esté dentro de tu Matriz, elige un resultado y repite todos los dados de defensa que lo muestren.",
+   "efecto": {
+    "en": "defender",
+    "repiteIguales": true,
+    "si": [
+     "matriz-tiro"
+    ],
+    "condicion": "Tu Matriz se interpone o está dentro de ella"
+   }
   },
   {
    "id": "amplificacion-transdinamica",
@@ -344,7 +352,10 @@
     "reglas": [
      "Incesante"
     ],
-    "condicion": "Tu Matriz se interpone o el blanco está en ella"
+    "condicion": "Tu Matriz se interpone o el blanco está en ella",
+    "si": [
+     "matriz-tiro"
+    ]
    }
   },
   {
@@ -359,35 +370,107 @@
    "nombre": "Drenaalmas",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Las armas de cuerpo a cuerpo de un enemigo hacen 1 menos de daño normal y crítico, con un mínimo de 2, si está en tu Matriz, si la ha cruzado al moverse o si combate o contraataca contra uno de los tuyos que esté en ella. Le dura hasta que acabe la activación o reacción."
+   "texto": "Las armas de cuerpo a cuerpo de un enemigo hacen 1 menos de daño normal y crítico, con un mínimo de 2, si está en tu Matriz, si la ha cruzado al moverse o si combate o contraataca contra uno de los tuyos que esté en ella. Le dura hasta que acabe la activación o reacción.",
+   "efecto": {
+    "en": "combatir",
+    "minimo": 2,
+    "rival": {
+     "dano": [
+      -1,
+      -1
+     ]
+    },
+    "si": [
+     "matriz|matriz-rival"
+    ],
+    "condicion": "Uno de los dos está en tu Matriz"
+   }
   },
   {
    "id": "estallido-de-escudos",
    "nombre": "Estallido de escudos",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un dado vaya a hacer Daño normal a uno de los tuyos y tu Matriz se interponga o esté dentro de tu Matriz, anula ese daño. Es el rival quien elige el punto de su peana desde el que se comprueba si la Matriz se interpone."
+   "texto": "Cuando un dado vaya a hacer Daño normal a uno de los tuyos y tu Matriz se interponga o esté dentro de tu Matriz, anula ese daño. Es el rival quien elige el punto de su peana desde el que se comprueba si la Matriz se interpone.",
+   "uso": {
+    "en": "dano",
+    "si": [
+     "matriz-tiro|matriz"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "defender",
+     "anula": 1
+    },
+    {
+     "en": "combatir",
+     "anula": 1
+    }
+   ]
   },
   {
    "id": "animar-nodos-de-obeliscos",
    "nombre": "Animar nodos de obeliscos",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En tu turno, en vez de activar o reaccionar, mueve tus nodos hasta 6\" en horizontal entre todos, redondeando cada trayecto a la pulgada más cercana (1,5\" son 2\"). También puedes dejarlos donde están y pasar así el turno. Luego activa el rival."
+   "texto": "En tu turno, en vez de activar o reaccionar, mueve tus nodos hasta 6\" en horizontal entre todos, redondeando cada trayecto a la pulgada más cercana (1,5\" son 2\"). También puedes dejarlos donde están y pasar así el turno. Luego activa el rival.",
+   "uso": {
+    "en": "turno",
+    "haz": [
+     {
+      "pasa": true
+     },
+     {
+      "nota": "Mueve tus nodos hasta 6\" en horizontal entre todos: colócalos otra vez desde el panel de marcadores"
+     }
+    ]
+   }
   },
   {
    "id": "respuesta-nodal",
    "nombre": "Respuesta nodal",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de uno de los tuyos, antes o después de una acción: cambia uno de los ardides de estrategia que hayas usado en este punto por otro, pagando solo la diferencia si es más caro, o usa uno ahora a su precio normal."
+   "texto": "En la activación de uno de los tuyos, antes o después de una acción: cambia uno de los ardides de estrategia que hayas usado en este punto por otro, pagando solo la diferencia si es más caro, o usa uno ahora a su precio normal.",
+   "uso": {
+    "en": "activacion",
+    "opciones": "ardides",
+    "haz": [
+     {
+      "ardid": true
+     }
+    ]
+   }
   },
   {
    "id": "esclavo-para-el-sacrificio",
    "nombre": "Esclavo para el sacrificio",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando vayan a disparar o combatir contra el Geomante, un Canóptico visible a 3\" o menos ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga."
+   "texto": "Cuando vayan a disparar o combatir contra el Geomante, un Canóptico visible a 3\" o menos ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "geomante"
+    ],
+    "si": [
+     "atacado"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "canoptico"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "cubre": true
+     }
+    ]
+   }
   }
  ],
  "equipo": [
@@ -395,22 +478,90 @@
    "id": "manipulador-de-matriz",
    "nombre": "Manipulador de matriz",
    "texto": "Una vez por batalla, en la activación o reacción de uno de los tuyos: hasta que acabe, el Geomante cuenta como un cuarto nodo.",
-   "usos": 1
+   "usos": 1,
+   "rasgos": [
+    "nodo"
+   ],
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "batalla": 1
+    },
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "geomante"
+     ],
+     "otro": false
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "pone": true
+     }
+    ],
+    "dura": "ahora"
+   }
   },
   {
    "id": "nodos-de-obeliscos-despiertos",
    "nombre": "Nodos de obeliscos despiertos",
-   "texto": "Al mostrarlo, tira 1D3: esas son las veces que puedes usar Animar nodos de obeliscos por 0 PM en la batalla."
+   "texto": "Al mostrarlo, tira 1D3: esas son las veces que puedes usar Animar nodos de obeliscos por 0 PM en la batalla.",
+   "gratis": {
+    "ardid": [
+     "animar-nodos-de-obeliscos"
+    ],
+    "dado": "1D3"
+   },
+   "uso": {
+    "en": "revela",
+    "fijo": true,
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "cupo": "1D3"
+     }
+    ]
+   }
   },
   {
    "id": "ataud-de-nanoescarabajos",
    "nombre": "Ataúd de nanoescarabajos",
-   "texto": "Cada vez que se active uno de los tuyos, recupera 1D3 heridas."
+   "texto": "Cada vez que se active uno de los tuyos, recupera 1D3 heridas.",
+   "uso": {
+    "en": "activa",
+    "fijo": true,
+    "si": [
+     "herido"
+    ],
+    "haz": [
+     {
+      "cura": "1D3"
+     }
+    ]
+   }
   },
   {
    "id": "cambiafases",
    "nombre": "Cambiafases",
-   "texto": "Una vez por punto, cuando disparen al Geomante, antes de tirar las defensas: la Penetración del arma baja en 1 para esa secuencia, así que Penetración 1 desaparece."
+   "texto": "Una vez por punto, cuando disparen al Geomante, antes de tirar las defensas: la Penetración del arma baja en 1 para esa secuencia, así que Penetración 1 desaparece.",
+   "uso": {
+    "en": "guarda",
+    "veces": {
+     "punto": 1
+    },
+    "quien": [
+     "geomante"
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "perfora": 1
+    }
+   }
   }
  ],
  "correcciones": [
@@ -421,6 +572,15 @@
  "dudas": [
   "El +1 LPA de la Matriz tiene tope 3 y depende de la posición: hay que ponerlo a mano.",
   "Brecha molecular: el PDF dice «la próxima vez que este agente realice una acción»; por el sentido y el comentario de diseño se entiende el agente elegido, no el Geomante.",
-  "La app no despliega Combatientes nuevos ni los descuenta de la operación de bajas del rival."
+  "La app no despliega Combatientes nuevos ni los descuenta de la operación de bajas del rival.",
+  "A mano todavía: Repulsión criptogravítica; mover los nodos con Animar nodos de obeliscos."
+ ],
+ "marcas": [
+  {
+   "tipo": "nodo",
+   "nombre": "Nodo de obelisco",
+   "radio": 0.4,
+   "cuantos": 3
+  }
  ]
 }

@@ -262,7 +262,11 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "Con cobertura y a más de 6\" de todo enemigo que lo vea"
+    "condicion": "Con cobertura y a más de 6\" de todo enemigo que lo vea",
+    "si": [
+     "cubierto",
+     "lejos:6"
+    ]
    }
   },
   {
@@ -270,7 +274,21 @@
    "nombre": "Entrenamiento adaptativo",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cambia la orden de hasta 1D3 compañeros que estén a más de 4\" de todos los enemigos."
+   "texto": "Cambia la orden de hasta 1D3 compañeros que estén a más de 4\" de todos los enemigos.",
+   "uso": {
+    "en": "gambito",
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "orden"
+      ]
+     },
+     "cuantos": "1D3",
+     "si": [
+      "lejos:4"
+     ]
+    }
+   }
   },
   {
    "id": "emboscada",
@@ -284,14 +302,24 @@
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "Salió de Oculto o nadie lo veía, y el blanco sigue listo"
+     "condicion": "Salió de Oculto o nadie lo veía, y el blanco sigue listo",
+     "si": [
+      "activo",
+      "emboscado",
+      "rival-listo"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "Es su activación, salió de Oculto o nadie lo veía, y el enemigo sigue listo"
+     "condicion": "Es su activación, salió de Oculto o nadie lo veía, y el enemigo sigue listo",
+     "si": [
+      "activo",
+      "emboscado",
+      "rival-listo"
+     ]
     }
    ]
   },
@@ -300,35 +328,96 @@
    "nombre": "Reubicación sigilosa",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Hasta 1D3 compañeros Ocultos que estén a más de 4\" de todos los enemigos pueden Correr gratis. No en el primer punto de inflexión."
+   "texto": "Hasta 1D3 compañeros Ocultos que estén a más de 4\" de todos los enemigos pueden Correr gratis. No en el primer punto de inflexión.",
+   "uso": {
+    "en": "gambito",
+    "si": [
+     "desde:2"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr"
+      ]
+     },
+     "cuantos": "1D3",
+     "si": [
+      "oculto",
+      "lejos:4"
+     ]
+    }
+   }
   },
   {
    "id": "entrenamiento-astartes",
    "nombre": "Entrenamiento Astartes",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un explorador, elige: Combate dos veces; o Dispara dos veces, al menos una con bólter, escopeta Astartes o pistola bólter; o Dispara dos veces con bólter pesado, lanzamisiles o rifle de francotirador, y la segunda cuesta 1 PA más."
+   "texto": "En la activación de un explorador, elige: Combate dos veces; o Dispara dos veces, al menos una con bólter, escopeta Astartes o pistola bólter; o Dispara dos veces con bólter pesado, lanzamisiles o rifle de francotirador, y la segunda cuesta 1 PA más.",
+   "doble": {
+    "combatir": true,
+    "disparar": {
+     "arma": "bolter|escopeta",
+     "paExtra": "pesado|lanzamisiles|francotirador"
+    }
+   },
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "fisiologia-excepcional",
    "nombre": "Fisiología excepcional",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un explorador, antes o después de una acción: hasta su próxima activación mueve 1\" más y puedes ignorar lo que le quita estar lesionado, también en sus armas."
+   "texto": "En la activación de un explorador, antes o después de una acción: hasta su próxima activación mueve 1\" más y puedes ignorar lo que le quita estar lesionado, también en sus armas.",
+   "mov": 1,
+   "rasgos": [
+    "ignora-movimiento",
+    "ignora-armas"
+   ],
+   "uso": {
+    "en": "activacion",
+    "dura": "propia"
+   }
   },
   {
    "id": "aspirante-envalentonado",
    "nombre": "Aspirante envalentonado",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un explorador Dispare o Combata, tras las repeticiones, guarda un éxito normal como crítico. Tiene que ser el primero de los tuyos en Disparar o Combatir en este punto de inflexión, o su enemigo (el blanco principal) tener más Heridas en su ficha que él."
+   "texto": "Cuando un explorador Dispare o Combata, tras las repeticiones, guarda un éxito normal como crítico. Tiene que ser el primero de los tuyos en Disparar o Combatir en este punto de inflexión, o su enemigo (el blanco principal) tener más Heridas en su ficha que él.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "dispara|combate",
+     "primero-en-atacar|rival-mejor-ficha"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "normal"
+    },
+    {
+     "en": "combatir",
+     "mejora": "normal"
+    }
+   ]
   },
   {
    "id": "posicion-encubierta",
    "nombre": "Posición encubierta",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un explorador: hasta que empiece la siguiente, mientras siga Oculto y a cubierto, nadie a más de 2\" puede tomarlo como blanco, ni con Buscadora ni desde terreno Aventajado."
+   "texto": "En la activación de un explorador: hasta que empiece la siguiente, mientras siga Oculto y a cubierto, nadie a más de 2\" puede tomarlo como blanco, ni con Buscadora ni desde terreno Aventajado.",
+   "rasgos": [
+    "intocable"
+   ],
+   "uso": {
+    "en": "activacion",
+    "dura": "propia"
+   }
   }
  ],
  "equipo": [
@@ -352,6 +441,12 @@
      "Saturación"
     ],
     "condicion": "Gastas uno de los dos usos de este punto"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 2
+    }
    }
   },
   {
@@ -379,7 +474,19 @@
   {
    "id": "vocoenlace-tactico",
    "nombre": "Vocoenlace táctico",
-   "texto": "Una vez por punto de inflexión, mientras el Sargento siga en la mesa, Entrenamiento Astartes o Aspirante envalentonado te cuesta 0 PM."
+   "texto": "Una vez por punto de inflexión, mientras el Sargento siga en la mesa, Entrenamiento Astartes o Aspirante envalentonado te cuesta 0 PM.",
+   "gratis": {
+    "ardid": [
+     "entrenamiento-astartes",
+     "aspirante-envalentonado"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "vive:sargento"
+    ]
+   }
   }
  ],
  "dudas": [

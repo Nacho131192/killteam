@@ -32,6 +32,12 @@
    "texto": "Quien lleva la ficha cae al acabar su activación o reacción; si en combate recibe un golpe crítico o su segundo golpe normal, aunque sean peleas distintas; si un disparo le hace daño crítico, o daño normal con 2 dados o más; y al acabar la batalla, antes de contar quién gana."
   }
  ],
+ "fichas": [
+  {
+   "id": "furia",
+   "nombre": "Furia asesina"
+  }
+ ],
  "agentes": [
   {
    "id": "expoliagor-cuernoferreo",
@@ -802,14 +808,28 @@
    "nombre": "Temperamento violento",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Al combatir o contraatacar, después de tirar, uno de los tuyos puede repetir su tirada de ataque, pero entera: no vale elegir dados."
+   "texto": "Al combatir o contraatacar, después de tirar, uno de los tuyos puede repetir su tirada de ataque, pero entera: no vale elegir dados.",
+   "efecto": {
+    "en": "combatir",
+    "repiteTodo": true
+   }
   },
   {
    "id": "emboscada",
    "nombre": "Emboscada",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Quien se activa pasando de Oculto a Trabado queda emboscado en esa activación. Al combatir, un emboscado convierte un éxito normal en crítico. Con ficha de Furia asesina no hay emboscada."
+   "texto": "Quien se activa pasando de Oculto a Trabado queda emboscado en esa activación. Al combatir, un emboscado convierte un éxito normal en crítico. Con ficha de Furia asesina no hay emboscada.",
+   "efecto": {
+    "en": "combatir",
+    "mejora": "normal",
+    "si": [
+     "combate",
+     "emboscado",
+     "ficha:-furia"
+    ],
+    "condicion": "Pasó de Oculto a Trabado al activarse"
+   }
   },
   {
    "id": "disparos-desgarradores",
@@ -824,7 +844,11 @@
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Uno más de los tuyos ya ha disparado a ese blanco en este punto"
+     "condicion": "Uno más de los tuyos ya ha disparado a ese blanco en este punto",
+     "si": [
+      "tirado",
+      "!tirado:2"
+     ]
     },
     {
      "en": "disparar",
@@ -832,7 +856,10 @@
      "reglas": [
       "Implacable"
      ],
-     "condicion": "Dos o más de los tuyos ya han disparado a ese blanco en este punto"
+     "condicion": "Dos o más de los tuyos ya han disparado a ese blanco en este punto",
+     "si": [
+      "tirado:2"
+     ]
     }
    ]
   },
@@ -841,57 +868,160 @@
    "nombre": "Determinación temeraria",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Si disparan a uno de los tuyos que ya se ha activado y no tiene salvación por cobertura, guarda un dado de defensa como éxito normal sin lanzarlo."
+   "texto": "Si disparan a uno de los tuyos que ya se ha activado y no tiene salvación por cobertura, guarda un dado de defensa como éxito normal sin lanzarlo.",
+   "efecto": {
+    "en": "defender",
+    "fijo": 1,
+    "si": [
+     "usado",
+     "!cubierto"
+    ],
+    "condicion": "Ya se ha activado y no está a cubierto"
+   }
   },
   {
    "id": "asalto-despiadado",
    "nombre": "Asalto despiadado",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos acaba de Combatir y ya no tiene enemigos encima: Carga gratis, 3\" como máximo, aunque ya hubiera Cargado en esa activación."
+   "texto": "Cuando uno de los tuyos acaba de Combatir y ya no tiene enemigos encima: Carga gratis, 3\" como máximo, aunque ya hubiera Cargado en esa activación.",
+   "uso": {
+    "en": "combatio",
+    "si": [
+     "libre"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "cargar"
+       ],
+       "max": 3
+      }
+     }
+    ]
+   }
   },
   {
    "id": "rabia-salvaje",
    "nombre": "Rabia salvaje",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a uno de los tuyos: +1\" de Movimiento en esa activación."
+   "texto": "Al activar a uno de los tuyos: +1\" de Movimiento en esa activación.",
+   "mov": 1,
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar"
+    ]
+   }
   },
   {
    "id": "furia-animal",
    "nombre": "Furia animal",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos, al combatir o contraatacar, da un golpe crítico: ese golpe hace 1 de daño más."
+   "texto": "Cuando uno de los tuyos, al combatir o contraatacar, da un golpe crítico: ese golpe hace 1 de daño más.",
+   "uso": {
+    "en": "critico",
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "1"
+     }
+    ]
+   }
   },
   {
    "id": "impulso-sangriento",
    "nombre": "Impulso sangriento",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos tumba en su activación a un enemigo de su zona de control, elige a otro listo, visible para el caído y a 3\" o menos de él. En cuanto acabe esa activación puedes activar al elegido, antes de que le toque al rival."
+   "texto": "Cuando uno de los tuyos tumba en su activación a un enemigo de su zona de control, elige a otro listo, visible para el caído y a 3\" o menos de él. En cuanto acabe esa activación puedes activar al elegido, antes de que le toque al rival.",
+   "uso": {
+    "en": "mata",
+    "si": [
+     "activo"
+    ],
+    "elige": {
+     "que": "amigo",
+     "si": [
+      "listo"
+     ],
+     "rango": 3,
+     "desde": "rival",
+     "ve": true
+    },
+    "haz": [
+     {
+      "sigue": true
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "adornos-de-bronce",
    "nombre": "Adornos de bronce",
-   "texto": "Una vez por batalla cada uno, los ardides Rabia salvaje y Furia animal te salen gratis (0 PM)."
+   "texto": "Una vez por batalla cada uno, los ardides Rabia salvaje y Furia animal te salen gratis (0 PM).",
+   "gratis": {
+    "ardid": [
+     "rabia-salvaje",
+     "furia-animal"
+    ],
+    "veces": {
+     "cada": 1
+    }
+   }
   },
   {
    "id": "marcas-sangrantes",
    "nombre": "Marcas sangrantes",
-   "texto": "Una vez por punto, cuando uno de los tuyos combate o contraataca, puede sufrir 1 de daño para repetir un dado de ataque. Si vuelve a fallar, sufre 1 más."
+   "texto": "Una vez por punto, cuando uno de los tuyos combate o contraataca, puede sufrir 1 de daño para repetir un dado de ataque. Si vuelve a fallar, sufre 1 más.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "combate|contraataca"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "dano": "1"
+     }
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "repite": 1
+   }
   },
   {
    "id": "sello-del-caos",
    "nombre": "Sello del Caos",
-   "texto": "Una vez por punto, cuando disparen a uno de los tuyos y antes de que tires la defensa: la Penetración del arma baja 1 en esa secuencia, así que Penetración 1 desaparece."
+   "texto": "Una vez por punto, cuando disparen a uno de los tuyos y antes de que tires la defensa: la Penetración del arma baja 1 en esa secuencia, así que Penetración 1 desaparece.",
+   "uso": {
+    "en": "guarda",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "perfora": 1
+    }
+   }
   },
   {
    "id": "pintura-de-guerra",
    "nombre": "Pintura de guerra",
-   "texto": "Las lesiones no les quitan Movimiento a tus agentes."
+   "texto": "Las lesiones no les quitan Movimiento a tus agentes.",
+   "rasgos": [
+    "ignora-movimiento"
+   ]
   }
  ]
 }

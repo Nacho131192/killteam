@@ -6,6 +6,7 @@ import { rutaActual } from '../estado/ruta'
 import { activar, rechazo, unidad, type Partida, type Suceso } from '../motor/partida'
 import { sonar, sonarTirada } from '../audio/sonido'
 import { dadosQuietos } from '../estado/tirada'
+import { resolverOferta } from '../motor/usos'
 import { decidir, type Decision } from './decidir'
 import type { Motivo, Plan } from './planes'
 
@@ -54,7 +55,7 @@ async function pensar() {
   try {
     for (const l of [p.turno, (1 - p.turno) as Lado]) {
       if (!p.ias[l]) continue
-      const visible = !p.asalto && p.fase === 'tiroteo' && (p.activa ? unidad(p, p.activa.unidad).lado === l : p.turno === l)
+      const visible = !p.asalto && !p.ofertas?.length && !p.tanda && p.fase === 'tiroteo' && (p.activa ? unidad(p, p.activa.unidad).lado === l : p.turno === l)
       if (visible) poner({ pensando: true, lado: l })
       const t = performance.now(), d = await preguntar(p, l, planes[l])
       if (!d) { if (visible) poner({ pensando: false }); continue }
@@ -79,16 +80,19 @@ function jugar(xs: Suceso[]): boolean {
     const p = partidaActual()!
     if (s.t === 'dano' && unidad(p, s.unidad).caida) continue
     const sonido = s.t === 'asalto' ? ('ataque' in s.cambio && s.cambio.ataque && !p.asalto!['lucha' as never] ? 'dados' : 'defensa' in s.cambio && s.cambio.defensa ? 'dados' : 'dados' in s.cambio ? 'combatir' : null) : s.t === 'asaltar' ? (s.asalto.tipo === 'disparo' ? 'disparar' : 'combatir') : null
-    if (!hacer(s, { ia: true, agrupar: algo, mudo: ['usarArma', 'asalto', 'asaltar', 'nota', 'finAsalto'].includes(s.t) || (s.t === 'accion' && ['disparar', 'combatir'].includes(s.id)) })) { if (!algo) return false; continue }
+    if (!hacer(s, { ia: true, agrupar: algo, mudo: ['usarArma', 'asalto', 'asaltar', 'nota', 'finAsalto', 'resuelta', 'prosigue', 'finTanda'].includes(s.t) || (s.t === 'accion' && ['disparar', 'combatir'].includes(s.id)) })) { if (!algo) return false; continue }
     if (sonido === 'dados') sonarTirada(); else if (sonido) sonar(sonido)
     algo = true
   }
   return algo
 }
 /** ¿La mesa espera de verdad a la IA? Si es así y no contesta, no se puede dejar colgada la batalla. */
-const atascada = (p: Partida | null) => !!p?.ias && !p.asalto && ((p.fase === 'tiroteo' && !!p.ias[p.activa ? unidad(p, p.activa.unidad).lado : p.turno]) || (p.fase === 'gambitos' && !!p.ias[p.turno]))
+const atascada = (p: Partida | null) => !!p?.ias && !p.asalto && (!!p.ofertas?.length && !!p.ias[p.ofertas[0].lado] || !!p.tanda && !!p.ias[p.tanda.lado] || (p.fase === 'tiroteo' && !!p.ias[p.activa ? unidad(p, p.activa.unidad).lado : p.turno]) || (p.fase === 'gambitos' && !!p.ias[p.turno]))
 function desatascar() {
-  const p = partidaActual()!, l = (p.activa ? unidad(p, p.activa.unidad).lado : p.turno) as Lado, s: Suceso = p.fase === 'gambitos' ? { t: 'pasar', lado: l } : p.activa ? { t: 'terminarActivacion' } : { t: 'sinReaccion' }
+  const p = partidaActual()!
+  // Lo pendiente de una regla se deja pasar: nunca puede bloquear la mesa.
+  if (p.ofertas?.length || p.tanda) { fallos = 0; if (p.ofertas?.length) for (const s of resolverOferta(p, false)) hacer(s, { ia: true }); else hacer({ t: 'finTanda' }, { ia: true }); programar(); return }
+  const l = (p.activa ? unidad(p, p.activa.unidad).lado : p.turno) as Lado, s: Suceso = p.fase === 'gambitos' ? { t: 'pasar', lado: l } : p.activa ? { t: 'terminarActivacion' } : { t: 'sinReaccion' }
   fallos = 0
   if (!rechazo(p, s) && p.unidades.every((u) => u.lado !== l || !u.lista || p.activa)) { hacer(s, { ia: true }); programar() }
   else { const u = p.unidades.find((x) => x.lado === l && x.lista && !x.caida); if (u && hacer(activar(p, u, 'ocultar'), { ia: true })) programar() }
@@ -101,10 +105,11 @@ export function reiniciarIA() { planes = [null, null]; poner({ error: false, pla
 function veto(p: Partida, s: Suceso): string | null {
   const l = ladoHumano(p)
   if (l === null) return p.ias ? 'Juegan las dos IA: solo puedes mirar' : null
-  const suyo = 'lado' in s && s.lado !== undefined && s.lado !== l && ['gambito', 'ardid', 'pasar', 'primaria', 'puntuar', 'autodesplegar', 'usarObjeto'].includes(s.t)
+  const suyo = 'lado' in s && s.lado !== undefined && s.lado !== l && ['gambito', 'ardid', 'pasar', 'primaria', 'puntuar', 'autodesplegar', 'usarObjeto', 'usar', 'ceder'].includes(s.t)
+  const pendiente = (s.t === 'resuelta' && !!p.ofertas?.length && p.ofertas[0].lado !== l) || (s.t === 'finTanda' && !!p.tanda && p.tanda.lado !== l) || (s.t === 'tanda' && s.tanda.lado !== l) || (s.t === 'libre' && unidad(p, s.unidad).lado !== l)
   const agente = (s.t === 'activar' || s.t === 'reaccionar') && unidad(p, s.unidad).lado !== l
   const activa = ['accion', 'mover', 'terminarActivacion', 'asaltar'].includes(s.t) && !!p.activa && unidad(p, p.activa.unidad).lado !== l
-  return suyo || agente || activa || (s.t === 'sinReaccion' && p.turno !== l) || (s.t === 'colocar' && p.fase === 'despliegue' && unidad(p, s.unidad).lado !== l) ? 'Eso lo decide la IA' : null
+  return suyo || pendiente || agente || activa || (s.t === 'sinReaccion' && p.turno !== l) || (s.t === 'colocar' && p.fase === 'despliegue' && unidad(p, s.unidad).lado !== l) ? 'Eso lo decide la IA' : null
 }
 let en = false
 /** Se llama una vez al arrancar: escucha la partida y despierta a la IA cuando haga falta. */

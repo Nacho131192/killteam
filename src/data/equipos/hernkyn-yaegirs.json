@@ -36,6 +36,13 @@
    "texto": "El perfil «oculto» del rifle de bobina magnética solo está disponible la primera vez que su portador Dispara en toda la batalla."
   }
  ],
+ "marcas": [
+  {
+   "tipo": "familiar",
+   "nombre": "Familiar caído",
+   "radio": 0.4
+  }
+ ],
  "agentes": [
   {
    "id": "theyn-yaegir",
@@ -704,7 +711,10 @@
     "reglas": [
      "Incesante"
     ],
-    "condicion": "Estás a cubierto visto desde el blanco"
+    "condicion": "Estás a cubierto visto desde el blanco",
+    "si": [
+     "cubierto-de-blanco"
+    ]
    }
   },
   {
@@ -719,7 +729,10 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "Combates, o contraatacas estando Oculto"
+    "condicion": "Combates, o contraatacas estando Oculto",
+    "si": [
+     "combate|oculto"
+    ]
    }
   },
   {
@@ -727,42 +740,151 @@
    "nombre": "Supervivientes curtidos",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "El primer dado que haga daño a cada uno de los tuyos en este punto hace solo la mitad, si quieres, redondeando hacia arriba y nunca menos de 2."
+   "texto": "El primer dado que haga daño a cada uno de los tuyos en este punto hace solo la mitad, si quieres, redondeando hacia arriba y nunca menos de 2.",
+   "efectos": [
+    {
+     "en": "defender",
+     "mitad": true,
+     "si": [
+      "intacto"
+     ],
+     "condicion": "Es el primer dado que lo hiere en el punto"
+    },
+    {
+     "en": "combatir",
+     "mitad": true,
+     "si": [
+      "intacto"
+     ],
+     "condicion": "Es el primer dado que lo hiere en el punto"
+    }
+   ]
   },
   {
    "id": "en-posicion",
    "nombre": "En posición",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Tus agentes Ocultos y a cubierto no son blanco válido digan lo que digan otras reglas, Buscadora y terreno Aventajado incluidos. La única excepción es un atacante a 2\" o menos."
+   "texto": "Tus agentes Ocultos y a cubierto no son blanco válido digan lo que digan otras reglas, Buscadora y terreno Aventajado incluidos. La única excepción es un atacante a 2\" o menos.",
+   "rasgos": [
+    "intocable"
+   ]
   },
   {
    "id": "recios",
    "nombre": "Recios",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al ir a tirar la defensa de uno de los tuyos contra un disparo: los críticos que haya guardado el atacante quedan en éxitos normales. No deshace lo que ya hayan provocado, como Críticos de penetración."
+   "texto": "Al ir a tirar la defensa de uno de los tuyos contra un disparo: los críticos que haya guardado el atacante quedan en éxitos normales. No deshace lo que ya hayan provocado, como Críticos de penetración.",
+   "uso": {
+    "en": "guarda"
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "sinCriticos": true
+    }
+   }
   },
   {
    "id": "todo-lo-que-nos-liga",
    "nombre": "Todo lo que nos liga",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a uno de los tuyos, elige a otro listo que él vea a 3\" o menos: se activa justo después, antes que el rival. Si el Fanfarrón ha usado Negociación implacable en este punto, no puede ser ninguno de los dos."
+   "texto": "Al activar a uno de los tuyos, elige a otro listo que él vea a 3\" o menos: se activa justo después, antes que el rival. Si el Fanfarrón ha usado Negociación implacable en este punto, no puede ser ninguno de los dos.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar"
+    ],
+    "elige": {
+     "que": "amigo",
+     "si": [
+      "listo"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "sigue": true
+     }
+    ]
+   }
   },
   {
    "id": "no-se-abandona-a-la-familia",
    "nombre": "No se abandona a la Familia",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando cae uno de los tuyos, antes de retirarlo pon en su zona de control tu marcador de Familiar caído, quitándolo de donde estuviera. Al Disparar, Combatir o contraatacar a 3\" o menos de él, cada uno de los tuyos puede guardar un fallo como éxito normal o un éxito normal como crítico."
+   "texto": "Cuando cae uno de los tuyos, antes de retirarlo pon en su zona de control tu marcador de Familiar caído, quitándolo de donde estuviera. Al Disparar, Combatir o contraatacar a 3\" o menos de él, cada uno de los tuyos puede guardar un fallo como éxito normal o un éxito normal como crítico.",
+   "uso": {
+    "en": "baja",
+    "todos": true,
+    "dura": "partida",
+    "haz": [
+     {
+      "especial": "marca-junto",
+      "a": "yo",
+      "marca": {
+       "tipo": "familiar",
+       "nombre": "Familiar caído",
+       "radio": 3,
+       "dura": "partida"
+      }
+     }
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "paso",
+     "si": [
+      "marca:familiar:3"
+     ],
+     "condicion": "Está a 3\" o menos del Familiar caído"
+    },
+    {
+     "en": "combatir",
+     "mejora": "paso",
+     "si": [
+      "marca:familiar:3"
+     ],
+     "condicion": "Está a 3\" o menos del Familiar caído"
+    }
+   ]
   },
   {
    "id": "defensa-ferrea",
    "nombre": "Defensa férrea",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Un enemigo acaba de Cargar contra uno de los tuyos. Elige a otro a 6\" o menos del agente cargado, a la vista de este y sin enemigos encima: Dispara gratis, pero solo a ese enemigo, aunque tenga a tu agente encima. No vale con granadas frag o perforantes, Área ni Devastadora con distancia, ni en una activación en la que hayas interrumpido estando en guardia, o al revés."
+   "texto": "Un enemigo acaba de Cargar contra uno de los tuyos. Elige a otro a 6\" o menos del agente cargado, a la vista de este y sin enemigos encima: Dispara gratis, pero solo a ese enemigo, aunque tenga a tu agente encima. No vale con granadas frag o perforantes, Área ni Devastadora con distancia, ni en una activación en la que hayas interrumpido estando en guardia, o al revés.",
+   "uso": {
+    "en": "carga-rival",
+    "elige": {
+     "que": "amigo",
+     "rango": 6,
+     "ve": true,
+     "si": [
+      "libre"
+     ]
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "libre": {
+       "acciones": [
+        "disparar"
+       ],
+       "contra": "rival",
+       "rasgos": [
+        "apunta-trabados"
+       ]
+      }
+     }
+    ]
+   }
   }
  ],
  "equipo": [
@@ -803,6 +925,9 @@
    "id": "cartuchos-bolter-estabilizados",
    "nombre": "Cartuchos bólter estabilizados",
    "texto": "Dos veces por punto como máximo, al Disparar con la escopeta bólter a largo alcance: hasta acabar la acción su Impactar mejora en 1, ambos daños suben 1 y gana Certera 1.",
+   "uso": {
+    "en": "antes"
+   },
    "efecto": {
     "en": "disparar",
     "arma": "escopeta bolter \\(largo",
@@ -810,10 +935,10 @@
      1,
      1
     ],
+    "impactar": 1,
     "reglas": [
      "Certera 1"
-    ],
-    "condicion": "Gastas un uso. Mejora tú el Impactar en 1"
+    ]
    }
   },
   {
@@ -827,6 +952,12 @@
      "Área 1\""
     ],
     "condicion": "Gastas el uso de este punto"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    }
    }
   },
   {

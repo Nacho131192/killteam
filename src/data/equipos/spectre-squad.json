@@ -1005,7 +1005,30 @@
    "nombre": "Desaparecer",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Un compañero se Reposiciona gratis. No puede acabar más cerca de ningún enemigo ni de la zona de descenso rival, salvo que quede completamente dentro de la tuya, ni repetir esa acción en este punto de inflexión. En combate cerrado, los muros no cuentan para medir esa cercanía."
+   "texto": "Un compañero se Reposiciona gratis. No puede acabar más cerca de ningún enemigo ni de la zona de descenso rival, salvo que quede completamente dentro de la tuya, ni repetir esa acción en este punto de inflexión. En combate cerrado, los muros no cuentan para medir esa cercanía.",
+   "uso": {
+    "en": "gambito",
+    "actor": true,
+    "si": [
+     "libre"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "reposicionarse"
+       ],
+       "acaba": [
+        "no-cerca",
+        "no-zona"
+       ],
+       "veta": [
+        "reposicionarse"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "enfrentamiento-oculto",
@@ -1018,7 +1041,10 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "Tu agente tiene cobertura frente al blanco"
+    "condicion": "Tu agente tiene cobertura frente al blanco",
+    "si": [
+     "cubierto-de-blanco"
+    ]
    }
   },
   {
@@ -1048,14 +1074,24 @@
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Elegiste esa opción y es el último de los tuyos en activarse"
+     "condicion": "Elegiste esa opción y es el último de los tuyos en activarse",
+     "si": [
+      "ultimo",
+      "opcion:paciencia:ultimo",
+      "activo"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Elegiste esa opción, Combate y es el último de los tuyos en activarse"
+     "condicion": "Elegiste esa opción, Combate y es el último de los tuyos en activarse",
+     "si": [
+      "ultimo",
+      "opcion:paciencia:ultimo",
+      "activo"
+     ]
     }
    ]
   },
@@ -1064,28 +1100,96 @@
    "nombre": "Esquivar",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un compañero: Retroceder le cuesta 1 PA menos."
+   "texto": "En la activación de un compañero: Retroceder le cuesta 1 PA menos.",
+   "rebaja": {
+    "retroceder": 1
+   },
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "asesinos-silenciosos",
    "nombre": "Asesinos silenciosos",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un compañero Oculto que no sea blanco válido para ningún enemigo, antes o después de una acción: hasta que la termine puede Cargar estando Oculto. La primera vez que golpee puede hacer 3 de daño más, pero entonces no resuelve ningún otro éxito en ese combate."
+   "texto": "En la activación de un compañero Oculto que no sea blanco válido para ningún enemigo, antes o después de una acción: hasta que la termine puede Cargar estando Oculto. La primera vez que golpee puede hacer 3 de daño más, pero entonces no resuelve ningún otro éxito en ese combate.",
+   "rasgos": [
+    "cargar-oculto"
+   ],
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "oculto",
+     "invisible"
+    ]
+   },
+   "usos2": [
+    {
+     "en": "tirada",
+     "sinCoste": true,
+     "si": [
+      "combate",
+      "efecto:a:asesinos-silenciosos"
+     ]
+    }
+   ],
+   "efecto": {
+    "en": "combatir",
+    "primerGolpe": 3,
+    "lucha": "unico",
+    "si": [
+     "gastado:asesinos-silenciosos"
+    ]
+   }
   },
   {
    "id": "reacciones-instantaneas",
    "nombre": "Reacciones instantáneas",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo Oculto termine una acción en su activación a 8\" o menos de un compañero, este puede interrumpirlo con las Habilidades de campo de élite pese a esa orden, pagando el PHC normal. No vale si ya habías interrumpido esa activación."
+   "texto": "Cuando un enemigo Oculto termine una acción en su activación a 8\" o menos de un compañero, este puede interrumpirlo con las Habilidades de campo de élite pese a esa orden, pagando el PHC normal. No vale si ya habías interrumpido esa activación.",
+   "uso": {
+    "en": "fin-rival",
+    "si": [
+     "listo",
+     "libre",
+     "d:8",
+     "rival-oculto"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "disparar",
+        "correr",
+        "reposicionarse"
+       ]
+      }
+     },
+     {
+      "nota": "Gasta 1 PHC"
+     }
+    ]
+   }
   },
   {
    "id": "defensa-preparada",
    "nombre": "Defensa preparada",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando contraataque un compañero Oculto o listo, elige: resuelves uno de tus éxitos antes de empezar el orden normal, solo para bloquear; o cada bloqueo tuyo puede anular dos éxitos pendientes en vez de uno."
+   "texto": "Cuando contraataque un compañero Oculto o listo, elige: resuelves uno de tus éxitos antes de empezar el orden normal, solo para bloquear; o cada bloqueo tuyo puede anular dos éxitos pendientes en vez de uno.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "contraataca",
+     "oculto|listo"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "lucha": "bloquea-dos"
+   }
   }
  ],
  "equipo": [
@@ -1119,17 +1223,79 @@
   {
    "id": "triangulacion-por-video",
    "nombre": "Triangulación por vídeo",
-   "texto": "Una vez por punto de inflexión, al elegir blanco para Disparar: no cuenta como ofuscado si también es válido para otro de los tuyos o si está a 6\" o menos de tu Vocobaliza."
+   "texto": "Una vez por punto de inflexión, al elegir blanco para Disparar: no cuenta como ofuscado si también es válido para otro de los tuyos o si está a 6\" o menos de tu Vocobaliza.",
+   "rasgos": [
+    "sin-ofuscar"
+   ],
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "dispara",
+     "blanco-de-otro|blanco-junto:vocobaliza:6",
+     "ofuscado"
+    ],
+    "haz": [
+     {
+      "especial": "aclara"
+     }
+    ]
+   }
   },
   {
    "id": "bengala-de-senales",
    "nombre": "Bengala de señales",
-   "texto": "Gambito estratégico: un compañero lanza gratis una granada aturdidora del equipo universal, sin gastar las que hayas elegido. En cuanto así cambies la LPA de algún enemigo, este equipo se agota para el resto de la batalla."
+   "texto": "Gambito estratégico: un compañero lanza gratis una granada aturdidora del equipo universal, sin gastar las que hayas elegido. En cuanto así cambies la LPA de algún enemigo, este equipo se agota para el resto de la batalla.",
+   "uso": {
+    "en": "gambito",
+    "actor": true,
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "cerca:3",
+     "libre"
+    ],
+    "haz": [
+     {
+      "a": "cerca",
+      "radio": 3,
+      "cadaUno": {
+       "dado": "1D6",
+       "con": 3
+      },
+      "lpa": -1
+     }
+    ]
+   }
   },
   {
    "id": "camuflaje-avanzado",
    "nombre": "Camuflaje avanzado",
-   "texto": "Los tuyos, menos la Vocobaliza, pueden gastar 1 PA si ningún enemigo a 3\" o menos los ve: hasta su próxima activación, mientras sigan Ocultos y a cubierto, nadie a más de 2\" puede tomarlos como blanco, ni con Buscadora ni desde terreno Aventajado."
+   "texto": "Los tuyos, menos la Vocobaliza, pueden gastar 1 PA si ningún enemigo a 3\" o menos los ve: hasta su próxima activación, mientras sigan Ocultos y a cubierto, nadie a más de 2\" puede tomarlos como blanco, ni con Buscadora ni desde terreno Aventajado.",
+   "rasgos": [
+    "intocable"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!vocobaliza"
+    ],
+    "si": [
+     "lejos:3|invisible"
+    ],
+    "dura": "propia",
+    "veces": {
+     "activacion": 1
+    },
+    "haz": [
+     {
+      "gasta": 1
+     }
+    ]
+   }
   }
  ]
 }

@@ -1021,7 +1021,10 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "Uno de los dos disputa un objetivo o tu marcador de misión"
+    "condicion": "Uno de los dos disputa un objetivo o tu marcador de misión",
+    "si": [
+     "objetivo|rival-objetivo"
+    ]
    }
   },
   {
@@ -1029,7 +1032,27 @@
    "nombre": "Rapiñadores",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Hasta 1D3 Corsarios Corren gratis en el acto; a cambio, no podrán Correr en su activación de este punto. No se puede usar en el primer punto de inflexión."
+   "texto": "Hasta 1D3 Corsarios Corren gratis en el acto; a cambio, no podrán Correr en su activación de este punto. No se puede usar en el primer punto de inflexión.",
+   "uso": {
+    "en": "gambito",
+    "si": [
+     "desde:2"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr"
+      ],
+      "veta": [
+       "correr"
+      ]
+     },
+     "cuantos": "1D3",
+     "si": [
+      "libre"
+     ]
+    }
+   }
   },
   {
    "id": "enfrentamiento-movil",
@@ -1040,7 +1063,10 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "El Corsario ya se ha movido en este punto"
+    "condicion": "El Corsario ya se ha movido en este punto",
+    "si": [
+     "movio-punto"
+    ]
    }
   },
   {
@@ -1054,7 +1080,10 @@
     "reglas": [
      "Castigadora"
     ],
-    "condicion": "Todos sus compañeros están a más de 5\""
+    "condicion": "Todos sus compañeros están a más de 5\"",
+    "si": [
+     "solo:5"
+    ]
    }
   },
   {
@@ -1062,35 +1091,98 @@
    "nombre": "Guerreros oportunistas",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo vaya a Retroceder, antes de moverse sufre 2D3 por cada Corsario que tenga en su zona de control."
+   "texto": "Cuando un enemigo vaya a Retroceder, antes de moverse sufre 2D3 por cada Corsario que tenga en su zona de control.",
+   "uso": {
+    "en": "retrocede-rival",
+    "si": [
+     "d:1"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "2D3",
+      "porEncima": true
+     }
+    ]
+   }
   },
   {
    "id": "dedos-largos",
    "nombre": "Dedos largos",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un Corsario: hasta que acabe, puede Recoger marcador y hacer acciones de misión aunque tenga enemigos encima."
+   "texto": "En la activación de un Corsario: hasta que acabe, puede Recoger marcador y hacer acciones de misión aunque tenga enemigos encima.",
+   "rasgos": [
+    "mision-trabado"
+   ],
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "huida-veleidosa",
    "nombre": "Huida veleidosa",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un Corsario, antes o después de una acción: en ella, Retroceder le cuesta 1 PA menos."
+   "texto": "En la activación de un Corsario, antes o después de una acción: en ella, Retroceder le cuesta 1 PA menos.",
+   "rebaja": {
+    "retroceder": 1
+   },
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "aventurero-desdenoso",
    "nombre": "Aventurero desdeñoso",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a tu primer Corsario del punto, si todos sus compañeros están a más de 5\": la primera vez que Dispare o Combata en esa activación, sus armas tienen Implacable. Solo cuenta una acción, no una de cada."
+   "texto": "Al activar a tu primer Corsario del punto, si todos sus compañeros están a más de 5\": la primera vez que Dispare o Combata en esa activación, sus armas tienen Implacable. Solo cuenta una acción, no una de cada.",
+   "uso": {
+    "en": "antes",
+    "si": [
+     "activo",
+     "dispara|combate",
+     "primero",
+     "solo:5"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Implacable"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Implacable"
+     ]
+    }
+   ]
   }
  ],
  "equipo": [
   {
    "id": "campo-brumoso",
    "nombre": "Campo brumoso",
-   "texto": "Una vez por punto, justo antes de tirar la defensa de un Corsario al que disparan desde más de 3\": la Penetración del arma baja en 1 para esa secuencia (Penetración 1 se anula)."
+   "texto": "Una vez por punto, justo antes de tirar la defensa de un Corsario al que disparan desde más de 3\": la Penetración del arma baja en 1 para esa secuencia (Penetración 1 se anula).",
+   "uso": {
+    "en": "guarda",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "lejano:3"
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "perfora": 1
+    }
+   }
   },
   {
    "id": "mantos-diuturnos",
@@ -1105,12 +1197,45 @@
   {
    "id": "runas-de-guia",
    "nombre": "Runas de guía",
-   "texto": "Una vez por punto, una acción psíquica del Trazacaminos o del Tejealmas alcanza 3\" más. No vale para Doblar la disformidad ni para las armas psíquicas."
+   "texto": "Una vez por punto, una acción psíquica del Trazacaminos o del Tejealmas alcanza 3\" más. No vale para Doblar la disformidad ni para las armas psíquicas.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "trazacaminos",
+     "tejealmas"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "nota": "Una acción psíquica suya alcanza 3\" más en esta activación"
+     }
+    ]
+   }
   },
   {
    "id": "cartas-estelares",
    "nombre": "Cartas estelares",
-   "texto": "Gambito estratégico: tira 1D3 y, si sacas más que el número del punto en curso, ganas 1 PM y ya no puedes volver a usarlo en la batalla."
+   "texto": "Gambito estratégico: tira 1D3 y, si sacas más que el número del punto en curso, ganas 1 PM y ya no puedes volver a usarlo en la batalla.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1,
+     "exito": true
+    },
+    "haz": [
+     {
+      "tira": {
+       "dado": "1D3",
+       "con": "punto"
+      }
+     },
+     {
+      "pm": 1
+     }
+    ]
+   }
   }
  ]
 }

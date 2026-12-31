@@ -47,10 +47,294 @@ export interface Efecto {
   /** Al defender a cubierto, guarda un éxito más o convierte uno en crítico */
   cobertura?: 'extra'
   condicion?: string
+  /** Lo que la app comprueba por su cuenta, además de `condicion`; ver Requisito */
+  si?: Requisito[]
+  /**
+   * Convierte dados propios tras la tirada, de ataque o de defensa: «dos-fallos» descarta un fallo y otro pasa a normal,
+   * «fallo» convierte uno en normal, «normal» sube un normal a crítico, «paso» hace lo mejor de las dos cosas,
+   * «tres» pide tres fallos o tres éxitos, «pocos» solo vale con un éxito o ninguno y «suerte» copia el mejor dado de la mesa.
+   */
+  mejora?: 'dos-fallos' | 'fallo' | 'normal' | 'paso' | 'tres' | 'pocos' | 'suerte'
+  /** Repeticiones de un dado de ataque, además de las del arma */
+  repite?: number
+  /** Al defender, elige un resultado y repite todos los que lo muestren */
+  repiteIguales?: boolean
+  /** Puede repetir la tirada de ataque, pero entera */
+  repiteTodo?: boolean
+  /** Dados de defensa que se guardan como éxito normal sin tirar */
+  fijo?: number
+  /** Uno de los dados de defensa que saque este número vale como éxito normal */
+  valeDe?: number
+  /** Defensa crítica desde este número */
+  critDef?: number
+  /** El primer dado que le haga daño hace la mitad, hacia arriba y con un mínimo de 2 */
+  mitad?: boolean
+  /** Dados normales cuyo daño se anula entero */
+  anula?: number
+  /** Dados, los que más daño hagan, cuyo daño se anula entero */
+  anulaMayor?: number
+  /** Dados críticos que hacen su daño normal */
+  rebajaCritico?: number
+  /** El aguante también vale contra los críticos */
+  aguanteCrit?: boolean
+  /** Lo mínimo que hace un dado tras el aguante */
+  minimo?: number
+  /** Tira 1D6 por cada dado de 3 o más: con 4+ hace 1 menos. «seguro» no tira */
+  resiste?: 'tirar' | 'seguro'
+  /** Daño de más del primer golpe */
+  primerGolpe?: number
+  /** Daño de más de los críticos: un número o una tirada por secuencia */
+  critMas?: number | 'D3'
+  /** Pulgadas de más del alcance del arma */
+  alcance?: number
+  /** Pulgadas de más del Área o la Ráfaga */
+  area?: number
+  /** Dados de defensa de más */
+  defensas?: number
+  /** Reglas que el arma propia pierde */
+  pierde?: string[]
+  /** Lo que le pasa al arma o a los dados del contrario */
+  rival?: {
+    impactar?: number
+    ataques?: number
+    dano?: [number, number]
+    /** Reglas que pierde y que gana */
+    quita?: string[]
+    reglas?: string[]
+    /** Baja la Penetración en tantos puntos */
+    perfora?: number
+    /** Penetración 1 pasa a Críticos de penetración 1 */
+    perforaCrit?: boolean
+    sinRepetir?: 'todo' | 'unos'
+    /** Sus críticos cuentan como normales */
+    sinCriticos?: boolean
+    /** Críticos suyos que pasan a normales */
+    menosCriticos?: number
+    /** Éxitos que descarta, primero de los normales */
+    descarta?: number
+    /** Los dados que saquen este número son fallos */
+    falla?: number
+    /** Cada dado que saque un 3 le hace 1 de daño y no cuenta */
+    podrido?: boolean
+  }
+  /** Cómo cambia el orden o las jugadas de un combate */
+  lucha?: 'primero' | 'doblete' | 'doblete-normal' | 'previo' | 'bloquea-dos' | 'sin-bloqueo' | 'no-bloquea' | 'unico' | 'acido'
+  /** Un bloqueo propio vale más: normal contra crítico y crítico contra dos */
+  bloqueoMejor?: boolean
+  /** Lo más que puede bajar el Impactar con `impactar` */
+  topeImpactar?: number
+  /** Al defender, cuenta como a cubierto */
+  cubre?: boolean
+  /** Por cada dado que el atacante guarde, repita o convierta, el defensor hace lo mismo con uno suyo */
+  copia?: boolean
+  /** La primera vez que lo golpeen con un normal, tira 1D6: por debajo del Impactar rival, ese golpe solo bloquea */
+  bromea?: boolean
+  /** Un éxito de defensa bloquea todos los dados de ataque con su mismo número */
+  espejo?: boolean
+}
+
+/**
+ * Condición que la app sabe comprobar. «!» la niega y «:» separa sus datos. Sobre el agente: listo, usado, oculto, trabado,
+ * libre (sin enemigos encima), encima, cargo, movio, reaccion, lesionado, herido, combate, contraataca, dispara, cubierto, invisible
+ * (ningún enemigo lo tiene de blanco), objetivo (disputa uno), territorio, territorio-rival, zona, primero (el primero en activarse),
+ * emboscado (pasó de Oculto a Trabado), ficha:x, clave:x, lejos:n (de todo enemigo), cerca:n, solo:n (de sus compañeros), amigo:clave:n,
+ * marca:tipo:n, marca-rival:tipo:n (el contrario junto a un marcador tuyo), sombra, matriz, opcion:ardid:x, elegido:ardid (es a quien se eligió), junto:ardid:n (cerca del marcador elegido), hizo:accion, mov:n (movido como mucho). Sobre el punto: desde:n, hasta:n, iniciativa. Sobre el contrario: rival-…
+ * con cualquiera de las anteriores, d:n (a esa distancia o menos), lejano:n (a más) y ve (lo ve).
+ */
+/** Separadas por «|», basta con una. */
+export type Requisito = string
+
+/** Excepciones a las acciones de siempre mientras vale una regla. */
+export type Rasgo =
+  | 'ignora-movimiento' | 'ignora-armas' | 'ignora-lpa' | 'impactar-5'
+  | 'mision-trabado' | 'mision-disputa' | 'recoger-disputa' | 'mision-4'
+  | 'cargar-oculto' | 'cargar-trabado' | 'cargar-siempre' | 'correr-tras-cargar' | 'guardia-oculto'
+  | 'atraviesa-terreno' | 'atraviesa-enemigos' | 'trepa-2' | 'sube-2' | 'baja-libre' | 'accesible'
+  | 'apunta-trabados' | 'apunta-trabados-6' | 'fuego-amigo' | 'descubre-4' | 'sin-ofuscar' | 'mira-alta' | 'ofuscado-ligero'
+  | 'intocable' | 'nodo' | 'todas-las-armas' | 'sin-lpa-extra' | 'reacciona-oculto' | 'cuerpo-a-tiro' | 'tiro-al-contraatacar' | 'recalienta' | 'reflectores' | 'trepa-libre'
+
+/** Lo que cambia para ciertos agentes mientras está en vigor una regla, un gambito, un ardid o un objeto. */
+export interface Vigente {
+  efecto?: Efecto
+  /** Cuando la regla mejora varias cosas a la vez */
+  efectos?: Efecto[]
+  mueve?: Mueve | Mueve[]
+  doble?: Doble
+  /** Cambia la LPA de la ficha mientras vale */
+  lpa?: number
+  /** Pulgadas de más en su atributo Movimiento */
+  mov?: number
+  /** Cuenta con tanta LPA de más al decidir quién controla un marcador */
+  control?: number
+  /** PA que le cuestan ciertas acciones básicas, si no es lo normal */
+  cuesta?: Record<string, number>
+  /** PA de menos en ciertas acciones, básicas o únicas */
+  rebaja?: Record<string, number>
+  /** Acciones básicas que no puede hacer */
+  veta?: string[]
+  /** Solo para agentes con alguna de estas claves, o sin ellas si empiezan por «!». «#id» es una ficha concreta y «lider», quien dirige */
+  claves?: string[]
+  rasgos?: Rasgo[]
+  /** Salvación de más, o Movimiento de más si va en `mueve` */
+  si?: Requisito[]
+  /** Con esta regla se reacciona estando Oculto, pasando a Trabado, y solo con estas acciones */
+  alReaccionar?: string[]
+  /** Lo que sufren los enemigos cerca de quien la tiene */
+  aura?: { radio: number; impactar?: number; control?: number; sinRepetir?: 'todo' | 'unos'; sinLpa?: boolean; /** Dados de ataque de menos */ menosDados?: number; /** El veneno les hace 1D3 */ veneno?: boolean; /** El centro es un marcador propio de este tipo */ marca?: string }
+}
+
+/** Tirada escrita como en mesa: «1D3», «2D3+1», «4» */
+export type Tirada = string
+/** Acción gratis que da una regla. */
+export interface Libre {
+  acciones: string[]
+  /** Pulgadas como mucho */
+  max?: number
+  /** Solo contra este agente */
+  contra?: string
+  /** Cuántas acciones; una si no se dice */
+  n?: number
+  rasgos?: Rasgo[]
+  /** Pasa a Trabado antes de actuar */
+  trabarse?: boolean
+  /** Lo que tiene que cumplir el sitio donde acaba */
+  acaba?: ('rival' | 'zona' | 'no-cerca' | 'no-zona' | 'enemigo' | 'elegido' | 'refugio' | 'junto' | 'sombra' | 'borde')[]
+  /** Solo las pulgadas que le sobraron de ese movimiento */
+  resto?: boolean
+  /** Acciones que ya no podrá hacer en este punto */
+  veta?: string[]
+}
+/** «amigos» son los suyos en el radio, él incluido */
+export type Destino = 'yo' | 'rival' | 'elegido' | 'cerca' | 'amigos'
+/** Un paso de lo que hace un ardid o un objeto. */
+export interface Paso {
+  /** Tirada previa: los pasos siguientes solo ocurren si se supera. «lpa» pide más que la LPA del contrario */
+  tira?: { dado: Tirada; con: number | 'lpa' | 'impactar' | 'punto'; /** Basta con que un dado lo logre */ alguno?: boolean; /** Con más Heridas de ficha que los suyos tira un dado menos */ grande?: boolean; /** Si falla se recuperan los PM */ devuelve?: boolean }
+  /** Cada afectado tira por su cuenta; con un 6, además, sufre `seis` */
+  cadaUno?: { dado: Tirada; con: number; seis?: Tirada }
+  /** A quién: el agente (por defecto), el contrario, el elegido o todos los que haya cerca */
+  a?: Destino
+  /** Para «cerca» */
+  radio?: number
+  de?: 'enemigos' | 'todos'
+  ve?: boolean
+  /** Centro del radio, si no es quien lo usa */
+  desde?: 'elegido' | 'rival'
+  /** Solo a quien tenga esa ficha o esa orden */
+  siFicha?: string
+  siOrden?: Orden
+  /** No alcanza al contrario */
+  menosRival?: boolean
+  /** Solo con esa opción elegida */
+  opcion?: string
+  claves?: string[]
+  cura?: Tirada
+  dano?: Tirada
+  ficha?: string
+  cambio?: number
+  /** La ficha se suma a las que ya tenga */
+  apila?: boolean
+  /** PA que cuesta */
+  gasta?: number
+  /** No puede activarse hasta que su bando complete tantas activaciones */
+  retiene?: Tirada
+  /** En el objetivo elegido, los rivales suman 1 LPA menos si uno está a estas pulgadas de los suyos */
+  interfiere?: number
+  /** Casos únicos que resuelve motor/especiales.ts */
+  especial?: 'encarece' | 'tarot' | 'festin' | 'tercera' | 'textos' | 'robados' | 'excava' | 'anula-disparo' | 'a-tiros' | 'destino' | 'gasta-destino' | 'marca-junto' | 'aclara'
+  /** Cambio de LPA; sin `dura`, el negativo vale hasta el final de su próxima activación y el positivo, en esta */
+  lpa?: number
+  /** Pulgadas de más o de menos */
+  mov?: Tirada
+  orden?: Orden | 'otra'
+  pm?: number
+  /** Quita los efectos y fichas que le haya puesto el rival */
+  limpia?: boolean
+  libre?: Libre
+  /** Pasa el turno sin activar a nadie */
+  pasa?: boolean
+  /** El elegido se activa después, antes que el rival */
+  sigue?: boolean
+  /** Impide la acción del rival que ha provocado la oferta */
+  impide?: boolean
+  /** El elegido ocupa el sitio del blanco */
+  cubre?: boolean
+  intercambia?: boolean
+  /** Una acción más en esta reacción */
+  extra?: number
+  /** Marcador que deja donde se elija */
+  marca?: { tipo: string; nombre: string; radio: number; dura?: 'punto' | 'partida' }
+  /** Recordatorio que se apunta en el registro */
+  nota?: string
+  /** Termina el combate sin resolver lo que quede */
+  acaba?: boolean
+  /** El objetivo elegido es suyo en caso de empate, este punto */
+  firme?: boolean
+  /** LPA de más para controlar el objetivo elegido */
+  controla?: number
+  /** Usos que tendrá el objeto en la batalla */
+  cupo?: Tirada
+  /** Suma a la iniciativa: una tirada, o «repite» para volver a tirar */
+  iniciativa?: Tirada | 'repite'
+  /** Pone en vigor el resto de la regla para el destinatario, no para quien la usa */
+  pone?: boolean
+  /** Da un gambito a cada uno: el de la opción elegida o todos */
+  da?: 'opcion' | 'todos'
+  /** Cambia la opción que se eligió con otro ardid */
+  reelige?: string
+  /** Usa además otro ardid de estrategia, pagándolo */
+  ardid?: boolean
+  /** Efecto que la app ya conoce, por su nombre interno */
+  efecto?: string
+  /** La cobertura del blanco se mira desde el elegido */
+  mira?: boolean
+  /** Se multiplica por los compañeros que tengan encima al contrario */
+  porEncima?: boolean
+  /** Acciones que no podrá hacer mientras dure */
+  veta?: string[]
+}
+export interface Opcion { id: string; nombre: string }
+/** Cuándo se puede usar y qué hace la app en ese momento. Sin él, un ardid vale para todos hasta acabar el punto. */
+export interface Uso {
+  en:
+    | 'gambito' | 'turno' | 'activacion' | 'antes' | 'guarda' | 'tirada' | 'dano' | 'critico'
+    | 'baja' | 'mata' | 'herido' | 'fin' | 'fin-rival' | 'activa' | 'activa-rival' | 'carga-rival' | 'mueve-rival' | 'retrocede-rival' | 'mision-rival'
+    | 'combatio' | 'combatio-rival' | 'atacado' | 'hiere' | 'iniciativa' | 'preparacion' | 'revela' | 'reaccion' | 'empieza' | 'cierre' | 'retirada'
+  /** Quién lo usa: claves, como en `claves` */
+  quien?: string[]
+  si?: Requisito[]
+  /** Se elige una al usarlo. «gambitos» y «ardides» son los del propio equipo */
+  opciones?: Opcion[] | 'gambitos' | 'ardides'
+  /** Antes hay que elegir a uno de los tuyos */
+  actor?: boolean
+  /** Es consecuencia de haberlo usado antes: no cuesta ni se gasta */
+  sinCoste?: boolean
+  /** Una vez usado, sus cambios valen para todo el comando mientras dure */
+  todos?: boolean
+  /** Puede usarse más de una vez en el punto pagando una sola */
+  repite?: boolean
+  /** No hay nada que decidir: ocurre siempre */
+  fijo?: boolean
+  veces?: { punto?: number; batalla?: number; /** Por agente */ activacion?: number; agentePunto?: number; agente?: number; /** Solo cuenta si sale bien la tirada */ exito?: boolean; /** Tantas en el punto como su número */ tantos?: boolean }
+  elige?: { que: 'amigo' | 'enemigo' | 'objetivo' | 'sitio'; quien?: string[]; si?: Requisito[]; /** Desde quien lo usa, o desde el contrario */ rango?: number; desde?: 'rival'; ve?: boolean; otro?: boolean }
+  /** Hasta cuándo valen sus cambios. «asalto» si se usa en un ataque y «ahora», hasta acabar la activación, si no */
+  dura?: 'asalto' | 'ahora' | 'propia' | 'activacion' | 'punto' | 'partida'
+  haz?: Paso[]
+  /** Varios agentes, uno tras otro, hacen una acción gratis */
+  tanda?: { libre: Libre; cuantos?: Tirada | 'tercio'; quien?: string[]; si?: Requisito[]; /** Cuántos de los permitidos gasta quien tenga la clave */ pesa?: Record<string, number>; /** A esta distancia del elegido */ del?: number; /** El elegido también */ conElegido?: boolean }
+}
+/** Lo que comparten los ardides y objetos con uso propio. */
+export interface Usable extends Vigente {
+  uso?: Uso
+  usos2?: Uso[]
+  /** Abarata un ardid: lo deja en 0 PM si se cumple */
+  gratis?: { ardid: string[]; si?: Requisito[]; veces?: { punto?: number; batalla?: number; cada?: number }; dado?: Tirada }
+  /** Granadas especiales que aporta */
+  granadas?: { aturdidora?: number; humo?: number; aElegir?: number; /** La aturdidora hiere: la mitad de la tirada, o entera a esa clave */ hiere?: string }
 }
 
 /** Pulgadas de más al moverse. Sin `en`, valen para Reposicionarse, Cargar y Retroceder */
-export interface Mueve { mas: number; en?: ('reposicionarse' | 'correr' | 'cargar' | 'retroceder')[] }
+export interface Mueve { mas: number; en?: ('reposicionarse' | 'correr' | 'cargar' | 'retroceder')[]; si?: Requisito[]; /** Solo cuenta si acaba donde pide la regla */ acaba?: Libre['acaba'] }
 
 /**
  * Dos acciones de Disparar o de Combatir en la misma activación. Los patrones se prueban, sin tildes, contra
@@ -72,34 +356,19 @@ export interface Doble {
     sinMover?: boolean
   }
 }
-export interface Habilidad {
+export interface Habilidad extends Vigente {
   nombre: string
   texto: string
-  efecto?: Efecto
-  /** Cuando la regla mejora varias cosas a la vez */
-  efectos?: Efecto[]
-  mueve?: Mueve | Mueve[]
-  doble?: Doble
   /** Puede reaccionar con cualquier orden */
   reacciona?: boolean
   /** Punto de inflexión a partir del que vale */
   desde?: number
-  /** Cambia la LPA de la ficha mientras vale */
-  lpa?: number
-  /** Cuenta con tanta LPA de más al decidir quién controla un marcador */
-  control?: number
   /** Armas que da la regla a quien la tiene, además de las de su ficha */
   armas?: Arma[]
   /** Se activa varias veces por punto: PA como mucho en cada una y pulgadas en total. Entre todas no gasta más que su LPA */
   activaciones?: { veces: number; pa: number; mov?: number }
-  /** PA que le cuestan ciertas acciones básicas, si no es lo normal */
-  cuesta?: Record<string, number>
-  /** Acciones básicas que no puede hacer */
-  veta?: string[]
   /** En la regla Veneno: cada activación hace 1D3 en lugar de 1 */
   veneno?: '1D3'
-  /** En reglas de equipo: solo para agentes con alguna de estas claves, o sin ellas si empiezan por «!» */
-  claves?: string[]
 }
 
 export interface AccionUnica {
@@ -171,40 +440,26 @@ export interface Composicion {
   notas: string[]
 }
 
-export interface Ardid {
+export interface Ardid extends Usable {
   id: string
   nombre: string
   fase: 'estrategia' | 'tiroteo'
   pm: number
   texto: string
-  efecto?: Efecto
-  /** Cuando la regla mejora varias cosas a la vez */
-  efectos?: Efecto[]
-  mueve?: Mueve | Mueve[]
 }
 
-export interface EquipoObjeto {
+export interface EquipoObjeto extends Usable {
   id: string
   nombre: string
   texto: string
-  efecto?: Efecto
-  /** Cuando la regla mejora varias cosas a la vez */
-  efectos?: Efecto[]
-  mueve?: Mueve | Mueve[]
   armas?: Arma[]
   usos?: number
-  /** Quién puede llevar sus armas: alguna de estas claves, o todos menos ellas si empiezan por «!» */
-  claves?: string[]
 }
 
-export interface Gambito {
+export interface Gambito extends Vigente {
   id: string
   nombre: string
   texto: string
-  efecto?: Efecto
-  /** Cuando la regla mejora varias cosas a la vez */
-  efectos?: Efecto[]
-  mueve?: Mueve | Mueve[]
 }
 
 /** Agentes que empiezan la batalla fuera de la mesa y entran al activarse. */
@@ -252,6 +507,10 @@ export interface Equipo {
   /** Gambitos estratégicos propios, de los que se elige uno por punto de inflexión */
   gambitos?: { nombre: string; opciones: Gambito[] }
   reserva?: Reserva
+  /** Fichas propias que se ponen y quitan a mano o con sus reglas */
+  fichas?: { id: string; nombre: string; rival?: boolean; max?: number; /** Solo una de cada grupo por agente, elegida antes de empezar */ grupo?: string; /** Daño que sufre quien la lleva cada vez que se activa */ quema?: Tirada; /** Sube sola con las pulgadas del último movimiento */ tramos?: number[]; claves?: string[] }[]
+  /** Marcadores propios que se colocan en la mesa. `cuantos` pueden estar a la vez */
+  marcas?: { tipo: string; nombre: string; radio: number; cuantos?: number }[]
   agentes: Agente[]
   ardides: Ardid[]
   equipo: EquipoObjeto[]

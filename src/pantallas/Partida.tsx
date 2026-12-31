@@ -25,6 +25,7 @@ import { compacto, useCompacto } from '../estado/pantalla'
 import { Muelle, usarAccion } from './Muelle'
 import { Rueda, type Llamada } from './Rueda'
 import { Telon } from './Telon'
+import { FichasPropias, OfertaPendiente } from './Usos'
 import { Compendio } from './Reglas'
 import { BotonesResumen } from './Resumen'
 import { IntercambioPaquetes } from './Sala'
@@ -136,6 +137,7 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
         <div className="muelle-cuerpo">{p.fase === 'fin' ? <div className="fila entre envuelve"><h2>Así quedó el campo</h2><Boton tono="fuerte" onClick={() => setEnMesa(false)}>Volver al resultado</Boton></div> : <Muelle p={p} sel={sel} elegida={elegida} intencion={intencion} setIntencion={setIntencion} onFicha={setFicha} onElegir={elegir} />}</div></section>
       <Registro p={p} abierto={registro} />
       <nav className="pestanas-mesa" aria-label="Vistas">{([['mesa', 'Mesa', 'mapa'], ['0', p.bandos[0].nombre, 'escudo'], ['1', p.bandos[1].nombre, 'escudo'], ['registro', 'Registro', 'registro']] as [typeof pest, string, NombreIcono][]).map(([id, t, i]) => <button key={id} type="button" aria-current={pest === id || undefined} onClick={() => { sonar('pulsar'); setPest(id) }}><Icono n={i} tam={20} /><span>{t}</span></button>)}</nav>
+      {!!p.ofertas?.length && <OfertaPendiente p={p} setIntencion={setIntencion} />}
       {rueda && !p.asalto && <Rueda key={`${rueda.unidad}${rueda.x}`} p={p} en={rueda} intencion={intencion} setIntencion={setIntencion} onCerrar={() => setRueda(null)} onElegir={elegir} onFicha={setFicha} />}
       {p.asalto?.tipo === 'disparo' && <DialogoDisparo p={p} a={p.asalto} />}
       {p.asalto?.tipo === 'lucha' && <DialogoCombate p={p} a={p.asalto} />}
@@ -217,6 +219,7 @@ function FichaViva({ p, u, onCerrar, onColocar }: { p: Partida; u: Unidad; onCer
             <Boton chico mudo aria-pressed={u.orden === 'trabar'} onClick={() => hacer({ t: 'orden', unidad: u.id, orden: 'trabar' })}>Trabarse</Boton><Boton chico mudo aria-pressed={u.orden === 'ocultar'} onClick={() => hacer({ t: 'orden', unidad: u.id, orden: 'ocultar' })}>Ocultarse</Boton>
             <Boton chico mudo aria-pressed={!!u.fichas.veneno} onClick={() => hacer({ t: 'ficha', unidad: u.id, ficha: 'veneno', cambio: u.fichas.veneno ? -1 : 1 })}>Veneno</Boton>
             <Boton chico mudo aria-pressed={!!u.fichas.escaneado} onClick={() => hacer({ t: 'ficha', unidad: u.id, ficha: 'escaneado', cambio: u.fichas.escaneado ? -1 : 1 })}>Escaneado</Boton>
+            <FichasPropias p={p} u={u} />
             <Boton chico mudo aria-pressed={!!lpaMod} onClick={() => hacer(lpaMod ? { t: 'quitarEfecto', unidad: u.id, id: 'lpa+' } : { t: 'efecto', unidad: u.id, efecto: { id: 'lpa+', nombre: '+1 LPA', lpa: 1, caduca: 'activacion' } })}>+1 LPA</Boton>
             <Boton chico mudo aria-pressed={u.efectos.some((x) => x.id === 'aturdido')} onClick={() => hacer(u.efectos.some((x) => x.id === 'aturdido') ? { t: 'quitarEfecto', unidad: u.id, id: 'aturdido' } : { t: 'efecto', unidad: u.id, efecto: { id: 'aturdido', nombre: '−1 LPA', lpa: -1, caduca: 'activacion' } })}>−1 LPA</Boton>
             {e.gambitos?.opciones.map((g) => { const id = `g-${g.id}`, si = u.efectos.some((x) => x.id === id); return <Boton key={id} chico mudo aria-pressed={si} title="Orden táctica: solo para este agente" onClick={() => hacer(si ? { t: 'quitarEfecto', unidad: u.id, id } : { t: 'efecto', unidad: u.id, efecto: { id, nombre: g.nombre, caduca: 'punto' } })}>{g.nombre}</Boton> })}

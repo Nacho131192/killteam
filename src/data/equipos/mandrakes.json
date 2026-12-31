@@ -36,6 +36,13 @@
    "texto": "Lo está quien tenga terreno Pesado a 1\" o menos (sin contar el que pisa), quien tenga parte de la peana bajo terreno Aventajado, o quien tenga un Portal sombrío en su zona de control."
   }
  ],
+ "marcas": [
+  {
+   "tipo": "portal",
+   "nombre": "Portal sombrío",
+   "radio": 0.4
+  }
+ ],
  "agentes": [
   {
    "id": "mandragora-nocturna",
@@ -439,21 +446,60 @@
    "nombre": "Horror reptante",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Después de cada activación enemiga, una Mandrágora Oculta puede Correr gratis si sale y llega ensombrecida. Cada una, una vez por punto. No en el primer punto de inflexión."
+   "texto": "Después de cada activación enemiga, una Mandrágora Oculta puede Correr gratis si sale y llega ensombrecida. Cada una, una vez por punto. No en el primer punto de inflexión.",
+   "uso": {
+    "en": "fin-rival",
+    "actor": true,
+    "si": [
+     "desde:2",
+     "oculto",
+     "sombra",
+     "libre"
+    ],
+    "veces": {
+     "agentePunto": 1
+    },
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "correr"
+       ],
+       "acaba": [
+        "sombra"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "mortaja-de-crepusculo",
    "nombre": "Mortaja de crepúsculo",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Al recibir disparos estando ensombrecida, guardas un dado de defensa como éxito normal sin lanzarlo, aparte del que dé la cobertura."
+   "texto": "Al recibir disparos estando ensombrecida, guardas un dado de defensa como éxito normal sin lanzarlo, aparte del que dé la cobertura.",
+   "efecto": {
+    "en": "defender",
+    "fijo": 1,
+    "si": [
+     "sombra"
+    ],
+    "condicion": "Está ensombrecida"
+   }
   },
   {
    "id": "filo-en-la-oscuridad",
    "nombre": "Filo en la oscuridad",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Tus Mandrágoras pueden Cargar aunque estén Ocultas, siempre que salgan o lleguen ensombrecidas."
+   "texto": "Tus Mandrágoras pueden Cargar aunque estén Ocultas, siempre que salgan o lleguen ensombrecidas.",
+   "rasgos": [
+    "cargar-oculto"
+   ],
+   "si": [
+    "sombra"
+   ]
   },
   {
    "id": "pesadilla-inescapable",
@@ -466,7 +512,10 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "La Mandrágora está ensombrecida"
+    "condicion": "La Mandrágora está ensombrecida",
+    "si": [
+     "sombra"
+    ]
    }
   },
   {
@@ -474,40 +523,134 @@
    "nombre": "Desaparición sibilina",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando acabe cualquier activación, una Mandrágora Trabada y ensombrecida pasa a estar Oculta."
+   "texto": "Cuando acabe cualquier activación, una Mandrágora Trabada y ensombrecida pasa a estar Oculta.",
+   "uso": {
+    "en": "fin",
+    "si": [
+     "trabado",
+     "sombra"
+    ],
+    "haz": [
+     {
+      "orden": "ocultar"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "fin-rival",
+     "si": [
+      "trabado",
+      "sombra"
+     ],
+     "haz": [
+      {
+       "orden": "ocultar"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "festin-de-almas",
    "nombre": "Festín de almas",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Tras resolver sus dados contra un enemigo a 6\" o menos, la Mandrágora cura tantas heridas como la LPA de ese enemigo por cada dado suyo que le haya hecho daño. No sirve si ella ha caído."
+   "texto": "Tras resolver sus dados contra un enemigo a 6\" o menos, la Mandrágora cura tantas heridas como la LPA de ese enemigo por cada dado suyo que le haya hecho daño. No sirve si ella ha caído.",
+   "uso": {
+    "en": "hiere",
+    "si": [
+     "herido",
+     "d:6"
+    ],
+    "haz": [
+     {
+      "especial": "festin"
+     }
+    ]
+   }
   },
   {
    "id": "no-hay-donde-esconderse",
    "nombre": "No hay donde esconderse",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al mover a una Mandrágora: hasta acabar su activación atraviesa el terreno como si no existiera. Tiene que terminar en un sitio donde quepa y, si Carga, no pasa de su Movimiento."
+   "texto": "Al mover a una Mandrágora: hasta acabar su activación atraviesa el terreno como si no existiera. Tiene que terminar en un sitio donde quepa y, si Carga, no pasa de su Movimiento.",
+   "rasgos": [
+    "atraviesa-terreno"
+   ],
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "mordisco-de-las-sombras",
    "nombre": "Mordisco de las sombras",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo que haya Cargado en esta activación combata contra una Mandrágora ensombrecida, resuelves tú el primer dado aunque seas quien se defiende."
+   "texto": "Cuando un enemigo que haya Cargado en esta activación combata contra una Mandrágora ensombrecida, resuelves tú el primer dado aunque seas quien se defiende.",
+   "uso": {
+    "en": "antes",
+    "si": [
+     "contraataca",
+     "sombra",
+     "rival-cargo"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "lucha": "primero"
+   }
   }
  ],
  "equipo": [
   {
    "id": "cepo-de-cadena",
    "nombre": "Cepo de cadena",
-   "texto": "Si un enemigo va a Retroceder y solo lo traba una Mandrágora, tira 2D6, o 1D6 si él tiene más Heridas. Con algún 4+ no puede hacerlo en esta activación, aunque no gasta los PA, y el cepo queda usado hasta el próximo punto."
+   "texto": "Si un enemigo va a Retroceder y solo lo traba una Mandrágora, tira 2D6, o 1D6 si él tiene más Heridas. Con algún 4+ no puede hacerlo en esta activación, aunque no gasta los PA, y el cepo queda usado hasta el próximo punto.",
+   "uso": {
+    "en": "retrocede-rival",
+    "veces": {
+     "punto": 1,
+     "exito": true
+    },
+    "si": [
+     "d:1",
+     "solo-combate"
+    ],
+    "haz": [
+     {
+      "tira": {
+       "dado": "2D6",
+       "con": 4,
+       "alguno": true,
+       "grande": true
+      }
+     },
+     {
+      "impide": true
+     }
+    ]
+   }
   },
   {
    "id": "glifo-sombrio",
    "nombre": "Glifo sombrío",
-   "texto": "Una vez por punto, al activar a una Mandrágora ensombrecida: hasta su próxima activación no puede ser blanco mientras siga Oculta y a cubierto, ni siquiera desde terreno Aventajado."
+   "texto": "Una vez por punto, al activar a una Mandrágora ensombrecida: hasta su próxima activación no puede ser blanco mientras siga Oculta y a cubierto, ni siquiera desde terreno Aventajado.",
+   "rasgos": [
+    "intocable"
+   ],
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "sin-actuar",
+     "sombra"
+    ],
+    "dura": "propia"
+   }
   },
   {
    "id": "gema-de-alma",
@@ -520,6 +663,12 @@
      "Área 1\""
     ],
     "condicion": "Usas la gema en este disparo"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    }
    }
   },
   {

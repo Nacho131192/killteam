@@ -51,6 +51,21 @@
   "como": "reposicionarse",
   "entrada": "zona"
  },
+ "fichas": [
+  {
+   "id": "detectado",
+   "nombre": "Detectado",
+   "rival": true
+  }
+ ],
+ "marcas": [
+  {
+   "tipo": "descenso",
+   "nombre": "Marcador de descenso",
+   "radio": 0.4,
+   "cuantos": 2
+  }
+ ],
  "agentes": [
   {
    "id": "tempestor-aquilon",
@@ -782,14 +797,22 @@
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "Está entre la primera mitad de los tuyos en activarse"
+     "condicion": "Está entre la primera mitad de los tuyos en activarse",
+     "si": [
+      "mitad",
+      "activo"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "Es su activación y está entre la primera mitad de los tuyos en activarse"
+     "condicion": "Es su activación y está entre la primera mitad de los tuyos en activarse",
+     "si": [
+      "mitad",
+      "activo"
+     ]
     }
    ]
   },
@@ -805,14 +828,21 @@
      "reglas": [
       "Severa"
      ],
-     "condicion": "El blanco sigue listo"
+     "condicion": "El blanco sigue listo",
+     "si": [
+      "rival-listo"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Severa"
      ],
-     "condicion": "Combate (no contraataca) y el enemigo sigue listo"
+     "condicion": "Combate (no contraataca) y el enemigo sigue listo",
+     "si": [
+      "combate",
+      "rival-listo"
+     ]
     }
    ]
   },
@@ -822,10 +852,34 @@
    "fase": "estrategia",
    "pm": 1,
    "texto": "Elige un enemigo: él y los demás enemigos a 3\" o menos quedan Detectados hasta acabar el punto de inflexión. Si un Detectado dispara a uno de los tuyos, repites un dado de defensa; si Combate o contraataca contra uno, uno de tus bloqueos puede anular dos éxitos pendientes.",
-   "efecto": {
-    "en": "defender",
-    "repetirDefensa": 1,
-    "condicion": "El tirador está Detectado"
+   "efectos": [
+    {
+     "en": "defender",
+     "repetirDefensa": 1,
+     "condicion": "El tirador está Detectado",
+     "si": [
+      "rival-efecto:a:ojos-vigilantes"
+     ]
+    }
+   ],
+   "uso": {
+    "en": "gambito",
+    "dura": "punto",
+    "elige": {
+     "que": "enemigo"
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "pone": true
+     },
+     {
+      "a": "cerca",
+      "desde": "elegido",
+      "radio": 3,
+      "pone": true
+     }
+    ]
    }
   },
   {
@@ -837,7 +891,21 @@
    "efecto": {
     "en": "combatir",
     "ataques": 1,
-    "condicion": "Está a 3\" o menos del marcador elegido"
+    "condicion": "Está a 3\" o menos del marcador elegido",
+    "si": [
+     "junto:descender-y-asegurar:3"
+    ]
+   },
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "objetivo"
+    },
+    "haz": [
+     {
+      "controla": 1
+     }
+    ]
    }
   },
   {
@@ -851,7 +919,17 @@
     "reglas": [
      "Implacable"
     ],
-    "condicion": "Blanco cercano (6\") y tu agente en territorio rival o recién caído"
+    "condicion": "Blanco cercano (6\") y tu agente en territorio rival o recién caído",
+    "si": [
+     "d:6",
+     "territorio-rival|acaba-de-entrar"
+    ]
+   },
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "dispara"
+    ]
    }
   },
   {
@@ -859,21 +937,67 @@
    "nombre": "Ajustar coordenadas",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos aterrice, puede hacerlo hasta a 5\" en horizontal de un marcador de descenso. A cambio, no puede Combatir, Correr ni Disparar en todo el punto de inflexión."
+   "texto": "Cuando uno de los tuyos aterrice, puede hacerlo hasta a 5\" en horizontal de un marcador de descenso. A cambio, no puede Combatir, Correr ni Disparar en todo el punto de inflexión.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "acaba-de-entrar"
+    ],
+    "haz": [
+     {
+      "veta": [
+       "disparar",
+       "combatir",
+       "correr"
+      ]
+     },
+     {
+      "nota": "Puede aterrizar hasta a 5\" de un marcador de descenso"
+     }
+    ]
+   }
   },
   {
    "id": "tempestus-ejemplares",
    "nombre": "Tempestus ejemplares",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un compañero con LPA 2 o menos, que no sea el Servocentinela: una acción de misión, o Recoger o Colocar un marcador, le cuesta 1 PA menos."
+   "texto": "En la activación de un compañero con LPA 2 o menos, que no sea el Servocentinela: una acción de misión, o Recoger o Colocar un marcador, le cuesta 1 PA menos.",
+   "rebaja": {
+    "mision": 1,
+    "recoger": 1,
+    "colocar": 1
+   },
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!servocentinela"
+    ]
+   }
   },
   {
    "id": "progena",
    "nombre": "Progena",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un compañero que no sea el Servocentinela: recupera 2D3 heridas y, durante esa activación, puedes ignorar los cambios a su LPA."
+   "texto": "Al activar a un compañero que no sea el Servocentinela: recupera 2D3 heridas y, durante esa activación, puedes ignorar los cambios a su LPA.",
+   "rasgos": [
+    "ignora-lpa"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!servocentinela"
+    ],
+    "si": [
+     "sin-actuar"
+    ],
+    "haz": [
+     {
+      "cura": "2D3"
+     }
+    ]
+   }
   }
  ],
  "equipo": [
@@ -903,17 +1027,42 @@
   {
    "id": "estimulantes-de-combate",
    "nombre": "Estimulantes de combate",
-   "texto": "Estar lesionados no les quita Movimiento a los tuyos si no quieres. El peor Impactar sí se mantiene."
+   "texto": "Estar lesionados no les quita Movimiento a los tuyos si no quieres. El peor Impactar sí se mantiene.",
+   "rasgos": [
+    "ignora-movimiento"
+   ]
   },
   {
    "id": "augurio-preinsercion",
    "nombre": "Augurio preinserción",
-   "texto": "Una vez por batalla, al activar a uno de los tuyos que esté en las alturas y antes de decidir si aterriza, mueves otra vez uno de tus marcadores de descenso, sin acercarlo a la zona de descenso rival."
+   "texto": "Una vez por batalla, al activar a uno de los tuyos que esté en las alturas y antes de decidir si aterriza, mueves otra vez uno de tus marcadores de descenso, sin acercarlo a la zona de descenso rival.",
+   "uso": {
+    "en": "turno",
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "nota": "Mueve otra vez uno de tus marcadores de descenso, sin acercarlo a la zona rival"
+     }
+    ]
+   }
   },
   {
    "id": "supervisor-remoto",
    "nombre": "Supervisor remoto",
-   "texto": "Una vez por batalla, después de tirar por la iniciativa, puedes repetir tu D6."
+   "texto": "Una vez por batalla, después de tirar por la iniciativa, puedes repetir tu D6.",
+   "uso": {
+    "en": "iniciativa",
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "iniciativa": "repite"
+     }
+    ]
+   }
   }
  ]
 }

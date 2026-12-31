@@ -32,7 +32,11 @@ export const mando = (l: Lado) => { const p = partidaActual(); return p?.ias?.[0
 /** De quién es cada decisión. Devuelve null cuando vale para los dos. */
 export function dueno(s: Suceso, p: Partida): Lado | null {
   switch (s.t) {
-    case 'gambito': case 'ardid': case 'pasar': case 'primaria': case 'puntuar': case 'autodesplegar': case 'pm': case 'usarObjeto': case 'marcador': return s.lado
+    case 'gambito': case 'ardid': case 'pasar': case 'primaria': case 'puntuar': case 'autodesplegar': case 'pm': case 'usarObjeto': case 'marcador': case 'usar': case 'ceder': case 'siguiente': case 'elegir': case 'destino': case 'cupo': return s.lado
+    case 'tanda': return s.tanda.lado
+    case 'finTanda': return p.tanda?.lado ?? null
+    case 'resuelta': return p.ofertas?.[0]?.lado ?? null
+    case 'libre': return unidad(p, s.unidad).lado
     case 'activar': case 'reaccionar': return unidad(p, s.unidad).lado
     case 'sinReaccion': return p.turno
     case 'accion': case 'mover': case 'terminarActivacion': case 'asaltar': return p.activa ? unidad(p, p.activa.unidad).lado : null

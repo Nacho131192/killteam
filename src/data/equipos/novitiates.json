@@ -48,6 +48,14 @@
    "texto": "El eviscerador gana Incesante cuando la Penitente Combate, pero no cuando contraataca."
   }
  ],
+ "fichas": [
+  {
+   "id": "inmolacion",
+   "nombre": "Inmolación",
+   "rival": true,
+   "quema": "1D3"
+  }
+ ],
  "agentes": [
   {
    "id": "novicia-superiora",
@@ -872,7 +880,10 @@
     "reglas": [
      "Castigadora"
     ],
-    "condicion": "El blanco ya se ha activado en este punto"
+    "condicion": "El blanco ya se ha activado en este punto",
+    "si": [
+     "rival-usado"
+    ]
    }
   },
   {
@@ -880,61 +891,211 @@
    "nombre": "Defensoras de la fe",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando ataquen a una Novicia que dispute un objetivo, puedes dejar en la mitad el daño de un éxito de esa secuencia, normal o crítico, redondeando hacia arriba y con un mínimo de 2."
+   "texto": "Cuando ataquen a una Novicia que dispute un objetivo, puedes dejar en la mitad el daño de un éxito de esa secuencia, normal o crítico, redondeando hacia arriba y con un mínimo de 2.",
+   "efectos": [
+    {
+     "en": "defender",
+     "mitad": true,
+     "si": [
+      "objetivo"
+     ],
+     "condicion": "Disputa un objetivo"
+    },
+    {
+     "en": "combatir",
+     "mitad": true,
+     "si": [
+      "objetivo"
+     ],
+     "condicion": "Disputa un objetivo"
+    }
+   ]
   },
   {
    "id": "rejuvenecimiento-bendito",
    "nombre": "Rejuvenecimiento bendito",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cada vez que gastes fe en una Novicia, al acabar esa acción recupera 1D3 heridas. No si ha caído ni si el Acto te salió gratis, como con los Autocastigadores."
+   "texto": "Cada vez que gastes fe en una Novicia, al acabar esa acción recupera 1D3 heridas. No si ha caído ni si el Acto te salió gratis, como con los Autocastigadores.",
+   "uso": {
+    "en": "gambito"
+   },
+   "usos2": [
+    {
+     "en": "activacion",
+     "veces": {
+      "activacion": 1
+     },
+     "si": [
+      "herido"
+     ],
+     "haz": [
+      {
+       "cura": "1D3"
+      },
+      {
+       "nota": "Solo si acaba de gastar fe en esta acción"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "avance-de-las-justas",
    "nombre": "Avance de las justas",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Hasta un tercio de tus Novicias en mesa (redondeando hacia abajo, al menos una) Corren gratis. Cada una debe acabar más cerca que antes del enemigo más próximo, del objetivo más próximo o de la zona de descenso rival; lo eliges para cada una. No en el primer punto de inflexión."
+   "texto": "Hasta un tercio de tus Novicias en mesa (redondeando hacia abajo, al menos una) Corren gratis. Cada una debe acabar más cerca que antes del enemigo más próximo, del objetivo más próximo o de la zona de descenso rival; lo eliges para cada una. No en el primer punto de inflexión.",
+   "uso": {
+    "en": "gambito",
+    "si": [
+     "desde:2"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr"
+      ],
+      "acaba": [
+       "enemigo"
+      ]
+     },
+     "cuantos": "tercio",
+     "si": [
+      "libre"
+     ]
+    }
+   }
   },
   {
    "id": "martirio-glorioso",
    "nombre": "Martirio glorioso",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando caiga una Novicia, antes de retirarla: por cada enemigo a 2\" o menos que ella vea, ganas 1 punto de fe y ese enemigo sufre 1D3 (tira por cada uno)."
+   "texto": "Cuando caiga una Novicia, antes de retirarla: por cada enemigo a 2\" o menos que ella vea, ganas 1 punto de fe y ese enemigo sufre 1D3 (tira por cada uno).",
+   "uso": {
+    "en": "baja",
+    "si": [
+     "cerca:2"
+    ],
+    "haz": [
+     {
+      "a": "cerca",
+      "radio": 2,
+      "ve": true,
+      "dano": "1D3"
+     },
+     {
+      "nota": "Suma 1 punto de fe por cada enemigo alcanzado"
+     }
+    ]
+   }
   },
   {
    "id": "inmolacion-ardiente",
    "nombre": "Inmolación ardiente",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Si un lanzallamas Ministorum hiere con algún crítico, el blanco recibe una ficha de Inmolación (máximo una). Sufre 1D3 cada vez que se active, y antes de que actúe su jugador puede restarle 1 LPA durante esa activación para quitarse la ficha."
+   "texto": "Si un lanzallamas Ministorum hiere con algún crítico, el blanco recibe una ficha de Inmolación (máximo una). Sufre 1D3 cada vez que se active, y antes de que actúe su jugador puede restarle 1 LPA durante esa activación para quitarse la ficha.",
+   "uso": {
+    "en": "dano",
+    "si": [
+     "dispara",
+     "critico",
+     "lleva:ministorum"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "ficha": "inmolacion"
+     }
+    ]
+   }
   },
   {
    "id": "aura-cegadora",
    "nombre": "Aura cegadora",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo Dispare y elija como blanco a una Novicia a más de 2\" de él, no podrá apuntarle hasta acabar esa activación o reacción. Si no tiene otro blanco válido, la acción termina y se da por hecha. No protege a los blancos secundarios."
+   "texto": "Cuando un enemigo Dispare y elija como blanco a una Novicia a más de 2\" de él, no podrá apuntarle hasta acabar esa activación o reacción. Si no tiene otro blanco válido, la acción termina y se da por hecha. No protege a los blancos secundarios.",
+   "uso": {
+    "en": "antes",
+    "si": [
+     "recibe",
+     "lejano:2"
+    ],
+    "haz": [
+     {
+      "especial": "anula-disparo"
+     }
+    ]
+   }
   },
   {
    "id": "guiada-por-la-fe",
    "nombre": "Guiada por la fe",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al elegir arma para Disparar con una Novicia: durante esa acción su arma gana Buscadora (ligero) contra blancos a 6\" o menos de ella."
+   "texto": "Al elegir arma para Disparar con una Novicia: durante esa acción su arma gana Buscadora (ligero) contra blancos a 6\" o menos de ella.",
+   "uso": {
+    "en": "activacion"
+   },
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Buscadora (ligero)"
+    ],
+    "si": [
+     "d:6"
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "icono-de-la-fe",
    "nombre": "Icono de la fe",
-   "texto": "Una vez por punto puedes usar dos Actos de fe en la misma secuencia, siempre que sean distintos."
+   "texto": "Una vez por punto puedes usar dos Actos de fe en la misma secuencia, siempre que sean distintos.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "nota": "Puedes usar dos Actos de fe distintos en esta secuencia"
+     }
+    ]
+   }
   },
   {
    "id": "autocastigadores",
    "nombre": "Autocastigadores",
-   "texto": "Una vez por punto, al tirar los dados de ataque de una Novicia que dispare, combata o contraataque, puede hacerse de 1 a 3 de daño (nunca hasta caer) y usar gratis en esa secuencia un Acto de fe que cueste eso o menos."
+   "texto": "Una vez por punto, al tirar los dados de ataque de una Novicia que dispare, combata o contraataque, puede hacerse de 1 a 3 de daño (nunca hasta caer) y usar gratis en esa secuencia un Acto de fe que cueste eso o menos.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "aguanta:1"
+    ],
+    "haz": [
+     {
+      "dano": "1"
+     }
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "repite": 1
+    },
+    {
+     "en": "combatir",
+     "repite": 1
+    }
+   ]
   },
   {
    "id": "proyectiles-santificados",
@@ -952,7 +1113,10 @@
   {
    "id": "embrocas-sagradas",
    "nombre": "Émbrocas sagradas",
-   "texto": "Tus Novicias pueden ignorar la pérdida de Movimiento por estar lesionadas. Sus armas siguen impactando peor."
+   "texto": "Tus Novicias pueden ignorar la pérdida de Movimiento por estar lesionadas. Sus armas siguen impactando peor.",
+   "rasgos": [
+    "ignora-movimiento"
+   ]
   }
  ]
 }

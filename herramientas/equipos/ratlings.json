@@ -417,7 +417,9 @@
    "opciones": [
     {
      "id": "maza-paves",
-     "atributos": { "salv": 3 },
+     "atributos": {
+      "salv": 3
+     },
      "nombre": "Maza de energía y pavés blindado (Salvación 3+)",
      "armas": [
       "maza-de-energia",
@@ -434,7 +436,9 @@
     },
     {
      "id": "guantelete-paves",
-     "atributos": { "salv": 3 },
+     "atributos": {
+      "salv": 3
+     },
      "nombre": "Guantelete granadero y pavés blindado (Salvación 3+)",
      "armas": [
       "guantelete-granadero",
@@ -472,7 +476,22 @@
    "nombre": "Posiciones de francotirador",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Mientras un Rátido esté a más de 6\" de todos los enemigos y tenga terreno Pesado a 1\" o menos, su rifle gana Silenciosa en el perfil inmóvil: puede Disparar Oculto."
+   "texto": "Mientras un Rátido esté a más de 6\" de todos los enemigos y tenga terreno Pesado a 1\" o menos, su rifle gana Silenciosa en el perfil inmóvil: puede Disparar Oculto.",
+   "claves": [
+    "!ogrete",
+    "!torogrete"
+   ],
+   "efecto": {
+    "en": "disparar",
+    "arma": "rifle.*inmovil",
+    "reglas": [
+     "Silenciosa"
+    ],
+    "si": [
+     "lejos:6",
+     "pesado-cerca"
+    ]
+   }
   },
   {
    "id": "tiradores-expertos",
@@ -486,7 +505,11 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "Blanco lejos (más de 6 pulgadas) y sin haberse movido (Correr sí vale), o reaccionando"
+    "condicion": "Blanco lejos (más de 6 pulgadas) y sin haberse movido (Correr sí vale), o reaccionando",
+    "si": [
+     "lejano:6",
+     "quieto"
+    ]
    }
   },
   {
@@ -494,7 +517,14 @@
    "nombre": "Artero",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Un Rátido Oculto y a cubierto no puede ser blanco de nadie, por encima de cualquier otra regla, incluido el terreno Aventajado. No vale para Ogretes ni Torogretes."
+   "texto": "Un Rátido Oculto y a cubierto no puede ser blanco de nadie, por encima de cualquier otra regla, incluido el terreno Aventajado. No vale para Ogretes ni Torogretes.",
+   "claves": [
+    "!ogrete",
+    "!torogrete"
+   ],
+   "rasgos": [
+    "intocable"
+   ]
   },
   {
    "id": "asalto-de-vanguardia",
@@ -508,7 +538,10 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "El Ogrete o Torogrete está en territorio rival o a 3\" de un objetivo"
+    "condicion": "El Ogrete o Torogrete está en territorio rival o a 3\" de un objetivo",
+    "si": [
+     "territorio-rival|objetivo:3"
+    ]
    }
   },
   {
@@ -516,35 +549,112 @@
    "nombre": "Instinto de supervivencia",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo dispare o combata contra un Rátido (no Ogretes ni Torogretes) y vayas a bloquear: ese dado vale más. Si es normal, puede parar un crítico; si es crítico, para dos éxitos cualesquiera."
+   "texto": "Cuando un enemigo dispare o combata contra un Rátido (no Ogretes ni Torogretes) y vayas a bloquear: ese dado vale más. Si es normal, puede parar un crítico; si es crítico, para dos éxitos cualesquiera.",
+   "uso": {
+    "en": "tirada",
+    "quien": [
+     "!ogrete",
+     "!torogrete"
+    ],
+    "si": [
+     "atacado"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "defender",
+     "bloqueoMejor": true
+    },
+    {
+     "en": "combatir",
+     "bloqueoMejor": true
+    }
+   ]
   },
   {
    "id": "tirador-de-primera",
    "nombre": "Tirador de primera",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un Rátido Dispare con un rifle, puede elegir a un enemigo aunque tenga encima a otros Rátidos tuyos."
+   "texto": "Cuando un Rátido Dispare con un rifle, puede elegir a un enemigo aunque tenga encima a otros Rátidos tuyos.",
+   "rasgos": [
+    "apunta-trabados"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!ogrete",
+     "!torogrete"
+    ]
+   }
   },
   {
    "id": "latrocinio",
    "nombre": "Latrocinio",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Hasta acabar su activación, a un Rátido (no Ogretes ni Torogretes) le basta con disputar un marcador, sin controlarlo, para Recogerlo o hacer con él acciones de misión, y puede hacerlo aunque tenga un enemigo encima."
+   "texto": "Hasta acabar su activación, a un Rátido (no Ogretes ni Torogretes) le basta con disputar un marcador, sin controlarlo, para Recogerlo o hacer con él acciones de misión, y puede hacerlo aunque tenga un enemigo encima.",
+   "rasgos": [
+    "mision-trabado",
+    "mision-disputa",
+    "recoger-disputa"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!ogrete",
+     "!torogrete"
+    ]
+   }
   },
   {
    "id": "disparar-y-esconderse",
    "nombre": "Disparar y esconderse",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Dos usos posibles. Tras Disparar con un rifle estando Trabado, un Rátido pasa a Oculto si tiene a todos los enemigos a más de 3\" o si ninguno lo ve. O bien, mientras dispara desde terreno Aventajado, ignora al trazar la visibilidad los parapetos de menos de 2\" de alto que estén en su zona de control."
+   "texto": "Dos usos posibles. Tras Disparar con un rifle estando Trabado, un Rátido pasa a Oculto si tiene a todos los enemigos a más de 3\" o si ninguno lo ve. O bien, mientras dispara desde terreno Aventajado, ignora al trazar la visibilidad los parapetos de menos de 2\" de alto que estén en su zona de control.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!ogrete",
+     "!torogrete"
+    ],
+    "si": [
+     "trabado",
+     "hizo:disparar",
+     "lejos:3|invisible"
+    ],
+    "haz": [
+     {
+      "orden": "ocultar"
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "raciones-afanadas",
    "nombre": "Raciones afanadas",
-   "texto": "Una vez por punto, cuando un Rátido haya tirado los dados de ataque de un rifle: impacta 1 mejor durante esa secuencia."
+   "texto": "Una vez por punto, cuando un Rátido haya tirado los dados de ataque de un rifle: impacta 1 mejor durante esa secuencia.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    },
+    "quien": [
+     "!ogrete",
+     "!torogrete"
+    ],
+    "si": [
+     "dispara"
+    ]
+   },
+   "efecto": {
+    "en": "disparar",
+    "arma": "rifle",
+    "impactar": 1
+   }
   },
   {
    "id": "bala-de-la-suerte",
@@ -557,18 +667,44 @@
      "Severa"
     ],
     "condicion": "Gastas la bala en este disparo"
+   },
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    }
    }
   },
   {
    "id": "articulos-robados",
    "nombre": "Artículos robados",
    "usos": 1,
-   "texto": "Al terminar de elegir agentes, tira 1D3. Con 1 pierdes 1 PM, con 2 ganas 1 PM y con 3 es el rival quien pierde 1 PM."
+   "texto": "Al terminar de elegir agentes, tira 1D3. Con 1 pierdes 1 PM, con 2 ganas 1 PM y con 3 es el rival quien pierde 1 PM.",
+   "uso": {
+    "en": "revela",
+    "fijo": true,
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "especial": "robados"
+     }
+    ]
+   }
   },
   {
    "id": "armadura-improvisada",
    "nombre": "Armadura improvisada",
-   "texto": "Cuando disparen a un Ogrete o Torogrete tuyo, sus dados de defensa de 5 y 6 son éxitos críticos."
+   "texto": "Cuando disparen a un Ogrete o Torogrete tuyo, sus dados de defensa de 5 y 6 son éxitos críticos.",
+   "claves": [
+    "ogrete",
+    "torogrete"
+   ],
+   "efecto": {
+    "en": "defender",
+    "critDef": 5
+   }
   }
  ],
  "correcciones": [
@@ -578,6 +714,7 @@
  ],
  "dudas": [
   "Rifle móvil de Dinamitero, Ojeador y Vocoladrón: la carta dice 4+ y la errata 3+ (el Furriel, casi igual, sigue a 4+); se aplica la errata.",
-  "Óptica: el PDF no dice cuánto dura el efecto."
+  "Óptica: el PDF no dice cuánto dura el efecto.",
+  "Disparar y esconderse: ignorar los parapetos bajos desde terreno Aventajado se decide a mano."
  ]
 }

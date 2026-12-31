@@ -175,13 +175,41 @@
    "fase": "estrategia",
    "pm": 1,
    "texto": "Elige una orden, Oculto o Trabado. Las armas de tus agentes tienen Equilibrada al disparar, combatir o contraatacar contra enemigos que estén con ella.",
-   "efecto": {
-    "en": "disparar",
-    "reglas": [
-     "Equilibrada"
-    ],
-    "condicion": "El enemigo tiene la orden elegida"
-   }
+   "uso": {
+    "en": "gambito",
+    "opciones": [
+     {
+      "id": "trabar",
+      "nombre": "Trabados"
+     },
+     {
+      "id": "ocultar",
+      "nombre": "Ocultos"
+     }
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El enemigo tiene la orden elegida",
+     "si": [
+      "orden-elegida:tacticas-de-mision"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Equilibrada"
+     ],
+     "condicion": "El enemigo tiene la orden elegida",
+     "si": [
+      "orden-elegida:tacticas-de-mision"
+     ]
+    }
+   ]
   },
   {
    "id": "la-larga-vigilia",
@@ -192,7 +220,10 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "Está por completo en tu territorio"
+    "condicion": "Está por completo en tu territorio",
+    "si": [
+     "territorio"
+    ]
    }
   },
   {
@@ -201,20 +232,39 @@
    "fase": "estrategia",
    "pm": 1,
    "texto": "Un agente que esté por completo en territorio rival sufre 1 menos por cada dado de Daño normal de 4 o más. Los críticos no se reducen.",
-   "efecto": {
-    "en": "defender",
-    "aguante": 1,
-    "cada": true,
-    "umbral": 4,
-    "condicion": "Está por completo en territorio rival"
-   }
+   "efectos": [
+    {
+     "en": "defender",
+     "aguante": 1,
+     "cada": true,
+     "umbral": 4,
+     "condicion": "Está por completo en territorio rival",
+     "si": [
+      "territorio-rival"
+     ]
+    },
+    {
+     "en": "combatir",
+     "aguante": 1,
+     "cada": true,
+     "umbral": 4,
+     "condicion": "Está por completo en territorio rival",
+     "si": [
+      "territorio-rival"
+     ]
+    }
+   ]
   },
   {
    "id": "y-no-conoceran-el-miedo",
    "nombre": "Y no conocerán el miedo",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Tus agentes pueden ignorar, en todo o en parte, las penalizaciones por estar lesionados, también las de sus armas."
+   "texto": "Tus agentes pueden ignorar, en todo o en parte, las penalizaciones por estar lesionados, también las de sus armas.",
+   "rasgos": [
+    "ignora-movimiento",
+    "ignora-armas"
+   ]
   },
   {
    "id": "no-toleres-al-alienigena",
@@ -222,61 +272,203 @@
    "fase": "tiroteo",
    "pm": 1,
    "texto": "Tras tirar tus dados al disparar, combatir o contraatacar contra un enemigo sin la clave Imperium: Implacable durante esa secuencia, o solo Incesante si es de Caos.",
-   "efecto": {
-    "en": "disparar",
-    "reglas": [
-     "Implacable"
-    ],
-    "condicion": "Enemigo sin Imperium ni Caos"
-   }
+   "uso": {
+    "en": "tirada"
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Implacable"
+     ],
+     "si": [
+      "!rival-clave:imperium",
+      "!rival-clave:caos"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Implacable"
+     ],
+     "si": [
+      "!rival-clave:imperium",
+      "!rival-clave:caos"
+     ]
+    },
+    {
+     "en": "disparar",
+     "reglas": [
+      "Incesante"
+     ],
+     "si": [
+      "!rival-clave:imperium",
+      "rival-clave:caos"
+     ]
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Incesante"
+     ],
+     "si": [
+      "!rival-clave:imperium",
+      "rival-clave:caos"
+     ]
+    }
+   ]
   },
   {
    "id": "rastreo-auspicator",
    "nombre": "Rastreo auspicator",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de tus agentes reacciona, antes de su primera acción puede cambiar de orden."
+   "texto": "Cuando uno de tus agentes reacciona, antes de su primera acción puede cambiar de orden.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "reaccion",
+     "sin-actuar"
+    ],
+    "haz": [
+     {
+      "orden": "otra"
+     }
+    ]
+   }
   },
   {
    "id": "lecturas-de-auspex-avanzadas",
    "nombre": "Lecturas de áuspex avanzadas",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al Disparar con un agente: hasta acabar esa activación o reacción, sus armas a distancia tienen Saturación y ningún enemigo le cuenta como ofuscado."
+   "texto": "Al Disparar con un agente: hasta acabar esa activación o reacción, sus armas a distancia tienen Saturación y ningún enemigo le cuenta como ofuscado.",
+   "rasgos": [
+    "sin-ofuscar"
+   ],
+   "uso": {
+    "en": "activacion"
+   },
+   "efecto": {
+    "en": "disparar",
+    "reglas": [
+     "Saturación"
+    ]
+   }
   },
   {
    "id": "fisiologia-transhumana",
    "nombre": "Fisiología transhumana",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al tirar la defensa de uno de tus agentes contra un disparo: uno de sus éxitos normales pasa a crítico."
+   "texto": "Al tirar la defensa de uno de tus agentes contra un disparo: uno de sus éxitos normales pasa a crítico.",
+   "uso": {
+    "en": "tirada"
+   },
+   "efecto": {
+    "en": "defender",
+    "mejora": "normal"
+   }
   }
  ],
  "equipo": [
   {
    "id": "armas-digitales",
    "nombre": "Armas digitales",
-   "texto": "Una vez por punto, cuando un agente tuyo hace la acción de Combatir, justo antes de tirar los dados su rival sufre 1 de daño."
+   "texto": "Una vez por punto, cuando un agente tuyo hace la acción de Combatir, justo antes de tirar los dados su rival sufre 1 de daño.",
+   "uso": {
+    "en": "antes",
+    "si": [
+     "combate"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "1"
+     }
+    ]
+   }
   },
   {
    "id": "servosiervo-escrutavoro",
    "nombre": "Servosiervo escrutavoro",
-   "texto": "Una vez por punto, un agente hace en su activación una acción de misión por 1 PA menos, y puede hacerla aunque tenga enemigos encima. Si los tenía, después hacéis un desempate: si lo gana el rival, pierdes este equipo para el resto de la batalla."
+   "texto": "Una vez por punto, un agente hace en su activación una acción de misión por 1 PA menos, y puede hacerla aunque tenga enemigos encima. Si los tenía, después hacéis un desempate: si lo gana el rival, pierdes este equipo para el resto de la batalla.",
+   "rebaja": {
+    "mision": 1
+   },
+   "rasgos": [
+    "mision-trabado"
+   ],
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "nota": "Si la hizo con enemigos encima, desempatad: si gana el rival, pierdes el Servosiervo"
+     }
+    ]
+   }
   },
   {
    "id": "brazaletes-de-bioescrutinio-sanctus-v",
    "nombre": "Brazaletes de bioescrutinio Sanctus-V",
-   "texto": "Una vez en cada activación de un agente, antes o después de una acción y sin enemigos encima, eliges: cura hasta 1D3 heridas, anula los cambios a su LPA, o se quita una ficha de Veneno, de Terrotoxinas o de fragmento de neutrones antes de que surta efecto."
+   "texto": "Una vez en cada activación de un agente, antes o después de una acción y sin enemigos encima, eliges: cura hasta 1D3 heridas, anula los cambios a su LPA, o se quita una ficha de Veneno, de Terrotoxinas o de fragmento de neutrones antes de que surta efecto.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "activacion": 1
+    },
+    "si": [
+     "libre"
+    ],
+    "opciones": [
+     {
+      "id": "cura",
+      "nombre": "Curar 1D3"
+     },
+     {
+      "id": "limpia",
+      "nombre": "Quitar un cambio de LPA o una ficha"
+     }
+    ],
+    "haz": [
+     {
+      "opcion": "cura",
+      "cura": "1D3"
+     },
+     {
+      "opcion": "limpia",
+      "limpia": true
+     }
+    ]
+   }
   },
   {
    "id": "reserva-de-municion",
    "nombre": "Reserva de munición",
    "texto": "Una vez por batalla, durante un punto puedes aplicar Munición especial a dos acciones de Disparar en vez de a una, con una regla distinta en cada una.",
-   "usos": 1
+   "usos": 1,
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "nota": "En este punto la Munición especial vale para dos acciones de Disparar, con una regla distinta en cada una"
+     }
+    ]
+   }
   }
  ],
  "dudas": [
-  "El Sargento lleva la clave Líder pero es opcional; como el motor no admite un líder opcional, va sin marcar."
+  "El Sargento lleva la clave Líder pero es opcional; como el motor no admite un líder opcional, va sin marcar.",
+  "A mano todavía: Reserva de munición; perder el Servosiervo si se falla el desempate."
  ],
  "correcciones": [
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."

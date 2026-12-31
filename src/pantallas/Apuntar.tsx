@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { armasLucha, calcularLucha, conRegla, loVe, mejorasDe, prepararDisparo, pronosticar, sirve, vetoArma, vetoBlanco, visionDe } from '../motor/asalto'
+import { armasLucha, calcularLucha, conRegla, foco, loVe, mejorasDe, prepararDisparo, pronosticar, sirve, vetoArma, vetoBlanco, visionDe } from '../motor/asalto'
 import { azarFijo, compararBlancos, semillaDe, TIRADAS } from '../motor/comparar'
 import { propiasDe } from '../motor/glosario'
 import { interpretarReglas } from '../motor/reglasArma'
-import { agenteDe, armasDe, enemigosEncima, nuevaLucha, nuevoDisparo, otro, paDisparo, peorImpactar, unidad, vivas, type Partida, type Unidad } from '../motor/partida'
+import { agenteDe, armasDe, enemigosEncima, nuevaLucha, nuevoDisparo, otro, paCombate, paDisparo, peorImpactar, unidad, vivas, type Partida, type Unidad } from '../motor/partida'
 import { mejorMele } from '../ia/decidir'
 import { esDeIA } from '../ia/piloto'
 import { encadenar, hacer } from '../estado/partida'
@@ -24,16 +24,16 @@ export const trabarVacio = (): Traba => ({ t: 'trabar', blanco: null, armas: [nu
 export function PanelApuntar({ p, i, setI, elegida, onElegir }: { p: Partida; i: Apunta; setI: (i: Intencion) => void; elegida: string | null; onElegir: (id: string | null) => void }) {
   const yo = unidad(p, p.activa!.unidad), armas = armasDe(p, yo).filter((w) => w.tipo === 'distancia'), arma = armas.find((w) => w.id === i.arma) ?? null, [porDano, setPorDano] = useState(false)
   // El induktor no apunta a nadie: deja un marcador y su efecto sale de él.
-  const induktor = !!arma && conRegla(arma, 'indukzion')
-  const blancos = useMemo(() => { const xs = arma && !induktor ? compararBlancos(p, yo, arma) : []; return porDano ? [...xs].sort((a, b) => Number(!!a.no) - Number(!!b.no) || b.baja - a.baja || b.medio - a.medio) : xs }, [p, i.arma, porDano]), posibles = blancos.filter((x) => !x.no), tope = Math.max(0, ...posibles.map((x) => x.medio))
+  const induktor = !!arma && conRegla(arma, 'indukzion'), centro = arma ? foco(p, yo, arma) : undefined, estalla = centro !== undefined
+  const blancos = useMemo(() => { const xs = arma && !induktor && !estalla ? compararBlancos(p, yo, arma) : []; return porDano ? [...xs].sort((a, b) => Number(!!a.no) - Number(!!b.no) || b.baja - a.baja || b.medio - a.medio) : xs }, [p, i.arma, porDano]), posibles = blancos.filter((x) => !x.no), tope = Math.max(0, ...posibles.map((x) => x.medio))
   useEffect(() => { if (!i.arma) { const w = armas.find((x) => !vetoArma(p, yo, x)); if (w) setI({ ...i, arma: w.id }) } }, [])
   // Tocar una ficha rival en el tablero la convierte en blanco.
   useEffect(() => {
-    if (!arma || !elegida) return
+    if (!arma || !elegida || estalla) return
     const u = unidad(p, elegida)
     if (u.lado !== yo.lado && !u.caida && i.blanco !== elegida) setI({ ...i, blanco: elegida, ...prepararDisparo(p, yo, arma, u), manual: i.manual })
   }, [elegida, i.arma])
-  const obj = i.blanco && !induktor ? unidad(p, i.blanco) : null
+  const obj = i.blanco && !induktor && !estalla ? unidad(p, i.blanco) : null
   const asalto = arma && obj ? nuevoDisparo(p, arma.id, obj.id, i) : null
   const pron = useMemo(() => (asalto ? pronosticar(p, asalto, TIRADAS, azarFijo(semillaDe(obj!.id))) : null), [p, i.arma, i.blanco, JSON.stringify([i.cond, i.activas, i.extras])])
   const reglas = interpretarReglas(arma?.reglas ?? []), no = arma && obj ? vetoBlanco(p, yo, arma, obj) : null, v = obj && visionDe(p, yo, obj)
@@ -51,7 +51,8 @@ export function PanelApuntar({ p, i, setI, elegida, onElegir }: { p: Partida; i:
       <div className="fila entre envuelve"><h2>Apunta con {yo.nombre}</h2><Boton chico onClick={() => setI(null)}>Cancelar</Boton></div>
       <div className="apuntar-rejilla">
         <div className="vitela"><Armas armas={armas} propias={propiasDe(p.equipos[yo.lado], agenteDe(p, yo))} elegida={i.arma ?? undefined} penaliza={peorImpactar(p, yo)} desactivada={(w) => vetoArma(p, yo, w)} onElegir={(w) => elegirArma(w.id)} /></div>
-        {induktor ? <section className="losa pila"><h3>Marcador de Indukzión</h3><p>No apunta a nadie. Colócalo donde lo vea o sobre terreno Aventajado que vea: gana 1 punto, más 1 por éxito hasta 3 de más, y todos los que estén a esas pulgadas o menos sufren 1D3, también los tuyos.</p>
+        {estalla ? <section className="losa pila"><h3>Estalla sin apuntar</h3><p>No elige blanco: el primero es siempre {centro?.id === yo.id ? 'quien la lleva' : centro?.nombre ?? 'su Espectrocráneo'}, sin cobertura, y desde ahí el Área alcanza a todos los que tenga cerca, también a los tuyos.</p>
+          <Boton tono="fuerte" icono="disparar" disabled={!centro || !!vetoArma(p, yo, arma!)} onClick={() => { const w = arma!; if (!hacer({ t: 'accion', id: 'disparar', nombre: `Estallar ${w.nombre}`, pa: paDisparo(p, yo, w) }, { mudo: true })) return; hacer({ t: 'usarArma', unidad: yo.id, arma: w.id }, { agrupar: true, mudo: true }); hacer({ t: 'asaltar', asalto: nuevoDisparo(p, w.id, centro!.id, { ...prepararDisparo(p, yo, w, centro!), manual: i.manual }) }, { agrupar: true, mudo: true }); setI(null) }}>Hacerla estallar</Boton></section> : induktor ? <section className="losa pila"><h3>Marcador de Indukzión</h3><p>No apunta a nadie. Colócalo donde lo vea o sobre terreno Aventajado que vea: gana 1 punto, más 1 por éxito hasta 3 de más, y todos los que estén a esas pulgadas o menos sufren 1D3, también los tuyos.</p>
           <Boton tono="fuerte" icono="disparar" disabled={!!vetoArma(p, yo, arma!)} onClick={() => { const w = arma!, pa = paDisparo(p, yo, w); if (p.modo === 'mesa' || !yo.pos) { encadenar(indukzion(p, w, null, pa)); setI(null) } else setI({ t: 'colocar', punto: null, que: { nombre: 'Marcador de Indukzión', tipo: 'indukzion', lado: yo.lado, radio: 0.4, max: null, desde: null, ayuda: 'Toca un punto que vea el Kobeteador.', pega: (q) => (loVe(p, yo, q) ? null : 'No lo ve desde donde está'), hace: (q) => indukzion(p, w, q, pa) } }) }}>{p.modo === 'mesa' ? 'Tirar el induktor' : 'Elegir dónde colocarlo'}</Boton></section> : <div className="pila">
           {posibles.length > 1 && <div className="fila entre envuelve"><span className="apagado">{posibles.length} blancos posibles</span><div className="fila" role="radiogroup" aria-label="Ordenar blancos"><Boton chico role="radio" aria-checked={!porDano} onClick={() => setPorDano(false)}>Cercanos</Boton><Boton chico role="radio" aria-checked={porDano} onClick={() => setPorDano(true)}>Más daño</Boton></div></div>}
           <div className="blancos" role="listbox" aria-label="Blancos">{blancos.map((x) => { const { u, no: veto, v: w } = x; return (
@@ -83,7 +84,7 @@ export function PanelApuntar({ p, i, setI, elegida, onElegir }: { p: Partida; i:
           <Boton mudo tono="fuerte" icono="disparar" data-guia="disparar" onClick={abrir}>Disparar a {obj.nombre}</Boton>
         </div>
       </>}
-      {!obj && !induktor && <p className="ayuda">{reglas.area ? `Área ${reglas.area}": alcanza a todos los que estén cerca del blanco, también a los tuyos.` : reglas.rafaga ? `Ráfaga ${reglas.rafaga}": tras el primer blanco puedes elegir otros cercanos.` : 'Elige un blanco en la lista o tócalo en el tablero.'}</p>}
+      {!obj && !induktor && !estalla && <p className="ayuda">{reglas.area ? `Área ${reglas.area}": alcanza a todos los que estén cerca del blanco, también a los tuyos.` : reglas.rafaga ? `Ráfaga ${reglas.rafaga}": tras el primer blanco puedes elegir otros cercanos.` : 'Elige un blanco en la lista o tócalo en el tablero.'}</p>}
     </div>
   )
 }
@@ -94,7 +95,7 @@ export function PanelTrabar({ p, i, setI, elegida, onElegir }: { p: Partida; i: 
   const el = i.blanco ? unidad(p, i.blanco) : null, par: [Unidad, Unidad | null] = [yo, el], rivalIA = !!el && esDeIA(p, el.lado), lista = (n: 0 | 1) => (par[n] ? armasLucha(p, par[n]!) : [])
   const armas = [0, 1].map((n) => { const xs = lista(n as 0 | 1); return n && rivalIA ? mejorMele(p, el!)?.id ?? null : i.armas[n] ?? (xs.length === 1 ? xs[0].id : null) }) as [string | null, string | null], listo = el && armas[0] && armas[1]
   const asalto = listo ? nuevaLucha(p, el.id, { ...i, armas: armas as [string, string] }) : null
-  const abrir = () => { if (!asalto || !hacer({ t: 'accion', id: 'combatir', nombre: `Combatir contra ${el!.nombre}`, pa: 1 }, { mudo: true })) return; hacer({ t: 'asaltar', asalto }, { agrupar: true, mudo: true }); setI(null) }
+  const abrir = () => { if (!asalto || !hacer({ t: 'accion', id: 'combatir', nombre: `Combatir contra ${el!.nombre}`, pa: paCombate(p, yo) }, { mudo: true })) return; hacer({ t: 'asaltar', asalto }, { agrupar: true, mudo: true }); setI(null) }
   return (
     <div className="pila apuntar">
       <div className="fila entre envuelve"><h2>Combate de {yo.nombre}</h2><Boton chico onClick={() => setI(null)}>Cancelar</Boton></div>

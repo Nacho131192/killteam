@@ -238,7 +238,10 @@
     "reglas": [
      "Letal 5+"
     ],
-    "condicion": "Su Piromortis iguala o supera la LPA del blanco"
+    "condicion": "Su Piromortis iguala o supera la LPA del blanco",
+    "si": [
+     "piromortis-lpa"
+    ]
    }
   },
   {
@@ -246,14 +249,57 @@
    "nombre": "Rencor ardiente",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Ganas Rencor: 1 punto en el primer punto de inflexión, 2 en el segundo y así hasta 4. Cuando uno de los tuyos dispare o combata (no al contraatacar) y saque menos éxitos que su nivel de Piromortis, puedes gastar 1 para repetir un dado, antes de cualquier otra repetición. Los que sobren se pierden al acabar el punto."
+   "texto": "Ganas Rencor: 1 punto en el primer punto de inflexión, 2 en el segundo y así hasta 4. Cuando uno de los tuyos dispare o combata (no al contraatacar) y saque menos éxitos que su nivel de Piromortis, puedes gastar 1 para repetir un dado, antes de cualquier otra repetición. Los que sobren se pierden al acabar el punto.",
+   "uso": {
+    "en": "gambito"
+   },
+   "usos2": [
+    {
+     "en": "tirada",
+     "si": [
+      "dispara|combate",
+      "pocos-exitos"
+     ],
+     "veces": {
+      "tantos": true
+     }
+    }
+   ],
+   "efectos": [
+    {
+     "en": "disparar",
+     "repite": 1,
+     "si": [
+      "gastado:rencor-ardiente"
+     ]
+    },
+    {
+     "en": "combatir",
+     "repite": 1,
+     "si": [
+      "gastado:rencor-ardiente"
+     ]
+    }
+   ]
   },
   {
    "id": "apariciones-inmortales",
    "nombre": "Apariciones inmortales",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Uno de tus agentes se cura en el acto tantas heridas como su nivel de Piromortis, como mucho."
+   "texto": "Uno de tus agentes se cura en el acto tantas heridas como su nivel de Piromortis, como mucho.",
+   "uso": {
+    "en": "gambito",
+    "actor": true,
+    "si": [
+     "herido"
+    ],
+    "haz": [
+     {
+      "cura": "punto"
+     }
+    ]
+   }
   },
   {
    "id": "fuerza-sobrenatural",
@@ -266,7 +312,10 @@
     "tipo": "cuerpo",
     "ataques": 1,
     "tope": 5,
-    "condicion": "Combate, no contraataca"
+    "condicion": "Combate, no contraataca",
+    "si": [
+     "combate"
+    ]
    }
   },
   {
@@ -274,21 +323,61 @@
    "nombre": "Sembrar el miedo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos deje fuera de combate a un enemigo, elige a otro que esté a 3\" o menos del caído, si alguno de los dos ve al otro: pierde 1 LPA hasta que acabe su próxima activación."
+   "texto": "Cuando uno de los tuyos deje fuera de combate a un enemigo, elige a otro que esté a 3\" o menos del caído, si alguno de los dos ve al otro: pierde 1 LPA hasta que acabe su próxima activación.",
+   "uso": {
+    "en": "mata",
+    "elige": {
+     "que": "enemigo",
+     "rango": 3,
+     "desde": "rival",
+     "ve": true
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "lpa": -1
+     }
+    ]
+   }
   },
   {
    "id": "martires-eternos",
    "nombre": "Mártires eternos",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al terminar la activación de un agente Trabado que no se haya desmaterializado (si le toca chequeo, va antes): él y cada enemigo visible a 2\" o menos sufren 1D3 de daño psíquico, con una tirada por cabeza."
+   "texto": "Al terminar la activación de un agente Trabado que no se haya desmaterializado (si le toca chequeo, va antes): él y cada enemigo visible a 2\" o menos sufren 1D3 de daño psíquico, con una tirada por cabeza.",
+   "uso": {
+    "en": "fin",
+    "si": [
+     "trabado",
+     "cerca:2"
+    ],
+    "haz": [
+     {
+      "dano": "1D3"
+     },
+     {
+      "a": "cerca",
+      "radio": 2,
+      "ve": true,
+      "dano": "1D3"
+     }
+    ]
+   }
   },
   {
    "id": "formas-espectrales",
    "nombre": "Formas espectrales",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos se mueva en su activación: hasta que esta acabe pierde 2\" de Movimiento, pero atraviesa el terreno. Tiene que terminar cada desplazamiento en un hueco donde quepa."
+   "texto": "Cuando uno de los tuyos se mueva en su activación: hasta que esta acabe pierde 2\" de Movimiento, pero atraviesa el terreno. Tiene que terminar cada desplazamiento en un hueco donde quepa.",
+   "mov": -2,
+   "rasgos": [
+    "atraviesa-terreno"
+   ],
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "la-ira-del-emperador",
@@ -302,16 +391,25 @@
      "reglas": [
       "Incesante"
      ],
-     "condicion": "El enemigo está en tu territorio"
+     "condicion": "El enemigo está en tu territorio",
+     "si": [
+      "rival-territorio-rival"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Incesante"
      ],
-     "condicion": "El enemigo está en tu territorio"
+     "condicion": "El enemigo está en tu territorio",
+     "si": [
+      "rival-territorio-rival"
+     ]
     }
-   ]
+   ],
+   "uso": {
+    "en": "tirada"
+   }
   }
  ],
  "equipo": [
@@ -327,26 +425,90 @@
      "1\" Devastadora 1"
     ],
     "condicion": "Este bólter lleva los proyectiles este punto"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    },
+    "dura": "punto"
    }
   },
   {
    "id": "lector-del-tarot-imperial",
    "nombre": "Lector del Tarot imperial",
-   "texto": "En cada preparación tira 3D6: si se repite algún número, ganas 1 PM. Se agota para el resto de la batalla si salen los tres iguales o cuando ya te haya dado 2 PM en total."
+   "texto": "En cada preparación tira 3D6: si se repite algún número, ganas 1 PM. Se agota para el resto de la batalla si salen los tres iguales o cuando ya te haya dado 2 PM en total.",
+   "uso": {
+    "en": "preparacion",
+    "veces": {
+     "batalla": 2,
+     "exito": true
+    },
+    "haz": [
+     {
+      "especial": "tarot"
+     },
+     {
+      "pm": 1
+     }
+    ]
+   }
   },
   {
    "id": "sellos-de-execracion",
    "nombre": "Sellos de execración",
-   "texto": "Una vez por punto, si uno de los tuyos falla dos o más dados al disparar, combatir o contraatacar, descartas uno de esos fallos y otro pasa a ser éxito normal."
+   "texto": "Una vez por punto, si uno de los tuyos falla dos o más dados al disparar, combatir o contraatacar, descartas uno de esos fallos y otro pasa a ser éxito normal.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "dos-fallos"
+    },
+    {
+     "en": "combatir",
+     "mejora": "dos-fallos"
+    }
+   ]
   },
   {
    "id": "llamas-fantasmales",
    "nombre": "Llamas fantasmales",
-   "texto": "Una vez por punto, el enemigo que acabe una Carga pegado a uno de los tuyos sufre 1D3 de daño."
+   "texto": "Una vez por punto, el enemigo que acabe una Carga pegado a uno de los tuyos sufre 1D3 de daño.",
+   "uso": {
+    "en": "carga-rival",
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "1D3"
+     }
+    ]
+   }
   }
  ],
  "dudas": [
   "El nivel de más de la Vexila Mortis y de la Venganza llameante, y el chequeo de desmaterializarse, se resuelven a mano.",
   "La app deja entrar por la zona de descenso; los marcadores de Manifestación se colocan y se miden a mano."
+ ],
+ "fichas": [
+  {
+   "id": "rencor",
+   "nombre": "Materializado en esta activación"
+  }
+ ],
+ "marcas": [
+  {
+   "tipo": "manifestacion",
+   "nombre": "Manifestación",
+   "radio": 0.4,
+   "cuantos": 2
+  }
  ]
 }

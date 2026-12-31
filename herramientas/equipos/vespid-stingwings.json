@@ -194,14 +194,51 @@
    "nombre": "Exoesqueleto endurecido",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos, menos el Dron, Combata o contraataque, cada golpe normal de 4 o más le hace 1 de daño menos."
+   "texto": "Cuando uno de los tuyos, menos el Dron, Combata o contraataque, cada golpe normal de 4 o más le hace 1 de daño menos.",
+   "claves": [
+    "!dron"
+   ],
+   "efecto": {
+    "en": "combatir",
+    "aguante": 1,
+    "cada": true,
+    "umbral": 4
+   }
   },
   {
    "id": "agilidad-aerea",
    "nombre": "Agilidad aérea",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparen a uno de los tuyos que esté reaccionando o interrumpiendo, o lo haga quien se haya movido o desplegado en esa misma activación: si un éxito normal va a hacerle daño, tira 1D6 y con 5+ lo ignora. Solo puede librarse de un dado por secuencia."
+   "texto": "Cuando disparen a uno de los tuyos que esté reaccionando o interrumpiendo, o lo haga quien se haya movido o desplegado en esa misma activación: si un éxito normal va a hacerle daño, tira 1D6 y con 5+ lo ignora. Solo puede librarse de un dado por secuencia.",
+   "uso": {
+    "en": "gambito"
+   },
+   "usos2": [
+    {
+     "en": "dano",
+     "fijo": true,
+     "si": [
+      "recibe",
+      "activo|movio-punto"
+     ],
+     "haz": [
+      {
+       "tira": {
+        "dado": "1D6",
+        "con": 5
+       }
+      }
+     ]
+    }
+   ],
+   "efecto": {
+    "en": "defender",
+    "anula": 1,
+    "si": [
+     "gastado:agilidad-aerea"
+    ]
+   }
   },
   {
    "id": "depredadores-aerotransportados",
@@ -215,14 +252,22 @@
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "Se ha movido o ha Volado en esta activación"
+     "condicion": "Se ha movido o ha Volado en esta activación",
+     "si": [
+      "activo",
+      "movio"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "Es su activación y en ella se ha movido o ha Volado"
+     "condicion": "Es su activación y en ella se ha movido o ha Volado",
+     "si": [
+      "activo",
+      "movio"
+     ]
     }
    ]
   },
@@ -231,52 +276,145 @@
    "nombre": "Aguijón",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Las garras de los tuyos impactan 1 mejor y ganan Letal 5+ y Choque."
+   "texto": "Las garras de los tuyos impactan 1 mejor y ganan Letal 5+ y Choque.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "garras",
+    "impactar": 1,
+    "reglas": [
+     "Letal 5+",
+     "Choque"
+    ]
+   }
   },
   {
    "id": "ocelos",
    "nombre": "Ocelos",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando Dispare uno de los tuyos que haya Volado en esa activación: durante la acción recibe las dos ventajas de tirar desde terreno Aventajado, contando como si estuviera 3\" más alto. No cambia sus líneas de tiro ni la distancia para Comunión."
+   "texto": "Cuando Dispare uno de los tuyos que haya Volado en esa activación: durante la acción recibe las dos ventajas de tirar desde terreno Aventajado, contando como si estuviera 3\" más alto. No cambia sus líneas de tiro ni la distancia para Comunión.",
+   "rasgos": [
+    "mira-alta"
+   ],
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "movio"
+    ]
+   }
   },
   {
    "id": "vuelo-raudo",
    "nombre": "Vuelo raudo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos se Reposicione, llega 1D3\" más lejos, también Volando. A cambio, en lo que queda de punto de inflexión no puede Combatir ni Disparar."
+   "texto": "Cuando uno de los tuyos se Reposicione, llega 1D3\" más lejos, también Volando. A cambio, en lo que queda de punto de inflexión no puede Combatir ni Disparar.",
+   "uso": {
+    "en": "activacion",
+    "haz": [
+     {
+      "mov": "1D3"
+     },
+     {
+      "veta": [
+       "disparar",
+       "combatir"
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "sobrecarga-de-neutrones",
    "nombre": "Sobrecarga de neutrones",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando resuelvas un crítico con un arma de neutrones de quien se haya movido o haya Volado en esta activación, si el blanco está a 4\" o menos le haces 1D3 de daño más."
+   "texto": "Cuando resuelvas un crítico con un arma de neutrones de quien se haya movido o haya Volado en esta activación, si el blanco está a 4\" o menos le haces 1D3 de daño más.",
+   "uso": {
+    "en": "dano",
+    "si": [
+     "dispara",
+     "critico",
+     "movio",
+     "d:4",
+     "lleva:neutron"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "1D3"
+     }
+    ]
+   }
   },
   {
    "id": "veneno-agresivo",
    "nombre": "Veneno agresivo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos, menos el Dron, golpee con un crítico al Combatir, hace 1D3 de daño más."
+   "texto": "Cuando uno de los tuyos, menos el Dron, golpee con un crítico al Combatir, hace 1D3 de daño más.",
+   "uso": {
+    "en": "critico",
+    "quien": [
+     "!dron"
+    ],
+    "si": [
+     "combate"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "dano": "1D3"
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "neuroestimulante",
    "nombre": "Neuroestimulante",
-   "texto": "En cada preparación, para tus puntos de comunión puedes tirar 2D3 y quedarte con el dado que prefieras."
+   "texto": "En cada preparación, para tus puntos de comunión puedes tirar 2D3 y quedarte con el dado que prefieras.",
+   "uso": {
+    "en": "preparacion",
+    "fijo": true,
+    "haz": [
+     {
+      "nota": "Para los puntos de comunión tira 2D3 y quédate con el que prefieras"
+     }
+    ]
+   }
   },
   {
    "id": "estimulante-de-convergencia",
    "nombre": "Estimulante de convergencia",
-   "texto": "Una vez por punto de inflexión, uno de los tuyos puede Recoger marcador o hacer una acción de misión sin gastar el punto de comunión que costaría."
+   "texto": "Una vez por punto de inflexión, uno de los tuyos puede Recoger marcador o hacer una acción de misión sin gastar el punto de comunión que costaría.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "nota": "Este Recoger o acción de misión no gasta punto de comunión"
+     }
+    ]
+   }
   },
   {
    "id": "estimulante-acelerador",
    "nombre": "Estimulante acelerador",
-   "texto": "Todos menos el Dron llegan 1\" más lejos al Cargar y al Correr, también Volando."
+   "texto": "Todos menos el Dron llegan 1\" más lejos al Cargar y al Correr, también Volando.",
+   "claves": [
+    "!dron"
+   ],
+   "mueve": {
+    "mas": 1,
+    "en": [
+     "cargar",
+     "correr"
+    ]
+   }
   },
   {
    "id": "estimulante-de-agresividad",
@@ -288,7 +426,10 @@
     "reglas": [
      "Incesante"
     ],
-    "condicion": "Tu véspid es quien Combate, no quien contraataca"
+    "condicion": "Tu véspid es quien Combate, no quien contraataca",
+    "si": [
+     "combate"
+    ]
    }
   }
  ],
@@ -298,6 +439,7 @@
  ],
  "dudas": [
   "Dron evasivo: la errata lo deja expuesto a 2\" o menos y a cubierto de Buscadora; la carta no lo dice. Se sigue la errata.",
-  "Ocelos: la errata da las dos ventajas del terreno Aventajado y la carta solo la segunda. Se sigue la errata."
+  "Ocelos: la errata da las dos ventajas del terreno Aventajado y la carta solo la segunda. Se sigue la errata.",
+  "A mano todavía: los puntos de comunión de sus estimulantes."
  ]
 }

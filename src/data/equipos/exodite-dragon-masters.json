@@ -87,6 +87,20 @@
   "como": "correr",
   "entrada": "borde"
  },
+ "fichas": [
+  {
+   "id": "velocidad",
+   "nombre": "VELOCIDAD 4+ (1) o 7+ (2)",
+   "max": 2,
+   "tramos": [
+    4,
+    7
+   ],
+   "claves": [
+    "montado"
+   ]
+  }
+ ],
  "agentes": [
   {
    "id": "senor-dragonero-filo-del-clan",
@@ -570,7 +584,11 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "El tirador tiene VELOCIDAD 4+"
+    "condicion": "El tirador tiene VELOCIDAD 4+",
+    "si": [
+     "ficha:velocidad",
+     "!ficha:velocidad:2"
+    ]
    }
   },
   {
@@ -586,7 +604,12 @@
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "Combate, no contraataca, con VELOCIDAD 4+"
+     "condicion": "Combate, no contraataca, con VELOCIDAD 4+",
+     "si": [
+      "combate",
+      "ficha:velocidad",
+      "!ficha:velocidad:2"
+     ]
     },
     {
      "en": "combatir",
@@ -594,7 +617,11 @@
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Combate, no contraataca, con VELOCIDAD 7+"
+     "condicion": "Combate, no contraataca, con VELOCIDAD 7+",
+     "si": [
+      "combate",
+      "ficha:velocidad:2"
+     ]
     }
    ]
   },
@@ -603,28 +630,118 @@
    "nombre": "Evasión sinuosa",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Si un enemigo a más de 6\" dispara a uno de los tuyos con VELOCIDAD 4+ o 7+, no puede repetir dados de ataque."
+   "texto": "Si un enemigo a más de 6\" dispara a uno de los tuyos con VELOCIDAD 4+ o 7+, no puede repetir dados de ataque.",
+   "efecto": {
+    "en": "defender",
+    "si": [
+     "ficha:velocidad",
+     "lejano:6"
+    ],
+    "rival": {
+     "sinRepetir": "todo"
+    },
+    "condicion": "Con VELOCIDAD 4+ y a más de 6\""
+   }
   },
   {
    "id": "chocar-y-derribar",
    "nombre": "Chocar y derribar",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Una vez por activación de cada jinete, al acabar de Esprintar, puedes dañar a un enemigo de su zona de control: 1 si ha movido 4\" o más; 1D3 si ha movido 7\" o más, o si es el Filo del Clan."
+   "texto": "Una vez por activación de cada jinete, al acabar de Esprintar, puedes dañar a un enemigo de su zona de control: 1 si ha movido 4\" o más; 1D3 si ha movido 7\" o más, o si es el Filo del Clan.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "montado"
+    ],
+    "si": [
+     "hizo:reposicionarse",
+     "ficha:velocidad",
+     "!ficha:velocidad:2",
+     "!clave:filo del clan"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "elige": {
+     "que": "enemigo",
+     "rango": 1
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "dano": "1"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "activacion",
+     "quien": [
+      "montado"
+     ],
+     "si": [
+      "hizo:reposicionarse",
+      "ficha:velocidad",
+      "ficha:velocidad:2|clave:filo del clan"
+     ],
+     "veces": {
+      "activacion": 1
+     },
+     "elige": {
+      "que": "enemigo",
+      "rango": 1
+     },
+     "haz": [
+      {
+       "a": "elegido",
+       "dano": "1D3"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "espiritu-de-supervivencia",
    "nombre": "Espíritu de supervivencia",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación o reacción de un jinete, antes o después de una acción: hasta que empiece su próxima activación, las lesiones no cambian los atributos de sus armas."
+   "texto": "En la activación o reacción de un jinete, antes o después de una acción: hasta que empiece su próxima activación, las lesiones no cambian los atributos de sus armas.",
+   "rasgos": [
+    "ignora-armas"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "montado"
+    ],
+    "dura": "propia"
+   }
   },
   {
    "id": "salto",
    "nombre": "Salto",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un jinete va a Esprintar, en vez de moverlo levántalo y ponlo, encarado como quieras, a 1\" en horizontal de donde estaba. No puedes medir a través de terreno de más de 2\" de alto ni dejarlo en terreno Aventajado a más de 2\" del suelo. Le gasta 4\" de su movimiento y queda en VELOCIDAD 3-."
+   "texto": "Cuando un jinete va a Esprintar, en vez de moverlo levántalo y ponlo, encarado como quieras, a 1\" en horizontal de donde estaba. No puedes medir a través de terreno de más de 2\" de alto ni dejarlo en terreno Aventajado a más de 2\" del suelo. Le gasta 4\" de su movimiento y queda en VELOCIDAD 3-.",
+   "rasgos": [
+    "atraviesa-terreno"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "montado"
+    ],
+    "si": [
+     "!hizo:reposicionarse"
+    ],
+    "dura": "ahora",
+    "haz": [
+     {
+      "nota": "El salto gasta 4\" y lo deja en VELOCIDAD 3-: cuéntalos al mover"
+     }
+    ]
+   }
   },
   {
    "id": "hambre-feral",
@@ -638,7 +755,14 @@
     "reglas": [
      "Implacable"
     ],
-    "condicion": "Combate, no contraataca, contra un enemigo herido"
+    "condicion": "Combate, no contraataca, contra un enemigo herido",
+    "si": [
+     "combate",
+     "rival-herido"
+    ]
+   },
+   "uso": {
+    "en": "tirada"
    }
   },
   {
@@ -646,37 +770,98 @@
    "nombre": "Jinetes expertos",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un jinete Esprinta en su activación, puede parar a mitad para Recoger marcador, Colocar marcador o hacer una acción de misión, pagándola y viendo ahí mismo si controla lo que haga falta, y luego acabar de moverse."
+   "texto": "Cuando un jinete Esprinta en su activación, puede parar a mitad para Recoger marcador, Colocar marcador o hacer una acción de misión, pagándola y viendo ahí mismo si controla lo que haga falta, y luego acabar de moverse.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "montado"
+    ],
+    "haz": [
+     {
+      "nota": "En este Esprintar puede parar a mitad para Recoger, Colocar o hacer una acción de misión, y seguir"
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "armadura-de-escamas-de-dragon",
    "nombre": "Armadura de escamas de dragón",
-   "texto": "Una vez por punto, cuando disparen a un jinete, uno de sus éxitos normales de defensa pasa a ser crítico."
+   "texto": "Una vez por punto, cuando disparen a un jinete, uno de sus éxitos normales de defensa pasa a ser crítico.",
+   "uso": {
+    "en": "tirada",
+    "quien": [
+     "montado"
+    ],
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efecto": {
+    "en": "defender",
+    "mejora": "normal"
+   }
   },
   {
    "id": "talismanes-del-clan",
    "nombre": "Talismanes del clan",
-   "texto": "Una vez por punto, si un jinete saca dos o más fallos al disparar, combatir o contraatacar, descarta uno y otro cuenta como éxito normal."
+   "texto": "Una vez por punto, si un jinete saca dos o más fallos al disparar, combatir o contraatacar, descarta uno y otro cuenta como éxito normal.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    },
+    "quien": [
+     "montado"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "dos-fallos"
+    },
+    {
+     "en": "combatir",
+     "mejora": "dos-fallos"
+    }
+   ]
   },
   {
    "id": "matrices-cristalinas-de-lileath",
    "nombre": "Matrices cristalinas de Lileath",
    "texto": "Una vez por punto, al Disparar con una carabina solar o con el rifle largo, esa arma gana Penetración 1 hasta que acabe la activación.",
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    },
+    "dura": "ahora"
+   },
    "efecto": {
     "en": "disparar",
     "arma": "carabina solar|rifle largo",
     "reglas": [
      "Penetración 1"
-    ],
-    "condicion": "Usas las matrices en esta activación"
+    ]
    }
   },
   {
    "id": "joyas-espirituales",
    "nombre": "Joyas espirituales",
-   "texto": "Cada vez que caiga uno de tus jinetes, ganas 1 PM."
+   "texto": "Cada vez que caiga uno de tus jinetes, ganas 1 PM.",
+   "uso": {
+    "en": "baja",
+    "fijo": true,
+    "quien": [
+     "montado"
+    ],
+    "haz": [
+     {
+      "pm": 1
+     }
+    ]
+   }
   }
  ]
 }

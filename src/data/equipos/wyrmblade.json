@@ -49,14 +49,22 @@
      "reglas": [
       "Incesante"
      ],
-     "condicion": "En su activación: pasó de Oculto a Trabado al empezarla, o ningún enemigo lo veía"
+     "condicion": "En su activación: pasó de Oculto a Trabado al empezarla, o ningún enemigo lo veía",
+     "si": [
+      "activo",
+      "emboscado"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Incesante"
      ],
-     "condicion": "En su activación: pasó de Oculto a Trabado al empezarla, o ningún enemigo lo veía"
+     "condicion": "En su activación: pasó de Oculto a Trabado al empezarla, o ningún enemigo lo veía",
+     "si": [
+      "activo",
+      "emboscado"
+     ]
     }
    ]
   },
@@ -1099,13 +1107,21 @@
      "reglas": [
       "Desgarradora"
      ],
-     "condicion": "Pasó de Oculto a Trabado al empezar esta activación"
+     "condicion": "Pasó de Oculto a Trabado al empezar esta activación",
+     "si": [
+      "activo",
+      "emboscado"
+     ]
     },
     {
      "en": "combatir",
      "ataques": 1,
      "tope": 5,
-     "condicion": "Pasó de Oculto a Trabado al empezar esta activación"
+     "condicion": "Pasó de Oculto a Trabado al empezar esta activación",
+     "si": [
+      "activo",
+      "emboscado"
+     ]
     }
    ]
   },
@@ -1120,7 +1136,10 @@
     "reglas": [
      "Certera 1"
     ],
-    "condicion": "Otro de los tuyos ya ha disparado a este blanco en el punto"
+    "condicion": "Otro de los tuyos ya ha disparado a este blanco en el punto",
+    "si": [
+     "tirado"
+    ]
    }
   },
   {
@@ -1128,42 +1147,135 @@
    "nombre": "Uno con las sombras",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Los tuyos que estén Ocultos quedan ofuscados ante un disparo si hay terreno Ligero por medio, a no ser que ese terreno esté a 1\" o menos del tirador o del blanco."
+   "texto": "Los tuyos que estén Ocultos quedan ofuscados ante un disparo si hay terreno Ligero por medio, a no ser que ese terreno esté a 1\" o menos del tirador o del blanco.",
+   "rasgos": [
+    "ofuscado-ligero"
+   ]
   },
   {
    "id": "distraer-y-desvanecerse",
    "nombre": "Distraer y desvanecerse",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Hasta tres de los tuyos, uno tras otro, pueden Correr gratis o Cargar gratis hasta 3\". Un Activo del Culto cuenta como dos de esos tres y puede en su lugar Retroceder hasta 3\"; si Retrocede, tiene 1 LPA menos hasta acabar su próxima activación."
+   "texto": "Hasta tres de los tuyos, uno tras otro, pueden Correr gratis o Cargar gratis hasta 3\". Un Activo del Culto cuenta como dos de esos tres y puede en su lugar Retroceder hasta 3\"; si Retrocede, tiene 1 LPA menos hasta acabar su próxima activación.",
+   "uso": {
+    "en": "gambito",
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr",
+       "cargar"
+      ],
+      "max": 3
+     },
+     "cuantos": "3",
+     "pesa": {
+      "activo del culto": 2
+     }
+    }
+   }
   },
   {
    "id": "desvanecerse-en-la-oscuridad",
    "nombre": "Desvanecerse en la oscuridad",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando acabe la activación de uno de los tuyos que esté Trabado: pasa a estar Oculto. Solo una vez por batalla con cada agente."
+   "texto": "Cuando acabe la activación de uno de los tuyos que esté Trabado: pasa a estar Oculto. Solo una vez por batalla con cada agente.",
+   "uso": {
+    "en": "fin",
+    "si": [
+     "trabado"
+    ],
+    "veces": {
+     "agente": 1
+    },
+    "haz": [
+     {
+      "orden": "ocultar"
+     }
+    ]
+   }
   },
   {
    "id": "serpiente-enroscada",
    "nombre": "Serpiente enroscada",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Tras tirar el ataque de uno de los tuyos al Disparar o Combatir: si pasó de Oculto a Trabado al activarse y esa acción aún no la había hecho en la activación, uno de tus éxitos normales pasa a crítico. Una sola vez por activación, aunque Dispare y Combata."
+   "texto": "Tras tirar el ataque de uno de los tuyos al Disparar o Combatir: si pasó de Oculto a Trabado al activarse y esa acción aún no la había hecho en la activación, uno de tus éxitos normales pasa a crítico. Una sola vez por activación, aunque Dispare y Combata.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "activo",
+     "emboscado",
+     "dispara|combate"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "normal"
+    },
+    {
+     "en": "combatir",
+     "mejora": "normal"
+    }
+   ]
   },
   {
    "id": "lealtad-incuestionable",
    "nombre": "Lealtad incuestionable",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando elijan a tu líder o a un Activo del Culto para Dispararle o Combatir contra él: otro Neófito visible para él y a 3\" o menos ocupa su lugar, aunque no fuera un objetivo legal. Ante un disparo solo está a cubierto u ofuscado si lo estaba el original; en combate se le considera encima del atacante. No sirve contra armas de Área o Ráfaga."
+   "texto": "Cuando elijan a tu líder o a un Activo del Culto para Dispararle o Combatir contra él: otro Neófito visible para él y a 3\" o menos ocupa su lugar, aunque no fuera un objetivo legal. Ante un disparo solo está a cubierto u ofuscado si lo estaba el original; en combate se le considera encima del atacante. No sirve contra armas de Área o Ráfaga.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "lider",
+     "activo del culto"
+    ],
+    "si": [
+     "atacado"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "neofito",
+      "!lider"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "cubre": true
+     }
+    ]
+   }
   },
   {
    "id": "un-plan-gestado-hace-generaciones",
    "nombre": "Un plan gestado hace generaciones",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando caiga un Neófito: hace gratis una acción de misión justo antes de que lo retires."
+   "texto": "Cuando caiga un Neófito: hace gratis una acción de misión justo antes de que lo retires.",
+   "uso": {
+    "en": "baja",
+    "quien": [
+     "neofito"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "mision"
+       ],
+       "rasgos": [
+        "mision-trabado"
+       ]
+      }
+     }
+    ]
+   }
   }
  ],
  "equipo": [
@@ -1223,7 +1335,10 @@
   {
    "id": "reflectores",
    "nombre": "Reflectores",
-   "texto": "Cuando dispare uno de los tuyos, el blanco no puede estar ofuscado si lo ve un Neófito que esté a 6\" o menos de él y no tenga enemigos encima."
+   "texto": "Cuando dispare uno de los tuyos, el blanco no puede estar ofuscado si lo ve un Neófito que esté a 6\" o menos de él y no tenga enemigos encima.",
+   "rasgos": [
+    "reflectores"
+   ]
   }
  ]
 }

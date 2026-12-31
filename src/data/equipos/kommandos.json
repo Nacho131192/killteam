@@ -780,42 +780,119 @@
    "nombre": "Ezkondidoz",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparen a un Orkomando Oculto, guardas un dado de defensa como éxito normal sin lanzarlo, aparte del que ya le dé la cobertura."
+   "texto": "Cuando disparen a un Orkomando Oculto, guardas un dado de defensa como éxito normal sin lanzarlo, aparte del que ya le dé la cobertura.",
+   "efecto": {
+    "en": "defender",
+    "fijo": 1,
+    "si": [
+     "oculto"
+    ],
+    "condicion": "Está Oculto"
+   }
   },
   {
    "id": "sssshhhh",
    "nombre": "¡Sssshhhh!",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Corren gratis ahora mismo los Orkomandos que no sean blanco válido para ningún enemigo y los que estén Ocultos a más de 6\" de todos ellos. No vale en el primer punto de inflexión."
+   "texto": "Corren gratis ahora mismo los Orkomandos que no sean blanco válido para ningún enemigo y los que estén Ocultos a más de 6\" de todos ellos. No vale en el primer punto de inflexión.",
+   "uso": {
+    "en": "gambito",
+    "si": [
+     "desde:2"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr"
+      ]
+     },
+     "si": [
+      "libre",
+      "invisible|oculto-lejos:6"
+     ]
+    }
+   }
   },
   {
    "id": "zolo-ez-un-razguno",
    "nombre": "Zolo ez un razguño",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un dado le haga Daño normal a un Orkomando, anulas ese daño. No sirve para el Garrapato bomba ni para el Kanijo."
+   "texto": "Cuando un dado le haga Daño normal a un Orkomando, anulas ese daño. No sirve para el Garrapato bomba ni para el Kanijo.",
+   "uso": {
+    "en": "dano",
+    "quien": [
+     "!garrapato bomba",
+     "!grot"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "defender",
+     "anula": 1
+    },
+    {
+     "en": "combatir",
+     "anula": 1
+    }
+   ]
   },
   {
    "id": "machakazloz",
    "nombre": "¡Machakazloz!",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al final de la fase de tiroteo, un Orkomando a tu elección Combate gratis."
+   "texto": "Al final de la fase de tiroteo, un Orkomando a tu elección Combate gratis.",
+   "uso": {
+    "en": "cierre",
+    "actor": true,
+    "si": [
+     "encima"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "combatir"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "aztutoz-pero-brutoz",
    "nombre": "Aztutoz pero brutoz",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un Orkomando Oculto combata en la misma activación en que ha Cargado: si su primer dado golpea y es un éxito normal, cuenta como crítico."
+   "texto": "Cuando un Orkomando Oculto combata en la misma activación en que ha Cargado: si su primer dado golpea y es un éxito normal, cuenta como crítico.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "combate",
+     "cargo",
+     "oculto"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "mejora": "normal"
+   }
   },
   {
    "id": "no-te-parez",
    "nombre": "No te parez",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un Orkomando, o justo cuando le cambien la LPA: hasta que empiece el siguiente punto puedes ignorar todo lo que se la modifique."
+   "texto": "Al activar a un Orkomando, o justo cuando le cambien la LPA: hasta que empiece el siguiente punto puedes ignorar todo lo que se la modifique.",
+   "rasgos": [
+    "ignora-lpa"
+   ],
+   "uso": {
+    "en": "activacion",
+    "dura": "punto"
+   }
   }
  ],
  "equipo": [
@@ -902,7 +979,14 @@
   {
    "id": "culata-plegable",
    "nombre": "Culata plegable",
-   "texto": "Las piztolas y la piztola kalambrazo dejan de tener límite de Alcance."
+   "texto": "Las piztolas y la piztola kalambrazo dejan de tener límite de Alcance.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "^(piztolaz?|piztola kalambrazo)",
+    "pierde": [
+     "Alcance"
+    ]
+   }
   }
  ]
 }

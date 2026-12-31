@@ -869,7 +869,16 @@
    "nombre": "Pícaro",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparen a uno de los tuyos, la Saturación no le afecta. Y si tiene salvación por cobertura, guarda una más o convierte una en crítica (no se suma a la mejora que da el terreno Aventajado)."
+   "texto": "Cuando disparen a uno de los tuyos, la Saturación no le afecta. Y si tiene salvación por cobertura, guarda una más o convierte una en crítica (no se suma a la mejora que da el terreno Aventajado).",
+   "efecto": {
+    "en": "defender",
+    "cobertura": "extra",
+    "rival": {
+     "quita": [
+      "Saturación"
+     ]
+    }
+   }
   },
   {
    "id": "tomar-como-presa",
@@ -885,7 +894,10 @@
       "Equilibrada",
       "Severa"
      ],
-     "condicion": "No ha Cargado, Retrocedido ni se ha Reposicionado en esta activación"
+     "condicion": "No ha Cargado, Retrocedido ni se ha Reposicionado en esta activación",
+     "si": [
+      "quieto"
+     ]
     },
     {
      "en": "disparar",
@@ -893,7 +905,10 @@
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Además, el arma ya tenía Equilibrada"
+     "condicion": "Además, el arma ya tenía Equilibrada",
+     "si": [
+      "quieto"
+     ]
     }
    ]
   },
@@ -902,28 +917,56 @@
    "nombre": "Brincar",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "En la activación de cada uno de los tuyos, los primeros 2\" en vertical que trepe no le gastan movimiento (en una sola trepada)."
+   "texto": "En la activación de cada uno de los tuyos, los primeros 2\" en vertical que trepe no le gastan movimiento (en una sola trepada).",
+   "rasgos": [
+    "trepa-2"
+   ]
   },
   {
    "id": "emboscada-salvaje",
    "nombre": "Emboscada salvaje",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo elige para Combatir a un agente tuyo listo, con terreno Ligero o Pesado dentro de su propia zona de control: el primer dado lo resuelves tú, aunque seas quien se defiende."
+   "texto": "Cuando un enemigo elige para Combatir a un agente tuyo listo, con terreno Ligero o Pesado dentro de su propia zona de control: el primer dado lo resuelves tú, aunque seas quien se defiende.",
+   "uso": {
+    "en": "antes",
+    "si": [
+     "contraataca",
+     "listo",
+     "amparo"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "lucha": "primero"
+   }
   },
   {
    "id": "escabullirse",
    "nombre": "Escabullirse",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de uno de los tuyos, antes o después de una acción: Retroceder le cuesta 1 PA menos en esa activación."
+   "texto": "En la activación de uno de los tuyos, antes o después de una acción: Retroceder le cuesta 1 PA menos en esa activación.",
+   "rebaja": {
+    "retroceder": 1
+   },
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "hurtar",
    "nombre": "Hurtar",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de uno de los tuyos: hasta que acabe, para Recoger marcador y para las acciones de misión que exigen controlar un marcador le basta con disputarlo."
+   "texto": "En la activación de uno de los tuyos: hasta que acabe, para Recoger marcador y para las acciones de misión que exigen controlar un marcador le basta con disputarlo.",
+   "rasgos": [
+    "mision-disputa",
+    "recoger-disputa"
+   ],
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "vengar-la-bandaestirpe",
@@ -931,20 +974,34 @@
    "fase": "tiroteo",
    "pm": 1,
    "texto": "Cuando un enemigo tumbe a uno de los tuyos: los demás ganan Implacable al disparar, combatir o contraatacar contra ese enemigo durante el resto de la batalla. No puedes repetirlo hasta que él caiga.",
+   "uso": {
+    "en": "baja",
+    "dura": "partida",
+    "elige": {
+     "que": "enemigo",
+     "otro": false
+    }
+   },
    "efectos": [
     {
      "en": "disparar",
      "reglas": [
       "Implacable"
      ],
-     "condicion": "El blanco es el enemigo del que te vengas"
+     "condicion": "Es el enemigo del que te vengas",
+     "si": [
+      "rival-elegido:vengar-la-bandaestirpe"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Implacable"
      ],
-     "condicion": "Lucha contra el enemigo del que te vengas"
+     "condicion": "Es el enemigo del que te vengas",
+     "si": [
+      "rival-elegido:vengar-la-bandaestirpe"
+     ]
     }
    ]
   }
@@ -961,6 +1018,12 @@
      "Penetración 1"
     ],
     "condicion": "Gastas la bala perforante en este disparo"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    }
    }
   },
   {
@@ -979,18 +1042,59 @@
      -1
     ],
     "condicion": "Gastas la bala de toxinas en este disparo"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    }
    }
   },
   {
    "id": "carne",
    "nombre": "Carne",
-   "texto": "Una vez por punto, al activar a uno de los tuyos sin enemigos encima (nunca a un mastín), recupera 1D3+1 heridas."
+   "texto": "Una vez por punto, al activar a uno de los tuyos sin enemigos encima (nunca a un mastín), recupera 1D3+1 heridas.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!mastin de guerra"
+    ],
+    "si": [
+     "sin-actuar",
+     "libre"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "cura": "1D3+1"
+     }
+    ]
+   }
   },
   {
    "id": "trofeo",
    "nombre": "Trofeo",
    "usos": 1,
-   "texto": "Una vez por batalla, en la activación de uno de los tuyos (nunca un mastín), antes o después de una acción y sin enemigos encima: gana 1 LPA hasta que la termine."
+   "texto": "Una vez por batalla, en la activación de uno de los tuyos (nunca un mastín), antes o después de una acción y sin enemigos encima: gana 1 LPA hasta que la termine.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!mastin de guerra"
+    ],
+    "si": [
+     "libre"
+    ],
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "lpa": 1
+     }
+    ]
+   }
   }
  ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "hierro-y-ceniza",
   "private": true,
-  "version": "2.3.1",
+  "version": "2.4.0",
   "description": "Mesa de guerra digital en español para jugar escaramuzas de miniaturas. Proyecto personal no oficial.",
   "type": "module",
   "scripts": {

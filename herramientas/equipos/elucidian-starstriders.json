@@ -477,21 +477,84 @@
    "nombre": "Reclamar propiedad",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Coloca tu marcador de Reclamación, que se retira al acabar el punto. Al disparar (no con activos de apoyo), combatir o contraatacar contra un enemigo a 3\" o menos de él, uno de tus dados mejora un paso: un fallo pasa a éxito normal o un éxito normal pasa a crítico."
+   "texto": "Coloca tu marcador de Reclamación, que se retira al acabar el punto. Al disparar (no con activos de apoyo), combatir o contraatacar contra un enemigo a 3\" o menos de él, uno de tus dados mejora un paso: un fallo pasa a éxito normal o un éxito normal pasa a crítico.",
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "sitio"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "reclamacion",
+       "nombre": "Reclamación",
+       "radio": 3
+      }
+     }
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "paso",
+     "si": [
+      "marca-rival:reclamacion:3"
+     ],
+     "condicion": "El enemigo está a 3\" o menos del marcador"
+    },
+    {
+     "en": "combatir",
+     "mejora": "paso",
+     "si": [
+      "marca-rival:reclamacion:3"
+     ],
+     "condicion": "El enemigo está a 3\" o menos del marcador"
+    }
+   ]
   },
   {
    "id": "exploradores-impavidos",
    "nombre": "Exploradores impávidos",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "En este punto, el primer dado de ataque que hiera a cada uno de los tuyos puede hacer solo la mitad de daño, redondeando hacia arriba y nunca menos de 2."
+   "texto": "En este punto, el primer dado de ataque que hiera a cada uno de los tuyos puede hacer solo la mitad de daño, redondeando hacia arriba y nunca menos de 2.",
+   "efectos": [
+    {
+     "en": "defender",
+     "mitad": true,
+     "si": [
+      "intacto"
+     ],
+     "condicion": "Es el primer dado que lo hiere en el punto"
+    },
+    {
+     "en": "combatir",
+     "mitad": true,
+     "si": [
+      "intacto"
+     ],
+     "condicion": "Es el primer dado que lo hiere en el punto"
+    }
+   ]
   },
   {
    "id": "marcha-rapida",
    "nombre": "Marcha rápida",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos se Reposicione en su activación puede tener 1\" más de Movimiento hasta acabarla. A cambio, ese movimiento debe dejarlo más cerca de la zona de descenso rival y no podrá usar activos de apoyo en esa activación."
+   "texto": "Cuando uno de los tuyos se Reposicione en su activación puede tener 1\" más de Movimiento hasta acabarla. A cambio, ese movimiento debe dejarlo más cerca de la zona de descenso rival y no podrá usar activos de apoyo en esa activación.",
+   "mueve": {
+    "mas": 1,
+    "en": [
+     "reposicionarse"
+    ],
+    "acaba": [
+     "rival"
+    ],
+    "si": [
+     "activo"
+    ]
+   }
   },
   {
    "id": "disparos-combinados",
@@ -499,12 +562,21 @@
    "fase": "tiroteo",
    "pm": 1,
    "texto": "Tras tirar los dados de un disparo contra un enemigo al que ya haya disparado otro Recorrestrellas en este punto: repite todos los que quieras. No vale con activos de apoyo.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "dispara"
+    ]
+   },
    "efecto": {
     "en": "disparar",
     "reglas": [
      "Implacable"
     ],
-    "condicion": "Otro Recorrestrellas ya le ha disparado en este punto"
+    "condicion": "Otro Recorrestrellas ya le ha disparado en este punto",
+    "si": [
+     "tirado"
+    ]
    }
   },
   {
@@ -512,33 +584,113 @@
    "nombre": "Preparacionista",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un agente: cura hasta 1D3+2 heridas y, durante esa activación, puede ignorar los cambios a su LPA."
+   "texto": "Al activar a un agente: cura hasta 1D3+2 heridas y, durante esa activación, puede ignorar los cambios a su LPA.",
+   "rasgos": [
+    "ignora-lpa"
+   ],
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar"
+    ],
+    "haz": [
+     {
+      "cura": "1D3+2"
+     }
+    ]
+   }
   },
   {
    "id": "gran-resistencia",
    "nombre": "Gran resistencia",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de un agente de la Armada: tiene 1 LPA más hasta que acabe."
+   "texto": "En la activación de un agente de la Armada: tiene 1 LPA más hasta que acabe.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "armada"
+    ],
+    "haz": [
+     {
+      "lpa": 1
+     }
+    ]
+   }
   },
   {
    "id": "bien-adiestrados",
    "nombre": "Bien adiestrados",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un agente de la Armada, elige a otro de la Armada que esté listo, visible y a 3\" o menos. Cuando acabe el primero puedes activar al segundo antes que el rival; después le toca a él."
+   "texto": "Al activar a un agente de la Armada, elige a otro de la Armada que esté listo, visible y a 3\" o menos. Cuando acabe el primero puedes activar al segundo antes que el rival; después le toca a él.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "armada"
+    ],
+    "si": [
+     "sin-actuar"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "armada"
+     ],
+     "si": [
+      "listo"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "sigue": true
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "mono-blindado",
    "nombre": "Mono blindado",
-   "texto": "Cuando disparan a uno de los tuyos con Salvación 5+ (menos el Cánido), uno de sus dados de defensa que haya sacado un 4 vale como éxito normal."
+   "texto": "Cuando disparan a uno de los tuyos con Salvación 5+ (menos el Cánido), uno de sus dados de defensa que haya sacado un 4 vale como éxito normal.",
+   "claves": [
+    "!canido"
+   ],
+   "efecto": {
+    "en": "defender",
+    "valeDe": 4,
+    "si": [
+     "salv:5"
+    ],
+    "condicion": "Su Salvación es 5+"
+   }
   },
   {
    "id": "baterias-potenciadas",
    "nombre": "Baterías potenciadas",
-   "texto": "Hasta dos veces por punto, al Disparar con un rifle láser, una pistola láser o una pistola láser reliquia: hasta acabar el punto, esa arma suma 1 a sus dos daños y gana Críticos de penetración 1, pero también Sobrecalentamiento."
+   "texto": "Hasta dos veces por punto, al Disparar con un rifle láser, una pistola láser o una pistola láser reliquia: hasta acabar el punto, esa arma suma 1 a sus dos daños y gana Críticos de penetración 1, pero también Sobrecalentamiento.",
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 2
+    },
+    "dura": "punto"
+   },
+   "efecto": {
+    "en": "disparar",
+    "arma": "laser",
+    "dano": [
+     1,
+     1
+    ],
+    "reglas": [
+     "Críticos de penetración 1",
+     "Sobrecalentamiento"
+    ]
+   }
   },
   {
    "id": "enlace-de-coordenadas-mejorado",
@@ -549,12 +701,32 @@
    "id": "artilleria-rauda",
    "nombre": "Artillería rauda",
    "texto": "Una vez por batalla, puedes volver a usar un activo de apoyo que ya estuviera gastado.",
-   "usos": 1
+   "usos": 1,
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "nota": "Puedes volver a usar un activo de apoyo ya gastado"
+     }
+    ]
+   }
   }
  ],
  "correcciones": [
   "Contramaestre: el lector solo daba un perfil de la escopeta de artífice. Son dos: corto alcance (4 ataques, 3+, 4/4, Alcance 6\") y largo alcance (4 ataques, 5+, 2/2).",
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
  ],
- "dudas": []
+ "dudas": [
+  "A mano todavía: Enlace de coordenadas mejorado; Artillería rauda."
+ ],
+ "marcas": [
+  {
+   "tipo": "reclamacion",
+   "nombre": "Marcador de Reclamación",
+   "radio": 0.4
+  }
+ ]
 }

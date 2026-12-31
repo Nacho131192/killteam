@@ -3,7 +3,11 @@
  "composicion": {
   "total": 13,
   "lideres": 1,
-  "relevo": ["magus", "patriarca", "primus"],
+  "relevo": [
+   "magus",
+   "patriarca",
+   "primus"
+  ],
   "cupos": [
    {
     "id": "tiradores",
@@ -475,68 +479,235 @@
    "nombre": "Penetrante",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "En cada activación, tus agentes no cuentan las primeras 2\" que trepen en vertical."
+   "texto": "En cada activación, tus agentes no cuentan las primeras 2\" que trepen en vertical.",
+   "rasgos": [
+    "trepa-2"
+   ]
   },
   {
    "id": "revuelta",
    "nombre": "Revuelta",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Si uno de los tuyos pasa de Oculto a Trabado al activarse, el primer Disparo o Combate de esa activación pone la ficha de Fuego cruzado al enemigo nada más elegirlo, así que puedes gastarla ya. Solo una vez por activación, y no si la empezó con un enemigo encima."
+   "texto": "Si uno de los tuyos pasa de Oculto a Trabado al activarse, el primer Disparo o Combate de esa activación pone la ficha de Fuego cruzado al enemigo nada más elegirlo, así que puedes gastarla ya. Solo una vez por activación, y no si la empezó con un enemigo encima.",
+   "uso": {
+    "en": "antes",
+    "fijo": true,
+    "si": [
+     "emboscado",
+     "dispara|combate"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "haz": [
+     {
+      "a": "rival",
+      "ficha": "cruzado"
+     }
+    ]
+   }
   },
   {
    "id": "empotrado",
    "nombre": "Empotrado",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando un enemigo dispare a uno de los tuyos y su cobertura venga de terreno Pesado, guarda una salvación por cobertura más."
+   "texto": "Cuando un enemigo dispare a uno de los tuyos y su cobertura venga de terreno Pesado, guarda una salvación por cobertura más.",
+   "efecto": {
+    "en": "defender",
+    "cobertura": "extra",
+    "si": [
+     "pesado",
+     "cubierto"
+    ],
+    "condicion": "Su cobertura es de terreno Pesado"
+   }
   },
   {
    "id": "devocion-hacia-el-culto",
    "nombre": "Devoción hacia el culto",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Si uno de los tuyos (menos el Patriarca) cae al combatir o contraatacar con éxitos sin usar, tira 1D6 como un dado de ataque más de su arma, sin poder repetirlo. Si impacta, golpea con un éxito normal pendiente; si es crítico, con el que prefieras. Luego se retira."
+   "texto": "Si uno de los tuyos (menos el Patriarca) cae al combatir o contraatacar con éxitos sin usar, tira 1D6 como un dado de ataque más de su arma, sin poder repetirlo. Si impacta, golpea con un éxito normal pendiente; si es crítico, con el que prefieras. Luego se retira.",
+   "uso": {
+    "en": "baja",
+    "fijo": true,
+    "quien": [
+     "!patriarca"
+    ],
+    "haz": [
+     {
+      "tira": {
+       "dado": "1D6",
+       "con": "impactar"
+      }
+     },
+     {
+      "a": "rival",
+      "dano": "golpe"
+     }
+    ]
+   }
   },
   {
    "id": "coordinacion-despiadada",
    "nombre": "Coordinación despiadada",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al elegir blanco, mide el terreno interpuesto (cobertura y ofuscación) desde otro de los tuyos que vea al tirador y al blanco y no tenga enemigos encima. El tirador tiene que ver igualmente al blanco, y no aprovecha el terreno Aventajado que pise el compañero."
+   "texto": "Al elegir blanco, mide el terreno interpuesto (cobertura y ofuscación) desde otro de los tuyos que vea al tirador y al blanco y no tenga enemigos encima. El tirador tiene que ver igualmente al blanco, y no aprovecha el terreno Aventajado que pise el compañero.",
+   "uso": {
+    "en": "antes",
+    "si": [
+     "dispara"
+    ],
+    "elige": {
+     "que": "amigo",
+     "ve": true,
+     "si": [
+      "libre"
+     ]
+    },
+    "haz": [
+     {
+      "mira": true
+     }
+    ]
+   }
   },
   {
    "id": "lealtad-incuestionable",
    "nombre": "Lealtad incuestionable",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando vayan a disparar o combatir contra un líder tuyo, otro Guardia de Progenie que no sea líder, visible a 3\" o menos, ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga."
+   "texto": "Cuando vayan a disparar o combatir contra un líder tuyo, otro Guardia de Progenie que no sea líder, visible a 3\" o menos, ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "lider"
+    ],
+    "si": [
+     "atacado"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "guardia de progenie",
+      "!lider"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "cubre": true
+     }
+    ]
+   }
   },
   {
    "id": "idolatria",
    "nombre": "Idolatría",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al tirar el ataque de uno de los tuyos que no sea líder y esté a 6\" o menos de un líder o del Portaicono, dispare, combata o contraataque: convierte un fallo en éxito normal o un éxito normal en crítico."
+   "texto": "Al tirar el ataque de uno de los tuyos que no sea líder y esté a 6\" o menos de un líder o del Portaicono, dispare, combata o contraataque: convierte un fallo en éxito normal o un éxito normal en crítico.",
+   "uso": {
+    "en": "tirada",
+    "quien": [
+     "!lider"
+    ],
+    "si": [
+     "amigo:lider/portaicono:6"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "paso"
+    },
+    {
+     "en": "combatir",
+     "mejora": "paso"
+    }
+   ]
   },
   {
    "id": "artero",
    "nombre": "Artero",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Entre una activación y la siguiente, uno de los tuyos Corre gratis si ningún enemigo lo tiene como blanco válido ni al empezar ni al acabar. No en el primer punto de inflexión."
+   "texto": "Entre una activación y la siguiente, uno de los tuyos Corre gratis si ningún enemigo lo tiene como blanco válido ni al empezar ni al acabar. No en el primer punto de inflexión.",
+   "uso": {
+    "en": "turno",
+    "actor": true,
+    "si": [
+     "desde:2",
+     "invisible"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "correr"
+       ],
+       "acaba": [
+        "refugio"
+       ]
+      }
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "disfraces",
    "nombre": "Disfraces",
-   "texto": "Al mostrarlo, tira 1D3. En el primer punto, como gambito estratégico, esa cantidad de Guardias de Progenie que estén enteros en tu zona de descenso se Reposicionan gratis y acaban completamente a 3\" o menos de ella."
+   "texto": "Al mostrarlo, tira 1D3. En el primer punto, como gambito estratégico, esa cantidad de Guardias de Progenie que estén enteros en tu zona de descenso se Reposicionan gratis y acaban completamente a 3\" o menos de ella.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "hasta:1"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "reposicionarse"
+      ],
+      "acaba": [
+       "zona"
+      ]
+     },
+     "cuantos": "1D3",
+     "quien": [
+      "guardia de progenie"
+     ],
+     "si": [
+      "zona"
+     ]
+    }
+   }
   },
   {
    "id": "talisman-del-culto",
    "nombre": "Talismán del culto",
-   "texto": "Una vez por punto, al tirar la defensa de uno de los tuyos contra un disparo, un éxito normal pasa a crítico. No vale para el Patriarca."
+   "texto": "Una vez por punto, al tirar la defensa de uno de los tuyos contra un disparo, un éxito normal pasa a crítico. No vale para el Patriarca.",
+   "uso": {
+    "en": "tirada",
+    "quien": [
+     "!patriarca"
+    ],
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efecto": {
+    "en": "defender",
+    "mejora": "normal"
+   }
   },
   {
    "id": "cuchillos-del-culto",
@@ -563,7 +734,22 @@
   {
    "id": "vigia",
    "nombre": "Vigía",
-   "texto": "Gambito estratégico: un enemigo que vea alguno de los tuyos recibe una ficha de Fuego cruzado."
+   "texto": "Gambito estratégico: un enemigo que vea alguno de los tuyos recibe una ficha de Fuego cruzado.",
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "enemigo",
+     "si": [
+      "visto"
+     ]
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "ficha": "cruzado"
+     }
+    ]
+   }
   }
  ],
  "correcciones": [
@@ -575,5 +761,13 @@
   "Cambiar plazas de las tres últimas por ardides a 0 PM no cabe en el esquema: total es fijo y no hay ardides gratis por lista. Queda explicado en las notas.",
   "Devoción de la Mente progenie: la carta exige que el caído esté listo y las erratas quitan esa condición. Se sigue la errata.",
   "Fuego cruzado: el interruptor repite un solo dado; si gastas más fichas, los demás se repiten a mano."
+ ],
+ "fichas": [
+  {
+   "id": "cruzado",
+   "nombre": "Fuego cruzado",
+   "rival": true,
+   "max": 5
+  }
  ]
 }

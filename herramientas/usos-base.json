@@ -1,0 +1,268 @@
+{
+  "plague-marines": {
+    "campanas": {
+      "rasgos": [
+        "ignora-movimiento",
+        "ignora-armas"
+      ]
+    },
+    "veneno-virulento": {
+      "uso": {
+        "en": "activacion",
+        "elige": {
+          "que": "enemigo",
+          "rango": 7,
+          "ve": true,
+          "si": [
+            "ficha:-veneno"
+          ]
+        },
+        "haz": [
+          {
+            "a": "elegido",
+            "ficha": "veneno"
+          }
+        ]
+      }
+    },
+    "final-ponzonoso": {
+      "uso": {
+        "en": "baja",
+        "si": [
+          "cerca:3"
+        ],
+        "haz": [
+          {
+            "a": "cerca",
+            "radio": 3,
+            "ve": true,
+            "siFicha": "veneno",
+            "dano": "1"
+          },
+          {
+            "a": "cerca",
+            "radio": 3,
+            "ve": true,
+            "ficha": "veneno"
+          }
+        ]
+      }
+    },
+    "robustez-enfermiza": {
+      "uso": {
+        "en": "dano",
+        "dura": "ahora"
+      },
+      "efectos": [
+        {
+          "en": "defender",
+          "resiste": "seguro"
+        },
+        {
+          "en": "combatir",
+          "resiste": "seguro"
+        }
+      ]
+    },
+    "maldicion-de-la-podredumbre": {
+      "uso": {
+        "en": "guarda",
+        "si": [
+          "d:3|rival-ficha:veneno",
+          "d:7"
+        ]
+      },
+      "efectos": [
+        {
+          "en": "defender",
+          "rival": {
+            "podrido": true
+          }
+        },
+        {
+          "en": "combatir",
+          "rival": {
+            "podrido": true
+          }
+        }
+      ]
+    },
+    "nurgletes": {
+      "uso": {
+        "en": "gambito",
+        "elige": {
+          "que": "enemigo",
+          "si": [
+            "cerca:3|ficha:veneno",
+            "cerca:7"
+          ]
+        },
+        "haz": [
+          {
+            "a": "elegido",
+            "lpa": -1
+          }
+        ]
+      }
+    },
+    "ventilacion": {
+      "uso": {
+        "en": "activa-rival",
+        "fijo": true,
+        "si": [
+          "d:3",
+          "rival-ficha:-veneno"
+        ],
+        "haz": [
+          {
+            "tira": {
+              "dado": "1D3",
+              "con": 3
+            }
+          },
+          {
+            "a": "rival",
+            "ficha": "veneno"
+          }
+        ]
+      },
+      "aura": {
+        "radio": 3,
+        "veneno": true
+      }
+    }
+  },
+  "kasrkin": {
+    "pauta-de-eliminacion": {
+      "efecto": {
+        "en": "disparar",
+        "arma": "potenciad",
+        "reglas": [
+          "Críticos de penetración 1"
+        ],
+        "condicion": "Blanco sin cobertura o escaneado"
+      }
+    },
+    "reubicarse": {
+      "uso": {
+        "en": "gambito",
+        "si": [
+          "desde:2"
+        ],
+        "elige": {
+          "que": "amigo",
+          "si": [
+            "lejos:3"
+          ]
+        },
+        "tanda": {
+          "libre": {
+            "acciones": [
+              "correr"
+            ]
+          },
+          "del": 3,
+          "conElegido": true,
+          "si": [
+            "lejos:3",
+            "libre"
+          ]
+        }
+      }
+    },
+    "neutralizar-blanco": {
+      "efecto": {
+        "en": "disparar",
+        "reglas": [
+          "Implacable"
+        ],
+        "condicion": "Blanco sin cobertura o escaneado",
+        "si": [
+          "!blanco-cubierto|rival-escaneado"
+        ]
+      },
+      "uso": {
+        "en": "tirada",
+        "si": [
+          "dispara"
+        ]
+      }
+    },
+    "tomar-la-iniciativa": {
+      "uso": {
+        "en": "empieza",
+        "actor": true,
+        "si": [
+          "!iniciativa"
+        ],
+        "haz": [
+          {
+            "libre": {
+              "acciones": [
+                "disparar",
+                "combatir",
+                "recoger",
+                "colocar",
+                "mision"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "cubrir-la-retirada": {
+      "uso": {
+        "en": "retirada",
+        "elige": {
+          "que": "amigo",
+          "rango": 6,
+          "si": [
+            "libre"
+          ]
+        },
+        "haz": [
+          {
+            "a": "elegido",
+            "libre": {
+              "acciones": [
+                "disparar"
+              ],
+              "trabarse": true
+            }
+          }
+        ]
+      }
+    },
+    "no-cedais-terreno": {
+      "uso": {
+        "en": "turno",
+        "elige": {
+          "que": "objetivo"
+        },
+        "haz": [
+          {
+            "firme": true
+          }
+        ]
+      }
+    },
+    "reliquias": {
+      "uso": {
+        "en": "tirada",
+        "veces": {
+          "punto": 1
+        }
+      },
+      "efectos": [
+        {
+          "en": "disparar",
+          "mejora": "dos-fallos"
+        },
+        {
+          "en": "combatir",
+          "mejora": "dos-fallos"
+        }
+      ]
+    }
+  }
+}

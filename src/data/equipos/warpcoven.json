@@ -1110,14 +1110,41 @@
    "nombre": "Protección etérea",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Las armas con Penetración 1 que disparen contra los tuyos la cambian por Críticos de penetración 1. Una Penetración mayor no se ve afectada."
+   "texto": "Las armas con Penetración 1 que disparen contra los tuyos la cambian por Críticos de penetración 1. Una Penetración mayor no se ve afectada.",
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "perforaCrit": true
+    }
+   }
   },
   {
    "id": "el-destino-es-mi-arma",
    "nombre": "El destino es mi arma",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Tira dos D6 y resérvalos. En la fase de tiroteo de este punto, tras tirar ataque cualquiera de los dos bandos y antes de repetir dados, cambia uno de los lanzados por uno reservado (uno por secuencia). Ese dado no se repite ni cuenta como éxito o crítico si por sí solo no lo es. Si los dos sumaban menos de 9, pierdes el otro; si no, lo tienes hasta el final del punto."
+   "texto": "Tira dos D6 y resérvalos. En la fase de tiroteo de este punto, tras tirar ataque cualquiera de los dos bandos y antes de repetir dados, cambia uno de los lanzados por uno reservado (uno por secuencia). Ese dado no se repite ni cuenta como éxito o crítico si por sí solo no lo es. Si los dos sumaban menos de 9, pierdes el otro; si no, lo tienes hasta el final del punto.",
+   "uso": {
+    "en": "gambito",
+    "haz": [
+     {
+      "especial": "destino"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "tirada",
+     "si": [
+      "destino"
+     ],
+     "haz": [
+      {
+       "especial": "gasta-destino"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "rebano-salvaje",
@@ -1189,28 +1216,114 @@
    "nombre": "Todo es polvo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un dado le haga daño normal a uno de tus Marines Rúbrica: ese dado hace 1 de daño menos."
+   "texto": "Cuando un dado le haga daño normal a uno de tus Marines Rúbrica: ese dado hace 1 de daño menos.",
+   "uso": {
+    "en": "dano",
+    "quien": [
+     "marine rubrica"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "defender",
+     "aguante": 1
+    },
+    {
+     "en": "combatir",
+     "aguante": 1
+    }
+   ]
   },
   {
    "id": "plan-caprichoso",
    "nombre": "Plan caprichoso",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al acabar la activación de un Hechicero, elige una: Corre gratis en el acto, aunque lo que haya hecho antes se lo impidiera, o cambia de orden."
+   "texto": "Al acabar la activación de un Hechicero, elige una: Corre gratis en el acto, aunque lo que haya hecho antes se lo impidiera, o cambia de orden.",
+   "uso": {
+    "en": "fin",
+    "quien": [
+     "hechicero"
+    ],
+    "opciones": [
+     {
+      "id": "correr",
+      "nombre": "Correr gratis"
+     },
+     {
+      "id": "orden",
+      "nombre": "Cambiar de orden"
+     }
+    ],
+    "haz": [
+     {
+      "opcion": "correr",
+      "libre": {
+       "acciones": [
+        "correr"
+       ]
+      }
+     },
+     {
+      "opcion": "orden",
+      "orden": "otra"
+     }
+    ]
+   }
   },
   {
    "id": "rebano-mutante",
    "nombre": "Rebaño mutante",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un Tzaangor: otro que esté listo, visible para él y a 2\" o menos se activa a la vez. Haces sus acciones de una en una, alternándolas como prefieras."
+   "texto": "Al activar a un Tzaangor: otro que esté listo, visible para él y a 2\" o menos se activa a la vez. Haces sus acciones de una en una, alternándolas como prefieras.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "tzaangor"
+    ],
+    "si": [
+     "sin-actuar"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "tzaangor"
+     ],
+     "si": [
+      "listo"
+     ],
+     "rango": 2,
+     "ve": true
+    },
+    "haz": [
+     {
+      "sigue": true
+     }
+    ]
+   }
   },
   {
    "id": "cabala-psiquica",
    "nombre": "Cábala psíquica",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un Hechicero: hasta que acabe, toma prestada una acción psíquica o un arma psíquica a distancia de otro Hechicero visible a 9\" o menos. Un arma no vale si su dueño ya la ha usado en este punto, y él ya no podrá usarla hasta el siguiente. El don del dueño no se presta."
+   "texto": "Al activar a un Hechicero: hasta que acabe, toma prestada una acción psíquica o un arma psíquica a distancia de otro Hechicero visible a 9\" o menos. Un arma no vale si su dueño ya la ha usado en este punto, y él ya no podrá usarla hasta el siguiente. El don del dueño no se presta.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "hechicero"
+    ],
+    "si": [
+     "sin-actuar",
+     "amigo:hechicero:9"
+    ],
+    "haz": [
+     {
+      "nota": "Toma prestada una acción o un arma psíquica a distancia de otro Hechicero visible a 9\" o menos"
+     }
+    ]
+   }
   }
  ],
  "equipo": [
@@ -1249,12 +1362,48 @@
   {
    "id": "pergaminos-de-hechiceria",
    "nombre": "Pergaminos de hechicería",
-   "texto": "Una vez por batalla, al activar a un Hechicero o al reaccionar con él, cambia su don por otro que no tenga ninguno de los tuyos; es el que conserva ya hasta el final. Si reaccionando eliges Ecos de la Disformidad, te sirve en ese mismo momento."
+   "texto": "Una vez por batalla, al activar a un Hechicero o al reaccionar con él, cambia su don por otro que no tenga ninguno de los tuyos; es el que conserva ya hasta el final. Si reaccionando eliges Ecos de la Disformidad, te sirve en ese mismo momento.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "hechicero"
+    ],
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "sin-actuar"
+    ],
+    "haz": [
+     {
+      "nota": "Cambia su don por otro que nadie tenga y apúntalo"
+     }
+    ]
+   }
   },
   {
    "id": "tunicas-arcanas",
    "nombre": "Túnicas arcanas",
-   "texto": "Una vez por punto, cuando un dado vaya a hacerle daño crítico a uno de tus Hechiceros, haz que cause su daño normal."
+   "texto": "Una vez por punto, cuando un dado vaya a hacerle daño crítico a uno de tus Hechiceros, haz que cause su daño normal.",
+   "uso": {
+    "en": "dano",
+    "quien": [
+     "hechicero"
+    ],
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efectos": [
+    {
+     "en": "defender",
+     "rebajaCritico": 1
+    },
+    {
+     "en": "combatir",
+     "rebajaCritico": 1
+    }
+   ]
   }
  ]
 }

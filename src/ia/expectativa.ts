@@ -57,7 +57,7 @@ export const util = (g: Golpe, h: number) => g.dist.reduce((s, v, n) => s + v * 
 export interface Pesos { mio: number; suyo: number }
 /** Mejor forma de resolver una lucha para quien tiene el turno, mirando hasta el final. */
 export function mejorJugada(l: Lucha, yo: 0 | 1, w: Pesos): { jugada: Jugada | null; valor: number } {
-  const memo = new Map<string, number>(), clave = (x: Lucha) => [x.turno, +x.acabada, ...x.bandos.flatMap((b) => [b.exitos.criticos, b.exitos.normales, b.heridas, +!!b.haGolpeado, +!!b.haChocado, b.aguante ?? 0])].join()
+  const memo = new Map<string, number>(), clave = (x: Lucha) => [x.turno, +x.acabada, ...x.bandos.flatMap((b) => [b.exitos.criticos, b.exitos.normales, b.heridas, +!!b.haGolpeado, +!!b.haChocado, b.aguante ?? 0, +!!b.mitad, b.anula ?? 0, b.anulaMayor ?? 0, b.rebaja ?? 0, b.doblete ?? ''])].join()
   const nota = (x: Lucha) => { const a = x.bandos[yo], b = x.bandos[1 - yo], a0 = l.bandos[yo].heridas, b0 = l.bandos[1 - yo].heridas; return w.suyo * ((b0 - b.heridas) / b0) * 0.7 + (b.heridas <= 0 ? w.suyo * 0.6 : 0) - w.mio * ((a0 - a.heridas) / a0) * 0.7 - (a.heridas <= 0 ? w.mio * 0.6 : 0) }
   const valor = (x: Lucha): number => {
     if (x.acabada) return nota(x)

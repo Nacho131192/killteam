@@ -111,3 +111,43 @@ El repositorio es público: **no se copia ninguna frase del PDF**. Se lee la reg
 **Imagen**: `cabeza` es una de casco, mascara, yelmo, capucha, bestia, cresta, automata, enjambre. `atributo` es el oficio que se ve en su medallón: mando, medico, bomba, mira, fuego, ojo, voz, estandarte, hoja, arcano, escudo, garra, engranaje, fusil. Elige lo que mejor lo distinga de sus compañeros.
 
 **Reglas de arma propias** (las que llevan asterisco o número pequeño): se explican en `reglas` con el nombre de la regla.
+
+## Ardides y objetos que hacen algo solos
+
+Un ardid o un objeto sin más datos que su texto se explica y cobra su coste, pero nada más. Lo que la app hace con él se escribe en estos campos. `node herramientas/comprobar-fichas.mjs <id>` rechaza cualquier clave, condición, marcador o ficha que no exista.
+
+**Lo que cambia mientras vale** (también en reglas, gambitos y habilidades): `efecto`/`efectos`, `mueve`, `mov` (pulgadas en el atributo), `lpa`, `doble`, `cuesta`, `rebaja: { "retroceder": 1 }` (PA de menos; `segundo-combatir` si es la segunda vez la que sale gratis), `rasgos` (excepciones a las reglas de siempre: `ignora-lpa`, `cargar-oculto`, `intocable`, `sin-ofuscar`… la lista es `Rasgo` en `src/tipos.ts`), `aura` (lo que sufren los enemigos cercanos) y `claves` para limitar a quién. `"#id"` es una ficha concreta y `"lider"`, quien dirige.
+
+**Condiciones** (`si`): lista de condiciones que comprueba la app. Se cumplen todas; `|` separa alternativas y `!` niega. `rival-` pregunta por el contrario.
+
+```jsonc
+"si": ["trabado", "cerca:2", "rival-herido", "desde:2", "territorio|objetivo"]
+```
+
+Las que existen están en `src/motor/requisitos.ts`. En mesa física, las que dependen de medir se dejan a los jugadores.
+
+**Efectos de dados** además de los de arriba: `mejora` (convierte dados propios: `dos-fallos`, `fallo`, `normal`, `paso`…), `repite`, `repiteIguales`, `fijo`, `valeDe`, `critDef`, `mitad`, `anula`, `resiste`, `primerGolpe`, `lucha` (cambia el orden de un combate) y `rival` (lo que le pasa al arma o a los dados del contrario: `sinRepetir`, `perfora`, `quita`, `impactar`, `falla`…).
+
+**Cuándo se usa** (`uso`, y `usos2` si hay más momentos):
+
+```jsonc
+"uso": {
+  "en": "baja",                                  // cuándo se ofrece
+  "quien": ["mutante"],                          // quién lo usa
+  "si": ["cerca:2"],
+  "elige": { "que": "enemigo", "rango": 2, "ve": true },
+  "haz": [ { "a": "elegido", "dano": "1D3" } ]
+}
+```
+
+- `en`: `gambito`, `turno` (sin nadie activo), `activacion`; dentro de un ataque, `antes` (de los dados), `guarda` (antes de la defensa), `tirada`, `dano` y `critico`; y cuando ocurre algo: `baja`, `mata`, `fin`, `fin-rival`, `activa`, `activa-rival`, `carga-rival`, `mueve-rival`, `retrocede-rival`, `mision-rival`, `combatio`, `combatio-rival`, `atacado`, `hiere`, `iniciativa`, `preparacion`, `revela`, `empieza`, `cierre`, `retirada` y `reaccion`.
+- `haz`: pasos en orden. `tira` corta los siguientes si falla. `a` dice a quién: `yo` (por defecto), `rival`, `elegido`, `cerca` (con `radio`) o `amigos`.
+- `libre` da una acción gratis y `tanda` se la da a varios agentes, uno tras otro.
+- `dura`: `ahora`, `propia` (hasta su próxima activación), `activacion`, `punto` o `partida`. En un ataque, si no se dice, solo esa secuencia.
+- `veces`: `{ "punto": 1 }`, `{ "batalla": 1 }`, por agente o por activación. Con `"exito": true` solo cuenta si sale bien.
+- `fijo: true` si no hay nada que decidir. En un ardid de estrategia, los momentos que no son `gambito` actúan solos una vez pagado y no vuelven a costar.
+- `nota`: recordatorio para lo que la app no resuelve. **No lo uses para ocultar un hueco**: apúntalo también en `dudas`.
+
+**Otros**: `gratis: { "ardid": ["…"] }` en un objeto deja a 0 PM ese ardid. `fichas` y `marcas`, al nivel del equipo, declaran las fichas y marcadores propios que se ponen a mano o con sus reglas.
+
+Los Kasrkin y los Marines de Plaga no tienen ficha aquí: lo suyo está en `herramientas/usos-base.json` y se aplica con `node herramientas/generar-equipos.mjs`.

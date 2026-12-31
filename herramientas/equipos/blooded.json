@@ -382,30 +382,52 @@
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Contra el enemigo elegido, sin ficha de Ungido"
+     "condicion": "Contra el enemigo elegido, sin ficha de Ungido",
+     "si": [
+      "rival-elegido:ejecucion-gloriosa",
+      "ficha:-ungido"
+     ]
     },
     {
      "en": "disparar",
      "reglas": [
       "Implacable"
      ],
-     "condicion": "Contra el enemigo elegido, con ficha de Ungido"
+     "condicion": "Contra el enemigo elegido, con ficha de Ungido",
+     "si": [
+      "rival-elegido:ejecucion-gloriosa",
+      "ficha:ungido"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Contra el enemigo elegido, sin ficha de Ungido"
+     "condicion": "Contra el enemigo elegido, sin ficha de Ungido",
+     "si": [
+      "rival-elegido:ejecucion-gloriosa",
+      "ficha:-ungido"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Implacable"
      ],
-     "condicion": "Contra el enemigo elegido, con ficha de Ungido"
+     "condicion": "Contra el enemigo elegido, con ficha de Ungido",
+     "si": [
+      "rival-elegido:ejecucion-gloriosa",
+      "ficha:ungido"
+     ]
     }
-   ]
+   ],
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "enemigo"
+    }
+   }
   },
   {
    "id": "aspirante-temerario",
@@ -419,28 +441,46 @@
      "reglas": [
       "Certera 1"
      ],
-     "condicion": "Entero en territorio enemigo y sin ficha de Ungido"
+     "condicion": "Entero en territorio enemigo y sin ficha de Ungido",
+     "si": [
+      "territorio-rival",
+      "ficha:-ungido"
+     ]
     },
     {
      "en": "disparar",
      "reglas": [
       "Castigadora"
      ],
-     "condicion": "Entero en territorio enemigo y con ficha de Ungido"
+     "condicion": "Entero en territorio enemigo y con ficha de Ungido",
+     "si": [
+      "territorio-rival",
+      "ficha:ungido"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Certera 1"
      ],
-     "condicion": "Entero en territorio enemigo y sin ficha de Ungido; no al contraatacar"
+     "condicion": "Entero en territorio enemigo y sin ficha de Ungido; no al contraatacar",
+     "si": [
+      "territorio-rival",
+      "ficha:-ungido",
+      "combate"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Castigadora"
      ],
-     "condicion": "Entero en territorio enemigo y con ficha de Ungido"
+     "condicion": "Entero en territorio enemigo y con ficha de Ungido",
+     "si": [
+      "territorio-rival",
+      "ficha:ungido",
+      "combate"
+     ]
     }
    ]
   },
@@ -453,7 +493,10 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "Lleva ficha de Ungido o está entero en territorio enemigo"
+    "condicion": "Lleva ficha de Ungido o está entero en territorio enemigo",
+    "si": [
+     "ficha:ungido|territorio-rival"
+    ]
    }
   },
   {
@@ -461,52 +504,188 @@
    "nombre": "Final rencoroso",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando caiga uno de los tuyos, antes de retirarlo tira 1D3: con un 3, o con 2+ si llevaba ficha de Ungido, un enemigo visible a 2\" o menos sufre tanto daño como marque el dado."
+   "texto": "Cuando caiga uno de los tuyos, antes de retirarlo tira 1D3: con un 3, o con 2+ si llevaba ficha de Ungido, un enemigo visible a 2\" o menos sufre tanto daño como marque el dado.",
+   "uso": {
+    "en": "baja",
+    "fijo": true,
+    "si": [
+     "ficha:-ungido"
+    ],
+    "elige": {
+     "que": "enemigo",
+     "rango": 2,
+     "ve": true
+    },
+    "haz": [
+     {
+      "tira": {
+       "dado": "1D3",
+       "con": 3
+      }
+     },
+     {
+      "a": "elegido",
+      "dano": "dado"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "baja",
+     "fijo": true,
+     "si": [
+      "ficha:ungido"
+     ],
+     "elige": {
+      "que": "enemigo",
+      "rango": 2,
+      "ve": true
+     },
+     "haz": [
+      {
+       "tira": {
+        "dado": "1D3",
+        "con": 2
+       }
+      },
+      {
+       "a": "elegido",
+       "dano": "dado"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "frio-desinteres",
    "nombre": "Frío desinterés",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al elegir blanco para disparar, no importa que el enemigo tenga encima a otros de los tuyos. A cambio, por cada dado de ataque que descartes como fallo en esa acción, un compañero a tu elección en la zona de control del blanco sufre tanto daño como marque el dado."
+   "texto": "Al elegir blanco para disparar, no importa que el enemigo tenga encima a otros de los tuyos. A cambio, por cada dado de ataque que descartes como fallo en esa acción, un compañero a tu elección en la zona de control del blanco sufre tanto daño como marque el dado.",
+   "rasgos": [
+    "apunta-trabados",
+    "fuego-amigo"
+   ],
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "momento-de-importancia",
    "nombre": "Momento de importancia",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a quien tenga la mirada de los dioses, en cualquier momento antes o después de una acción suya: gana 1 LPA hasta que termine de actuar."
+   "texto": "Al activar a quien tenga la mirada de los dioses, en cualquier momento antes o después de una acción suya: gana 1 LPA hasta que termine de actuar.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "ficha:mirada"
+    ],
+    "haz": [
+     {
+      "lpa": 1
+     }
+    ]
+   }
   },
   {
    "id": "recompensa-merecida",
    "nombre": "Recompensa merecida",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos con ficha de Ungido haga caer a un enemigo que tenga a 2\" o menos, ganas otra ficha."
+   "texto": "Cuando uno de los tuyos con ficha de Ungido haga caer a un enemigo que tenga a 2\" o menos, ganas otra ficha.",
+   "uso": {
+    "en": "mata",
+    "si": [
+     "ficha:ungido",
+     "d:2"
+    ],
+    "haz": [
+     {
+      "ficha": "ungido"
+     }
+    ]
+   }
   },
   {
    "id": "favor-oscuro",
    "nombre": "Favor oscuro",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando vayan a disparar o combatir contra uno de los tuyos con ficha de Ungido, otro compañero visible a 3\" o menos ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga."
+   "texto": "Cuando vayan a disparar o combatir contra uno de los tuyos con ficha de Ungido, otro compañero visible a 3\" o menos ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga.",
+   "uso": {
+    "en": "antes",
+    "si": [
+     "atacado",
+     "ficha:ungido"
+    ],
+    "elige": {
+     "que": "amigo",
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "cubre": true
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "sello-del-caos",
    "nombre": "Sello del Caos",
-   "texto": "El ardid Recompensa merecida te cuesta 0 PM."
+   "texto": "El ardid Recompensa merecida te cuesta 0 PM.",
+   "gratis": {
+    "ardid": [
+     "recompensa-merecida"
+    ]
+   }
   },
   {
    "id": "trofeos-siniestros",
    "nombre": "Trofeos siniestros",
-   "texto": "Cuando un enemigo dispare, combata o contraataque contra uno de los tuyos con ficha de Ungido y estén a 2\" o menos, no puede repetir los dados de ataque en los que saque un 1."
+   "texto": "Cuando un enemigo dispare, combata o contraataque contra uno de los tuyos con ficha de Ungido y estén a 2\" o menos, no puede repetir los dados de ataque en los que saque un 1.",
+   "efectos": [
+    {
+     "en": "defender",
+     "si": [
+      "ficha:ungido",
+      "d:2"
+     ],
+     "rival": {
+      "sinRepetir": "unos"
+     }
+    },
+    {
+     "en": "combatir",
+     "si": [
+      "ficha:ungido",
+      "d:2"
+     ],
+     "rival": {
+      "sinRepetir": "unos"
+     }
+    }
+   ]
   },
   {
    "id": "simbolos-de-adoracion-sangrienta",
    "nombre": "Símbolos de adoración sangrienta",
-   "texto": "Quien haga daño a algún enemigo durante una acción y siga en pie recupera 1 herida al acabarla."
+   "texto": "Quien haga daño a algún enemigo durante una acción y siga en pie recupera 1 herida al acabarla.",
+   "uso": {
+    "en": "hiere",
+    "fijo": true,
+    "si": [
+     "herido"
+    ],
+    "haz": [
+     {
+      "cura": "1"
+     }
+    ]
+   }
   },
   {
    "id": "cuchillas-viles",
@@ -527,5 +706,15 @@
  ],
  "correcciones": [
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ],
+ "fichas": [
+  {
+   "id": "ungido",
+   "nombre": "Ungido"
+  },
+  {
+   "id": "mirada",
+   "nombre": "Mirada de los dioses"
+  }
  ]
 }

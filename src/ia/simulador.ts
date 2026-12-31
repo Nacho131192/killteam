@@ -21,7 +21,7 @@ export function invariantes(p: M.Partida): string[] {
     if (u.caida && u.lista) f.push(`${u.id}: caído y listo`)
     if (u.pos && !(Number.isFinite(u.pos.x) && Number.isFinite(u.pos.y) && u.pos.x >= 0 && u.pos.x <= 30 && u.pos.y >= 0 && u.pos.y <= 22)) f.push(`${u.id}: fuera del tablero`)
   }
-  if (p.activa && p.fase !== 'tiroteo') f.push('activa fuera de tiroteo')
+  if (p.activa && !p.activa.libre && p.fase !== 'tiroteo') f.push('activa fuera de tiroteo')
   if (p.activa && p.activa.pa < 0) f.push('PA negativos')
   if (p.bandos.some((b) => b.pm < 0)) f.push('PM negativos')
   if (p.bandos.some((b) => [...b.pv.critica, ...b.pv.tactica].some((x) => x < 0 || x > 6))) f.push('PV fuera de rango')

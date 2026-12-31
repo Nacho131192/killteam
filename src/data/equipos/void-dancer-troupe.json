@@ -89,6 +89,16 @@
    "texto": "Si el cañón aullador hiere al blanco sin derribarlo, le pone una ficha (como mucho una): sus armas impactan 1 peor y pierde 2\" de Movimiento. No se suma a estar lesionado, y se retira cuando acabe su próxima activación."
   }
  ],
+ "fichas": [
+  {
+   "id": "galardon",
+   "nombre": "Galardón"
+  },
+  {
+   "id": "papel",
+   "nombre": "Papel central"
+  }
+ ],
  "agentes": [
   {
    "id": "primadonna",
@@ -774,14 +784,42 @@
    "nombre": "Crescendo",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Los tuyos pueden Correr en la misma activación en que hayan Cargado, pero siempre después de la carga, nunca antes."
+   "texto": "Los tuyos pueden Correr en la misma activación en que hayan Cargado, pero siempre después de la carga, nunca antes.",
+   "rasgos": [
+    "correr-tras-cargar"
+   ]
   },
   {
    "id": "andanada-fugaz",
    "nombre": "Andanada fugaz",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos se Reposicione en su activación, puede hacer la acción de Disparar a mitad de camino, desde un punto donde quepa, y luego seguir con el movimiento que le quede. El disparo cuesta sus PA normales."
+   "texto": "Cuando uno de los tuyos se Reposicione en su activación, puede hacer la acción de Disparar a mitad de camino, desde un punto donde quepa, y luego seguir con el movimiento que le quede. El disparo cuesta sus PA normales.",
+   "uso": {
+    "en": "gambito"
+   },
+   "usos2": [
+    {
+     "en": "activacion",
+     "veces": {
+      "activacion": 1
+     },
+     "si": [
+      "hizo:reposicionarse",
+      "hizo:disparar"
+     ],
+     "haz": [
+      {
+       "libre": {
+        "acciones": [
+         "reposicionarse"
+        ],
+        "resto": true
+       }
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "borron-prismatico",
@@ -792,7 +830,10 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "Ya se ha movido en este punto de inflexión"
+    "condicion": "Ya se ha movido en este punto de inflexión",
+    "si": [
+     "movio-punto"
+    ]
    }
   },
   {
@@ -800,35 +841,86 @@
    "nombre": "Broma de Cegorach",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos Combata o contraataque y el rival golpee con un éxito normal, puedes tirar 1D6. Si sale menos que el Impactar del arma rival, ese golpe pasa a bloquear uno de tus dados, aunque tu arma sea Brutal, y ya no repites esta regla en ese combate."
+   "texto": "Cuando uno de los tuyos Combata o contraataque y el rival golpee con un éxito normal, puedes tirar 1D6. Si sale menos que el Impactar del arma rival, ese golpe pasa a bloquear uno de tus dados, aunque tu arma sea Brutal, y ya no repites esta regla en ese combate.",
+   "efecto": {
+    "en": "combatir",
+    "bromea": true
+   }
   },
   {
    "id": "entrada-asesina",
    "nombre": "Entrada asesina",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos Combata tras haber Cargado en esa activación, después de golpear asesta al momento otro golpe con un éxito normal, antes que el rival; si no le quedan normales, con uno crítico."
+   "texto": "Cuando uno de los tuyos Combata tras haber Cargado en esa activación, después de golpear asesta al momento otro golpe con un éxito normal, antes que el rival; si no le quedan normales, con uno crítico.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "combate",
+     "cargo"
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "lucha": "doblete-normal"
+   }
   },
   {
    "id": "cae-el-telon",
    "nombre": "Cae el telón",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos Combata y golpee con un crítico sin derribar al enemigo: se descartan los dados restantes, acaba el combate y el tuyo Retrocede gratis hasta 3\", aunque otra acción se lo impidiera."
+   "texto": "Cuando uno de los tuyos Combata y golpee con un crítico sin derribar al enemigo: se descartan los dados restantes, acaba el combate y el tuyo Retrocede gratis hasta 3\", aunque otra acción se lo impidiera.",
+   "uso": {
+    "en": "critico",
+    "si": [
+     "combate"
+    ],
+    "haz": [
+     {
+      "acaba": true
+     },
+     {
+      "libre": {
+       "acciones": [
+        "retroceder"
+       ],
+       "max": 3
+      }
+     }
+    ]
+   }
   },
   {
    "id": "blanco-esquivo",
    "nombre": "Blanco esquivo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de uno de los tuyos: hasta que empiece la siguiente, mientras siga Oculto y a cubierto, nadie a más de 2\" puede tomarlo como blanco, ni con Buscadora ni desde terreno Aventajado."
+   "texto": "En la activación de uno de los tuyos: hasta que empiece la siguiente, mientras siga Oculto y a cubierto, nadie a más de 2\" puede tomarlo como blanco, ni con Buscadora ni desde terreno Aventajado.",
+   "rasgos": [
+    "intocable"
+   ],
+   "uso": {
+    "en": "activacion",
+    "dura": "propia"
+   }
   },
   {
    "id": "campo-antifaz",
    "nombre": "Campo antifaz",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando disparen a uno de los tuyos, al resolver la defensa: uno de tus dados con éxito bloquea todos los dados de ataque que muestren su mismo número."
+   "texto": "Cuando disparen a uno de los tuyos, al resolver la defensa: uno de tus dados con éxito bloquea todos los dados de ataque que muestren su mismo número.",
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "recibe"
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "espejo": true
+   }
   }
  ],
  "equipo": [
@@ -843,22 +935,77 @@
      "Devastadora 1"
     ],
     "condicion": "Gastas los proyectiles en este disparo"
+   },
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    }
    }
   },
   {
    "id": "talisman-de-hueso-espectral",
    "nombre": "Talismán de hueso espectral",
-   "texto": "Una vez por punto de inflexión, si uno de los tuyos falla dos dados o más al Disparar, Combatir o contraatacar, descarta uno de esos fallos y convierte otro en éxito normal."
+   "texto": "Una vez por punto de inflexión, si uno de los tuyos falla dos dados o más al Disparar, Combatir o contraatacar, descarta uno de esos fallos y convierte otro en éxito normal.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "dos-fallos"
+    },
+    {
+     "en": "combatir",
+     "mejora": "dos-fallos"
+    }
+   ]
   },
   {
    "id": "mascara-de-la-muerte",
    "nombre": "Máscara de la muerte",
-   "texto": "Lleva la cuenta de los tuyos que caigan teniendo un Galardón. Al llegar a 3 ganas 1 PM, y ya no se cuentan más."
+   "texto": "Lleva la cuenta de los tuyos que caigan teniendo un Galardón. Al llegar a 3 ganas 1 PM, y ya no se cuentan más.",
+   "uso": {
+    "en": "baja",
+    "fijo": true,
+    "si": [
+     "ficha:galardon"
+    ],
+    "veces": {
+     "batalla": 3
+    },
+    "haz": [
+     {
+      "especial": "tercera"
+     }
+    ]
+   }
   },
   {
    "id": "mascara-del-suplente",
    "nombre": "Máscara del suplente",
-   "texto": "Una vez por batalla, al activar a uno de los tuyos, si quien tenía el Papel central ha caído, lo hereda el que acabas de activar."
+   "texto": "Una vez por batalla, al activar a uno de los tuyos, si quien tenía el Papel central ha caído, lo hereda el que acabas de activar.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "sin-actuar",
+     "cayo-con:papel"
+    ],
+    "haz": [
+     {
+      "ficha": "papel"
+     },
+     {
+      "ficha": "galardon"
+     }
+    ]
+   }
   }
  ]
 }

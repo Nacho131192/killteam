@@ -48,6 +48,20 @@
    "texto": "No apunta a nadie: coloca tu marcador de Indukzión a la vista, o sobre terreno Aventajado que vea. Gana 1 punto, más 1 por cada éxito al tirar el ataque (hasta 3 de más). Todo agente que esté del marcador a tantas pulgadas o menos como puntos tenga sufre 1D3, con una tirada para cada uno, y la acción acaba."
   }
  ],
+ "fichas": [
+  {
+   "id": "demolizion",
+   "nombre": "Punto de Demolizión",
+   "max": 6
+  }
+ ],
+ "marcas": [
+  {
+   "tipo": "demolizion",
+   "nombre": "Demolizión",
+   "radio": 0.4
+  }
+ ],
  "agentes": [
   {
    "id": "noble-jefazo-demoledorez",
@@ -601,7 +615,10 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "El blanco está Trabado"
+    "condicion": "El blanco está Trabado",
+    "si": [
+     "trabado"
+    ]
    }
   },
   {
@@ -609,28 +626,99 @@
    "nombre": "Vitaminadoz",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Todos los tuyos que estén Trabados recuperan ahora mismo hasta 1D3+1 heridas, con una tirada para cada uno."
+   "texto": "Todos los tuyos que estén Trabados recuperan ahora mismo hasta 1D3+1 heridas, con una tirada para cada uno.",
+   "uso": {
+    "en": "gambito",
+    "haz": [
+     {
+      "a": "amigos",
+      "radio": 99,
+      "siOrden": "trabar",
+      "cura": "1D3+1"
+     }
+    ]
+   }
   },
   {
    "id": "zolo-ez-un-razguno",
    "nombre": "Zolo ez un razguño",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un dado le haga daño normal a uno de los tuyos: anula todo el daño de ese dado. No vale para los Garrapatos bomba."
+   "texto": "Cuando un dado le haga daño normal a uno de los tuyos: anula todo el daño de ese dado. No vale para los Garrapatos bomba.",
+   "uso": {
+    "en": "dano",
+    "quien": [
+     "!garrapato bomba"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "defender",
+     "anula": 1
+    },
+    {
+     "en": "combatir",
+     "anula": 1
+    }
+   ]
   },
   {
    "id": "trabajo-de-demolizion",
    "nombre": "Trabajo de demolizión",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Después de que uno de los tuyos Dispare o Combata, antes de retirar a los caídos: pon un marcador de Demolizión junto al blanco (el principal, si el arma tiene Área). Hasta la próxima preparación, quien ataque o contraataque a alguien a 3\" o menos del marcador gasta un punto de Demolizión gratis, aunque no te quede ninguno. Los Garrapatos bomba no pueden."
+   "texto": "Después de que uno de los tuyos Dispare o Combata, antes de retirar a los caídos: pon un marcador de Demolizión junto al blanco (el principal, si el arma tiene Área). Hasta la próxima preparación, quien ataque o contraataque a alguien a 3\" o menos del marcador gasta un punto de Demolizión gratis, aunque no te quede ninguno. Los Garrapatos bomba no pueden.",
+   "uso": {
+    "en": "hiere",
+    "todos": true,
+    "haz": [
+     {
+      "especial": "marca-junto",
+      "marca": {
+       "tipo": "demolizion",
+       "nombre": "Demolizión",
+       "radio": 3
+      }
+     }
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "fallo",
+     "si": [
+      "marca-rival:demolizion:3",
+      "!clave:garrapato bomba"
+     ],
+     "condicion": "El enemigo está a 3\" o menos del marcador"
+    },
+    {
+     "en": "combatir",
+     "mejora": "fallo",
+     "si": [
+      "marca-rival:demolizion:3",
+      "!clave:garrapato bomba"
+     ],
+     "condicion": "El enemigo está a 3\" o menos del marcador"
+    }
+   ]
   },
   {
    "id": "pelea-de-verdad",
    "nombre": "Pelea de verdad",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Durante la activación del Noble jefazo o de un Tronchademoledor, Tronchapeleón o Tronchamachakador: en ella puede Combatir dos veces."
+   "texto": "Durante la activación del Noble jefazo o de un Tronchademoledor, Tronchapeleón o Tronchamachakador: en ella puede Combatir dos veces.",
+   "doble": {
+    "combatir": true
+   },
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "noble jefazo",
+     "tronchador"
+    ]
+   }
   },
   {
    "id": "kabum",
@@ -638,36 +726,106 @@
    "fase": "tiroteo",
    "pm": 1,
    "texto": "Al Disparar con un arma de Área: durante esa acción el Área aumenta 1\" y contra el blanco principal gana Severa. El crítico que dé Severa no suma punto de Demolizión. No se combina con los Kobetaladradorez.",
-   "efecto": {
-    "en": "disparar",
-    "arma": "kobetez|explozivoz",
-    "reglas": [
-     "Severa"
-    ],
-    "condicion": "Es el blanco principal del disparo en el que usas ¡Kabum!"
-   }
+   "uso": {
+    "en": "antes",
+    "si": [
+     "dispara",
+     "!gastado:kobetaladradorez"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "arma": "kobetez|explozivoz",
+     "area": 1
+    },
+    {
+     "en": "disparar",
+     "arma": "kobetez|explozivoz",
+     "reglas": [
+      "Severa"
+     ],
+     "si": [
+      "primario"
+     ],
+     "condicion": "Es el blanco principal"
+    }
+   ]
   }
  ],
  "equipo": [
   {
    "id": "kobetaladradorez",
    "nombre": "Kobetaladradorez",
-   "texto": "Una vez por punto, al Disparar con un lanzakobetez, normal o pezado: durante esa acción cambia su Área por Penetración 1."
+   "texto": "Una vez por punto, al Disparar con un lanzakobetez, normal o pezado: durante esa acción cambia su Área por Penetración 1.",
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "dispara",
+     "!gastado:kabum"
+    ]
+   },
+   "efecto": {
+    "en": "disparar",
+    "arma": "lanzakobetez",
+    "pierde": [
+     "Área"
+    ],
+    "reglas": [
+     "Penetración 1"
+    ]
+   }
   },
   {
    "id": "blindaje-adicional",
    "nombre": "Blindaje adicional",
-   "texto": "Todos los tuyos, menos los Garrapatos bomba, mueven 1\" menos y mejoran su Salvación en 1 (3+). No se suma a la protección de una Barricada portátil."
+   "texto": "Todos los tuyos, menos los Garrapatos bomba, mueven 1\" menos y mejoran su Salvación en 1 (3+). No se suma a la protección de una Barricada portátil.",
+   "claves": [
+    "!garrapato bomba"
+   ],
+   "mov": -1,
+   "efecto": {
+    "en": "defender",
+    "salvMas": 1
+   }
   },
   {
    "id": "azeite-de-motor",
    "nombre": "Azeite de motor",
-   "texto": "Una vez por punto, al activar a uno de los tuyos que no sea un Garrapato bomba: en esa activación no sufre las penalizaciones de estar lesionado, ni él ni sus armas."
+   "texto": "Una vez por punto, al activar a uno de los tuyos que no sea un Garrapato bomba: en esa activación no sufre las penalizaciones de estar lesionado, ni él ni sus armas.",
+   "rasgos": [
+    "ignora-movimiento",
+    "ignora-armas"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!garrapato bomba"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "sin-actuar"
+    ]
+   }
   },
   {
    "id": "glifoz",
    "nombre": "Glifoz",
-   "texto": "Al llevarlo, elige ¡Waaagh! o Destrucción. La primera vez que uses ese ardid en la batalla te cuesta 0 PM; las siguientes, 0 PM solo si tienes algún punto de Demolizión."
+   "texto": "Al llevarlo, elige ¡Waaagh! o Destrucción. La primera vez que uses ese ardid en la batalla te cuesta 0 PM; las siguientes, 0 PM solo si tienes algún punto de Demolizión.",
+   "gratis": {
+    "ardid": [
+     "waaagh",
+     "destruccion"
+    ],
+    "veces": {
+     "batalla": 1
+    }
+   }
   }
  ]
 }

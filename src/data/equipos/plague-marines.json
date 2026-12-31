@@ -539,42 +539,135 @@
       "nombre": "Nurgletes",
       "fase": "estrategia",
       "pm": 1,
-      "texto": "Un enemigo a 3\" o menos de un agente tuyo (o a 7\" si está envenenado) pierde 1 LPA hasta el final de su próxima activación."
+      "texto": "Un enemigo a 3\" o menos de un agente tuyo (o a 7\" si está envenenado) pierde 1 LPA hasta el final de su próxima activación.",
+      "uso": {
+        "en": "gambito",
+        "elige": {
+          "que": "enemigo",
+          "si": [
+            "cerca:3|ficha:veneno",
+            "cerca:7"
+          ]
+        },
+        "haz": [
+          {
+            "a": "elegido",
+            "lpa": -1
+          }
+        ]
+      }
     },
     {
       "id": "veneno-virulento",
       "nombre": "Veneno virulento",
       "fase": "tiroteo",
       "pm": 1,
-      "texto": "En la activación o reacción de un agente tuyo, antes o después de una acción: envenena a un enemigo a 3\" o menos, o visible a 7\" o menos."
+      "texto": "En la activación o reacción de un agente tuyo, antes o después de una acción: envenena a un enemigo a 3\" o menos, o visible a 7\" o menos.",
+      "uso": {
+        "en": "activacion",
+        "elige": {
+          "que": "enemigo",
+          "rango": 7,
+          "ve": true,
+          "si": [
+            "ficha:-veneno"
+          ]
+        },
+        "haz": [
+          {
+            "a": "elegido",
+            "ficha": "veneno"
+          }
+        ]
+      }
     },
     {
       "id": "final-ponzonoso",
       "nombre": "Final ponzoñoso",
       "fase": "tiroteo",
       "pm": 1,
-      "texto": "Al caer un agente tuyo, cada enemigo visible a 3\" o menos recibe Veneno; los que ya lo tenían sufren 1 de daño."
+      "texto": "Al caer un agente tuyo, cada enemigo visible a 3\" o menos recibe Veneno; los que ya lo tenían sufren 1 de daño.",
+      "uso": {
+        "en": "baja",
+        "si": [
+          "cerca:3"
+        ],
+        "haz": [
+          {
+            "a": "cerca",
+            "radio": 3,
+            "ve": true,
+            "siFicha": "veneno",
+            "dano": "1"
+          },
+          {
+            "a": "cerca",
+            "radio": 3,
+            "ve": true,
+            "ficha": "veneno"
+          }
+        ]
+      }
     },
     {
       "id": "robustez-enfermiza",
       "nombre": "Robustez enfermiza",
       "fase": "tiroteo",
       "pm": 1,
-      "texto": "Cuando hieran a un agente tuyo: hasta el final de la activación, Asquerosamente resistentes funciona sin tirar (daño mínimo 2)."
+      "texto": "Cuando hieran a un agente tuyo: hasta el final de la activación, Asquerosamente resistentes funciona sin tirar (daño mínimo 2).",
+      "uso": {
+        "en": "dano",
+        "dura": "ahora"
+      },
+      "efectos": [
+        {
+          "en": "defender",
+          "resiste": "seguro"
+        },
+        {
+          "en": "combatir",
+          "resiste": "seguro"
+        }
+      ]
     },
     {
       "id": "maldicion-de-la-podredumbre",
       "nombre": "Maldición de la podredumbre",
       "fase": "tiroteo",
       "pm": 1,
-      "texto": "Tras la tirada del rival, si está a 3\" o menos (7\" si está envenenado): cada 3 que haya sacado le hace 1 de daño, no puede guardarse ni repetirse."
+      "texto": "Tras la tirada del rival, si está a 3\" o menos (7\" si está envenenado): cada 3 que haya sacado le hace 1 de daño, no puede guardarse ni repetirse.",
+      "uso": {
+        "en": "guarda",
+        "si": [
+          "d:3|rival-ficha:veneno",
+          "d:7"
+        ]
+      },
+      "efectos": [
+        {
+          "en": "defender",
+          "rival": {
+            "podrido": true
+          }
+        },
+        {
+          "en": "combatir",
+          "rival": {
+            "podrido": true
+          }
+        }
+      ]
     }
   ],
   "equipo": [
     {
       "id": "campanas",
       "nombre": "Campanas de la plaga",
-      "texto": "Puedes ignorar las penalizaciones por estar lesionado."
+      "texto": "Puedes ignorar las penalizaciones por estar lesionado.",
+      "rasgos": [
+        "ignora-movimiento",
+        "ignora-armas"
+      ]
     },
     {
       "id": "granadas-de-plaga",
@@ -618,7 +711,31 @@
     {
       "id": "ventilacion",
       "nombre": "Ventilación de veneno",
-      "texto": "Cuando un enemigo se active a 3\" o menos de un agente tuyo: sin ficha, tira 1D3 y con 3 recibe Veneno; con ficha, sufre 1D3 en lugar de 1."
+      "texto": "Cuando un enemigo se active a 3\" o menos de un agente tuyo: sin ficha, tira 1D3 y con 3 recibe Veneno; con ficha, sufre 1D3 en lugar de 1.",
+      "uso": {
+        "en": "activa-rival",
+        "fijo": true,
+        "si": [
+          "d:3",
+          "rival-ficha:-veneno"
+        ],
+        "haz": [
+          {
+            "tira": {
+              "dado": "1D3",
+              "con": 3
+            }
+          },
+          {
+            "a": "rival",
+            "ficha": "veneno"
+          }
+        ]
+      },
+      "aura": {
+        "radio": 3,
+        "veneno": true
+      }
     }
   ]
 }

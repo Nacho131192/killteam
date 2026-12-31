@@ -160,6 +160,13 @@
    }
   ]
  },
+ "fichas": [
+  {
+   "id": "irradiado",
+   "nombre": "Irradiado",
+   "rival": true
+  }
+ ],
  "agentes": [
   {
    "id": "alfa-explorador-skitarii",
@@ -1664,49 +1671,178 @@
    "nombre": "Radiación debilitante",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Los enemigos bajo Irradiación que Disparen, Combatan o contraataquen contra una Vanguardia tuya hacen 1 de daño normal menos, sin bajar de 3."
+   "texto": "Los enemigos bajo Irradiación que Disparen, Combatan o contraataquen contra una Vanguardia tuya hacen 1 de daño normal menos, sin bajar de 3.",
+   "claves": [
+    "vanguardia"
+   ],
+   "efectos": [
+    {
+     "en": "defender",
+     "minimo": 3,
+     "rival": {
+      "dano": [
+       -1,
+       0
+      ]
+     },
+     "si": [
+      "rival-ficha:irradiado"
+     ],
+     "condicion": "El enemigo está Irradiado"
+    },
+    {
+     "en": "combatir",
+     "minimo": 3,
+     "rival": {
+      "dano": [
+       -1,
+       0
+      ]
+     },
+     "si": [
+      "rival-ficha:irradiado"
+     ],
+     "condicion": "El enemigo está Irradiado"
+    }
+   ]
   },
   {
    "id": "interferencia-neurostatica",
    "nombre": "Interferencia neurostática",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Los enemigos a 6\" o menos de un Infiltrador tuyo no pueden repetir dados de ataque al Disparar, Combatir ni contraatacar."
+   "texto": "Los enemigos a 6\" o menos de un Infiltrador tuyo no pueden repetir dados de ataque al Disparar, Combatir ni contraatacar.",
+   "claves": [
+    "infiltrador"
+   ],
+   "aura": {
+    "radio": 6,
+    "sinRepetir": "todo"
+   }
   },
   {
    "id": "protocolo-de-avanzadilla",
    "nombre": "Protocolo de avanzadilla",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cada Explorador tuyo que esté Oculto y a más de 6\" de todos los enemigos Corre gratis ahora mismo, en el orden que quieras. No en el primer punto."
+   "texto": "Cada Explorador tuyo que esté Oculto y a más de 6\" de todos los enemigos Corre gratis ahora mismo, en el orden que quieras. No en el primer punto.",
+   "uso": {
+    "en": "gambito",
+    "si": [
+     "desde:2"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "correr"
+      ]
+     },
+     "quien": [
+      "explorador"
+     ],
+     "si": [
+      "oculto",
+      "lejos:6"
+     ]
+    }
+   }
   },
   {
    "id": "agentes-aceleradores",
    "nombre": "Agentes aceleradores",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Durante este punto, cada Ferracechador tuyo puede Combatir dos veces en su activación, y una de las dos le sale gratis."
+   "texto": "Durante este punto, cada Ferracechador tuyo puede Combatir dos veces en su activación, y una de las dos le sale gratis.",
+   "claves": [
+    "ferracechador"
+   ],
+   "doble": {
+    "combatir": true
+   },
+   "rebaja": {
+    "segundo-combatir": 1
+   }
   },
   {
    "id": "edicto-de-control",
    "nombre": "Edicto de control",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando te toque activar, elige a tu líder y a otro agente listo que él vea a 3\" o menos. Activas a uno y, al acabar, puedes activar al otro antes que el rival. Solo uno de los dos puede ser Sicariano."
+   "texto": "Cuando te toque activar, elige a tu líder y a otro agente listo que él vea a 3\" o menos. Activas a uno y, al acabar, puedes activar al otro antes que el rival. Solo uno de los dos puede ser Sicariano.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "lider"
+    ],
+    "si": [
+     "sin-actuar"
+    ],
+    "elige": {
+     "que": "amigo",
+     "si": [
+      "listo"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "sigue": true
+     }
+    ]
+   }
   },
   {
    "id": "sobrecarga-de-codigo-de-desecho",
    "nombre": "Sobrecarga de código de desecho",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un Infiltrador, o cuando él o un enemigo a 3\" o menos de él vaya a Recoger o a hacer una acción de misión; las de Abrir brecha y Operar portillo no valen. Hasta su próxima activación, si algún enemigo que disputa un marcador está a 3\" o menos de él, la LPA total rival cuenta 1 menos. Puede cambiar el control antes de que se resuelva la acción."
+   "texto": "Al activar a un Infiltrador, o cuando él o un enemigo a 3\" o menos de él vaya a Recoger o a hacer una acción de misión; las de Abrir brecha y Operar portillo no valen. Hasta su próxima activación, si algún enemigo que disputa un marcador está a 3\" o menos de él, la LPA total rival cuenta 1 menos. Puede cambiar el control antes de que se resuelva la acción.",
+   "aura": {
+    "radio": 3,
+    "control": 1
+   },
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "infiltrador"
+    ],
+    "si": [
+     "sin-actuar"
+    ],
+    "dura": "propia"
+   },
+   "usos2": [
+    {
+     "en": "mision-rival",
+     "quien": [
+      "infiltrador"
+     ],
+     "si": [
+      "d:3"
+     ],
+     "dura": "propia"
+    }
+   ]
   },
   {
    "id": "sobreescribir-orden",
    "nombre": "Sobreescribir orden",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a un agente: cambia su imperativo por el que quieras, solo para él y hasta la próxima preparación. Cuesta 0 PM si tu líder lo ve."
+   "texto": "Al activar a un agente: cambia su imperativo por el que quieras, solo para él y hasta la próxima preparación. Cuesta 0 PM si tu líder lo ve.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar"
+    ],
+    "opciones": "gambitos",
+    "haz": [
+     {
+      "da": "opcion"
+     }
+    ]
+   }
   },
   {
    "id": "imperativo-del-omnissiah",
@@ -1714,35 +1850,132 @@
    "fase": "tiroteo",
    "pm": 1,
    "texto": "En la activación de un agente, o tras el ataque de quien le dispara. Hasta la próxima preparación, según su imperativo. Protector: sus armas a distancia ganan Severa. Conquistador: al Combatir resuelve sus dos primeros dados seguidos. Bastión: +1 a su Salvación, ya en ese disparo, y un dado más de defensa. Agresor: no cuenta los primeros 2\" de altura en una trepada. Igualador: nada. Puedes usarlo ya vistos los dados.",
-   "efecto": {
-    "en": "disparar",
-    "reglas": [
-     "Severa"
+   "efectos": [
+    {
+     "en": "disparar",
+     "tipo": "distancia",
+     "reglas": [
+      "Severa"
+     ],
+     "si": [
+      "gambito:protector"
+     ],
+     "condicion": "Su imperativo es Protector"
+    },
+    {
+     "en": "combatir",
+     "lucha": "doblete",
+     "si": [
+      "combate",
+      "gambito:conquistador"
+     ],
+     "condicion": "Su imperativo es Conquistador"
+    },
+    {
+     "en": "defender",
+     "salvMas": 1,
+     "defensas": 1,
+     "si": [
+      "gambito:bastion"
+     ],
+     "condicion": "Su imperativo es Bastión"
+    }
+   ],
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "!gambito:igualador"
     ],
-    "condicion": "Su imperativo es Protector"
-   }
+    "dura": "punto"
+   },
+   "usos2": [
+    {
+     "en": "guarda",
+     "si": [
+      "recibe",
+      "gambito:bastion"
+     ],
+     "dura": "punto"
+    }
+   ]
   }
  ],
  "equipo": [
   {
    "id": "bombardeo-radioactivo",
    "nombre": "Bombardeo radioactivo",
-   "texto": "Gambito estratégico, una vez por batalla: elige un objetivo y tira 1D6 por cada enemigo que lo tenga en su zona de control, restando 1 si parte de su peana está bajo terreno Aventajado. Con 4+ pierde 1 LPA hasta acabar su próxima activación; con 6, sufre además 1D3."
+   "texto": "Gambito estratégico, una vez por batalla: elige un objetivo y tira 1D6 por cada enemigo que lo tenga en su zona de control, restando 1 si parte de su peana está bajo terreno Aventajado. Con 4+ pierde 1 LPA hasta acabar su próxima activación; con 6, sufre además 1D3.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1
+    },
+    "elige": {
+     "que": "objetivo"
+    },
+    "haz": [
+     {
+      "a": "cerca",
+      "radio": 1,
+      "cadaUno": {
+       "dado": "1D6",
+       "con": 4,
+       "seis": "1D3"
+      },
+      "lpa": -1
+     }
+    ]
+   }
   },
   {
    "id": "sistemas-redundantes",
    "nombre": "Sistemas redundantes",
-   "texto": "Una vez por punto, al activar a un agente tuyo sin enemigos encima, se cura hasta 1D3+2 heridas."
+   "texto": "Una vez por punto, al activar a un agente tuyo sin enemigos encima, se cura hasta 1D3+2 heridas.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "sin-actuar",
+     "libre"
+    ],
+    "haz": [
+     {
+      "cura": "1D3+2"
+     }
+    ]
+   }
   },
   {
    "id": "enlace-mental-extremis",
    "nombre": "Enlace mental extremis",
-   "texto": "Una vez por batalla, Edicto de control te sale por 0 PM y los dos agentes se activan a la vez: vas haciendo las acciones de uno y otro en el orden que quieras."
+   "texto": "Una vez por batalla, Edicto de control te sale por 0 PM y los dos agentes se activan a la vez: vas haciendo las acciones de uno y otro en el orden que quieras.",
+   "gratis": {
+    "ardid": [
+     "edicto-de-control"
+    ],
+    "veces": {
+     "batalla": 1
+    }
+   }
   },
   {
    "id": "campo-refractor",
    "nombre": "Campo refractor",
-   "texto": "Una vez por punto, cuando disparen a uno de los tuyos, antes de tirar la defensa: la Penetración del arma baja 1 durante esa secuencia. Penetración 1 se queda en nada."
+   "texto": "Una vez por punto, cuando disparen a uno de los tuyos, antes de tirar la defensa: la Penetración del arma baja 1 durante esa secuencia. Penetración 1 se queda en nada.",
+   "uso": {
+    "en": "guarda",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "perfora": 1
+    }
+   }
   }
  ]
 }

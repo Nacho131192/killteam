@@ -1044,7 +1044,10 @@
    "nombre": "La culpa se ve de lejos",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Al elegir blanco, los enemigos a 4\" o menos de tu agente no cuentan como a cubierto (lo normal son 2\"). Así puedes apuntar a un Oculto al que veas, aunque mantiene su salvación por cobertura salvo que esté a 2\" o menos."
+   "texto": "Al elegir blanco, los enemigos a 4\" o menos de tu agente no cuentan como a cubierto (lo normal son 2\"). Así puedes apuntar a un Oculto al que veas, aunque mantiene su salvación por cobertura salvo que esté a 2\" o menos.",
+   "rasgos": [
+    "descubre-4"
+   ]
   },
   {
    "id": "jurisdiccion-protegida",
@@ -1055,7 +1058,10 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "Está a 2\" o menos de un objetivo o de un enemigo"
+    "condicion": "Está a 2\" o menos de un objetivo o de un enemigo",
+    "si": [
+     "objetivo:2|cerca:2"
+    ]
    }
   },
   {
@@ -1070,7 +1076,10 @@
     "reglas": [
      "Incesante"
     ],
-    "condicion": "No ha recorrido más que su Movimiento, o está reaccionando"
+    "condicion": "No ha recorrido más que su Movimiento, o está reaccionando",
+    "si": [
+     "mov:ficha|reaccion"
+    ]
    }
   },
   {
@@ -1102,50 +1111,209 @@
    "nombre": "La implacable ley del Emperador",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al Disparar con un arma que tenga Alcance, ese límite crece 3\" durante la acción. No vale con granadas frag ni perforantes."
+   "texto": "Al Disparar con un arma que tenga Alcance, ese límite crece 3\" durante la acción. No vale con granadas frag ni perforantes.",
+   "uso": {
+    "en": "activacion"
+   },
+   "efecto": {
+    "en": "disparar",
+    "arma": "^(?!granada (frag|perforante))",
+    "alcance": 3
+   }
   },
   {
    "id": "ejecutar-castigo",
    "nombre": "Ejecutar castigo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Después de que un enemigo dispare o combata contra uno de los tuyos a 6\" o menos de él sin tumbarlo, este responde en el acto con un Combatir o un Disparar gratis, solo contra ese enemigo (los secundarios de Área sí se eligen como siempre)."
+   "texto": "Después de que un enemigo dispare o combata contra uno de los tuyos a 6\" o menos de él sin tumbarlo, este responde en el acto con un Combatir o un Disparar gratis, solo contra ese enemigo (los secundarios de Área sí se eligen como siempre).",
+   "uso": {
+    "en": "atacado",
+    "si": [
+     "d:6"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "combatir",
+        "disparar"
+       ],
+       "contra": "rival"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "refuerzos-brutales",
    "nombre": "Refuerzos brutales",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de uno de los tuyos, antes o después de una acción, señala a un enemigo de su zona de control: otro compañero Combate gratis contra él, y solo contra él."
+   "texto": "En la activación de uno de los tuyos, antes o después de una acción, señala a un enemigo de su zona de control: otro compañero Combate gratis contra él, y solo contra él.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "encima"
+    ],
+    "elige": {
+     "que": "amigo",
+     "si": [
+      "mismo-enemigo"
+     ]
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "libre": {
+       "acciones": [
+        "combatir"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "orden-de-ejecucion",
    "nombre": "Orden de ejecución",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo hace una acción de misión (no cuentan Operar portillo ni Abrir brecha) o, al acabar el tiroteo, si controla un objetivo. La próxima vez que lo vayan a activar, te adelantas con un agente listo, que tiene que dispararle o combatirle antes que a nadie; si no puede, pierde la activación. Después sigue el enemigo. No repites el ardid hasta que ese enemigo se active o caiga."
+   "texto": "Cuando un enemigo hace una acción de misión (no cuentan Operar portillo ni Abrir brecha) o, al acabar el tiroteo, si controla un objetivo. La próxima vez que lo vayan a activar, te adelantas con un agente listo, que tiene que dispararle o combatirle antes que a nadie; si no puede, pierde la activación. Después sigue el enemigo. No repites el ardid hasta que ese enemigo se active o caiga.",
+   "uso": {
+    "en": "mision-rival",
+    "haz": [
+     {
+      "a": "rival",
+      "pone": true
+     }
+    ],
+    "dura": "partida"
+   },
+   "usos2": [
+    {
+     "en": "activa-rival",
+     "sinCoste": true,
+     "si": [
+      "rival-efecto:a:orden-de-ejecucion"
+     ],
+     "elige": {
+      "que": "amigo",
+      "si": [
+       "listo"
+      ],
+      "otro": false
+     },
+     "haz": [
+      {
+       "impide": true
+      },
+      {
+       "sigue": true
+      }
+     ]
+    }
+   ]
   }
  ],
  "equipo": [
   {
    "id": "visor-de-espejo-reforzado",
    "nombre": "Visor de espejo reforzado",
-   "texto": "Puedes pasar por alto cualquier cambio en la LPA de tus agentes, y el Choque enemigo no les afecta."
+   "texto": "Puedes pasar por alto cualquier cambio en la LPA de tus agentes, y el Choque enemigo no les afecta.",
+   "rasgos": [
+    "ignora-lpa"
+   ],
+   "efecto": {
+    "en": "combatir",
+    "rival": {
+     "quita": [
+      "Choque"
+     ]
+    }
+   }
   },
   {
    "id": "esposas",
    "nombre": "Esposas",
-   "texto": "Si un enemigo va a Retroceder desde la zona de control de uno de los tuyos y es el único que hay en ella, puedes tirar 2D6, o 1D6 si él tiene más Heridas. Con algún 4+ no puede hacerlo en esa activación o reacción, aunque no gasta los PA, y las esposas quedan usadas hasta el próximo punto."
+   "texto": "Si un enemigo va a Retroceder desde la zona de control de uno de los tuyos y es el único que hay en ella, puedes tirar 2D6, o 1D6 si él tiene más Heridas. Con algún 4+ no puede hacerlo en esa activación o reacción, aunque no gasta los PA, y las esposas quedan usadas hasta el próximo punto.",
+   "uso": {
+    "en": "retrocede-rival",
+    "veces": {
+     "punto": 1,
+     "exito": true
+    },
+    "si": [
+     "d:1",
+     "solo-combate"
+    ],
+    "haz": [
+     {
+      "tira": {
+       "dado": "2D6",
+       "con": 4,
+       "alguno": true,
+       "grande": true
+      }
+     },
+     {
+      "impide": true
+     }
+    ]
+   }
   },
   {
    "id": "bengala-estroboscopica",
    "nombre": "Bengala estroboscópica",
-   "texto": "Si un enemigo ataca o contraataca a uno de los tuyos que esté a 2\" o menos de él, no puede repetir los dados de ataque que hayan sacado un 1."
+   "texto": "Si un enemigo ataca o contraataca a uno de los tuyos que esté a 2\" o menos de él, no puede repetir los dados de ataque que hayan sacado un 1.",
+   "efectos": [
+    {
+     "en": "defender",
+     "si": [
+      "d:2"
+     ],
+     "rival": {
+      "sinRepetir": "unos"
+     }
+    },
+    {
+     "en": "combatir",
+     "si": [
+      "d:2"
+     ],
+     "rival": {
+      "sinRepetir": "unos"
+     }
+    }
+   ]
   },
   {
    "id": "proyectiles-especiales",
    "nombre": "Proyectiles especiales",
    "texto": "Hasta dos veces por punto, al Disparar con cualquier escopeta o pistolón, elige para esa acción: Saturación; Penetración 1, solo si el blanco tiene Salvación 3+ o mejor; o Ráfaga 1\" con un único blanco secundario.",
+   "uso": {
+    "en": "antes",
+    "si": [
+     "dispara"
+    ],
+    "veces": {
+     "punto": 2
+    },
+    "opciones": [
+     {
+      "id": "saturacion",
+      "nombre": "Saturación"
+     },
+     {
+      "id": "penetracion",
+      "nombre": "Penetración 1 (blanco con Salvación 3+ o mejor)"
+     },
+     {
+      "id": "rafaga",
+      "nombre": "Ráfaga 1\", un solo blanco más"
+     }
+    ]
+   },
    "efectos": [
     {
      "en": "disparar",
@@ -1153,7 +1321,9 @@
      "reglas": [
       "Saturación"
      ],
-     "condicion": "Gastas un proyectil: Saturación"
+     "si": [
+      "opcion:proyectiles-especiales:saturacion"
+     ]
     },
     {
      "en": "disparar",
@@ -1161,7 +1331,20 @@
      "reglas": [
       "Penetración 1"
      ],
-     "condicion": "Gastas un proyectil: Penetración 1, contra Salvación 3+ o mejor"
+     "si": [
+      "opcion:proyectiles-especiales:penetracion",
+      "!rival-salv:4"
+     ]
+    },
+    {
+     "en": "disparar",
+     "arma": "escopeta|pistolon",
+     "reglas": [
+      "Ráfaga 1\""
+     ],
+     "si": [
+      "opcion:proyectiles-especiales:rafaga"
+     ]
     }
    ]
   }

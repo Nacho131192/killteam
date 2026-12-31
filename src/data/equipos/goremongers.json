@@ -63,6 +63,25 @@
    "texto": "Ninguno de los tuyos pierde más de 8 heridas en una misma acción de Disparar."
   }
  ],
+ "fichas": [
+  {
+   "id": "deposito",
+   "nombre": "Depósito: 1 medio, 2 lleno",
+   "max": 2
+  }
+ ],
+ "marcas": [
+  {
+   "tipo": "totem",
+   "nombre": "Tótem sanguinolento",
+   "radio": 0.4
+  },
+  {
+   "tipo": "cadaver",
+   "nombre": "Cadáver ensangrentado",
+   "radio": 0.4
+  }
+ ],
  "agentes": [
   {
    "id": "heraldo-de-sangre-siembrasangre",
@@ -518,7 +537,11 @@
      "reglas": [
       "Equilibrada"
      ],
-     "condicion": "Su depósito está medio lleno"
+     "condicion": "Su depósito está medio lleno",
+     "si": [
+      "ficha:deposito",
+      "!ficha:deposito:2"
+     ]
     },
     {
      "en": "combatir",
@@ -526,7 +549,10 @@
      "reglas": [
       "Implacable"
      ],
-     "condicion": "Su depósito está lleno"
+     "condicion": "Su depósito está lleno",
+     "si": [
+      "ficha:deposito:2"
+     ]
     }
    ]
   },
@@ -540,12 +566,19 @@
     {
      "en": "defender",
      "repetirDefensa": 1,
-     "condicion": "Su depósito está medio lleno"
+     "condicion": "Su depósito está medio lleno",
+     "si": [
+      "ficha:deposito",
+      "!ficha:deposito:2"
+     ]
     },
     {
      "en": "defender",
      "repetirDefensa": 3,
-     "condicion": "Su depósito está lleno"
+     "condicion": "Su depósito está lleno",
+     "si": [
+      "ficha:deposito:2"
+     ]
     }
    ]
   },
@@ -554,14 +587,36 @@
    "nombre": "Tenacidad sangrienta",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Al combatir o contraatacar, el primer golpe que recibe cada uno de los tuyos en la secuencia hace la mitad de daño, redondeando hacia arriba y con un mínimo de 2."
+   "texto": "Al combatir o contraatacar, el primer golpe que recibe cada uno de los tuyos en la secuencia hace la mitad de daño, redondeando hacia arriba y con un mínimo de 2.",
+   "efecto": {
+    "en": "combatir",
+    "mitad": true
+   }
   },
   {
    "id": "cazar-por-la-sangre",
    "nombre": "Cazar por la sangre",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Elige a uno de los tuyos; si está Oculto, pasa a Trabado. Acto seguido puede Cargar gratis, 3\" como máximo."
+   "texto": "Elige a uno de los tuyos; si está Oculto, pasa a Trabado. Acto seguido puede Cargar gratis, 3\" como máximo.",
+   "uso": {
+    "en": "gambito",
+    "actor": true,
+    "si": [
+     "libre"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "cargar"
+       ],
+       "max": 3,
+       "trabarse": true
+      }
+     }
+    ]
+   }
   },
   {
    "id": "agresion-desenfrenada",
@@ -575,7 +630,18 @@
     "reglas": [
      "Severa"
     ],
-    "condicion": "Combate tras Cargar en esta activación y gastas el ardid ahora"
+    "condicion": "Combate tras Cargar en esta activación y gastas el ardid ahora",
+    "si": [
+     "combate",
+     "cargo"
+    ]
+   },
+   "uso": {
+    "en": "tirada",
+    "si": [
+     "combate",
+     "cargo"
+    ]
    }
   },
   {
@@ -583,43 +649,159 @@
    "nombre": "Ansia de sangre",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando te toque reaccionar, puedes hacerlo con un agente Oculto. Antes pasa a Trabado, y en esa reacción solo puede Cargar, Combatir o Disparar."
+   "texto": "Cuando te toque reaccionar, puedes hacerlo con un agente Oculto. Antes pasa a Trabado, y en esa reacción solo puede Cargar, Combatir o Disparar.",
+   "alReaccionar": [
+    "cargar",
+    "combatir",
+    "disparar"
+   ],
+   "uso": {
+    "en": "reaccion",
+    "si": [
+     "oculto"
+    ]
+   }
   },
   {
    "id": "morir-matando",
    "nombre": "Morir matando",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando cae uno de los tuyos, antes de retirarlo, daña a un enemigo de su zona de control: 1D3 con el depósito vacío, 1D3+1 medio lleno o 1D3+2 lleno."
+   "texto": "Cuando cae uno de los tuyos, antes de retirarlo, daña a un enemigo de su zona de control: 1D3 con el depósito vacío, 1D3+1 medio lleno o 1D3+2 lleno.",
+   "uso": {
+    "en": "baja",
+    "si": [
+     "ficha:-deposito"
+    ],
+    "elige": {
+     "que": "enemigo",
+     "rango": 1
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "dano": "1D3"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "baja",
+     "si": [
+      "ficha:deposito",
+      "!ficha:deposito:2"
+     ],
+     "elige": {
+      "que": "enemigo",
+      "rango": 1
+     },
+     "haz": [
+      {
+       "a": "elegido",
+       "dano": "1D3+1"
+      }
+     ]
+    },
+    {
+     "en": "baja",
+     "si": [
+      "ficha:deposito:2"
+     ],
+     "elige": {
+      "que": "enemigo",
+      "rango": 1
+     },
+     "haz": [
+      {
+       "a": "elegido",
+       "dano": "1D3+2"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "lacerar-carne",
    "nombre": "Lacerar carne",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activarse o reaccionar uno de los tuyos con el depósito vacío: súbelo un nivel. Cuando acabe esa activación o reacción vuelve a bajar uno, sin que ese gasto te dé una Sanguavitae; si ya no puede bajar, sufre 1D3 de daño."
+   "texto": "Al activarse o reaccionar uno de los tuyos con el depósito vacío: súbelo un nivel. Cuando acabe esa activación o reacción vuelve a bajar uno, sin que ese gasto te dé una Sanguavitae; si ya no puede bajar, sufre 1D3 de daño.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar",
+     "ficha:-deposito"
+    ],
+    "haz": [
+     {
+      "ficha": "deposito"
+     },
+     {
+      "nota": "Al acabar la activación el depósito baja un nivel; si ya no puede, sufre 1D3"
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "totem-sanguinolento",
    "nombre": "Tótem sanguinolento",
-   "texto": "Antes de la batalla, pon tu marcador entero en tu territorio y a más de 2\" de los demás, salvo tu Cadáver. Los enemigos a 3\" o menos de él no pueden repetir dados al disparar, combatir o contraatacar."
+   "texto": "Antes de la batalla, pon tu marcador entero en tu territorio y a más de 2\" de los demás, salvo tu Cadáver. Los enemigos a 3\" o menos de él no pueden repetir dados al disparar, combatir o contraatacar.",
+   "aura": {
+    "radio": 3,
+    "sinRepetir": "todo",
+    "marca": "totem"
+   }
   },
   {
    "id": "cadaver-ensangrentado",
    "nombre": "Cadáver ensangrentado",
-   "texto": "Antes de la batalla, pon tu marcador entero en tu territorio y a más de 2\" de los demás, salvo tu Tótem. Los tuyos pueden Recogerlo. Al preparar cada fase de estrategia, quien lo controle y no tenga enemigos encima sube un nivel su depósito."
+   "texto": "Antes de la batalla, pon tu marcador entero en tu territorio y a más de 2\" de los demás, salvo tu Tótem. Los tuyos pueden Recogerlo. Al preparar cada fase de estrategia, quien lo controle y no tenga enemigos encima sube un nivel su depósito.",
+   "uso": {
+    "en": "preparacion",
+    "fijo": true,
+    "si": [
+     "marca:cadaver:1",
+     "libre"
+    ],
+    "haz": [
+     {
+      "ficha": "deposito"
+     }
+    ]
+   }
   },
   {
    "id": "sello-del-caos",
    "nombre": "Sello del Caos",
-   "texto": "Una vez por punto, cuando un enemigo dispare a uno de los tuyos y antes de que tires la defensa: la Penetración del arma baja 1 en esa secuencia, así que Penetración 1 desaparece."
+   "texto": "Una vez por punto, cuando un enemigo dispare a uno de los tuyos y antes de que tires la defensa: la Penetración del arma baja 1 en esa secuencia, así que Penetración 1 desaparece.",
+   "uso": {
+    "en": "guarda",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "perfora": 1
+    }
+   }
   },
   {
    "id": "cadenas-de-muneca",
    "nombre": "Cadenas de muñeca",
-   "texto": "Una vez por punto, un agente puede Disparar con su arma de combate como si fuera a distancia con Alcance 2\": cuchilla sierra, archa sierra, picos destripadores o gran hacha sierra (esta pierde Brutal). Conserva la Equilibrada o la Implacable que le dé Violencia mejorada."
+   "texto": "Una vez por punto, un agente puede Disparar con su arma de combate como si fuera a distancia con Alcance 2\": cuchilla sierra, archa sierra, picos destripadores o gran hacha sierra (esta pierde Brutal). Conserva la Equilibrada o la Implacable que le dé Violencia mejorada.",
+   "rasgos": [
+    "cuerpo-a-tiro"
+   ],
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    }
+   }
   }
  ]
 }

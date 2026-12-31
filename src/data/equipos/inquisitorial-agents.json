@@ -1409,14 +1409,29 @@
    "nombre": "Denunciar",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Señala a un enemigo y tira 1D3. Durante el tiroteo de este punto no puede activarse ni actuar hasta que el rival haya completado tantas activaciones como el resultado, o hasta que sea el último que le quede por activar. La primera vez cuesta 1 PM, la segunda 2 PM, y así sucesivamente durante la batalla."
+   "texto": "Señala a un enemigo y tira 1D3. Durante el tiroteo de este punto no puede activarse ni actuar hasta que el rival haya completado tantas activaciones como el resultado, o hasta que sea el último que le quede por activar. La primera vez cuesta 1 PM, la segunda 2 PM, y así sucesivamente durante la batalla.",
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "enemigo"
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "retiene": "1D3"
+     }
+    ]
+   }
   },
   {
    "id": "escrutinio-intenso",
    "nombre": "Escrutinio intenso",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos elija blanco, los enemigos a 4\" o menos de él no cuentan como a cubierto, en lugar de los que están a 2\". Así puede apuntar a Ocultos, pero si están a más de 2\" conservan su salvación por cobertura. También sube a 4\" la excepción de quien no puede ser blanco salvo a 2\" o menos."
+   "texto": "Cuando uno de los tuyos elija blanco, los enemigos a 4\" o menos de él no cuentan como a cubierto, en lugar de los que están a 2\". Así puede apuntar a Ocultos, pero si están a más de 2\" conservan su salvación por cobertura. También sube a 4\" la excepción de quien no puede ser blanco salvo a 2\" o menos.",
+   "rasgos": [
+    "descubre-4"
+   ]
   },
   {
    "id": "la-presa",
@@ -1430,16 +1445,28 @@
      "reglas": [
       "Incesante"
      ],
-     "condicion": "El enemigo es tu presa"
+     "condicion": "El enemigo es tu presa",
+     "si": [
+      "rival-elegido:la-presa"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Incesante"
      ],
-     "condicion": "El enemigo es tu presa"
+     "condicion": "El enemigo es tu presa",
+     "si": [
+      "rival-elegido:la-presa"
+     ]
     }
-   ]
+   ],
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "enemigo"
+    }
+   }
   },
   {
    "id": "jurisdiccion-irrefutable",
@@ -1450,7 +1477,10 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "Está a 3\" o menos de un marcador de objetivo"
+    "condicion": "Está a 3\" o menos de un marcador de objetivo",
+    "si": [
+     "objetivo:3"
+    ]
    }
   },
   {
@@ -1458,35 +1488,101 @@
    "nombre": "Autoridad absoluta",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando el rival declare un ardid, y antes de resolverlo, lo anulas: recupera los PM y no puede volver a usar ese ardid en este punto. No vale contra Repetición de mando ni contra ardides de 0 PM, y cada ardid solo puedes pararlo una vez por batalla. Si es de estrategia, te cuesta 1 PM más."
+   "texto": "Cuando el rival declare un ardid, y antes de resolverlo, lo anulas: recupera los PM y no puede volver a usar ese ardid en este punto. No vale contra Repetición de mando ni contra ardides de 0 PM, y cada ardid solo puedes pararlo una vez por batalla. Si es de estrategia, te cuesta 1 PM más.",
+   "uso": {
+    "en": "turno",
+    "haz": [
+     {
+      "nota": "Anulas el ardid que acaba de declarar el rival: corregid sus PM; no podrá repetirlo en este punto"
+     }
+    ]
+   }
   },
   {
    "id": "persecucion-incansable",
    "nombre": "Persecución incansable",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando se mueva un enemigo que estaba a 2\" o menos de uno de los tuyos, y el tuyo sigue listo, al acabar ese movimiento puede Reposicionarse gratis quedando a 2\" o menos de él, o Cargar gratis hasta su zona de control. Si no puede hacer ninguna de las dos, recuperas el PM."
+   "texto": "Cuando se mueva un enemigo que estaba a 2\" o menos de uno de los tuyos, y el tuyo sigue listo, al acabar ese movimiento puede Reposicionarse gratis quedando a 2\" o menos de él, o Cargar gratis hasta su zona de control. Si no puede hacer ninguna de las dos, recuperas el PM.",
+   "uso": {
+    "en": "mueve-rival",
+    "si": [
+     "listo",
+     "cerca-antes:2"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "reposicionarse",
+        "cargar"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "id": "la-voluntad-del-emperador",
    "nombre": "La voluntad del Emperador",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a uno de los tuyos: durante esa activación puedes ignorar cualquier cambio en sus atributos y en los de sus armas."
+   "texto": "Al activar a uno de los tuyos: durante esa activación puedes ignorar cualquier cambio en sus atributos y en los de sus armas.",
+   "rasgos": [
+    "ignora-lpa",
+    "ignora-movimiento",
+    "ignora-armas"
+   ],
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar"
+    ]
+   }
   },
   {
    "id": "presencia-intimidatoria",
    "nombre": "Presencia intimidatoria",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo vaya a Recoger un marcador o hacer una acción de misión (menos Abrir brecha y Operar portillo) y lo vea uno de los tuyos a 3\" o menos, o el Místico a 6\" o menos, le cuesta 1 PA más. Si no puede o no quiere pagarlo, no la hace y recupera los PA."
+   "texto": "Cuando un enemigo vaya a Recoger un marcador o hacer una acción de misión (menos Abrir brecha y Operar portillo) y lo vea uno de los tuyos a 3\" o menos, o el Místico a 6\" o menos, le cuesta 1 PA más. Si no puede o no quiere pagarlo, no la hace y recupera los PA.",
+   "uso": {
+    "en": "mision-rival",
+    "si": [
+     "d:3|clave:mistico",
+     "d:6"
+    ],
+    "haz": [
+     {
+      "especial": "encarece"
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "sello-inquisitorial",
    "nombre": "Sello inquisitorial",
-   "texto": "Una vez por batalla, al activar a uno de los tuyos en un punto en que hayas usado La presa, puedes cambiar de presa a otro enemigo hasta que acabe el punto."
+   "texto": "Una vez por batalla, al activar a uno de los tuyos en un punto en que hayas usado La presa, puedes cambiar de presa a otro enemigo hasta que acabe el punto.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "usada:la-presa",
+     "sin-actuar"
+    ],
+    "elige": {
+     "que": "enemigo"
+    },
+    "haz": [
+     {
+      "reelige": "la-presa"
+     }
+    ]
+   }
   },
   {
    "id": "filodagas",
@@ -1515,12 +1611,32 @@
   {
    "id": "monos-blindados",
    "nombre": "Monos blindados",
-   "texto": "Cuando disparen a uno de los tuyos con Salvación 5+, menos el Bibliocráneo, uno de sus dados de defensa que saque un 4 cuenta como éxito normal."
+   "texto": "Cuando disparen a uno de los tuyos con Salvación 5+, menos el Bibliocráneo, uno de sus dados de defensa que saque un 4 cuenta como éxito normal.",
+   "claves": [
+    "!bibliocraneo"
+   ],
+   "efecto": {
+    "en": "defender",
+    "valeDe": 4,
+    "si": [
+     "salv:5"
+    ],
+    "condicion": "Su Salvación es 5+"
+   }
   },
   {
    "id": "servocraneo",
    "nombre": "Servocráneo",
-   "texto": "Una vez por batalla, uno de los tuyos hace una acción de misión por 1 PA menos."
+   "texto": "Una vez por batalla, uno de los tuyos hace una acción de misión por 1 PA menos.",
+   "rebaja": {
+    "mision": 1
+   },
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "batalla": 1
+    }
+   }
   }
  ]
 }

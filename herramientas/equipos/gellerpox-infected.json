@@ -273,7 +273,11 @@
    "efecto": {
     "en": "defender",
     "repetirDefensa": 1,
-    "condicion": "Está Trabado y no es una alimaña"
+    "condicion": "Está Trabado y no es una alimaña",
+    "si": [
+     "trabado",
+     "!clave:alimana mutante"
+    ]
    }
   },
   {
@@ -281,49 +285,157 @@
    "nombre": "Bendición de infección",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Al combatir o contraatacar, elige una: con tres o más fallos, descarta uno y otro cuenta como éxito normal; con tres o más éxitos, descarta un fallo y uno de tus éxitos normales pasa a crítico."
+   "texto": "Al combatir o contraatacar, elige una: con tres o más fallos, descarta uno y otro cuenta como éxito normal; con tres o más éxitos, descarta un fallo y uno de tus éxitos normales pasa a crítico.",
+   "efecto": {
+    "en": "combatir",
+    "mejora": "tres"
+   }
   },
   {
    "id": "atraidos-por-el-zumbido",
    "nombre": "Atraídos por el zumbido",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Elige un marcador de objetivo. Cuando uno de los tuyos se Reposiciona o Carga en su activación, puede ganar +1\" de Movimiento hasta acabarla, a condición de terminar ese movimiento a 2\" o menos del marcador."
+   "texto": "Elige un marcador de objetivo. Cuando uno de los tuyos se Reposiciona o Carga en su activación, puede ganar +1\" de Movimiento hasta acabarla, a condición de terminar ese movimiento a 2\" o menos del marcador.",
+   "mueve": {
+    "mas": 1,
+    "en": [
+     "reposicionarse",
+     "cargar"
+    ],
+    "acaba": [
+     "junto"
+    ],
+    "si": [
+     "activo"
+    ]
+   },
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "objetivo"
+    }
+   }
   },
   {
    "id": "emanaciones-de-oxido",
    "nombre": "Emanaciones de óxido",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Mientras uno de los tuyos combate o contraataca (las alimañas no), los dados del rival que saquen 3 no cuentan como éxito."
+   "texto": "Mientras uno de los tuyos combate o contraataca (las alimañas no), los dados del rival que saquen 3 no cuentan como éxito.",
+   "claves": [
+    "!alimana mutante"
+   ],
+   "efecto": {
+    "en": "combatir",
+    "rival": {
+     "falla": 3
+    }
+   }
   },
   {
    "id": "tecnologia-repulsiva",
    "nombre": "Tecnología repulsiva",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando un enemigo dispara a uno de los tuyos, su arma gana Sobrecalentamiento en esa secuencia. Si ya lo llevaba, en vez de eso sumas o restas 1 a su tirada de 1D6, y puedes decidirlo tras ver el dado."
+   "texto": "Cuando un enemigo dispara a uno de los tuyos, su arma gana Sobrecalentamiento en esa secuencia. Si ya lo llevaba, en vez de eso sumas o restas 1 a su tirada de 1D6, y puedes decidirlo tras ver el dado.",
+   "uso": {
+    "en": "guarda"
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "reglas": [
+      "Sobrecalentamiento"
+     ]
+    }
+   }
   },
   {
    "id": "irrumpir",
    "nombre": "Irrumpir",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación o reacción de una mole, antes o después de una acción: hasta que acabe atraviesa enemigos y sus zonas de control, y puede Cargar o Reposicionarse aunque los tenga encima, saliendo de ahí. Lo demás de cada movimiento sigue igual."
+   "texto": "En la activación o reacción de una mole, antes o después de una acción: hasta que acabe atraviesa enemigos y sus zonas de control, y puede Cargar o Reposicionarse aunque los tenga encima, saliendo de ahí. Lo demás de cada movimiento sigue igual.",
+   "rasgos": [
+    "atraviesa-enemigos",
+    "cargar-trabado"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "mole de pesadilla"
+    ]
+   }
   },
   {
    "id": "defuncion-putrida",
    "nombre": "Defunción pútrida",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando cae uno de los tuyos (no una alimaña), antes de retirarlo: cada enemigo visible a 2\" o menos sufre 1 de daño, o 1D3 si el caído era una mole."
+   "texto": "Cuando cae uno de los tuyos (no una alimaña), antes de retirarlo: cada enemigo visible a 2\" o menos sufre 1 de daño, o 1D3 si el caído era una mole.",
+   "uso": {
+    "en": "baja",
+    "quien": [
+     "mole de pesadilla"
+    ],
+    "si": [
+     "cerca:2"
+    ],
+    "haz": [
+     {
+      "a": "cerca",
+      "radio": 2,
+      "ve": true,
+      "dano": "1D3"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "baja",
+     "quien": [
+      "!mole de pesadilla",
+      "!alimana mutante"
+     ],
+     "si": [
+      "cerca:2"
+     ],
+     "haz": [
+      {
+       "a": "cerca",
+       "radio": 2,
+       "ve": true,
+       "dano": "1"
+      }
+     ]
+    }
+   ]
   },
   {
    "id": "acometida-terrorifica",
    "nombre": "Acometida terrorífica",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando una mole acaba de Combatir y sigue en pie, Combate otra vez gratis, contra el mismo enemigo o contra otro."
+   "texto": "Cuando una mole acaba de Combatir y sigue en pie, Combate otra vez gratis, contra el mismo enemigo o contra otro.",
+   "uso": {
+    "en": "combatio",
+    "quien": [
+     "mole de pesadilla"
+    ],
+    "si": [
+     "encima"
+    ],
+    "haz": [
+     {
+      "libre": {
+       "acciones": [
+        "combatir"
+       ]
+      }
+     }
+    ]
+   }
   }
  ],
  "equipo": [
@@ -342,19 +454,45 @@
    "id": "sintomas-mutados",
    "nombre": "Síntomas mutados",
    "usos": 1,
-   "texto": "Una vez por batalla, al activar a uno de los tuyos, ese agente contagia además un segundo Tecnomaleficio, distinto del tuyo, hasta que acabe el punto. También cuenta donde otra regla aplique tu Tecnomaleficio, como Esparcir los gloriosos dones."
+   "texto": "Una vez por batalla, al activar a uno de los tuyos, ese agente contagia además un segundo Tecnomaleficio, distinto del tuyo, hasta que acabe el punto. También cuenta donde otra regla aplique tu Tecnomaleficio, como Esparcir los gloriosos dones.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "sin-actuar"
+    ],
+    "haz": [
+     {
+      "nota": "Este agente contagia además un segundo Tecnomaleficio, distinto del tuyo, hasta acabar el punto"
+     }
+    ]
+   }
   },
   {
    "id": "fuelles-de-plaga",
    "nombre": "Fuelles de plaga",
-   "texto": "Cuando disparen a una mole desde más de 6\", uno de tus dados de defensa que haya sacado un 3 cuenta como éxito normal."
+   "texto": "Cuando disparen a una mole desde más de 6\", uno de tus dados de defensa que haya sacado un 3 cuenta como éxito normal.",
+   "claves": [
+    "mole de pesadilla"
+   ],
+   "efecto": {
+    "en": "defender",
+    "valeDe": 3,
+    "si": [
+     "lejano:6"
+    ],
+    "condicion": "Le disparan desde más de 6\""
+   }
   }
  ],
  "dudas": [
   "Vocoestática viral: la carta dice 3\" y la errata 2\" (4\" desde un ferronurglete en ambas); se sigue la errata.",
   "Emanaciones de óxido: el PDF dice «combatiendo o reaccionando»; se entiende «contraatacando».",
   "Mecanizada: el esquema no guarda qué dos mejoras se eligen; cada una sale como interruptor en cada combate.",
-  "Alimañas mutantes: el objeto no puede sumar agentes (max 0) ni elegirse dos veces en la app."
+  "Alimañas mutantes: el objeto no puede sumar agentes (max 0) ni elegirse dos veces en la app.",
+  "A mano todavía: Reservas contaminadas; Síntomas mutados."
  ],
  "correcciones": [
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."

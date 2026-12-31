@@ -288,23 +288,73 @@
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Está junto a tu marcador de Orden de ataque"
+     "condicion": "Está junto a tu marcador de Orden de ataque",
+     "si": [
+      "marca:orden-ataque:3"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Incesante"
      ],
-     "condicion": "Está junto a tu marcador de Orden de ataque"
+     "condicion": "Está junto a tu marcador de Orden de ataque",
+     "si": [
+      "marca:orden-ataque:3"
+     ]
     }
-   ]
+   ],
+   "uso": {
+    "en": "gambito",
+    "si": [
+     "!usada:orden-de-defensa"
+    ],
+    "elige": {
+     "que": "sitio"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "orden-ataque",
+       "nombre": "Orden de ataque",
+       "radio": 3
+      }
+     }
+    ]
+   }
   },
   {
    "id": "orden-de-defensa",
    "nombre": "Orden de defensa",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Coloca tu marcador donde quieras. Si disparan a uno de los tuyos a 3\" o menos de él, eliges un resultado y repites los dados de defensa que quieras de los que lo muestren. Se retira en la siguiente preparación y no es compatible con Orden de ataque en la misma fase."
+   "texto": "Coloca tu marcador donde quieras. Si disparan a uno de los tuyos a 3\" o menos de él, eliges un resultado y repites los dados de defensa que quieras de los que lo muestren. Se retira en la siguiente preparación y no es compatible con Orden de ataque en la misma fase.",
+   "uso": {
+    "en": "gambito",
+    "si": [
+     "!usada:orden-de-ataque"
+    ],
+    "elige": {
+     "que": "sitio"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "orden-defensa",
+       "nombre": "Orden de defensa",
+       "radio": 3
+      }
+     }
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "repiteIguales": true,
+    "si": [
+     "marca:orden-defensa:3"
+    ],
+    "condicion": "Está a 3\" o menos del marcador"
+   }
   },
   {
    "id": "asalto-cercano",
@@ -319,7 +369,10 @@
      1,
      1
     ],
-    "condicion": "Blanco a 3\" o menos"
+    "condicion": "Blanco a 3\" o menos",
+    "si": [
+     "d:3"
+    ]
    }
   },
   {
@@ -327,14 +380,48 @@
    "nombre": "Prever el contraataque",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cada golpe de 3 o más, normal o crítico, hace 1 menos a los tuyos que estén en tu territorio o que no hayan Cargado, Retrocedido ni se hayan Reposicionado en este punto."
+   "texto": "Cada golpe de 3 o más, normal o crítico, hace 1 menos a los tuyos que estén en tu territorio o que no hayan Cargado, Retrocedido ni se hayan Reposicionado en este punto.",
+   "efectos": [
+    {
+     "en": "defender",
+     "aguante": 1,
+     "cada": true,
+     "aguanteCrit": true,
+     "si": [
+      "territorio|!movio-punto"
+     ],
+     "condicion": "En tu territorio, o sin haberse movido en el punto"
+    },
+    {
+     "en": "combatir",
+     "aguante": 1,
+     "cada": true,
+     "aguanteCrit": true,
+     "si": [
+      "territorio|!movio-punto"
+     ],
+     "condicion": "En tu territorio, o sin haberse movido en el punto"
+    }
+   ]
   },
   {
    "id": "abrumar-al-blanco",
    "nombre": "Abrumar al blanco",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a uno de los dos agentes de Abrir y despejar: el que se activa suma 1 LPA hasta que empiece su próxima activación."
+   "texto": "Al activar a uno de los dos agentes de Abrir y despejar: el que se activa suma 1 LPA hasta que empiece su próxima activación.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar"
+    ],
+    "dura": "propia",
+    "haz": [
+     {
+      "lpa": 1
+     }
+    ]
+   }
   },
   {
    "id": "arremetida",
@@ -357,33 +444,84 @@
      ],
      "condicion": "Combates (no contraatacas) y es el primer ataque de tu comando en el punto"
     }
-   ]
+   ],
+   "uso": {
+    "en": "antes",
+    "si": [
+     "primero-en-atacar",
+     "dispara|combate",
+     "d:6"
+    ]
+   }
   },
   {
    "id": "aseguradlo",
    "nombre": "Aseguradlo",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al activar a uno de los tuyos, elige un objetivo: para controlarlo, su LPA cuenta 1 más, aparte de cualquier cambio de LPA. Dura toda la batalla o hasta que repitas el ardid."
+   "texto": "Al activar a uno de los tuyos, elige un objetivo: para controlarlo, su LPA cuenta 1 más, aparte de cualquier cambio de LPA. Dura toda la batalla o hasta que repitas el ardid.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar"
+    ],
+    "dura": "partida",
+    "elige": {
+     "que": "objetivo"
+    },
+    "haz": [
+     {
+      "controla": 1
+     }
+    ]
+   }
   },
   {
    "id": "marino-de-cubierta",
    "nombre": "Marino de cubierta",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de cualquiera de los tuyos, antes o después de una acción: cruza terreno Accesible sin pagar el 1\" extra y puede Operar portillo una vez gratis, incluso a mitad de Cargar o Retroceder. No sirve en un acceso soldado, salvo para el Cortahierros."
+   "texto": "En la activación de cualquiera de los tuyos, antes o después de una acción: cruza terreno Accesible sin pagar el 1\" extra y puede Operar portillo una vez gratis, incluso a mitad de Cargar o Retroceder. No sirve en un acceso soldado, salvo para el Cortahierros.",
+   "rasgos": [
+    "accesible"
+   ],
+   "uso": {
+    "en": "activacion",
+    "haz": [
+     {
+      "nota": "Puede Operar portillo una vez gratis, incluso a mitad de Cargar o Retroceder"
+     }
+    ]
+   }
   }
  ],
  "equipo": [
   {
    "id": "respiradores",
    "nombre": "Respiradores",
-   "texto": "Puedes pasar por alto cualquier cambio en la LPA de los tuyos, y la regla Choque de las armas enemigas no les afecta."
+   "texto": "Puedes pasar por alto cualquier cambio en la LPA de los tuyos, y la regla Choque de las armas enemigas no les afecta.",
+   "rasgos": [
+    "ignora-lpa"
+   ],
+   "efecto": {
+    "en": "combatir",
+    "rival": {
+     "quita": [
+      "Choque"
+     ]
+    }
+   }
   },
   {
    "id": "postas",
    "nombre": "Postas",
    "texto": "Tres veces por punto como máximo, al Disparar con la escopeta de la Armada a largo alcance: hasta acabar la acción su Impactar mejora en 1, ambos daños suben 1 y gana Certera 1.",
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "batalla": 3
+    }
+   },
    "efecto": {
     "en": "disparar",
     "arma": "^escopeta de la armada \\(largo",
@@ -391,29 +529,55 @@
      1,
      1
     ],
+    "impactar": 1,
     "reglas": [
      "Certera 1"
-    ],
-    "condicion": "Gastas uno de sus tres usos. Mejora tú el Impactar en 1"
+    ]
    }
   },
   {
    "id": "estimulantes-de-combate",
    "nombre": "Estimulantes de combate",
-   "texto": "Estar lesionado no tiene por qué cambiar el Movimiento de los tuyos: puedes no aplicarlo."
+   "texto": "Estar lesionado no tiene por qué cambiar el Movimiento de los tuyos: puedes no aplicarlo.",
+   "rasgos": [
+    "ignora-movimiento"
+   ]
   },
   {
    "id": "dispositivo-de-intrusion",
    "nombre": "Dispositivo de intrusión",
-   "texto": "Una vez por punto, a uno de los tuyos le cuesta 1 PA menos Abrir brecha u Operar portillo."
+   "texto": "Una vez por punto, a uno de los tuyos le cuesta 1 PA menos Abrir brecha u Operar portillo.",
+   "rebaja": {
+    "abrir brecha": 1,
+    "operar portillo": 1
+   },
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    }
+   }
   }
  ],
  "dudas": [
   "Postas: el PDF dice «Certera» sin número. Se ha entendido como Certera 1.",
   "Composición: la carta dice 11 agentes además del Sargento y la errata de noviembre de 2026, 10. Se sigue la errata: 11 en total.",
-  "Abrumar al blanco: la carta da la LPA hasta acabar la activación y la errata, hasta que empiece la siguiente. Se sigue la errata."
+  "Abrumar al blanco: la carta da la LPA hasta acabar la activación y la errata, hasta que empiece la siguiente. Se sigue la errata.",
+  "A mano todavía: el portillo gratis de Marino de cubierta."
  ],
  "correcciones": [
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ],
+ "marcas": [
+  {
+   "tipo": "orden-ataque",
+   "nombre": "Orden de ataque",
+   "radio": 0.4
+  },
+  {
+   "tipo": "orden-defensa",
+   "nombre": "Orden de defensa",
+   "radio": 0.4
+  }
  ]
 }

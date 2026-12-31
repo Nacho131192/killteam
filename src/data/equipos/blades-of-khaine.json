@@ -881,7 +881,15 @@
    "nombre": "Advertidos",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cuando disparen a uno de los tuyos que siga listo, elige un resultado y repite todos los dados de defensa que lo muestren."
+   "texto": "Cuando disparen a uno de los tuyos que siga listo, elige un resultado y repite todos los dados de defensa que lo muestren.",
+   "efecto": {
+    "en": "defender",
+    "repiteIguales": true,
+    "si": [
+     "listo"
+    ],
+    "condicion": "Sigue listo"
+   }
   },
   {
    "id": "aplomo-implacable",
@@ -895,7 +903,11 @@
     "reglas": [
      "Incesante"
     ],
-    "condicion": "Combates tú y el enemigo sigue listo"
+    "condicion": "Combates tú y el enemigo sigue listo",
+    "si": [
+     "combate",
+     "rival-listo"
+    ]
    }
   },
   {
@@ -909,7 +921,10 @@
     "reglas": [
      "Incesante"
     ],
-    "condicion": "El blanco ya se ha activado"
+    "condicion": "El blanco ya se ha activado",
+    "si": [
+     "rival-usado"
+    ]
    }
   },
   {
@@ -917,35 +932,87 @@
    "nombre": "Danza de la muerte",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Dos de tus agentes que se vean entre sí y estén a 6\" o menos uno del otro intercambian sus posiciones."
+   "texto": "Dos de tus agentes que se vean entre sí y estén a 6\" o menos uno del otro intercambian sus posiciones.",
+   "uso": {
+    "en": "gambito",
+    "actor": true,
+    "elige": {
+     "que": "amigo",
+     "rango": 6,
+     "ve": true
+    },
+    "haz": [
+     {
+      "intercambia": true
+     }
+    ]
+   }
   },
   {
    "id": "viento-afilado",
    "nombre": "Viento afilado",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de uno de los tuyos: durante ella puede Combatir dos veces."
+   "texto": "En la activación de uno de los tuyos: durante ella puede Combatir dos veces.",
+   "doble": {
+    "combatir": true
+   },
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "caida-de-estrella",
    "nombre": "Caída de estrella",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de uno de los tuyos: durante ella puede Disparar dos veces."
+   "texto": "En la activación de uno de los tuyos: durante ella puede Disparar dos veces.",
+   "doble": {
+    "disparar": {}
+   },
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "luz-que-se-apaga",
    "nombre": "Luz que se apaga",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación de uno de los tuyos, antes o después de una acción: durante ella, Retroceder le cuesta 1 PA menos."
+   "texto": "En la activación de uno de los tuyos, antes o después de una acción: durante ella, Retroceder le cuesta 1 PA menos.",
+   "rebaja": {
+    "retroceder": 1
+   },
+   "uso": {
+    "en": "activacion"
+   }
   },
   {
    "id": "desprecio",
    "nombre": "Desprecio",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando uno de los tuyos contraataque o reciba un disparo, justo tras la tirada de ataque del rival: este no puede repetir dados en toda la secuencia. Si ya había anunciado un ardid de tiroteo para repetir, se anula y recupera sus PM."
+   "texto": "Cuando uno de los tuyos contraataque o reciba un disparo, justo tras la tirada de ataque del rival: este no puede repetir dados en toda la secuencia. Si ya había anunciado un ardid de tiroteo para repetir, se anula y recupera sus PM.",
+   "uso": {
+    "en": "tirada"
+   },
+   "efectos": [
+    {
+     "en": "defender",
+     "rival": {
+      "sinRepetir": "todo"
+     }
+    },
+    {
+     "en": "combatir",
+     "si": [
+      "contraataca"
+     ],
+     "rival": {
+      "sinRepetir": "todo"
+     }
+    }
+   ]
   }
  ],
  "equipo": [
@@ -953,23 +1020,102 @@
    "id": "runa-de-profecia",
    "nombre": "Runa de profecía",
    "texto": "Una vez por batalla, después de resolver los empates de la tirada de iniciativa, suma o resta 1D3 a tu resultado.",
-   "usos": 1
+   "usos": 1,
+   "uso": {
+    "en": "iniciativa",
+    "veces": {
+     "batalla": 1
+    },
+    "opciones": [
+     {
+      "id": "suma",
+      "nombre": "Sumar 1D3"
+     },
+     {
+      "id": "resta",
+      "nombre": "Restar 1D3"
+     }
+    ],
+    "haz": [
+     {
+      "iniciativa": "1D3"
+     }
+    ]
+   }
   },
   {
    "id": "runa-de-escudo",
    "nombre": "Runa de escudo",
    "texto": "Una vez por batalla, anula por completo el Daño normal de un dado que haya impactado a uno de los tuyos.",
-   "usos": 1
+   "usos": 1,
+   "uso": {
+    "en": "dano",
+    "veces": {
+     "batalla": 1
+    }
+   },
+   "efectos": [
+    {
+     "en": "defender",
+     "anula": 1
+    },
+    {
+     "en": "combatir",
+     "anula": 1
+    }
+   ]
   },
   {
    "id": "talisman-de-hueso-espectral",
    "nombre": "Talismán de hueso espectral",
-   "texto": "Una vez por punto, al disparar, combatir o contraatacar con dos o más fallos, uno de los tuyos pierde uno de ellos y otro cuenta como éxito normal."
+   "texto": "Una vez por punto, al disparar, combatir o contraatacar con dos o más fallos, uno de los tuyos pierde uno de ellos y otro cuenta como éxito normal.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "dos-fallos"
+    },
+    {
+     "en": "combatir",
+     "mejora": "dos-fallos"
+    }
+   ]
   },
   {
    "id": "runa-de-adivinacion",
    "nombre": "Runa de adivinación",
-   "texto": "Al mostrarla, tira 1D3. Cuando llegue el punto de inflexión con ese número, ganas 1 PM de más en su fase de estrategia."
+   "texto": "Al mostrarla, tira 1D3. Cuando llegue el punto de inflexión con ese número, ganas 1 PM de más en su fase de estrategia.",
+   "uso": {
+    "en": "revela",
+    "fijo": true,
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "cupo": "1D3"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "preparacion",
+     "fijo": true,
+     "si": [
+      "cupo:runa-de-adivinacion"
+     ],
+     "haz": [
+      {
+       "pm": 1
+      }
+     ]
+    }
+   ]
   }
  ]
 }

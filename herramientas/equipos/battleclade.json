@@ -222,14 +222,22 @@
      "reglas": [
       "Certera 1"
      ],
-     "condicion": "Es un Servidor a 6\" o menos del Autotransmisor o del Supervisor"
+     "condicion": "Es un Servidor a 6\" o menos del Autotransmisor o del Supervisor",
+     "si": [
+      "clave:servidor",
+      "amigo:autotransmisor/supervisor de servidores:6"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Certera 1"
      ],
-     "condicion": "Es un Servidor a 6\" o menos del Autotransmisor o del Supervisor"
+     "condicion": "Es un Servidor a 6\" o menos del Autotransmisor o del Supervisor",
+     "si": [
+      "clave:servidor",
+      "amigo:autotransmisor/supervisor de servidores:6"
+     ]
     }
    ]
   },
@@ -238,14 +246,50 @@
    "nombre": "Deber de recuperación",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Una vez por acción, cuando tire ataque o defensa uno de los tuyos que dispute un objetivo o un marcador de misión tuyo, puedes usar la Repetición de mando por 0 PM."
+   "texto": "Una vez por acción, cuando tire ataque o defensa uno de los tuyos que dispute un objetivo o un marcador de misión tuyo, puedes usar la Repetición de mando por 0 PM.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "repite": 1,
+     "si": [
+      "objetivo"
+     ],
+     "condicion": "Disputa un objetivo"
+    },
+    {
+     "en": "combatir",
+     "repite": 1,
+     "si": [
+      "objetivo"
+     ],
+     "condicion": "Disputa un objetivo"
+    },
+    {
+     "en": "defender",
+     "repetirDefensa": 1,
+     "si": [
+      "objetivo"
+     ],
+     "condicion": "Disputa un objetivo"
+    }
+   ]
   },
   {
    "id": "cantico-del-alma-de-hierro",
    "nombre": "Cántico del alma de hierro",
    "fase": "estrategia",
    "pm": 1,
-   "texto": "Cada vez que un dado vaya a hacer 3 o más de daño a uno de los tuyos, tira 1D6: con 4+ hace 1 menos."
+   "texto": "Cada vez que un dado vaya a hacer 3 o más de daño a uno de los tuyos, tira 1D6: con 4+ hace 1 menos.",
+   "efectos": [
+    {
+     "en": "defender",
+     "resiste": "tirar"
+    },
+    {
+     "en": "combatir",
+     "resiste": "tirar"
+    }
+   ]
   },
   {
    "id": "adquisicion-priorizada",
@@ -257,7 +301,21 @@
     "en": "combatir",
     "tipo": "cuerpo",
     "ataques": 1,
-    "condicion": "Está a 3\" o menos del marcador elegido"
+    "condicion": "Está a 3\" o menos del marcador elegido",
+    "si": [
+     "junto:adquisicion-priorizada:3"
+    ]
+   },
+   "uso": {
+    "en": "gambito",
+    "elige": {
+     "que": "objetivo"
+    },
+    "haz": [
+     {
+      "controla": 1
+     }
+    ]
    }
   },
   {
@@ -265,28 +323,87 @@
    "nombre": "Exorcismo del sistema",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Al ir a activar a uno de los tuyos, quítale antes un efecto o cambio de atributo que le haya puesto el rival: veneno, −1 LPA, no poder activarse… Si son varias fichas iguales, se van todas. No cura, ni quita lesiones, reglas de la misión ni lo que dependa de estar en una zona."
+   "texto": "Al ir a activar a uno de los tuyos, quítale antes un efecto o cambio de atributo que le haya puesto el rival: veneno, −1 LPA, no poder activarse… Si son varias fichas iguales, se van todas. No cura, ni quita lesiones, reglas de la misión ni lo que dependa de estar en una zona.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "sin-actuar"
+    ],
+    "haz": [
+     {
+      "limpia": true
+     }
+    ]
+   }
   },
   {
    "id": "acceso-remoto",
    "nombre": "Acceso remoto",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "En la activación del Tecnoarqueólogo o del Supervisor, una sola vez: hace una acción de misión con un marcador a 4\" o menos que no dispute ningún enemigo (no cuentan los que tenga encima otro de los tuyos), sin necesidad de tenerlo en su zona de control; o hace Operar portillo con el acceso a 4\" o menos. No sirve para dejar un marcador a distancia."
+   "texto": "En la activación del Tecnoarqueólogo o del Supervisor, una sola vez: hace una acción de misión con un marcador a 4\" o menos que no dispute ningún enemigo (no cuentan los que tenga encima otro de los tuyos), sin necesidad de tenerlo en su zona de control; o hace Operar portillo con el acceso a 4\" o menos. No sirve para dejar un marcador a distancia.",
+   "rasgos": [
+    "mision-4"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "tecnoarqueologo",
+     "supervisor de servidores"
+    ]
+   }
   },
   {
    "id": "suplica-autoferrica",
    "nombre": "Súplica autoférrica",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando disparen al Tecnoarqueólogo o al Supervisor, antes de tirar el ataque: el arma pierde Penetración durante toda la secuencia."
+   "texto": "Cuando disparen al Tecnoarqueólogo o al Supervisor, antes de tirar el ataque: el arma pierde Penetración durante toda la secuencia.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "tecnoarqueologo",
+     "supervisor de servidores"
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "quita": [
+      "Penetración"
+     ]
+    }
+   }
   },
   {
    "id": "suplencia-servil",
    "nombre": "Suplencia servil",
    "fase": "tiroteo",
    "pm": 1,
-   "texto": "Cuando el Tecnoarqueólogo o el Supervisor vayan a ser blanco de un disparo o de un combate, un Servidor visible a 3\" o menos ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga."
+   "texto": "Cuando el Tecnoarqueólogo o el Supervisor vayan a ser blanco de un disparo o de un combate, un Servidor visible a 3\" o menos ocupa su sitio, aunque no fuera un blanco legal. Si es un disparo, tiene cobertura u ofuscación solo si las tenía el blanco original. No sirve contra Área ni Ráfaga.",
+   "uso": {
+    "en": "antes",
+    "quien": [
+     "tecnoarqueologo",
+     "supervisor de servidores"
+    ],
+    "si": [
+     "atacado"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "servidor"
+     ],
+     "rango": 3,
+     "ve": true
+    },
+    "haz": [
+     {
+      "cubre": true
+     }
+    ]
+   }
   }
  ],
  "equipo": [
@@ -308,7 +425,10 @@
      "reglas": [
       "Severa"
      ],
-     "condicion": "Está contraatacando"
+     "condicion": "Está contraatacando",
+     "si": [
+      "contraataca"
+     ]
     }
    ]
   },
@@ -316,17 +436,65 @@
    "id": "equipo-oculto",
    "nombre": "Equipo oculto",
    "texto": "Una vez por batalla, un Servidor de combate o de armamento usa otra de las armas de su ficha, aunque no la eligieras al montar el comando.",
-   "usos": 1
+   "usos": 1,
+   "rasgos": [
+    "todas-las-armas"
+   ],
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "batalla": 1
+    },
+    "quien": [
+     "combate",
+     "armamento"
+    ]
+   }
   },
   {
    "id": "disfraces",
    "nombre": "Disfraces",
-   "texto": "Al mostrarlo, tira 1D3. En el primer punto, como gambito estratégico, esa cantidad de agentes que estén enteros en tu zona de descenso se Reposicionan gratis y acaban completamente a 3\" o menos de ella. En esa fase, el Tecnoarqueólogo solo puede Reposicionarse una vez, sea por la regla que sea."
+   "texto": "Al mostrarlo, tira 1D3. En el primer punto, como gambito estratégico, esa cantidad de agentes que estén enteros en tu zona de descenso se Reposicionan gratis y acaban completamente a 3\" o menos de ella. En esa fase, el Tecnoarqueólogo solo puede Reposicionarse una vez, sea por la regla que sea.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "hasta:1"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "reposicionarse"
+      ],
+      "acaba": [
+       "zona"
+      ]
+     },
+     "cuantos": "1D3",
+     "si": [
+      "zona"
+     ]
+    }
+   }
   },
   {
    "id": "celulas-de-reserva-neurociclica",
    "nombre": "Células de reserva neurocíclica",
-   "texto": "Una vez por punto, un Servidor Transfiere potencia por 0 PA, aunque la Red noosférica pida otra cosa."
+   "texto": "Una vez por punto, un Servidor Transfiere potencia por 0 PA, aunque la Red noosférica pida otra cosa.",
+   "rebaja": {
+    "transferir potencia": 1
+   },
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "quien": [
+     "servidor"
+    ]
+   }
   }
  ],
  "correcciones": [
