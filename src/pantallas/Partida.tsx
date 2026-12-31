@@ -37,6 +37,13 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
   const camara = useRef<Camara | null>(null), sel = elegida ? p.unidades.find((u) => u.id === elegida) ?? null : null
   // Cualquier cambio de turno, de fase o de agente deja sin sentido lo que se estaba preparando.
   useEffect(() => { setIntencion((i) => (i?.t === 'medir' || i?.t === 'editar' ? i : null)) }, [p.activa?.unidad, p.fase, p.turno, !!p.asalto, p.id])
+  // En móvil las acciones están debajo del tablero: al pedir un destino, sube la vista hasta él.
+  useEffect(() => {
+    if (!intencion || intencion.t === 'medir' || intencion.t === 'editar' || innerWidth >= 1000) return
+    setPest('mesa')
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
+    requestAnimationFrame(() => document.querySelector('.tablero-zona')?.scrollIntoView({ block: 'start', behavior: quieto ? 'auto' : 'smooth' }))
+  }, [intencion])
   const elegir = (id: string | null) => { setElegida(id) }
   const enfoque = a.seguir && p.activa ? p.activa.unidad : null
   const capasRef = useRef(a.capas)
