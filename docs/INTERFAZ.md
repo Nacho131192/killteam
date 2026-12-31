@@ -45,6 +45,15 @@ Es solo aspecto: el motor no sabe que existe. Cada nivel tiene su presupuesto en
 
 Reglas de lectura: la orden se distingue por forma y color, nada tapa el número de un objetivo, los bordes de área son nítidos y, visto desde arriba, el standee cede el sitio al medallón.
 
+## Dados, decisiones y atajos
+
+- **El motor decide y la bandeja lo cuenta.** El valor de cada dado se fija antes de lanzar. `src/ui/fisicaDados.ts` simula la caída y pinta ese valor en la cara que queda arriba; las pruebas lo comprueban con cientos de tiradas.
+- **Un toque salta siempre al resultado**, en cualquier momento y sobre toda la bandeja. Hay tirada rápida permanente en los ajustes.
+- **Las consecuencias, antes de confirmar.** `src/motor/comparar.ts` simula cada blanco con las cuentas del asalto: daño medio, probabilidad de baja, vida restante y reparto. Usa semilla fija, así que la cifra no baila.
+- **Nada depende solo del color.** Críticos, normales y fallos llevan icono, palabra y orden; la cobertura, icono y palabra.
+- **La rueda de mando es un atajo, no el único camino.** El dedo tapa parte de un menú radial, así que solo aparece si se pide y todo lo que ofrece está también en el panel.
+- **La IA espera a los dados** (`src/estado/tirada.ts`), con un tope por si la pestaña deja de dibujar.
+
 ## De dónde sale
 
 Se estudiaron pantallas públicas y críticas de Warhammer 40,000: Mechanicus, Chaos Gate - Daemonhunters, Rogue Trader, XCOM 2 y Darkest Dungeon II. Se tomaron ideas de estructura, nunca arte ni textos. Lo que más se les reprocha es lo que aquí se evita: paneles que tapan la mesa, datos escondidos tras el cursor, selección dudosa y letra pequeña.
@@ -52,5 +61,10 @@ Se estudiaron pantallas públicas y críticas de Warhammer 40,000: Mechanicus, C
 - [Sugerencias de jugadores sobre la interfaz de Chaos Gate](https://steamcommunity.com/app/1611910/discussions/0/3281447372946978062/) y [segunda lista](https://steamcommunity.com/app/1611910/discussions/0/5829358177494698819/)
 - [Guía de accesibilidad de Xbox 101, texto](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101) y [102, contraste](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102)
 - [Salas con código: estados y mensajes](https://gamineai.com/courses/ship-multiplayer-vertical-slice-unity-2026/lessons/lesson-8-lobby-or-join-code-ux-session-flow-that-reduces-drop-off)
+
+- [Los autores de Into the Breach: sacrificar ideas vistosas por claridad](https://gamedeveloper.com/design/-i-into-the-breach-i-dev-on-ui-design-sacrifice-cool-ideas-for-the-sake-of-clarity-every-time-) y [análisis de XCOM y XCOM 2](https://www.gamedeveloper.com/design/a-deep-dive-into-xcom-and-xcom-2)
+- [Jugadores de Baldur's Gate 3 sobre saltar las tiradas](https://steamcommunity.com/app/1086940/discussions/0/3808408963762874297/)
+- [Barras de acción y alcance del pulgar](https://ar5iv.labs.arxiv.org/html/2208.08734) y [menús radiales en juegos](https://300mind.studio/blog/radial-menus-in-game-design/)
+- [Dados con three.js y física](https://tympanus.net/codrops/2023/01/25/crafting-a-dice-roller-with-three-js-and-cannon-es/)
 
 Los fondos se regeneran con `node herramientas/forjar-escenas.mjs`.

@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { aplicar, leerPartida, rechazo, sanear, type Partida, type Suceso } from '../motor/partida'
 import { explicar } from '../motor/versiones'
 import { compararPartidas } from '../motor/animaciones'
-import { sonar, type Sonido } from '../audio/sonido'
+import { sonar, sonarTirada, type Sonido } from '../audio/sonido'
 import { guardarLocal, leerLocal } from './ajustes'
 
 const ACTUAL = 'hyc.partida', ARCHIVO = 'hyc.archivo', RESCATE = 'hyc.rescate', PASOS = 60
@@ -68,7 +68,7 @@ export function hacer(s: Suceso, o: { agrupar?: boolean; mudo?: boolean; ia?: bo
     const fin = p.fase === 'fin' && antes.fase !== 'fin'
     const cambia = p.fase !== antes.fase
     const id: Sonido | undefined = fin ? 'final' : caen ? 'baja' : s.t === 'dano' ? 'dano' : cambia ? 'fase' : s.t === 'accion' && s.id === 'combatir' ? undefined : SONIDOS[s.t]
-    if (id) sonar(id)
+    if (id === 'dados') sonarTirada(); else if (id) sonar(id)
   }
   activo(p)?.jugada(s)
   persistir()

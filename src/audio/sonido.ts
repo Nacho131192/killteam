@@ -1,5 +1,5 @@
 import mapa from '../data/sonidos.json'
-import { ajustes, alCambiarAjustes } from '../estado/ajustes'
+import { ajustes, alCambiarAjustes, calidadReal } from '../estado/ajustes'
 import { nave, recetas, type Cuadro } from './recetas'
 
 export type Sonido = Exclude<keyof typeof mapa, '_ayuda'>
@@ -47,21 +47,24 @@ function ajustar() {
   else if (ctx.state === 'suspended') void ctx.resume()
 }
 const ultimos = new Map<Sonido, number>()
-export function sonar(id: Sonido) {
+/** `fuerza` (0 a 1) baja el volumen de los golpes flojos. */
+export function sonar(id: Sonido, fuerza = 1) {
   const e = entradas[id], a = ajustes(), t = performance.now()
   // El mismo efecto dos veces casi a la vez solo ensucia.
-  if (!e || a.silencio || document.hidden || t - (ultimos.get(id) ?? -99) < 45 || !preparar()) return
+  if (!e || a.silencio || document.hidden || t - (ultimos.get(id) ?? -99) < (id === 'dado' ? 24 : 45) || !preparar()) return
   ultimos.set(id, t)
   if (e.archivo) {
     const hecho = muestras.get(e.archivo)
-    if (hecho) { const s = ctx!.createBufferSource(); s.buffer = hecho; s.connect(cuadro(e.ganancia).salida); s.start(); return }
+    if (hecho) { const s = ctx!.createBufferSource(); s.buffer = hecho; s.connect(cuadro(e.ganancia * fuerza).salida); s.start(); return }
     if (hecho === undefined) {
       muestras.set(e.archivo, null)
       fetch(e.archivo).then((r) => { if (!r.ok) throw new Error(`Falta ${e.archivo}`); return r.arrayBuffer() }).then((b) => ctx!.decodeAudioData(b)).then((b) => muestras.set(e.archivo!, b)).catch(() => {})
     }
   }
-  recetas[e.sintesis]?.(cuadro(e.ganancia))
+  recetas[e.sintesis]?.(cuadro(e.ganancia * fuerza))
 }
+/** Ruido de una tirada completa. Con la bandeja no hace falta: suena cada golpe. */
+export const sonarTirada = () => { if (ajustes().dados !== 'bandeja' || calidadReal() === 'plano' || matchMedia('(prefers-reduced-motion: reduce)').matches) sonar('dados') }
 export const listaSonidos = Object.entries(entradas).filter(([k]) => k !== '_ayuda' && k !== 'ambiente') as [Sonido, Entrada][]
 /** Efectos sin receta y archivos propios que no responden. */
 export async function revisarSonidos(): Promise<{ total: number; mal: string[] }> {

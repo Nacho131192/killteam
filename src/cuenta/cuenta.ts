@@ -23,7 +23,7 @@ export const cuentaActual = () => cuenta
 export { hayServidor }
 
 /* ── preferencias: viajan con la cuenta; los gráficos, por tipo de dispositivo ── */
-const VIAJAN = ['volumen', 'silencio', 'ambiente', 'particulas', 'capas', 'seguir', 'ritmoIA', 'intenciones', 'nivelIA', 'distancia'] as const
+const VIAJAN = ['volumen', 'silencio', 'ambiente', 'particulas', 'capas', 'seguir', 'ritmoIA', 'intenciones', 'nivelIA', 'distancia', 'dados'] as const
 const clase = () => (matchMedia('(pointer: coarse)').matches || innerWidth < 800 ? 'movil' : 'escritorio')
 const clavePerfil = (uid: string) => `hyc.perfil.${uid}`
 type PerfilLocal = Pick<FilaPerfil, 'alias' | 'emblema' | 'preferencias'>

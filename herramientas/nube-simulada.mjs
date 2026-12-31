@@ -89,6 +89,8 @@ export async function arrancar({ puerto = 0, confirmar = false, dura = 3600, avi
     } catch (e) { r = { estado: e.code === '42501' ? 403 : 400, json: { code: e.code, message: e.message } } }
     res.writeHead(r.estado, { ...cors, 'Content-Type': 'application/json', ...(r.lugar ? { Location: r.lugar } : {}) }).end(r.json === undefined ? undefined : JSON.stringify(r.json))
   })
+  // Sin caducidad: si la prueba bloquea el hilo más de 5 s, Node cerraría conexiones que el cliente aún da por vivas.
+  srv.keepAliveTimeout = 0
   await new Promise((ok) => srv.listen(puerto, '127.0.0.1', ok))
   return { url: `http://127.0.0.1:${srv.address().port}`, db, averia, accesos, cerrar: async () => { srv.closeAllConnections(); await new Promise((ok) => srv.close(ok)); await db.close() } }
 }

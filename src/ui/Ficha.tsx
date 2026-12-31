@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react'
 import type { Agente, Arma, Equipo } from '../tipos'
+import { propiasDe } from '../motor/glosario'
 import { borrarRetrato, guardarRetrato, reducirImagen, useRetrato } from '../estado/retratos'
 import { avisar } from '../estado/partida'
 import { sonar } from '../audio/sonido'
@@ -31,7 +32,7 @@ export function Ficha({ equipo: e, agente: a, armas = a.armas, lpa, mov, heridas
         <Atributos a={a} lpa={lpa} mov={mov} heridas={heridas} />
       </header>
       {extra}
-      {armas.length > 0 && <Armas armas={armas} penaliza={penaliza} />}
+      {armas.length > 0 && <Armas armas={armas} propias={propiasDe(e, a)} penaliza={penaliza} />}
       {(a.habilidades.length > 0 || a.acciones.length > 0) && (
         <div className="ficha-reglas">
           {a.habilidades.map((h) => <p key={h.nombre}><strong>{h.nombre}.</strong> {h.texto}</p>)}

@@ -167,6 +167,7 @@ export type Calculo = ReturnType<typeof calcularDisparo>
 /** Simula la tirada para orientar: daño medio y probabilidad de incapacitar. No cambia nada en juego. */
 export function pronosticar(p: Partida, a: AsaltoDisparo, n = 500, azar: Azar = Math.random) {
   let suma = 0, bajas = 0
+  const reparto: number[] = []
   const c = calcularDisparo(p, a)
   if (!c.obj) return null
   for (let i = 0; i < n; i++) {
@@ -183,9 +184,10 @@ export function pronosticar(p: Partida, a: AsaltoDisparo, n = 500, azar: Azar = 
     if (c.aguante && q.normales && c.dano[0] >= c.umbral) t -= c.aguante * (c.cada ? q.normales : 1)
     t += c.reglas.devastadora * g.exitos.criticos
     suma += t
+    reparto[Math.max(0, t)] = (reparto[Math.max(0, t)] ?? 0) + 1
     if (t >= c.obj.heridas) bajas++
   }
-  return { medio: suma / n, baja: bajas / n }
+  return { medio: suma / n, baja: bajas / n, reparto: Array.from(reparto, (x) => (x ?? 0) / n) }
 }
 /** Blancos secundarios que alcanzan Área o Ráfaga desde el primario. */
 export function secundarios(p: Partida, a: AsaltoDisparo): Unidad[] {

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Arma } from '../tipos'
 import { leer, type Dado as DadoT } from '../motor/dados'
+import type { Explicacion } from '../motor/glosario'
 import { sonar } from '../audio/sonido'
 import { Icono, type NombreIcono } from './iconos'
+import { ReglasArma } from './reglas'
 
 export function Boton({ icono, chico, tono, className = '', children, onClick, mudo, ...r }: { icono?: NombreIcono; chico?: boolean; tono?: 'fuerte' | 'peligro'; mudo?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
@@ -15,9 +17,10 @@ export function Interruptor({ activo, onCambio, children, detalle, disabled }: {
   return <button type="button" role="switch" aria-checked={activo} disabled={disabled} className="interruptor" onClick={() => { sonar('pulsar'); onCambio(!activo) }}><span>{children}{detalle && <small>{detalle}</small>}</span></button>
 }
 /** Diálogo nativo: atrapa el foco y se cierra con Escape. */
-export function Dialogo({ titulo, onCerrar, children, estrecho, guia, fijo }: { titulo: ReactNode; onCerrar: () => void; children: ReactNode; estrecho?: boolean; guia?: string; /** No se puede cerrar sin terminar lo que contiene */ fijo?: boolean }) {
+export function Dialogo({ titulo, onCerrar, children, estrecho, guia, fijo, sigue }: { /** Al cambiar, baja hasta el botón del paso siguiente si no se ve */ sigue?: unknown; titulo: ReactNode; onCerrar: () => void; children: ReactNode; estrecho?: boolean; guia?: string; /** No se puede cerrar sin terminar lo que contiene */ fijo?: boolean }) {
   const r = useRef<HTMLDialogElement>(null)
   useEffect(() => { const d = r.current!; if (!d.open) d.showModal(); return () => d.close() }, [])
+  useEffect(() => { if (sigue === undefined) return; const t = setTimeout(() => { const xs = r.current?.querySelectorAll('.boton.fuerte:not(:disabled), .boton.peligro:not(:disabled)'); xs?.[xs.length - 1]?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, 60); return () => clearTimeout(t) }, [sigue])
   return (
     <dialog ref={r} className={`dialogo ${estrecho ? 'estrecho' : ''} ${fijo ? 'asalto' : ''}`} data-guia={guia} onCancel={(e) => { e.preventDefault(); onCerrar() }} onClick={(e) => { if (e.target === r.current) onCerrar() }}>
       <div className="plancha"><div className="dialogo-cab"><h2>{titulo}</h2>{!fijo && <Boton icono="cerrar" aria-label="Cerrar" onClick={onCerrar} />}</div>{children}</div>
@@ -47,7 +50,7 @@ export function Contador({ valor, onCambio, min = 0, max = 99, etiqueta }: { val
   )
 }
 /** Tabla de armas. Si recibe onElegir, cada fila es seleccionable. */
-export function Armas({ armas, elegida, onElegir, desactivada, penaliza = false }: { armas: Arma[]; elegida?: string; onElegir?: (a: Arma) => void; desactivada?: (a: Arma) => string | null; penaliza?: boolean }) {
+export function Armas({ armas, elegida, onElegir, desactivada, propias, penaliza = false }: { armas: Arma[]; /** Textos de la ficha que explican las reglas únicas de estas armas */ propias?: Explicacion[]; elegida?: string; onElegir?: (a: Arma) => void; desactivada?: (a: Arma) => string | null; penaliza?: boolean }) {
   return (
     <table className="armas">
       <thead><tr><th scope="col">Arma</th><th scope="col"><abbr title="Ataques">Ata.</abbr></th><th scope="col"><abbr title="Impactar">Imp.</abbr></th><th scope="col">Daño</th></tr></thead>
@@ -57,7 +60,7 @@ export function Armas({ armas, elegida, onElegir, desactivada, penaliza = false 
           <tr key={a.id} data-elegida={elegida === a.id || undefined} data-no={no ? true : undefined}>
             <th scope="row">
               <span className="arma-nombre"><Icono n={a.tipo === 'distancia' ? 'disparar' : 'combatir'} tam={18} />{onElegir ? <button type="button" disabled={!!no} aria-pressed={elegida === a.id} onClick={() => { sonar('seleccionar'); onElegir(a) }}>{a.nombre}</button> : a.nombre}</span>
-              {(a.reglas.length > 0 || no) && <span className="arma-reglas">{a.reglas.join(', ')}{no && <em> {no}</em>}</span>}
+              {(a.reglas.length > 0 || no) && <span className="arma-reglas"><ReglasArma reglas={a.reglas} propias={propias} />{no && <em> {no}</em>}</span>}
             </th>
             <td className="cifra">{a.ataques}</td><td className="cifra" data-peor={penaliza || undefined}>{Math.min(6, a.impactar + (penaliza ? 1 : 0))}+</td><td className="cifra">{a.dano[0]}/{a.dano[1]}</td>
           </tr>

@@ -23,18 +23,23 @@ import { DialogoDisparo } from './Disparo'
 import { Final } from './Final'
 import { compacto, useCompacto } from '../estado/pantalla'
 import { Muelle, usarAccion } from './Muelle'
+import { Rueda, type Llamada } from './Rueda'
+import { Telon } from './Telon'
 import { Compendio } from './Reglas'
 import { BotonesResumen } from './Resumen'
 import { IntercambioPaquetes } from './Sala'
 
 const FASES: Record<Partida['fase'], string> = { despliegue: 'Despliegue', iniciativa: 'Iniciativa', gambitos: 'Gambitos', tiroteo: 'Tiroteo', puntuacion: 'Puntuación', fin: 'Final' }
-export const ATAJOS: [string, string][] = [['R', 'Reposicionarse'], ['C', 'Correr'], ['G', 'Cargar'], ['B', 'Retroceder'], ['D', 'Disparar'], ['F', 'Combatir'], ['T', 'Activar trabado'], ['O', 'Activar oculto'], ['E', 'Terminar activación'], ['Tab', 'Siguiente agente listo'], ['Intro', 'Confirmar'], ['Esc', 'Cancelar o soltar'], ['Ctrl+Z', 'Deshacer'], ['Ctrl+Y', 'Rehacer'], ['M', 'Medir'], ['1 a 4', 'Capas del tablero'], ['+ y −', 'Acercar y alejar'], ['Flechas', 'Mover la cámara'], ['V', 'Vista desde arriba'], ['N', 'Vista inclinada'], ['L', 'Registro'], ['H', 'Esta ayuda']]
+export const ATAJOS: [string, string][] = [['R', 'Reposicionarse'], ['C', 'Correr'], ['G', 'Cargar'], ['B', 'Retroceder'], ['D', 'Disparar'], ['F', 'Combatir'], ['T', 'Activar trabado'], ['O', 'Activar oculto'], ['E', 'Terminar activación'], ['Tab', 'Siguiente agente listo'], ['Intro', 'Confirmar'], ['Esc', 'Cancelar o soltar'], ['Q', 'Rueda de mando'], ['Clic derecho', 'Rueda sobre un agente'], ['Ctrl+Z', 'Deshacer'], ['Ctrl+Y', 'Rehacer'], ['M', 'Medir'], ['1 a 4', 'Capas del tablero'], ['+ y −', 'Acercar y alejar'], ['Flechas', 'Mover la cámara'], ['V', 'Vista desde arriba'], ['N', 'Vista inclinada'], ['L', 'Registro'], ['H', 'Esta ayuda']]
 const TECLA: Record<string, string> = { r: 'reposicionarse', c: 'correr', g: 'cargar', b: 'retroceder', d: 'disparar', f: 'combatir' }
 
 export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAjustes: () => void; onTutorial: () => void }) {
   const historia = usePartida(), s = useSesion(), a = useAjustes(), calidad = calidadReal(a.calidad)
   const [elegida, setElegida] = useState<string | null>(null), [intencion, setIntencion] = useState<Intencion>(null), [pest, setPest] = useState<'mesa' | '0' | '1' | 'registro'>('mesa')
   const [ficha, setFicha] = useState<string | null>(null), [abierto, setAbierto] = useState<null | 'menu' | 'reglas' | 'equipo0' | 'equipo1' | 'atajos' | 'paquetes'>(null), [capasAbiertas, setCapasAbiertas] = useState(false), [registro, setRegistro] = useState(false), [plegados, setPlegados] = useState([false, false])
+  const [rueda, setRueda] = useState<Llamada | null>(null)
+  // Sin agente bajo el puntero, la rueda es la del que está activo.
+  const llamar = (id: string | null, x: number, y: number) => { const u = id ?? p.activa?.unidad; if (!u || intencion?.t === 'editar' || p.fase === 'fin') return; sonar('pulsar'); setRueda({ unidad: u, x, y }) }
   const camara = useRef<Camara | null>(null), sel = elegida ? p.unidades.find((u) => u.id === elegida) ?? null : null
   // Cualquier cambio de turno, de fase o de agente deja sin sentido lo que se estaba preparando.
   useEffect(() => { setIntencion((i) => (i?.t === 'medir' || i?.t === 'editar' ? i : null)) }, [p.activa?.unidad, p.fase, p.turno, !!p.asalto, p.id])
@@ -53,8 +58,8 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
   const enfoque = a.seguir && p.activa ? p.activa.unidad : null
   const capasRef = useRef(a.capas)
   capasRef.current = a.capas
-  const est = useRef({ p, elegida, intencion, abierto, ficha })
-  est.current = { p, elegida, intencion, abierto, ficha }
+  const est = useRef({ p, elegida, intencion, abierto, ficha, llamar })
+  est.current = { p, elegida, intencion, abierto, ficha, llamar }
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       const { p, elegida, intencion: i } = est.current, k = e.key, m = k.toLowerCase(), t = e.target as HTMLElement
@@ -65,6 +70,7 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
       if (k === 'Escape') { if (i) setIntencion(null); else setElegida(null) }
       else if (k === 'Enter' && t.tagName !== 'BUTTON' && !t.closest('[data-unidad]')) document.querySelector<HTMLButtonElement>('.franja .fuerte, .muelle .disparar-pie .fuerte')?.click()
       else if (k === 'Tab' && p.fase === 'tiroteo' && !p.activa && !e.shiftKey && (t === document.body || t.closest('.tablero-zona'))) { const xs = listas(p, p.turno); if (xs.length) { e.preventDefault(); sonar('seleccionar'); setElegida(xs[(xs.findIndex((x) => x.id === elegida) + 1) % xs.length].id) } }
+      else if (m === 'q' && !document.querySelector('.rueda-fondo')) { const x = u ?? (p.activa ? unidad(p, p.activa.unidad) : null), v = x?.pos && cam?.enPantalla(x.pos); if (x && v) est.current.llamar(x.id, v.x, v.y) }
       else if (TECLA[m]) usarAccion(p, TECLA[m], i, setIntencion)
       else if ((m === 't' || m === 'o') && u?.lista && !p.activa && p.fase === 'tiroteo') hacer(activar(p, u, m === 't' ? 'trabar' : 'ocultar'))
       else if (m === 'e' && p.activa && mando(unidad(p, p.activa.unidad).lado)) { setIntencion(null); hacer({ t: 'terminarActivacion' }) }
@@ -120,8 +126,9 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
       </div>
       {([0, 1] as Lado[]).map((l) => <Plantel key={l} p={p} l={l} plegado={plegados[l]} onPlegar={() => setPlegados((v) => v.map((x, i) => (i === l ? !x : x)))} elegida={elegida} onElegir={(id) => { elegir(id); if (compacto()) setPest('mesa') }} onFicha={setFicha} onEquipo={() => setAbierto(l ? 'equipo1' : 'equipo0')} />)}
       <div className="centro-mesa">
-        {p.modo === 'tablero' ? <div className="tablero-zona" data-guia="tablero"><Tablero p={p} elegida={elegida} onElegir={elegir} intencion={intencion} setIntencion={setIntencion} capas={a.capas} calidad={calidad} enfoque={enfoque} onCamara={(c) => { camara.current = c; if (import.meta.env.DEV) (window as unknown as { camara: Camara | null }).camara = c }} />
+        {p.modo === 'tablero' ? <div className="tablero-zona" data-guia="tablero"><Tablero p={p} elegida={elegida} onElegir={elegir} intencion={intencion} setIntencion={setIntencion} capas={a.capas} calidad={calidad} enfoque={enfoque} onMenu={llamar} onCamara={(c) => { camara.current = c; if (import.meta.env.DEV) (window as unknown as { camara: Camara | null }).camara = c }} />
           <div className="tablero-zoom"><Boton chico icono="mas" aria-label="Acercar" onClick={() => camara.current?.acercar(1.35)} /><Boton chico icono="menos" aria-label="Alejar" onClick={() => camara.current?.acercar(0.74)} /><Boton chico icono="mapa" aria-label="Ver todo el tablero" onClick={() => camara.current?.vista('inclinada')} /></div>
+          <Telon p={p} />
           <AvisoTablero p={p} intencion={intencion} setIntencion={setIntencion} /></div> : <Fisica p={p} />}
       </div>
       <section className="muelle" aria-label="Acciones" data-guia="muelle" data-plegado={(estrecha && !cajon) || undefined}>
@@ -129,6 +136,7 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
         <div className="muelle-cuerpo">{p.fase === 'fin' ? <div className="fila entre envuelve"><h2>Así quedó el campo</h2><Boton tono="fuerte" onClick={() => setEnMesa(false)}>Volver al resultado</Boton></div> : <Muelle p={p} sel={sel} elegida={elegida} intencion={intencion} setIntencion={setIntencion} onFicha={setFicha} onElegir={elegir} />}</div></section>
       <Registro p={p} abierto={registro} />
       <nav className="pestanas-mesa" aria-label="Vistas">{([['mesa', 'Mesa', 'mapa'], ['0', p.bandos[0].nombre, 'escudo'], ['1', p.bandos[1].nombre, 'escudo'], ['registro', 'Registro', 'registro']] as [typeof pest, string, NombreIcono][]).map(([id, t, i]) => <button key={id} type="button" aria-current={pest === id || undefined} onClick={() => { sonar('pulsar'); setPest(id) }}><Icono n={i} tam={20} /><span>{t}</span></button>)}</nav>
+      {rueda && !p.asalto && <Rueda key={`${rueda.unidad}${rueda.x}`} p={p} en={rueda} intencion={intencion} setIntencion={setIntencion} onCerrar={() => setRueda(null)} onElegir={elegir} onFicha={setFicha} />}
       {p.asalto?.tipo === 'disparo' && <DialogoDisparo p={p} a={p.asalto} />}
       {p.asalto?.tipo === 'lucha' && <DialogoCombate p={p} a={p.asalto} />}
       {ficha && !p.asalto && <FichaViva p={p} u={unidad(p, ficha)} onCerrar={() => setFicha(null)} onColocar={(u) => { setFicha(null); setPest('mesa'); setIntencion({ t: 'colocar', punto: null, que: { nombre: u.nombre, tipo: 'agente', lado: u.lado, radio: radioPeana(agenteDe(p, u).peana), max: null, desde: null, unidad: u.id, ayuda: 'Toca dónde vuelve a la mesa.' } }) }} />}

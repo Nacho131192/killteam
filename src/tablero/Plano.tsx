@@ -108,7 +108,7 @@ export default function Plano({ p, ps, mascara, elegida, arrastre, pieza, oyente
   const [w, h] = vert ? [ALTO, ANCHO] : [ANCHO, ALTO], lado = (l: 0 | 1) => temaDe(p.equipos[l].familia).acento, puesto = (tipo: string, id: string, q: Punto) => (arrastre?.tipo === tipo && arrastre.id === id ? arrastre.pos : q)
   return (
     <div className="plano" ref={caja} style={{ ['--prop' as string]: `${w} / ${h}` }}>
-      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%`, touchAction: arrastre || inicio.current?.agarra ? 'none' : 'pan-x pan-y' }} role="group" aria-label="Tablero de 30 por 22 pulgadas" onPointerDown={baja} onPointerMove={mueve} onPointerUp={sube} onPointerCancel={() => { inicio.current = null }} onPointerLeave={() => oy.current.onCursor(null, null)}>
+      <svg viewBox={`0 0 ${w} ${h}`} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%`, touchAction: arrastre || inicio.current?.agarra ? 'none' : 'pan-x pan-y' }} role="group" aria-label="Tablero de 30 por 22 pulgadas" onPointerDown={baja} onPointerMove={mueve} onPointerUp={sube} onPointerCancel={() => { inicio.current = null }} onPointerLeave={() => oy.current.onCursor(null, null)} onContextMenu={(e) => { e.preventDefault(); inicio.current = null; oy.current.onMenu((e.target as Element).closest?.('[data-unidad]')?.getAttribute('data-unidad') ?? null, e.clientX, e.clientY) }}>
         <g ref={g} transform={vert ? `translate(${ALTO} 0) rotate(90)` : undefined}>
           <image href={`./arte/suelo-${p.suelo}.webp`} width="30" height="22" preserveAspectRatio="none" />
           {[0, 1].map((l) => <rect key={l} x={l ? 27 : 0} width="3" height="22" fill={lado(l as 0 | 1)} opacity={p.fase === 'despliegue' ? 0.3 : 0.13} />)}

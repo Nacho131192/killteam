@@ -1,8 +1,9 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { compararBlancos } from '../motor/comparar'
 import type { Capas } from '../motor/proyecciones'
 import { mascaraMovimiento, mascaraTiro, despejar, plantillaArma, plantillaColocar, plantillaIntencion, plantillaLucha, pulgadas, vectorMovimiento, zonasDe, type Mascara, type Primitiva } from '../motor/proyecciones'
 import { costeRuta, distancia, enTablero, radioPeana, type Punto } from '../motor/geometria'
-import { costeBasica, agenteDe, armasDe, clases, unidad, type Partida } from '../motor/partida'
+import { costeBasica, agenteDe, armasDe, clases, enemigosEncima, unidad, type Partida } from '../motor/partida'
 import { hacer } from '../estado/partida'
 import { mando, miLado } from '../red/sesion'
 import { useAjustes } from '../estado/ajustes'
@@ -15,8 +16,10 @@ import Plano from './Plano'
 
 const Tablero3D = lazy(() => import('./Tablero3D'))
 export type Arrastre = { tipo: 'u' | 'z' | 'o'; id: string; pos: Punto } | null
-export interface OyentesTablero { onToque(t: { punto: Punto; unidad: string | null; pieza: string | null; objetivo: string | null }): void; onCursor(p: Punto | null, unidad: string | null): void; agarrable(t: { unidad: string | null; pieza: string | null; objetivo: string | null }): { tipo: 'u' | 'z' | 'o'; id: string } | null; onArrastre(a: { tipo: 'u' | 'z' | 'o'; id: string }, p: Punto): void; onPerdido?(): void }
-export interface PropsVista { p: Partida; ps: Primitiva[]; mascara: Mascara | null; elegida: string | null; arrastre: Arrastre; pieza: string | null; oyentes: OyentesTablero; onCamara: (c: Camara | null) => void; enfoque: string | null }
+export interface OyentesTablero { onToque(t: { punto: Punto; unidad: string | null; pieza: string | null; objetivo: string | null }): void; onCursor(p: Punto | null, unidad: string | null): void; agarrable(t: { unidad: string | null; pieza: string | null; objetivo: string | null }): { tipo: 'u' | 'z' | 'o'; id: string } | null; onArrastre(a: { tipo: 'u' | 'z' | 'o'; id: string }, p: Punto): void; onPerdido?(): void; /** Clic derecho o pulsación larga */ onMenu(unidad: string | null, x: number, y: number): void }
+/** Blanco elegido y blancos posibles mientras se apunta */
+export interface Mira { blanco: string | null; posibles: string[] }
+export interface PropsVista { p: Partida; ps: Primitiva[]; mascara: Mascara | null; elegida: string | null; arrastre: Arrastre; pieza: string | null; mira?: Mira; oyentes: OyentesTablero; onCamara: (c: Camara | null) => void; enfoque: string | null }
 
 /** Si el 3D falla (controlador, memoria), la partida sigue en el plano sin perder nada. */
 class Red3D extends Component<{ children: ReactNode; alFallar: () => void; plan: ReactNode }, { mal: boolean }> {
@@ -26,7 +29,7 @@ class Red3D extends Component<{ children: ReactNode; alFallar: () => void; plan:
   render() { return this.state.mal ? this.props.plan : this.props.children }
 }
 
-export function Tablero({ p, elegida, onElegir, intencion, setIntencion, capas, calidad, onCamara, enfoque }: { p: Partida; elegida: string | null; onElegir: (id: string | null) => void; intencion: Intencion; setIntencion: (i: Intencion) => void; capas: Capas; calidad: Nivel3D | 'plano'; onCamara: (c: Camara | null) => void; enfoque: string | null }) {
+export function Tablero({ p, elegida, onElegir, intencion, setIntencion, capas, calidad, onCamara, enfoque, onMenu }: { onMenu: (unidad: string | null, x: number, y: number) => void; p: Partida; elegida: string | null; onElegir: (id: string | null) => void; intencion: Intencion; setIntencion: (i: Intencion) => void; capas: Capas; calidad: Nivel3D | 'plano'; onCamara: (c: Camara | null) => void; enfoque: string | null }) {
   const [cursor, setCursor] = useState<Punto | null>(null), [sobre, setSobre] = useState<string | null>(null), [arrastre, setArrastre] = useState<Arrastre>(null), [fallo, setFallo] = useState(false)
   const a = useAjustes(), ia = useIA(), i = intencion, activa = p.activa ? unidad(p, p.activa.unidad) : null
   useEffect(() => { setCursor(null) }, [i?.t])
@@ -34,6 +37,13 @@ export function Tablero({ p, elegida, onElegir, intencion, setIntencion, capas, 
   /* ── qué se dibuja ── */
   const asalto = p.asalto
   const lee = a.intenciones && p.ias && ia.plan && !ia.pensando ? ia : null
+  // A quién se puede atacar ahora: el tablero lo marca antes de gastar la acción.
+  const mira = useMemo<(Mira & { bajas: Map<string, number> }) | undefined>(() => {
+    if (!activa || !activa.pos) return
+    if (i?.t === 'apuntar') { const w = armasDe(p, activa).find((x) => x.id === i.arma), xs = w ? compararBlancos(p, activa, w).filter((x) => !x.no) : []; return { blanco: i.blanco, posibles: xs.map((x) => x.u.id), bajas: new Map(xs.map((x) => [x.u.id, x.baja])) } }
+    if (i?.t === 'trabar') return { blanco: i.blanco, posibles: (enemigosEncima(p, activa) ?? []).map((u) => u.id), bajas: new Map() }
+    if (asalto) return { blanco: asalto.blanco, posibles: [], bajas: new Map() }
+  }, [p, i?.t, i?.t === 'apuntar' ? i.arma : null, i?.t === 'apuntar' || i?.t === 'trabar' ? i.blanco : null])
   const ps = useMemo<Primitiva[]>(() => {
     const xs: Primitiva[] = [], enemigo = (l: 0 | 1) => (activa ? l !== activa.lado : false)
     if (capas.rastro && p.rastro && p.rastro.ruta.length > 1 && i?.t !== 'mover') { const u = p.unidades.find((x) => x.id === p.rastro!.unidad); if (u && !u.caida) xs.push({ t: 'linea', pts: p.rastro.ruta, e: 'rastro', trazos: true, flecha: true, ancho: 0.06 }, { t: 'circulo', x: p.rastro.ruta[0].x, y: p.rastro.ruta[0].y, r: radioPeana(agenteDe(p, u).peana), e: 'rastro', trazos: true }) }
@@ -51,10 +61,12 @@ export function Tablero({ p, elegida, onElegir, intencion, setIntencion, capas, 
     else if (asalto?.tipo === 'disparo' && asalto.blanco) { const yo = unidad(p, asalto.atacante), w = [...armasDe(p, yo), ...agenteDe(p, yo).armas].find((x) => x.id === asalto.arma); if (w) xs.push(...plantillaArma(p, yo, w, unidad(p, asalto.primario?.id ?? asalto.blanco))) }
     else if (asalto?.tipo === 'lucha') xs.push(...plantillaLucha(p, unidad(p, asalto.atacante), unidad(p, asalto.blanco)))
     if (lee?.plan && !asalto && !i && esDeIA(p, unidad(p, lee.plan.unidad).lado) && (!activa || activa.id === lee.plan.unidad)) xs.push(...plantillaIntencion(p, lee.plan.unidad, lee.plan.pasos, lee.motivo?.meta))
+    // Al apuntar, cada blanco posible lleva su probabilidad de caer junto a la peana.
+    if (mira && i?.t === 'apuntar') for (const [id, k] of mira.bajas) { const u = unidad(p, id); if (u.pos && id !== i.blanco) xs.push({ t: 'texto', x: u.pos.x, y: u.pos.y + radioPeana(agenteDe(p, u).peana) + 0.5, s: `${Math.round(k * 100)} %`, e: 'tiro' }) }
     // A distancia, las heridas se leen encima de cada medallón.
     if (a.distancia) for (const u of p.unidades) { const d = !u.caida && u.pos; if (d) xs.push({ t: 'texto', x: d.x, y: d.y - radioPeana(agenteDe(p, u).peana) - 0.45, s: String(u.heridas), e: 'vida' }) }
     return despejar(xs, p.objetivos.filter((o) => !o.portador))
-  }, [p, i, cursor, sobre, elegida, capas, activa, lee, a.distancia])
+  }, [p, i, cursor, sobre, elegida, capas, activa, lee, a.distancia, mira])
   const mascara = useMemo<Mascara | null>(() => {
     if (i?.t === 'mover') return mascaraMovimiento(p, i.accion)
     if (i?.t === 'apuntar' && capas.alcance && activa) { const w = armasDe(p, activa).find((x) => x.id === i.arma); return w ? mascaraTiro(p, activa, w) : null }
@@ -64,6 +76,7 @@ export function Tablero({ p, elegida, onElegir, intencion, setIntencion, capas, 
   /* ── qué hace cada toque ── */
   const oyentes: OyentesTablero = {
     onPerdido: () => setFallo(true),
+    onMenu: (u, x, y) => { if (!arrastre) onMenu(u, x, y) },
     onCursor: (q, u) => { if (i && (i.t === 'mover' || i.t === 'colocar' || (i.t === 'medir' && i.pts.length === 1))) setCursor(q); else if (cursor) setCursor(null); if (u !== sobre) setSobre(u) },
     agarrable: (t) => {
       if (i?.t === 'editar') return t.unidad ? { tipo: 'u', id: t.unidad } : t.objetivo ? { tipo: 'o', id: t.objetivo } : t.pieza ? { tipo: 'z', id: t.pieza } : null
@@ -91,7 +104,7 @@ export function Tablero({ p, elegida, onElegir, intencion, setIntencion, capas, 
       onElegir(t.unidad)
     },
   }
-  const vista: PropsVista = { p, ps, mascara, elegida, arrastre, pieza: i?.t === 'editar' ? i.pieza : null, oyentes, onCamara, enfoque }
+  const vista: PropsVista = { p, ps, mascara, elegida, arrastre, mira, pieza: i?.t === 'editar' ? i.pieza : null, oyentes, onCamara, enfoque }
   return calidad === 'plano' || fallo ? <Plano {...vista} /> : (
     <Red3D alFallar={() => setFallo(true)} plan={<Plano {...vista} />}><Suspense fallback={<div className="escena cargando" role="status">Encendiendo los braseros…</div>}><Tablero3D key={calidad} {...vista} nivel={calidad} adapta={a.calidad === 'auto' || calidad === 'baja'} /></Suspense></Red3D>
   )

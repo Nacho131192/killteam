@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { calcularDisparo, prepararDisparo, secundarios, vetoBlanco, type AsaltoDisparo, type Repeticiones } from '../motor/asalto'
 import { contar, d6, resistir, tirar, tirarAtaque, type Dado as DadoT } from '../motor/dados'
 import { interpretarReglas } from '../motor/reglasArma'
@@ -7,14 +7,15 @@ import { aplicarDisparo, terminarDisparo } from '../motor/resolver'
 import { encadenar, hacer } from '../estado/partida'
 import { esDeIA } from '../ia/piloto'
 import { mando } from '../red/sesion'
-import { sonar } from '../audio/sonido'
+import { sonar, sonarTirada } from '../audio/sonido'
 import type { Lado } from '../tipos'
-import { Boton, Contador, Dado, Dialogo } from '../ui/piezas'
+import { Bandeja, Recuento } from '../ui/Bandeja'
+import { Boton, Contador, Dialogo } from '../ui/piezas'
 import { Cara } from './Cara'
 
 /** Repeticiones que permite el arma, más la de mando. Todo queda anotado en el asalto. */
 export function Repetir({ dados, sel, rep, o, onDados, pm, onMando, limpiar }: { dados: DadoT[]; sel: number[]; rep: Repeticiones; o: { equilibradas: number; incesante: boolean; implacable: boolean }; onDados: (d: DadoT[], r: Repeticiones) => void; pm: number; onMando: () => boolean; limpiar: () => void }) {
-  const repetir = (is: number[], r: Repeticiones) => { sonar('dados'); onDados(dados.map((d, i) => (is.includes(i) && d.valor !== null && !d.repetido ? { valor: d6(), repetido: true } : d)), r); limpiar() }
+  const repetir = (is: number[], r: Repeticiones) => { sonarTirada(); onDados(dados.map((d, i) => (is.includes(i) && d.valor !== null && !d.repetido ? { valor: d6(), repetido: true } : d)), r); limpiar() }
   const ok = sel.length > 0 && sel.every((i) => dados[i] && dados[i].valor !== null && !dados[i].repetido), iguales = ok && new Set(sel.map((i) => dados[i].valor)).size === 1
   return (
     <div className="fila envuelve">
@@ -25,16 +26,25 @@ export function Repetir({ dados, sel, rep, o, onDados, pm, onMando, limpiar }: {
     </div>
   )
 }
-export function Tirada({ titulo, dados, objetivo, critico, n, onTirar, manual, onDados, sel, onSel, etiqueta, mia, puede = mia, espera = 'Tira tu rival', boton }: { /** Quién puede lanzar estos dados, si no es su dueño */ puede?: boolean; espera?: string; boton?: string; titulo: string; dados: DadoT[] | null; objetivo: number; critico: number; n: number; onTirar?: () => void; manual: boolean; onDados: (d: DadoT[]) => void; sel: number[]; onSel: (i: number) => void; etiqueta: string; mia: boolean }) {
+export function Tirada({ titulo, dados, objetivo, critico, n, onTirar, manual, onDados, sel, onSel, etiqueta, mia, familia, onQuieta, puede = mia, espera = 'Tira tu rival', boton }: { /** Color de los dados */ familia: string; /** Avisa cuando los dados echan a rodar y cuando se paran */ onQuieta?: (si: boolean) => void; /** Quién puede lanzar estos dados, si no es su dueño */ puede?: boolean; espera?: string; boton?: string; titulo: string; dados: DadoT[] | null; objetivo: number; critico: number; n: number; onTirar?: () => void; manual: boolean; onDados: (d: DadoT[]) => void; sel: number[]; onSel: (i: number) => void; etiqueta: string; mia: boolean }) {
+  // Solo ruedan los dados que se tiran a la vista; al recargar o entrar tarde aparecen ya colocados.
+  const vacia = useRef(!dados)
+  if (!dados) vacia.current = true
+  const [quieta, setQuieta] = useState(!!dados)
+  useEffect(() => { if (!dados) setQuieta(false) }, [!dados])
   return (
     <div className="tirada">
       <div className="fila entre envuelve"><h3>{titulo}</h3><span className="cifra apagado">{n} {n === 1 ? 'dado' : 'dados'}, éxito con {objetivo}+{critico < 6 ? `, crítico con ${critico}+` : ''}</span></div>
-      {dados ? <div className="dados">{dados.map((d, i) => <Dado key={`${i}-${d.valor}-${d.repetido}`} dado={d} objetivo={objetivo} critico={critico} retraso={manual ? 0 : i * 60} elegido={sel.includes(i)} etiqueta={`${etiqueta} ${i + 1}`} onClick={d.valor === null || !mia ? undefined : () => { sonar('pulsar'); if (manual) onDados(dados.map((x, j) => (j === i ? { ...x, valor: ((x.valor ?? 0) % 6) + 1 } : x))); else onSel(i) }} />)}{!dados.length && <p className="apagado">Sin dados que tirar.</p>}</div>
+      {dados ? <>{dados.length ? <Bandeja dados={dados} objetivo={objetivo} critico={critico} familias={[familia]} sel={sel} etiquetas={dados.map((_, i) => `${etiqueta} ${i + 1}`)} animar={vacia.current && !manual} ordena={!manual} onQuieta={(si) => { setQuieta(si); onQuieta?.(si) }} onDado={!mia ? undefined : (i) => { sonar('pulsar'); if (manual) onDados(dados.map((x, j) => (j === i ? { ...x, valor: ((x.valor ?? 0) % 6) + 1 } : x))); else onSel(i) }} /> : <SinDados onQuieta={onQuieta} />}
+        {quieta && dados.length > 0 && <Recuento dados={dados} objetivo={objetivo} critico={critico} />}</>
         : onTirar && <Boton mudo tono="fuerte" icono="dados" disabled={!puede} onClick={onTirar}>{!puede ? espera : boton ? boton : manual ? 'Anotar mis dados' : `Tirar ${n} ${n === 1 ? 'dado' : 'dados'}`}</Boton>}
       {dados && manual && mia && dados.length > 0 && <p className="ayuda">Toca cada dado hasta que muestre lo que ha salido en la mesa.</p>}
     </div>
   )
 }
+const SinDados = ({ onQuieta }: { onQuieta?: (si: boolean) => void }) => { useEffect(() => { onQuieta?.(true) }, []); return <p className="apagado">Sin dados que tirar.</p> }
+/** Si ya se puede leer una tirada: falso mientras no hay dados o siguen rodando. */
+export function usarCalma(hay: boolean) { const [q, setQ] = useState(hay); useEffect(() => { if (!hay) setQ(false) }, [hay]); return [hay && q, setQ] as const }
 export const usarSeleccion = () => { const [sel, setSel] = useState<number[]>([]); return { sel, alternar: (i: number) => setSel((v) => (v.includes(i) ? v.filter((x) => x !== i) : [...v, i])), limpiar: () => setSel([]) } }
 export const gastarMando = (l: Lado) => !!hacer({ t: 'ardid', lado: l, id: 'repeticion', pm: 1 }, { agrupar: true })
 const g = { agrupar: true, mudo: true } as const
@@ -43,7 +53,7 @@ const g = { agrupar: true, mudo: true } as const
 export function DialogoDisparo({ p, a }: { p: Partida; a: AsaltoDisparo }) {
   const c = calcularDisparo(p, a), { yo, arma, obj } = c, rival = otro(yo.lado), sA = usarSeleccion(), sD = usarSeleccion(), mia = mando(yo.lado), suya = obj ? mando(obj.lado) : true
   const cambiar = (x: Partial<AsaltoDisparo>) => hacer({ t: 'asalto', cambio: x }, g)
-  const manual = () => 0.4
+  const manual = () => 0.4, fam = (u: Unidad) => p.equipos[u.lado].familia, [vistoA, setVistoA] = usarCalma(!!a.ataque), [vistoD, setVistoD] = usarCalma(!!a.defensa)
   // Contra la IA, ella avisa cuando ha terminado de repetir sus dados; la persona marca el ritmo del resto.
   const iaAtaca = esDeIA(p, yo.lado), iaDefiende = !!obj && esDeIA(p, obj.lado), piensaA = iaAtaca && !a.listoA, piensaD = iaDefiende && !a.listoD
   const aplicar = () => encadenar(aplicarDisparo(p, a), { agrupar: true })
@@ -51,26 +61,26 @@ export function DialogoDisparo({ p, a }: { p: Partida; a: AsaltoDisparo }) {
   const seguir = (u: Unidad) => { sonar('seleccionar'); cambiar({ blanco: u.id, ...prepararDisparo(p, yo, arma, u, a) }) }
   const r = interpretarReglas(arma.reglas)
   return (
-    <Dialogo titulo={`Dispara ${yo.nombre}`} fijo onCerrar={() => {}} guia="disparo">
+    <Dialogo titulo={`Dispara ${yo.nombre}`} fijo sigue={`${a.blanco}${!!a.ataque}${vistoA}${!!a.defensa}${vistoD}${!!a.resistencia}`} onCerrar={() => {}} guia="disparo">
       {obj ? (
         <div className="pila">
           <div className="enfrentados"><span className="fila"><Cara p={p} u={yo} tam={58} /><strong>{yo.nombre}</strong></span><span className="enfrentados-arma"><strong>{arma.nombre}</strong><small className="cifra">Daño {c.dano[0]}/{c.dano[1]}{arma.reglas.length ? `. ${arma.reglas.join(', ')}` : ''}</small></span><span className="fila"><strong>{obj.nombre}</strong><Cara p={p} u={obj} tam={58} /></span></div>
           <div className="cara-a-cara"><div className="pila">
-          <Tirada titulo="Ataque" etiqueta="Ataque" mia={mia} espera={iaAtaca ? 'La IA prepara el ataque…' : undefined} dados={a.ataque} objetivo={c.impactar} critico={c.reglas.letal ?? 6} n={c.ataques} manual={a.manual} onTirar={() => { sonar('disparar'); setTimeout(() => sonar('dados'), 200); cambiar({ ataque: a.manual ? tirarAtaque(arma.ataques, c.reglas, manual) : tirarAtaque(arma.ataques, c.reglas) }) }} onDados={(ataque) => cambiar({ ataque })} sel={sA.sel} onSel={(i) => !a.defensa && sA.alternar(i)} />
-          {a.ataque && !a.defensa && !a.manual && mia && <><p className="ayuda">Toca los dados que quieras repetir.</p><Repetir dados={a.ataque} sel={sA.sel} rep={a.repA} limpiar={sA.limpiar} o={{ equilibradas: c.reglas.equilibrada ? 1 : 0, incesante: c.reglas.incesante, implacable: c.reglas.implacable }} pm={p.bandos[yo.lado].pm} onMando={() => gastarMando(yo.lado)} onDados={(ataque, repA) => cambiar({ ataque, repA })} /></>}
-          {c.guardado && <p className="exitos">Guardas <strong>{contar(c.guardado.exitos)}</strong>.{c.guardado.notas.map((n) => <small key={n}>{n}</small>)}</p>}
+          <Tirada titulo="Ataque" etiqueta="Ataque" mia={mia} familia={fam(yo)} onQuieta={setVistoA} espera={iaAtaca ? 'La IA prepara el ataque…' : undefined} dados={a.ataque} objetivo={c.impactar} critico={c.reglas.letal ?? 6} n={c.ataques} manual={a.manual} onTirar={() => { sonar('disparar'); setTimeout(sonarTirada, 200); cambiar({ ataque: a.manual ? tirarAtaque(arma.ataques, c.reglas, manual) : tirarAtaque(arma.ataques, c.reglas) }) }} onDados={(ataque) => cambiar({ ataque })} sel={sA.sel} onSel={(i) => !a.defensa && sA.alternar(i)} />
+          {a.ataque && vistoA && !a.defensa && !a.manual && mia && <><p className="ayuda">Toca los dados que quieras repetir.</p><Repetir dados={a.ataque} sel={sA.sel} rep={a.repA} limpiar={sA.limpiar} o={{ equilibradas: c.reglas.equilibrada ? 1 : 0, incesante: c.reglas.incesante, implacable: c.reglas.implacable }} pm={p.bandos[yo.lado].pm} onMando={() => gastarMando(yo.lado)} onDados={(ataque, repA) => cambiar({ ataque, repA })} /></>}
+          {c.guardado && vistoA && <p className="exitos">Guardas <strong>{contar(c.guardado.exitos)}</strong>.{c.guardado.notas.map((n) => <small key={n}>{n}</small>)}</p>}
           </div><div className="pila">
-          {a.ataque && c.reserva && <>
-            <Tirada titulo={`Defensa de ${obj.nombre}`} etiqueta="Defensa" mia={suya} puede={!piensaA && (suya || (iaDefiende && mia))} espera={iaAtaca ? 'La IA repasa sus dados…' : undefined} boton={iaDefiende ? `Tirar por la IA (${c.nDef})` : undefined} dados={a.defensa} objetivo={c.od.salvacion} critico={c.od.critico ?? 6} n={c.nDef} manual={a.manual && !iaDefiende} onTirar={() => { sonar('dados'); cambiar({ listoA: true, defensa: a.manual && !iaDefiende ? tirar(c.nDef, manual) : tirar(c.nDef) }) }} onDados={(defensa) => cambiar({ defensa })} sel={sD.sel} onSel={(i) => !a.resistencia && sD.alternar(i)} />
+          {a.ataque && vistoA && c.reserva && <>
+            <Tirada titulo={`Defensa de ${obj.nombre}`} etiqueta="Defensa" familia={fam(obj)} onQuieta={setVistoD} mia={suya} puede={!piensaA && (suya || (iaDefiende && mia))} espera={iaAtaca ? 'La IA repasa sus dados…' : undefined} boton={iaDefiende ? `Tirar por la IA (${c.nDef})` : undefined} dados={a.defensa} objetivo={c.od.salvacion} critico={c.od.critico ?? 6} n={c.nDef} manual={a.manual && !iaDefiende} onTirar={() => { sonarTirada(); cambiar({ listoA: true, defensa: a.manual && !iaDefiende ? tirar(c.nDef, manual) : tirar(c.nDef) }) }} onDados={(defensa) => cambiar({ defensa })} sel={sD.sel} onSel={(i) => !a.resistencia && sD.alternar(i)} />
             {(c.reserva.guardados > 0 || c.reserva.perfora > 0) && <p className="ayuda">{[c.reserva.guardados > 0 && `${c.reserva.guardados} por cobertura sin tirar`, c.reserva.perfora > 0 && `${c.reserva.perfora} menos por penetración`].filter(Boolean).join('; ')}.</p>}
-            {a.defensa && !a.manual && !a.resistencia && c.nDef > 0 && suya && <Repetir dados={a.defensa} sel={sD.sel} rep={a.repD} limpiar={sD.limpiar} o={{ equilibradas: c.repDef, incesante: false, implacable: false }} pm={p.bandos[rival].pm} onMando={() => gastarMando(rival)} onDados={(defensa, repD) => cambiar({ defensa, repD })} />}
+            {a.defensa && vistoD && !a.manual && !a.resistencia && c.nDef > 0 && suya && <Repetir dados={a.defensa} sel={sD.sel} rep={a.repD} limpiar={sD.limpiar} o={{ equilibradas: c.repDef, incesante: false, implacable: false }} pm={p.bandos[rival].pm} onMando={() => gastarMando(rival)} onDados={(defensa, repD) => cambiar({ defensa, repD })} />}
           </>}
           </div></div>
-          {c.reparto && c.exDef && (
+          {c.reparto && c.exDef && vistoA && vistoD && (
             <div className="vitela desenlace" aria-live="polite">
               <h3>{c.total ? `${c.total} de daño` : 'Aguanta el disparo'}</h3>
               <p>Ataque: {contar(c.guardado!.exitos)}. Defensa: {contar(c.exDef)}. Sin bloquear: {contar(c.reparto)}{c.devasta ? `, más ${c.devasta} por Devastadora` : ''}.</p>
-              {c.modo && c.bruto > 0 && (a.resistencia ? <p>Resistencia: {a.resistencia.tiradas.map((t) => (t === null ? 'sin tirada' : t)).join(', ')}. Entran {a.resistencia.total} de {c.bruto}.</p> : c.faltaResistir && <Boton chico mudo icono="dados" disabled={!suya} onClick={() => { sonar('dados'); cambiar({ resistencia: resistir(c.porDado, c.modo ?? 'tirar') }) }}>{c.modo === 'seguro' ? 'Aplicar Robustez enfermiza' : suya ? 'Tirar resistencia' : iaDefiende ? 'La IA tira resistencia…' : 'Resiste tu rival'}</Boton>)}
+              {c.modo && c.bruto > 0 && (a.resistencia ? <p>Resistencia: {a.resistencia.tiradas.map((t) => (t === null ? 'sin tirada' : t)).join(', ')}. Entran {a.resistencia.total} de {c.bruto}.</p> : c.faltaResistir && <Boton mudo tono="fuerte" icono="dados" disabled={!suya} onClick={() => { sonar('dados'); cambiar({ resistencia: resistir(c.porDado, c.modo ?? 'tirar') }) }}>{c.modo === 'seguro' ? 'Aplicar Robustez enfermiza' : suya ? 'Tirar resistencia' : iaDefiende ? 'La IA tira resistencia…' : 'Resiste tu rival'}</Boton>)}
               <div className="fila entre envuelve"><span>Corregir el daño</span><Contador etiqueta="Corrección de daño" valor={a.ajuste} min={-20} max={20} onCambio={(ajuste) => cambiar({ ajuste })} /></div>
               <Boton mudo tono={c.total ? 'peligro' : 'fuerte'} disabled={c.faltaResistir || piensaD || !(mia || (iaAtaca && suya))} onClick={aplicar}>{piensaD ? 'La IA repasa su defensa…' : !(mia || (iaAtaca && suya)) ? 'Espera a tu rival' : iaAtaca && c.total ? `Encajar ${c.total} en ${obj.nombre}` : c.total ? `Aplicar ${c.total} a ${obj.nombre}` : 'Continuar'}</Boton>
             </div>

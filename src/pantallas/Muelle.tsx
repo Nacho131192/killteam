@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import misiones from '../data/misiones.json'
 import type { AccionUnica, Lado } from '../tipos'
 import { encadenar, hacer } from '../estado/partida'
@@ -14,7 +14,8 @@ import { activar, agenteDe, basicas, costeBasica, disco, enemigosEncima, fuenteG
 import type { Colocable, Intencion } from '../tablero/intencion'
 import { estiloTema } from '../ui/emblemas'
 import { Icono, type NombreIcono } from '../ui/iconos'
-import { Boton, Contador, Dado, Dialogo } from '../ui/piezas'
+import { Bandeja } from '../ui/Bandeja'
+import { Boton, Contador, Dialogo } from '../ui/piezas'
 import { apuntarVacio, PanelApuntar, PanelTrabar, trabarVacio } from './Apuntar'
 import { Cara } from './Cara'
 import { PanelIA } from './PanelIA'
@@ -58,15 +59,15 @@ function Despliegue({ p, setIntencion }: PropsMuelle) {
 function Iniciativa({ p }: { p: Partida }) {
   const t = p.tirada, empate = t && t[0] === t[1], gana = t && !empate ? ((t[0] > t[1] ? 0 : 1) as Lado) : null
   const decide = empate ? (p.iniciativa === null ? null : otro(p.iniciativa)) : gana
-  const elige = decide !== null && esDeIA(p, decide)
-  const tirar = () => hacer({ t: 'tirada', valores: [d6(), d6()] })
+  const elige = decide !== null && esDeIA(p, decide), rodada = useRef(!t), [quieta, setQuieta] = useState(!!t)
+  const tirar = () => { rodada.current = true; setQuieta(false); hacer({ t: 'tirada', valores: [d6(), d6()] }) }
   const elegir = (l: Lado) => hacer({ t: 'iniciativa', ganador: l, humos: p.marcadores.filter((m) => m.tipo === 'humo').map(() => d3()) })
   return (
     <div className="pila"><h2>¿Quién toma la iniciativa?</h2>
       {!t ? <><p>Cada jugador tira un dado. El más alto decide quién empieza.</p><div className="fila envuelve"><Boton mudo tono="fuerte" icono="dados" data-guia="tirar-iniciativa" onClick={tirar}>Tirar por los dos</Boton>{([0, 1] as Lado[]).filter(() => mando(0) && mando(1)).map((l) => <Boton key={l} mudo onClick={() => elegir(l)}>Empieza {p.bandos[l].nombre}</Boton>)}</div></>
-        : <><div className="fila envuelve duelo-dados">{([0, 1] as Lado[]).map((l) => <span key={l} className="fila"><Dado key={`${l}-${p.rev}`} dado={{ valor: t[l], repetido: false }} objetivo={2} retraso={l * 120} etiqueta={p.bandos[l].nombre} /><strong>{p.bandos[l].nombre}</strong></span>)}</div>
-          <p>{decide === null ? 'Empate en el primer punto: repetid la tirada.' : `${empate ? 'Empate. ' : ''}${elige ? `${p.bandos[decide].nombre} está decidiendo…` : `Decide ${p.bandos[decide].nombre}.`}`}</p>
-          <div className="fila envuelve">{decide === null ? <Boton mudo tono="fuerte" icono="dados" onClick={tirar}>Repetir</Boton> : ([0, 1] as Lado[]).map((l) => <Boton key={l} mudo disabled={!mando(decide)} tono={l === decide ? 'fuerte' : undefined} onClick={() => elegir(l)}>Empieza {p.bandos[l].nombre}</Boton>)}</div></>}
+        : <><div className="duelo-dados"><strong>{p.bandos[0].nombre}</strong><Bandeja key={t.join()+p.punto+p.rev} dados={t.map((valor) => ({ valor, repetido: false }))} objetivo={2} resultados={gana === null ? ['normal', 'normal'] : gana ? ['fallo', 'critico'] : ['critico', 'fallo']} familias={p.equipos.map((e) => e.familia)} etiquetas={p.bandos.map((b) => b.nombre)} animar={rodada.current} ordena={false} onQuieta={setQuieta} /><strong>{p.bandos[1].nombre}</strong></div>
+          {quieta && <><p>{decide === null ? 'Empate en el primer punto: repetid la tirada.' : `${empate ? 'Empate. ' : ''}${elige ? `${p.bandos[decide].nombre} está decidiendo…` : `Decide ${p.bandos[decide].nombre}.`}`}</p>
+          <div className="fila envuelve">{decide === null ? <Boton mudo tono="fuerte" icono="dados" onClick={tirar}>Repetir</Boton> : ([0, 1] as Lado[]).map((l) => <Boton key={l} mudo disabled={!mando(decide)} tono={l === decide ? 'fuerte' : undefined} onClick={() => elegir(l)}>Empieza {p.bandos[l].nombre}</Boton>)}</div></>}</>}
     </div>
   )
 }

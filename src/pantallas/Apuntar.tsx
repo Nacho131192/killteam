@@ -1,5 +1,7 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { calcularLucha, mejorasDe, prepararDisparo, pronosticar, sirve, vetoArma, vetoBlanco, visionDe } from '../motor/asalto'
+import { azarFijo, compararBlancos, semillaDe, TIRADAS } from '../motor/comparar'
+import { propiasDe } from '../motor/glosario'
 import { interpretarReglas } from '../motor/reglasArma'
 import { agenteDe, armasDe, enemigosEncima, nuevaLucha, nuevoDisparo, otro, paDisparo, penalizaImpactar, unidad, vivas, type Partida, type Unidad } from '../motor/partida'
 import { mejorMele } from '../ia/decidir'
@@ -9,6 +11,7 @@ import { sonar } from '../audio/sonido'
 import type { Intencion } from '../tablero/intencion'
 import { Armas, Boton, Contador, Interruptor } from '../ui/piezas'
 import { Cara } from './Cara'
+import { Cobertura, Reparto, VidaPrevista } from './Prevision'
 
 const EXTRAS = ['Certera 1', 'Equilibrada', 'Incesante', 'Implacable', 'Severa', 'Desgarradora', 'Castigadora', 'Letal 5+', 'Penetración 1', 'Críticos de penetración 1', 'Saturación', 'Aturdidora']
 type Apunta = Extract<Intencion, { t: 'apuntar' }>
@@ -18,7 +21,8 @@ export const trabarVacio = (): Traba => ({ t: 'trabar', blanco: null, armas: [nu
 
 /** Panel de tiro: el arma y el blanco se eligen con el tablero a la vista, que muestra alcance, líneas y plantilla. */
 export function PanelApuntar({ p, i, setI, elegida, onElegir }: { p: Partida; i: Apunta; setI: (i: Intencion) => void; elegida: string | null; onElegir: (id: string | null) => void }) {
-  const yo = unidad(p, p.activa!.unidad), armas = armasDe(p, yo).filter((w) => w.tipo === 'distancia'), arma = armas.find((w) => w.id === i.arma) ?? null, rivales = vivas(p, otro(yo.lado))
+  const yo = unidad(p, p.activa!.unidad), armas = armasDe(p, yo).filter((w) => w.tipo === 'distancia'), arma = armas.find((w) => w.id === i.arma) ?? null, [porDano, setPorDano] = useState(false)
+  const blancos = useMemo(() => { const xs = arma ? compararBlancos(p, yo, arma) : []; return porDano ? [...xs].sort((a, b) => Number(!!a.no) - Number(!!b.no) || b.baja - a.baja || b.medio - a.medio) : xs }, [p, i.arma, porDano]), posibles = blancos.filter((x) => !x.no), tope = Math.max(0, ...posibles.map((x) => x.medio))
   useEffect(() => { if (!i.arma) { const w = armas.find((x) => !vetoArma(p, yo, x)); if (w) setI({ ...i, arma: w.id }) } }, [])
   // Tocar una ficha rival en el tablero la convierte en blanco.
   useEffect(() => {
@@ -28,7 +32,7 @@ export function PanelApuntar({ p, i, setI, elegida, onElegir }: { p: Partida; i:
   }, [elegida, i.arma])
   const obj = i.blanco ? unidad(p, i.blanco) : null
   const asalto = arma && obj ? nuevoDisparo(p, arma.id, obj.id, i) : null
-  const pron = useMemo(() => (asalto ? pronosticar(p, asalto, 400) : null), [p, i.arma, i.blanco, JSON.stringify([i.cond, i.activas, i.extras])])
+  const pron = useMemo(() => (asalto ? pronosticar(p, asalto, TIRADAS, azarFijo(semillaDe(obj!.id))) : null), [p, i.arma, i.blanco, JSON.stringify([i.cond, i.activas, i.extras])])
   const reglas = interpretarReglas(arma?.reglas ?? []), no = arma && obj ? vetoBlanco(p, yo, arma, obj) : null, v = obj && visionDe(p, yo, obj)
   const mias = arma ? mejorasDe(p, yo, 'disparar').filter((m) => sirve(m, arma)) : [], suyas = obj ? mejorasDe(p, obj, 'defender') : [], cond = (c: Partial<Apunta['cond']>) => setI({ ...i, cond: { ...i.cond, ...c } })
   const elegirArma = (id: string) => { const w = armas.find((x) => x.id === id)!; setI({ ...i, arma: id, ...(obj ? prepararDisparo(p, yo, w, obj) : {}) }) }
@@ -43,11 +47,15 @@ export function PanelApuntar({ p, i, setI, elegida, onElegir }: { p: Partida; i:
     <div className="pila apuntar" data-guia="apuntar">
       <div className="fila entre envuelve"><h2>Apunta con {yo.nombre}</h2><Boton chico onClick={() => setI(null)}>Cancelar</Boton></div>
       <div className="apuntar-rejilla">
-        <div className="vitela"><Armas armas={armas} elegida={i.arma ?? undefined} penaliza={penalizaImpactar(p, yo)} desactivada={(w) => vetoArma(p, yo, w)} onElegir={(w) => elegirArma(w.id)} /></div>
-        <div className="blancos" role="listbox" aria-label="Blancos">{rivales.map((u) => ({ u, no: arma ? vetoBlanco(p, yo, arma, u) : null, v: visionDe(p, yo, u) })).sort((a, b) => Number(!!a.no) - Number(!!b.no) || (a.v?.distancia ?? 0) - (b.v?.distancia ?? 0)).map(({ u, no: x, v: w }) => (
-          <button key={u.id} type="button" role="option" aria-selected={i.blanco === u.id} className="blanco" data-no={x ? true : undefined} onClick={() => { sonar('seleccionar'); onElegir(u.id) }}>
-            <Cara p={p} u={u} tam={46} /><span><strong>{u.nombre}</strong><small className="cifra">{u.heridas} heridas, salv. {agenteDe(p, u).salv}+{w ? `, ${w.distancia.toFixed(1).replace('.', ',')}"` : ''}</small><small>{x ?? ([w?.cubierto && 'a cubierto', w?.ofuscado && !w.cubierto && 'ofuscado', u.orden === 'ocultar' && 'oculto'].filter(Boolean).join(', ') || (w ? 'A tiro limpio' : ''))}</small></span>
-          </button>))}</div>
+        <div className="vitela"><Armas armas={armas} propias={propiasDe(p.equipos[yo.lado], agenteDe(p, yo))} elegida={i.arma ?? undefined} penaliza={penalizaImpactar(p, yo)} desactivada={(w) => vetoArma(p, yo, w)} onElegir={(w) => elegirArma(w.id)} /></div>
+        <div className="pila">
+          {posibles.length > 1 && <div className="fila entre envuelve"><span className="apagado">{posibles.length} blancos posibles</span><div className="fila" role="radiogroup" aria-label="Ordenar blancos"><Boton chico role="radio" aria-checked={!porDano} onClick={() => setPorDano(false)}>Cercanos</Boton><Boton chico role="radio" aria-checked={porDano} onClick={() => setPorDano(true)}>Más daño</Boton></div></div>}
+          <div className="blancos" role="listbox" aria-label="Blancos">{blancos.map((x) => { const { u, no: veto, v: w } = x; return (
+            <button key={u.id} type="button" role="option" aria-selected={i.blanco === u.id} className="blanco" data-no={veto ? true : undefined} onClick={() => { sonar('seleccionar'); onElegir(u.id) }}>
+              <Cara p={p} u={u} tam={46} /><span className="crece"><strong>{u.nombre}</strong>{veto ? <><small className="cifra">{u.heridas} heridas{w ? `, ${w.distancia.toFixed(1).replace('.', ',')}"` : ''}</small><small>{veto}</small></> : <><VidaPrevista p={p} u={u} medio={x.medio} /><small className="cifra">{u.heridas} heridas, salv. {agenteDe(p, u).salv}+{w ? `, ${w.distancia.toFixed(1).replace('.', ',')}"` : ''}</small><Cobertura c={x} /></>}</span>
+              {!veto && <span className="previsto cifra"><b>{x.medio.toFixed(1).replace('.', ',')}</b><small>daño</small><b data-alto={x.baja >= 0.5 || undefined}>{Math.round(x.baja * 100)} %</b><small>baja</small>{posibles.length > 1 && x.medio === tope && tope > 0 && <em>Más daño</em>}</span>}
+            </button>) })}</div>
+        </div>
       </div>
       {obj && arma && <>
         {no && <p className="nota mal">{no}. Según el tablero no es un blanco válido; la mesa decide.</p>}
@@ -59,6 +67,7 @@ export function PanelApuntar({ p, i, setI, elegida, onElegir }: { p: Partida; i:
           {suyas.map((m) => <Boton key={m.id} chico aria-pressed={!!i.activas[`d-${m.id}`]} title={`Defensa del blanco. ${m.efecto.condicion ?? ''}`} onClick={() => setI({ ...i, activas: { ...i.activas, [`d-${m.id}`]: !i.activas[`d-${m.id}`] } })}>{m.nombre}</Boton>)}
         </div>
         {v && v.motivos.length > 0 && <p className="ayuda">{v.motivos.join('. ')}.</p>}
+        {pron && <section className="losa prevision"><div><h3>Qué puede pasar</h3><p>{obj.nombre} tiene {obj.heridas} {obj.heridas === 1 ? 'herida' : 'heridas'}. Las barras rojas lo incapacitan.</p></div><Reparto reparto={pron.reparto} heridas={obj.heridas} /></section>}
         <details><summary>Más ajustes{activos ? ` (${activos} reglas activas)` : ''}</summary><div className="pila">
           <div className="fila entre"><span>Modificar Impactar</span><Contador etiqueta="Penalización a Impactar" valor={i.cond.mod} min={-2} max={2} onCambio={(x) => cond({ mod: x })} /></div>
           <div className="fila entre"><span>Dados de defensa de más o de menos</span><Contador etiqueta="Dados de defensa" valor={i.cond.defensa} min={-3} max={3} onCambio={(x) => cond({ defensa: x })} /></div>
@@ -89,7 +98,7 @@ export function PanelTrabar({ p, i, setI, elegida, onElegir }: { p: Partida; i: 
       {rivales.length > 1 && <div className="blancos">{rivales.map((u) => <button key={u.id} type="button" className="blanco" aria-pressed={i.blanco === u.id} onClick={() => { sonar('seleccionar'); onElegir(u.id); setI({ ...i, blanco: u.id, armas: [i.armas[0], null] }) }}><Cara p={p} u={u} tam={46} /><span><strong>{u.nombre}</strong><small className="cifra">{u.heridas} heridas</small></span></button>)}</div>}
       {el && <div className="condiciones">{([0, 1] as const).map((n) => { const u = par[n]!, c = asalto && calcularLucha(p, asalto, n); return (
         <section key={n} className="losa pila"><div className="fila"><Cara p={p} u={u} tam={54} /><div><h3>{u.nombre}</h3><p className="apagado">{n ? (rivalIA ? 'La IA ha elegido su arma' : 'Contraataca') : 'Ataca'}{c ? `, impacta a ${c.impactar}+${c.ayuda ? ` con ${c.ayuda} de apoyo` : ''}` : ''}</p></div></div>
-          <div className="vitela"><Armas armas={lista(n)} elegida={armas[n] ?? undefined} penaliza={penalizaImpactar(p, u)} onElegir={n && rivalIA ? undefined : (w) => setI({ ...i, armas: n ? [armas[0], w.id] : [w.id, armas[1]] })} /></div>
+          <div className="vitela"><Armas armas={lista(n)} propias={propiasDe(p.equipos[u.lado], agenteDe(p, u))} elegida={armas[n] ?? undefined} penaliza={penalizaImpactar(p, u)} onElegir={n && rivalIA ? undefined : (w) => setI({ ...i, armas: n ? [armas[0], w.id] : [w.id, armas[1]] })} /></div>
           {mesa && <div className="fila entre"><span>Amigos en apoyo</span><Contador etiqueta={`Apoyos de ${u.nombre}`} valor={i.apoyo[n]} max={4} onCambio={(x) => setI({ ...i, apoyo: n ? [i.apoyo[0], x] : [x, i.apoyo[1]] })} /></div>}
           {c?.todas.map((m) => <Interruptor key={m.id} activo={c.on.includes(m)} onCambio={(x) => setI({ ...i, quita: { ...i.quita, [`${n}-${m.id}`]: !x } })} detalle={[m.efecto.reglas?.join(', '), m.efecto.condicion].filter(Boolean).join('. ')}>{m.nombre}</Interruptor>)}
         </section>) })}</div>}

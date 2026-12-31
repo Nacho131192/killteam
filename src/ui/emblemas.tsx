@@ -39,7 +39,11 @@ const escudos: Record<string, string> = {
   pico: 'M8 4l20 8L50 4l22 8 20-8-4 58c-3 16-18 30-38 45C30 92 15 78 12 62Z',
 }
 export type Tema = (typeof temas)['leal']
-export const temaDe = (familia?: string): Tema => (temas as Record<string, Tema>)[familia ?? ''] ?? temas.leal
+/** Librea neutra para el segundo bando cuando los dos comparten colores. No es una facción: solo evita confundirlos. */
+const ACERO: Tema = { nombre: 'Acero', acento: '#6f9cc4', vivo: '#cfe6fb', fondo: '#27415a', tela: '#1d242b', filo: '#e6eef5', escudo: 'recto' }
+export const temaDe = (familia?: string): Tema => (familia === 'acero' ? ACERO : (temas as Record<string, Tema>)[familia ?? ''] ?? temas.leal)
+/** Colores con los que se ve cada bando en el tablero */
+export const libreaDe = (equipos: { familia: string }[], l: 0 | 1) => (l && equipos[0].familia === equipos[1].familia ? 'acero' : equipos[l].familia)
 /** Variables CSS con los colores del bando; se colocan en cualquier contenedor. */
 export const estiloTema = (familia?: string) => {
   const t = temaDe(familia)

@@ -4,7 +4,8 @@ import { ajustes } from '../estado/ajustes'
 import { hacer, partidaActual, ponerVetoIA, suscribir } from '../estado/partida'
 import { rutaActual } from '../estado/ruta'
 import { activar, rechazo, unidad, type Partida, type Suceso } from '../motor/partida'
-import { sonar } from '../audio/sonido'
+import { sonar, sonarTirada } from '../audio/sonido'
+import { dadosQuietos } from '../estado/tirada'
 import { decidir, type Decision } from './decidir'
 import type { Motivo, Plan } from './planes'
 
@@ -61,6 +62,8 @@ async function pensar() {
       const nueva = d.motivo && d.motivo.texto !== lectura.motivo?.texto
       poner({ lado: l, pensando: false, motivo: d.motivo, plan: d.plan, historial: nueva ? [...lectura.historial, { n: p.rev, punto: p.punto, texto: d.plan ? `${unidad(p, d.plan.unidad).nombre}: ${d.motivo!.texto.charAt(0).toLowerCase()}${d.motivo!.texto.slice(1)}` : d.motivo!.texto }].slice(-60) : lectura.historial })
       await dormir(Math.max(0, d.pausa * RITMO[ajustes().ritmoIA] - (performance.now() - t)))
+      // No se adelanta a los dados que todavía ruedan en pantalla.
+      await dadosQuietos()
       // Si la mesa ha cambiado mientras pensaba (deshacer, otra batalla), esa decisión ya no vale.
       if (partidaActual() !== p) { planes = [null, null]; jugo = true; break }
       planes[l] = d.plan
@@ -77,7 +80,7 @@ function jugar(xs: Suceso[]): boolean {
     if (s.t === 'dano' && unidad(p, s.unidad).caida) continue
     const sonido = s.t === 'asalto' ? ('ataque' in s.cambio && s.cambio.ataque && !p.asalto!['lucha' as never] ? 'dados' : 'defensa' in s.cambio && s.cambio.defensa ? 'dados' : 'dados' in s.cambio ? 'combatir' : null) : s.t === 'asaltar' ? (s.asalto.tipo === 'disparo' ? 'disparar' : 'combatir') : null
     if (!hacer(s, { ia: true, agrupar: algo, mudo: ['usarArma', 'asalto', 'asaltar', 'nota', 'finAsalto'].includes(s.t) || (s.t === 'accion' && ['disparar', 'combatir'].includes(s.id)) })) { if (!algo) return false; continue }
-    if (sonido) sonar(sonido)
+    if (sonido === 'dados') sonarTirada(); else if (sonido) sonar(sonido)
     algo = true
   }
   return algo

@@ -4,7 +4,7 @@ import type { Animacion } from '../motor/animaciones'
 import { dentro, radioPeana, type Punto } from '../motor/geometria'
 import { agenteDe, controlDe, type Partida, type Unidad } from '../motor/partida'
 import type { Mascara, Primitiva } from '../motor/proyecciones'
-import { temaDe } from '../ui/emblemas'
+import { libreaDe, temaDe } from '../ui/emblemas'
 import { Capas3D, V3 } from './capas3d'
 import { Efectos3D, ESTILO } from './efectos3d'
 import { ambienteDe, BRASEROS, crearHDRI, crearLlamas, crearMesa, crearNave, RUMBO_SOL, type Nave } from './entorno3d'
@@ -12,7 +12,7 @@ import { crearMateriales, texturaRuido, type Materiales } from './materiales3d'
 import { PERFILES, type CapasVisuales, type Nivel3D, type Perfil } from './perfiles'
 import { Revelado } from './revelado'
 import { ANCHO_STANDEE, lamina, peana, recortar, type Recorte } from './standee3d'
-import { en, Taller } from './taller3d'
+import { cascote, en, Taller } from './taller3d'
 import { ALTURA, construirPieza } from './terreno3d'
 
 export interface Toque { punto: Punto; unidad: string | null; pieza: string | null; objetivo: string | null }
@@ -23,14 +23,16 @@ export interface Oyentes {
   agarrable(t: Toque): { tipo: 'u' | 'z' | 'o'; id: string } | null
   onArrastre(a: { tipo: 'u' | 'z' | 'o'; id: string }, p: Punto): void
   onPerdido(): void
+  /** Clic derecho sin arrastrar o pulsación larga con el dedo */
+  onMenu(unidad: string | null, x: number, y: number): void
 }
 interface Ficha3D {
   id: string; clave: string; familia: string; g: T.Group; cuerpo: T.Group; /** Bisagra del standee: se inclina hacia la cámara y se balancea */ pie: T.Group; cara: T.MeshStandardMaterial; impreso: T.MeshStandardMaterial; aro: T.MeshStandardMaterial; disco: T.Mesh; tapa: T.Mesh; mordaza: T.Mesh; gema: T.Mesh; capucha: T.Mesh; gemaMat: T.MeshStandardMaterial; vida: T.Mesh; vidaMat: T.MeshBasicMaterial; halo: T.ShaderMaterial; veneno: T.Mesh; toques: T.Object3D[]
   r: number; alto: number; heridas: number; destino: T.Vector3; ruta: { pts: T.Vector3[]; t: number; dura: number } | null; golpe: number; destello: number; caida: number; alza: number; alzaMeta: number; giro: number; activa: boolean
   /** Muelle del balanceo: ángulo y velocidad en dos ejes */ osc: { x: number; z: number; vx: number; vz: number }; antes: T.Vector3
 }
-const ACERO = { acento: '#6f9cc4', vivo: '#cfe6fb' }
-const tema = (f: string): { acento: string; vivo: string } => (f === 'acero' ? ACERO : temaDe(f))
+/** Cada retrato se monta una vez por equipo, agente y librea. */
+export const claveCara = (p: Partida, u: { lado: 0 | 1; agente: string }) => `${p.equipos[u.lado].id}/${u.agente}/${libreaDe(p.equipos, u.lado)}`
 const suave = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const GROSOR = 0.3
 /** Luz propia del retrato impreso, para que se lea también en sombra */
@@ -63,9 +65,10 @@ export class Escena3D {
   private p: Partida | null = null
   private escala = { value: 600 }
   private pendientes: { cuando: number; haz: () => void }[] = []
-  private trazos: { m: T.Mesh; de: T.Vector3; a: T.Vector3; t: number; dura: number; arco: number; fin: () => void }[] = []
+  private trazos: { m: T.Mesh; de: T.Vector3; a: T.Vector3; t: number; dura: number; arco: number; /** Color de la estela, o 0 si no deja */ estela: number; fin: () => void }[] = []
   private anillos: { m: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>; t: number; dura: number; r: number }[] = []
-  private quemas: { m: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial>; t: number }[] = []
+  private quemas: { m: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial>; t: number; dura: number; piedras?: T.Group }[] = []
+  private destellos: { m: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>; t: number; dura: number }[] = []
   private vuelo: { desde: T.Vector3; hasta: T.Vector3; camDe: T.Vector3; camA: T.Vector3; t: number; dura: number } | null = null
   /** Plano corto de una baja: guarda desde dónde hay que volver */
   private corto: { hasta: number; objetivo: T.Vector3; camara: T.Vector3; encuadre: 'inclinada' | 'cenital' | null } | null = null
@@ -244,7 +247,7 @@ export class Escena3D {
     t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4
     this.caras.get(clave)?.dispose()
     this.caras.set(clave, t)
-    if (this.p) for (const u of this.p.unidades) if (`${this.p.equipos[u.lado].id}/${u.agente}` === clave) { const f = this.fichas.get(u.id); if (f) { f.cara.map = t; f.cara.needsUpdate = true } }
+    if (this.p) for (const u of this.p.unidades) if (claveCara(this.p, u) === clave) { const f = this.fichas.get(u.id); if (f) { f.cara.map = t; f.cara.needsUpdate = true } }
     this.sucio = true
   }
   /** Troquela el retrato de cada agente y lo monta en su acrílico. */
@@ -272,13 +275,13 @@ export class Escena3D {
   /** Canto del acrílico: recoge la luz del bando, como el metacrilato teñido. */
   private canto(familia: string) {
     let m = this.cantos.get(familia)
-    if (!m) { const t = tema(familia); m = new T.MeshPhysicalMaterial({ color: t.vivo, emissive: t.acento, emissiveIntensity: 0.55, roughness: 0.12, metalness: 0, clearcoat: this.alta ? 1 : 0, transparent: true, opacity: 0.88 }); this.cantos.set(familia, m) }
+    if (!m) { const t = temaDe(familia); m = new T.MeshPhysicalMaterial({ color: t.vivo, emissive: t.acento, emissiveIntensity: 0.55, roughness: 0.12, metalness: 0, clearcoat: this.alta ? 1 : 0, transparent: true, opacity: 0.88 }); this.cantos.set(familia, m) }
     return m
   }
   private geo(k: string, f: () => T.BufferGeometry) { let g = this.geos.get(k); if (!g) this.geos.set(k, (g = f())); return g }
   private altura(x: number, y: number) { const z = this.p?.terreno.find((q) => ['plataforma', 'contenedor'].includes(q.tipo) && dentro({ x, y }, q)); return z ? ALTURA[z.tipo] : 0 }
   private nueva(p: Partida, u: Unidad): Ficha3D {
-    const a = agenteDe(p, u), r = radioPeana(a.peana), familia = this.tono(p, u.lado), t = tema(familia), clave = `${p.equipos[u.lado].id}/${u.agente}`, g = new T.Group(), cuerpo = new T.Group(), pie = new T.Group(), k = r.toFixed(3), alto = 0.8 + r * 1.9
+    const a = agenteDe(p, u), r = radioPeana(a.peana), familia = libreaDe(p.equipos, u.lado), t = temaDe(familia), clave = claveCara(p, u), g = new T.Group(), cuerpo = new T.Group(), pie = new T.Group(), k = r.toFixed(3), alto = 0.8 + r * 1.9
     if (!this.geos.has(`canto${k}`)) for (const [n, x] of Object.entries(peana(r, this.perfil.detalle, GROSOR))) this.geos.set(`${n}${k}`, x)
     const malla = (n: string, m: T.Material) => { const x = new T.Mesh(this.geos.get(`${n}${k}`)!, m); x.castShadow = x.receiveShadow = true; return x }
     // Peana de cuatro piezas: canto remachado, aro con el tono del bando, escena en relieve y mordaza.
@@ -294,7 +297,7 @@ export class Escena3D {
     const vidaMat = new T.MeshBasicMaterial({ color: 0x9ccc72, transparent: true }), vida = new T.Mesh(new T.BufferGeometry(), vidaMat)
     const sombra = new T.Mesh(this.geo(`s${k}`, () => new T.PlaneGeometry(r * 3.7, r * 3.7).rotateX(-Math.PI / 2)), this.mats.sombra), vacia = new T.Mesh(this.geo(`v${k}`, () => new T.RingGeometry(r * 1.04, r * 1.24, 56).rotateX(-Math.PI / 2)), this.negro)
     sombra.position.y = 0.012; vacia.position.y = 0.05; vida.position.y = 0.06
-    const halo = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { color: { value: new T.Color(0xffe9b0) }, op: { value: 0 }, activa: { value: 0 }, t: this.tiempoGpu }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 color; uniform float op; uniform float activa; uniform float t; varying vec2 q; void main(){ float r=length(q), a=atan(q.y,q.x)/6.2832; float an=smoothstep(.76,.79,r)*(1.-smoothstep(.86,.89,r)); float m=smoothstep(.12,.16,abs(fract(a*4.+t*.12)-.5)); float ext=smoothstep(.9,.92,r)*(1.-smoothstep(.97,1.,r))*step(.62,fract(a*24.-t*.3)); float gl=(1.-smoothstep(.0,.22,abs(r-.82)))*.25; float k=(mix(an,an*m+ext,activa)+gl)*op; gl_FragColor=vec4(color*k*1.35,1.); }' })
+    const halo = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { color: { value: new T.Color(0xffe9b0) }, op: { value: 0 }, activa: { value: 0 }, t: this.tiempoGpu }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 color; uniform float op; uniform float activa; uniform float t; varying vec2 q; void main(){ float r=length(q), a=atan(q.y,q.x)/6.2832; if(activa>1.5){ float g=t*(activa>2.5?.09:0.); float s=abs(fract((a+g)*4.)-.5); float corch=smoothstep(.72,.75,r)*(1.-smoothstep(.83,.86,r))*step(s,.2); float aguja=smoothstep(.62,.64,r)*(1.-smoothstep(.97,.99,r))*step(abs(s-.0),.018); float pul=activa>2.5?.8+.2*sin(t*6.):.75; gl_FragColor=vec4(color*(corch+aguja*1.4+(1.-smoothstep(0.,.2,abs(r-.79)))*.22)*op*pul*1.5,1.); return; } float an=smoothstep(.76,.79,r)*(1.-smoothstep(.86,.89,r)); float m=smoothstep(.12,.16,abs(fract(a*4.+t*.12)-.5)); float ext=smoothstep(.9,.92,r)*(1.-smoothstep(.97,1.,r))*step(.62,fract(a*24.-t*.3)); float gl=(1.-smoothstep(.0,.22,abs(r-.82)))*.25; float k=(mix(an,an*m+ext,activa)+gl)*op; gl_FragColor=vec4(color*k*1.35,1.); }' })
     const aureola = new T.Mesh(this.geo(`h${k}`, () => new T.PlaneGeometry(r * 3.5, r * 3.5).rotateX(-Math.PI / 2)), halo)
     aureola.position.y = 0.07
     const veneno = new T.Mesh(this.geo('p', () => new T.IcosahedronGeometry(0.15, 0)), new T.MeshStandardMaterial({ color: 0x9fc23a, emissive: 0x6f9a12, emissiveIntensity: 1.1, roughness: 0.3 }))
@@ -310,8 +313,6 @@ export class Escena3D {
     this.montar(f)
     return f
   }
-  /** Si los dos bandos comparten colores, el segundo se tiñe de acero para no confundirlos. */
-  private tono(p: Partida, l: 0 | 1) { const f = p.equipos[l].familia; return l && p.equipos[0].familia === f ? 'acero' : f }
   private negro = new T.MeshBasicMaterial({ color: 0x0a0a0a, transparent: true, opacity: 0.78 })
   private soltarFicha(f: Ficha3D) { this.escena.remove(f.g); f.vida.geometry.dispose(); for (const m of [f.cara, f.impreso, f.aro, f.gemaMat, f.vidaMat, f.halo, f.veneno.material as T.Material]) m.dispose() }
   /** Orienta los standees: miran a la cámara, se reclinan con ella y desde arriba ceden el sitio al medallón. */
@@ -335,10 +336,10 @@ export class Escena3D {
     f.vida.geometry = new T.RingGeometry(f.r * 1.06, f.r * 1.22, 56, 1, Math.PI / 2, Math.max(0.001, (n / max) * Math.PI * 2)).rotateX(-Math.PI / 2)
     f.vidaMat.color.set(n < max / 2 ? 0xff5a3a : n < max ? 0xf2c14e : 0x9edb68)
   }
-  sincronizar(p: Partida, o: { elegida: string | null; arrastre: { tipo: string; id: string; pos: Punto } | null; pieza: string | null }) {
+  sincronizar(p: Partida, o: { elegida: string | null; arrastre: { tipo: string; id: string; pos: Punto } | null; pieza: string | null; mira?: { blanco: string | null; posibles: string[] } }) {
     const antes = this.p
     this.p = p
-    if (antes && antes.id !== p.id) { this.fichas.forEach((f) => this.soltarFicha(f)); this.fichas.clear(); this.quemas.forEach((q) => { this.escena.remove(q.m); q.m.geometry.dispose(); q.m.material.dispose() }); this.quemas = []; this.pendientes = [] }
+    if (antes && antes.id !== p.id) { this.fichas.forEach((f) => this.soltarFicha(f)); this.fichas.clear(); this.quemas.forEach((q) => this.borrarQuema(q)); this.quemas = []; this.pendientes = [] }
     if (this.sueloId !== p.suelo) { this.sueloId = p.suelo; this.vestir(p.suelo) }
     const piezas = p.terreno.map((z) => (o.arrastre?.tipo === 'z' && o.arrastre.id === z.id ? { ...z, ...o.arrastre.pos } : z)), ft = JSON.stringify([piezas, o.pieza])
     if (ft !== this.firmaTerreno) {
@@ -360,18 +361,19 @@ export class Escena3D {
       f.activa = p.activa?.unidad === u.id
       const usada = p.fase === 'tiroteo' && !u.lista && !f.activa
       f.cara.color.set(usada ? 0x6b6b6b : 0xffffff); f.impreso.color.set(usada ? 0x5a5a5e : 0xffffff); f.impreso.emissiveIntensity = usada ? 0.08 : BRILLO; f.impreso.userData.brillo = f.impreso.emissiveIntensity
-      f.aro.color.set(tema(f.familia).acento).multiplyScalar(usada ? 0.4 : 1)
+      f.aro.color.set(temaDe(f.familia).acento).multiplyScalar(usada ? 0.4 : 1)
       f.gemaMat.color.set(u.orden === 'trabar' ? 0xff8a34 : 0x6f8aa0); f.gemaMat.emissive.set(u.orden === 'trabar' ? 0xd9530c : 0x22384c)
       f.veneno.visible = !!u.fichas.veneno
+      const blanco = o.mira?.blanco === u.id, posible = !!o.mira?.posibles.includes(u.id)
       f.gema.visible = u.orden === 'trabar'; f.capucha.visible = !f.gema.visible
-      f.halo.uniforms.color.value.set(f.activa ? 0xffe2a0 : tema(f.familia).vivo); f.halo.uniforms.activa.value = f.activa ? 1 : 0
-      f.halo.uniforms.op.value = f.activa ? 1 : o.elegida === u.id ? 0.85 : p.fase === 'tiroteo' && !p.activa && u.lista && u.lado === p.turno ? 0.32 : 0
+      f.halo.uniforms.color.value.set(blanco || posible ? 0xff4a2e : f.activa ? 0xffe2a0 : temaDe(f.familia).vivo); f.halo.uniforms.activa.value = blanco ? 3 : posible ? 2 : f.activa ? 1 : 0
+      f.halo.uniforms.op.value = blanco ? 1.25 : posible ? 0.7 : f.activa ? 1 : o.elegida === u.id ? 0.85 : p.fase === 'tiroteo' && !p.activa && u.lista && u.lado === p.turno ? 0.32 : 0
       f.alzaMeta = f.activa ? 0.24 : o.elegida === u.id ? 0.14 : 0
       if (!u.caida && f.caida) { f.caida = 0; f.cuerpo.scale.setScalar(1) }
     }
     this.rotular(p, o.elegida)
     const turno = p.activa ? p.unidades.find((u) => u.id === p.activa!.unidad)?.lado : p.turno
-    this.contra.color.set(temaDe(p.equipos[turno ?? 0].familia).acento); this.contra.intensity = this.perfil.envejece ? 1.5 : 0.6
+    this.contra.color.set(temaDe(libreaDe(p.equipos, turno ?? 0)).acento); this.contra.intensity = this.perfil.envejece ? 1.5 : 0.6
     if (this.dormida) this.asentar()
     this.sombras()
   }
@@ -384,7 +386,7 @@ export class Escena3D {
       if (!u || u.caida || !u.pos) { this.placas.get(id)?.remove(); this.placas.delete(id); continue }
       let el = this.placas.get(id)
       if (!el) { el = document.createElement('span'); el.className = 'placa-agente'; el.append(document.createElement('strong'), document.createElement('small')); this.rotulos.append(el); this.placas.set(id, el) }
-      el.style.setProperty('--t', temaDe(p.equipos[u.lado].familia).vivo); el.children[0].textContent = u.nombre; el.children[1].textContent = `${u.heridas}/${agenteDe(p, u).heridas}`
+      el.style.setProperty('--t', temaDe(libreaDe(p.equipos, u.lado)).vivo); el.children[0].textContent = u.nombre; el.children[1].textContent = `${u.heridas}/${agenteDe(p, u).heridas}`
     }
   }
   /** Libera geometrías, materiales y texturas propias; los materiales compartidos del terreno se conservan. */
@@ -399,7 +401,7 @@ export class Escena3D {
   }
   private sombras() { this.r.shadowMap.needsUpdate = true; this.sucio = true }
   private objetivo(p: Partida, x: { x: number; y: number; id: string; c: 0 | 1 | null; marca: 0 | 1 | null; portador: string | null }, i: number) {
-    const g = new T.Group(), color = new T.Color(x.c === null ? 0xefe3c4 : temaDe(p.equipos[x.c].familia).acento)
+    const g = new T.Group(), color = new T.Color(x.c === null ? 0xefe3c4 : temaDe(libreaDe(p.equipos, x.c)).acento)
     g.position.copy(V3(x, x.portador ? 0.9 : this.altura(x.x, x.y)))
     g.userData.objetivo = x.id
     if (x.portador) g.scale.setScalar(0.45)
@@ -415,7 +417,7 @@ export class Escena3D {
     const nucleo = new T.Mesh(new T.OctahedronGeometry(0.1).scale(1, 2, 1), new T.MeshBasicMaterial({ color: color.clone().multiplyScalar(this.alta ? 2.6 : 1) })), cristal = new T.Mesh(new T.OctahedronGeometry(0.22).scale(1, 1.7, 1), this.mats.cristal)
     nucleo.position.y = cristal.position.y = 1.12
     const c = document.createElement('canvas'); c.width = c.height = 128
-    const k = c.getContext('2d')!; k.fillStyle = `#${(x.marca === null ? new T.Color(0xefe3c4) : new T.Color(temaDe(p.equipos[x.marca].familia).vivo)).getHexString()}`; k.font = '700 92px "Saira Semi Condensed", sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(String(i + 1), 64, 70)
+    const k = c.getContext('2d')!; k.fillStyle = `#${(x.marca === null ? new T.Color(0xefe3c4) : new T.Color(temaDe(libreaDe(p.equipos, x.marca)).vivo)).getHexString()}`; k.font = '700 92px "Saira Semi Condensed", sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(String(i + 1), 64, 70)
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace
     const n = new T.Mesh(new T.PlaneGeometry(0.95, 0.95).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: t, transparent: true }))
     n.position.y = 0.195; n.rotation.y = frente
@@ -426,7 +428,7 @@ export class Escena3D {
     return g
   }
   private marca(p: Partida, m: Partida['marcadores'][number]) {
-    const g = new T.Group(), color = temaDe(p.equipos[m.lado].familia).acento
+    const g = new T.Group(), color = temaDe(libreaDe(p.equipos, m.lado)).acento
     g.position.copy(V3(m, this.altura(m.x, m.y)))
     if (m.tipo === 'humo' || m.tipo === 'moscas') {
       // Nube de volumen aparente: jirones de ruido que giran despacio, con el radio de la regla.
@@ -478,16 +480,32 @@ export class Escena3D {
     const m = new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { color: { value: new T.Color(color) }, k: { value: 0 }, ruido: { value: this.ruido } }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 color; uniform float k; uniform sampler2D ruido; varying vec2 q; void main(){ float r=length(q), f=1.-pow(1.-k,3.); float n=texture2D(ruido,vec2(atan(q.y,q.x)*.6,k*.3)).g; float frente=smoothstep(f-.09,f-.012,r)*(1.-smoothstep(f-.012,f,r)); float estela=smoothstep(f-.55,f,r)*(1.-step(f,r))*n*.5; float a=(frente*1.6+estela)*(1.-smoothstep(.55,1.,k)); if(a<.004) discard; gl_FragColor=vec4(color*a*1.5,1.); }' }))
     m.position.copy(p).setY(p.y + 0.09); m.scale.setScalar(r); m.renderOrder = 7; this.escena.add(m); this.anillos.push({ m, t: 0, dura, r })
   }
+  private borrarQuema(q: { m: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial>; piedras?: T.Group }) { this.escena.remove(q.m); q.m.geometry.dispose(); q.m.material.dispose(); if (q.piedras) { this.escena.remove(q.piedras); q.piedras.children.forEach((c) => (c as T.Mesh).geometry.dispose()) } }
   private chispas(p: T.Vector3, n: number, v: number, color: number, tam: number, dura: number, grav = -9) { this.fx.rafaga(p, Math.max(3, Math.round(n * this.perfil.chispas)), v, color, tam, dura, grav) }
   private humear(p: T.Vector3, n: number, color: number, tam: number, dura: number, sube = 0.5) { if (!this.perfil.detalle) return; for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, q = Math.random() * 0.7; this.humo.soltar(p.clone().add(new T.Vector3(Math.cos(a) * q * 0.3, Math.random() * 0.2, Math.sin(a) * q * 0.3)), new T.Vector3(Math.cos(a) * q, 0.25 + Math.random() * 0.5, Math.sin(a) * q), color, tam * (0.7 + Math.random() * 0.7), dura * (0.7 + Math.random() * 0.6), sube) } }
+  /** Fogonazo de boca: estrella que mira a la cámara y se apaga en una décima. */
+  private estrella(p: T.Vector3, color: number, tam: number, dura = 0.11) {
+    const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { c: { value: new T.Color(color) }, k: { value: 0 }, g: { value: Math.random() * 6 } }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 c; uniform float k; uniform float g; varying vec2 q; void main(){ float r=length(q), a=atan(q.y,q.x)+g; float p=pow(abs(cos(a*2.5)),14.)*.8+pow(abs(cos(a*1.5+1.)),30.); float v=(1.-smoothstep(0.,.28,r))*1.6+p*(1.-smoothstep(.1,1.,r)); v*=1.-k; if(v<.01) discard; gl_FragColor=vec4(mix(c,vec3(1.),(1.-smoothstep(0.,.25,r))*.8)*v*2.4,1.); }' }))
+    m.position.copy(p); m.quaternion.copy(this.camara.quaternion); m.scale.setScalar(tam); m.renderOrder = 13; this.escena.add(m); this.destellos.push({ m, t: 0, dura })
+  }
+  /** Chispas que rebotan hacia quien dispara, abiertas en abanico. */
+  private rebote(p: T.Vector3, dir: T.Vector3, n: number, v: number, color: number) { for (let k = 0; k < Math.round(n * this.perfil.chispas); k++) { const f = v * (0.4 + Math.random()); this.fx.soltar(p, dir.clone().multiplyScalar(-f * 0.7).add(new T.Vector3((Math.random() - 0.5) * f, Math.random() * f * 0.8, (Math.random() - 0.5) * f)), color, 0.05 + Math.random() * 0.07, 0.25 + Math.random() * 0.4, -10) } }
   /** Impulso al muelle del standee, en la dirección del golpe vista desde la cámara. */
   private empujar(f: Ficha3D, d: T.Vector3, k: number) { const c = Math.cos(this.azimut), s = Math.sin(this.azimut); f.osc.vz -= (d.x * c - d.z * s) * k * 0.55; f.osc.vx += (d.x * s + d.z * c) * k * 0.4 }
   /** Quemadura que se enfría despacio en el suelo. */
-  private quemar(p: T.Vector3, r: number) {
+  private quemar(p: T.Vector3, r: number, dura = 16, crater = false) {
     if (!this.perfil.detalle) return
     const m = new T.Mesh(new T.PlaneGeometry(r * 2.2, r * 2.2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: this.mats.sombra.map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }))
-    m.position.set(p.x, this.altura(p.x + 15, p.z + 11) + 0.02, p.z); m.rotation.y = Math.random() * 6; this.escena.add(m); this.quemas.push({ m, t: 0 })
-    if (this.quemas.length > 6) { const v = this.quemas.shift()!; this.escena.remove(v.m); v.m.geometry.dispose(); v.m.material.dispose() }
+    m.position.set(p.x, this.altura(p.x + 15, p.z + 11) + 0.02, p.z); m.rotation.y = Math.random() * 6; this.escena.add(m)
+    let piedras: T.Group | undefined
+    if (crater) {
+      // Borde de cascotes levantados: el cráter se lee también cuando ya se ha ido el humo.
+      const t = new Taller(), n = this.perfil.detalle > 1 ? 22 : 10
+      for (let k = 0; k < n; k++) { const a = (k / n) * 6.283 + Math.random() * 0.3, q = r * (0.42 + Math.random() * 0.2), s = 0.03 + Math.random() * 0.06; t.mas('piedra', cascote(Math.random, s), en(Math.cos(a) * q, s * 0.4, Math.sin(a) * q, Math.random() * 3, Math.random() * 3)) }
+      piedras = t.terminar(this.mats); piedras.position.copy(m.position); this.escena.add(piedras)
+    }
+    this.quemas.push({ m, t: 0, dura, piedras })
+    if (this.quemas.length > 16) this.borrarQuema(this.quemas.shift()!)
   }
   /** Lanza el proyectil y devuelve cuánto tarda en llegar, para sincronizar el daño. */
   private disparar(x: Extract<Animacion, { t: 'disparo' }>): number {
@@ -511,16 +529,16 @@ export class Escena3D {
       const m = new T.Mesh(new T.CapsuleGeometry(e.grueso, largo, 4, 8).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(e.trazo).multiplyScalar(this.alta ? 3.2 : 1.2), transparent: true, blending: T.AdditiveBlending }))
       const jit = new T.Vector3((Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.35), fin = hasta.clone().add(jit), boca = de.clone().addScaledVector(dir, 0.45)
       m.position.copy(de); m.lookAt(fin); this.escena.add(m)
-      this.fx.soltar(boca, new T.Vector3(), e.trazo, x.estilo === 'plasma' ? 1.1 : 0.75, 0.1); this.chispas(boca, 6, 2.6, e.trazo, 0.1, 0.18, 0)
+      this.estrella(boca, e.trazo, x.estilo === 'plasma' || x.estilo === 'explosion' ? 2.1 : 1.5); this.fx.soltar(boca, new T.Vector3(), e.trazo, x.estilo === 'plasma' ? 1.1 : 0.6, 0.1); this.chispas(boca, 6, 2.6, e.trazo, 0.1, 0.18, 0)
       if (x.estilo === 'bala') { this.humear(boca, 1, 0x5a5650, 0.35, 0.8); this.fx.soltar(de, new T.Vector3(-dir.z * 1.6, 2.2, dir.x * 1.6), 0xc79a4b, 0.07, 0.6, -9) }
       this.fogonazo(de, e.trazo, 30)
-      this.trazos.push({ m, de: de.clone(), a: fin, t: 0, dura: e.vuelo * (0.6 + de.distanceTo(fin) / 14), arco: x.estilo === 'explosion' ? 2.6 : 0, fin: () => {
+      this.trazos.push({ m, de: de.clone(), a: fin, t: 0, dura: e.vuelo * (0.6 + de.distanceTo(fin) / 14), arco: x.estilo === 'explosion' ? 2.6 : 0, estela: x.estilo === 'laser' ? 0 : e.trazo, fin: () => {
         if (x.estilo === 'explosion') {
           const s = b.g.position.clone(); s.y += 0.25; const radio = b.r + Math.max(1, x.radio)
           this.fx.soltar(s, new T.Vector3(), 0xfff2cc, 3.2, 0.16); this.chispas(s, 60, 8, 0xff9a3c, 0.13, 0.9, -11); this.fx.rafaga(s, 16, 2.6, 0xff7a20, 0.9, 0.42, 1); this.fx.rafaga(s, 8, 1.4, 0xffe2a8, 0.7, 0.22, 0)
-          this.humear(s, this.alta ? 16 : 7, 0x2b2623, 1.3, 2.1, 0.9); this.anillo(b.g.position, 0xffa040, radio, 0.75); this.quemar(b.g.position, radio * 0.85); this.fogonazo(s, 0xffa040, 120); this.temblor = 0.42
+          this.humear(s, this.alta ? 16 : 7, 0x2b2623, 1.3, 2.1, 0.9); this.anillo(b.g.position, 0xffa040, radio, 0.75); this.quemar(b.g.position, radio * 0.85, 48, true); this.estrella(s, 0xffd9a0, 5, 0.2); this.fogonazo(s, 0xffa040, 120); this.temblor = 0.42
           for (const o of this.fichas.values()) { const d = o.g.position.clone().sub(b.g.position), l = d.length(); if (o.g.visible && l < radio + 2) this.empujar(o, l > 0.1 ? d.normalize() : dir, 9 / (1 + l)) }
-        } else { this.chispas(fin, x.estilo === 'plasma' ? 22 : 11, x.estilo === 'plasma' ? 2.6 : 3.6, e.impacto, 0.1, 0.4); this.fx.soltar(fin, new T.Vector3(), e.impacto, x.estilo === 'plasma' ? 1.5 : 0.6, 0.12); if (x.estilo === 'plasma' || x.estilo === 'psi') this.anillo(b.g.position, e.impacto, 1.3, 0.5); else this.humear(fin, 1, 0x4a4540, 0.45, 0.8); this.fogonazo(fin, e.impacto, 26); this.empujar(b, dir, 2.4) }
+        } else { this.rebote(fin, dir, x.estilo === 'plasma' ? 18 : 13, x.estilo === 'plasma' ? 3.4 : 5.5, e.impacto); this.chispas(fin, x.estilo === 'plasma' ? 14 : 5, 2.6, e.impacto, 0.1, 0.4); this.quemar(b.g.position.clone().addScaledVector(dir, 0.5 + Math.random() * 0.7).add(new T.Vector3((Math.random() - 0.5) * 0.7, 0, (Math.random() - 0.5) * 0.7)), x.estilo === 'plasma' ? 0.55 : 0.2, 30); this.fx.soltar(fin, new T.Vector3(), e.impacto, x.estilo === 'plasma' ? 1.5 : 0.6, 0.12); if (x.estilo === 'plasma' || x.estilo === 'psi') this.anillo(b.g.position, e.impacto, 1.3, 0.5); else this.humear(fin, 1, 0x4a4540, 0.45, 0.8); this.fogonazo(fin, e.impacto, 26); this.empujar(b, dir, 2.4) }
       } })
     })
     return (e.tiros - 1) * 0.085 + e.vuelo * (0.6 + de.distanceTo(hasta) / 14)
@@ -539,8 +557,8 @@ export class Escena3D {
   /** Quita de golpe proyectiles, ondas y destellos a medias. */
   private apagarEfectos() {
     this.pendientes = []
-    for (const x of [...this.trazos, ...this.anillos]) { this.escena.remove(x.m); x.m.geometry.dispose(); (x.m.material as T.Material).dispose() }
-    this.trazos = []; this.anillos = []; this.destelloLuz.intensity = 0; this.temblor = 0; this.corto = null
+    for (const x of [...this.trazos, ...this.anillos, ...this.destellos]) { this.escena.remove(x.m); x.m.geometry.dispose(); (x.m.material as T.Material).dispose() }
+    this.trazos = []; this.anillos = []; this.destellos = []; this.destelloLuz.intensity = 0; this.temblor = 0; this.corto = null
   }
   private paso() {
     // Tras una pausa larga (pestaña tapada) no se arrastran animaciones viejas: se salta al estado final.
@@ -579,13 +597,16 @@ export class Escena3D {
       if (f.caida > 0 && f.caida < 1) { f.caida = Math.min(1, f.caida + dt * 0.62); const k = suave(Math.max(0, (f.caida - 0.72) / 0.28)); f.cuerpo.scale.setScalar(1 - k * 0.98); if (f.caida >= 1) f.g.visible = false; mueve = true }
       if (mueve) { vivo = true; this.r.shadowMap.needsUpdate = true }
     }
-    for (const x of this.trazos) { x.t = Math.min(1, x.t + dt / x.dura); x.m.position.lerpVectors(x.de, x.a, x.t); x.m.position.y += Math.sin(x.t * Math.PI) * x.arco; if (x.t >= 1) { this.escena.remove(x.m); x.m.geometry.dispose(); (x.m.material as T.Material).dispose(); x.fin() } vivo = true }
+    for (const x of this.trazos) { x.t = Math.min(1, x.t + dt / x.dura); x.m.position.lerpVectors(x.de, x.a, x.t); x.m.position.y += Math.sin(x.t * Math.PI) * x.arco; if (x.estela) { this.fx.soltar(x.m.position.clone(), new T.Vector3(0, 0.15, 0), x.estela, x.arco ? 0.3 : 0.17, x.arco ? 0.4 : 0.2); if (x.arco) this.humear(x.m.position, 1, 0x4a443e, 0.3, 0.7, 0.2) } if (x.t >= 1) { this.escena.remove(x.m); x.m.geometry.dispose(); (x.m.material as T.Material).dispose(); x.fin() } vivo = true }
     this.trazos = this.trazos.filter((x) => x.t < 1)
     for (const x of this.anillos) { x.t += dt / x.dura; x.m.material.uniforms.k.value = Math.min(1, x.t); if (x.t >= 1) { this.escena.remove(x.m); x.m.geometry.dispose(); x.m.material.dispose() } vivo = true }
     this.anillos = this.anillos.filter((x) => x.t < 1)
     if (this.destelloLuz.intensity > 0.1) { this.destelloLuz.intensity *= Math.pow(0.0006, dt); vivo = true } else this.destelloLuz.intensity = 0
     for (const e of [this.fx, this.humo]) if (e.vivas) { e.avanzar(dt); vivo = true }
-    for (const q of this.quemas) { q.t += dt; q.m.material.opacity = 0.8 * (1 - T.MathUtils.smoothstep(q.t, 9, 16)) }
+    for (const q of this.quemas) { q.t += dt; const k = 1 - T.MathUtils.smoothstep(q.t, q.dura * 0.6, q.dura); q.m.material.opacity = 0.8 * k; q.piedras?.scale.setScalar(Math.max(0.01, k)) }
+    if (this.quemas.some((q) => q.t >= q.dura)) { this.quemas.filter((q) => q.t >= q.dura).forEach((q) => this.borrarQuema(q)); this.quemas = this.quemas.filter((q) => q.t < q.dura); this.sucio = true }
+    for (const d of this.destellos) { d.t += dt; d.m.material.uniforms.k.value = Math.min(1, d.t / d.dura); if (d.t >= d.dura) { this.escena.remove(d.m); d.m.geometry.dispose(); d.m.material.dispose() } vivo = true }
+    this.destellos = this.destellos.filter((d) => d.t < d.dura)
     if (this.corto && this.tiempo > this.corto.hasta) { const c = this.corto; this.corto = null; this.volar(c.objetivo, c.camara, false, 0.9); this.encuadre = c.encuadre }
     if (this.vuelo) { const v = this.vuelo; v.t = Math.min(1, v.t + dt / v.dura); const k = suave(v.t); this.mando.target.lerpVectors(v.desde, v.hasta, k); this.camara.position.lerpVectors(v.camDe, v.camA, k); if (v.t >= 1) this.vuelo = null; vivo = true }
     if (this.mando.update(dt)) vivo = true
@@ -659,15 +680,18 @@ export class Escena3D {
   private escuchar() {
     const c = this.lienzo
     let inicio: { x: number; y: number; t: Toque; agarra: ReturnType<Oyentes['agarrable']>; movido: boolean; /** Del punto tocado al centro de la ficha */ dx: number; dy: number } | null = null, dedos = 0
-    const baja = (e: PointerEvent) => { dedos++; const t = this.apuntar(e); if (e.button || !t || dedos > 1) { inicio = null; return } const agarra = this.oye.agarrable(t); if (agarra) { this.mando.enabled = false; c.setPointerCapture(e.pointerId) } const f = agarra?.tipo === 'u' ? this.fichas.get(agarra.id) : null; inicio = { x: e.clientX, y: e.clientY, t, agarra, movido: false, dx: f ? f.destino.x + 15 - t.punto.x : 0, dy: f ? f.destino.z + 11 - t.punto.y : 0 } }
+    let larga = 0, derecho: { x: number; y: number } | null = null
+    const baja = (e: PointerEvent) => { dedos++; clearTimeout(larga); if (e.button === 2) derecho = { x: e.clientX, y: e.clientY }; const t = this.apuntar(e); if (e.button || !t || dedos > 1) { inicio = null; return } const agarra = this.oye.agarrable(t); if (agarra) { this.mando.enabled = false; c.setPointerCapture(e.pointerId) } const f = agarra?.tipo === 'u' ? this.fichas.get(agarra.id) : null; inicio = { x: e.clientX, y: e.clientY, t, agarra, movido: false, dx: f ? f.destino.x + 15 - t.punto.x : 0, dy: f ? f.destino.z + 11 - t.punto.y : 0 }
+      // Dejar el dedo quieto medio segundo equivale al clic derecho.
+      if (e.pointerType !== 'mouse' && !agarra) larga = window.setTimeout(() => { if (inicio && !inicio.movido && dedos === 1) { const u = inicio.t.unidad; inicio = null; if (u) { navigator.vibrate?.(12); this.oye.onMenu(u, e.clientX, e.clientY) } } }, 480) }
     const mueve = (e: PointerEvent) => {
-      if (inicio && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 7) inicio.movido = true
+      if (inicio && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 7) { inicio.movido = true; clearTimeout(larga) }
       const t = this.apuntar(e)
       if (inicio?.agarra) { if (inicio.movido && t) this.oye.onArrastre(inicio.agarra, { x: Math.round((t.punto.x + inicio.dx) * 20) / 20, y: Math.round((t.punto.y + inicio.dy) * 20) / 20 }); return }
       if (e.pointerType === 'mouse' && !e.buttons) { this.oye.onCursor(t?.punto ?? null, t?.unidad ?? null); c.style.cursor = t?.unidad ? 'pointer' : '' }
     }
-    const sube = () => { dedos = Math.max(0, dedos - 1); const i = inicio; inicio = null; this.mando.enabled = true; if (!i) return; if (i.agarra && i.movido) this.oye.onArrastre(i.agarra, { x: NaN, y: NaN }); else if (!i.movido) this.oye.onToque(i.t) }
-    const cancela = () => { dedos = 0; inicio = null; this.mando.enabled = true }, sale = () => this.oye.onCursor(null, null)
+    const sube = (e: PointerEvent) => { clearTimeout(larga); dedos = Math.max(0, dedos - 1); if (derecho && e.button === 2) { const d = derecho; derecho = null; if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) { const t = this.apuntar(e); this.oye.onMenu(t?.unidad ?? null, e.clientX, e.clientY) } } const i = inicio; inicio = null; this.mando.enabled = true; if (!i) return; if (i.agarra && i.movido) this.oye.onArrastre(i.agarra, { x: NaN, y: NaN }); else if (!i.movido) this.oye.onToque(i.t) }
+    const cancela = () => { clearTimeout(larga); dedos = 0; inicio = null; this.mando.enabled = true }, sale = () => this.oye.onCursor(null, null)
     c.addEventListener('pointerdown', baja, { capture: true }); c.addEventListener('pointermove', mueve); c.addEventListener('pointerup', sube); c.addEventListener('pointercancel', cancela); c.addEventListener('pointerleave', sale)
     this.quitarEscuchas = () => { c.removeEventListener('pointerdown', baja, { capture: true }); c.removeEventListener('pointermove', mueve); c.removeEventListener('pointerup', sube); c.removeEventListener('pointercancel', cancela); c.removeEventListener('pointerleave', sale) }
   }
