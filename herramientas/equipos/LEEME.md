@@ -112,9 +112,9 @@ El repositorio es público: **no se copia ninguna frase del PDF**. Se lee la reg
 
 **Reglas de arma propias** (las que llevan asterisco o número pequeño): se explican en `reglas` con el nombre de la regla.
 
-## Ardides y objetos que hacen algo solos
+## Reglas, acciones, ardides y objetos que hacen algo solos
 
-Un ardid o un objeto sin más datos que su texto se explica y cobra su coste, pero nada más. Lo que la app hace con él se escribe en estos campos. `node herramientas/comprobar-fichas.mjs <id>` rechaza cualquier clave, condición, marcador o ficha que no exista.
+Todo lo que sigue vale igual para las reglas del equipo, las habilidades y las acciones únicas de cada agente. Un ardid o un objeto sin más datos que su texto se explica y cobra su coste, pero nada más. Lo que la app hace con él se escribe en estos campos. `node herramientas/comprobar-fichas.mjs <id>` rechaza cualquier clave, condición, marcador o ficha que no exista.
 
 **Lo que cambia mientras vale** (también en reglas, gambitos y habilidades): `efecto`/`efectos`, `mueve`, `mov` (pulgadas en el atributo), `lpa`, `doble`, `cuesta`, `rebaja: { "retroceder": 1 }` (PA de menos; `segundo-combatir` si es la segunda vez la que sale gratis), `rasgos` (excepciones a las reglas de siempre: `ignora-lpa`, `cargar-oculto`, `intocable`, `sin-ofuscar`… la lista es `Rasgo` en `src/tipos.ts`), `aura` (lo que sufren los enemigos cercanos) y `claves` para limitar a quién. `"#id"` es una ficha concreta y `"lider"`, quien dirige.
 
@@ -140,13 +140,23 @@ Las que existen están en `src/motor/requisitos.ts`. En mesa física, las que de
 }
 ```
 
-- `en`: `gambito`, `turno` (sin nadie activo), `activacion`; dentro de un ataque, `antes` (de los dados), `guarda` (antes de la defensa), `tirada`, `dano` y `critico`; y cuando ocurre algo: `baja`, `mata`, `fin`, `fin-rival`, `activa`, `activa-rival`, `carga-rival`, `mueve-rival`, `retrocede-rival`, `mision-rival`, `combatio`, `combatio-rival`, `atacado`, `hiere`, `iniciativa`, `preparacion`, `revela`, `empieza`, `cierre`, `retirada` y `reaccion`.
+- `en`: `accion` (en una acción de la ficha: gasta sus PA), `gambito`, `turno` (sin nadie activo), `activacion`; dentro de un ataque, `antes` (de los dados), `guarda` (antes de la defensa), `tirada`, `dano` y `critico`; y cuando ocurre algo: `baja`, `mata`, `fin`, `fin-rival`, `activa`, `activa-rival`, `carga-rival`, `mueve-rival`, `retrocede-rival`, `mision-rival`, `combatio`, `combatio-rival`, `atacado`, `hiere`, `iniciativa`, `preparacion`, `revela`, `empieza`, `cierre`, `retirada`, `reaccion`, `cargo` (al acabar su Carga), `ataco` (tras cada ataque suyo), `baja-amigo`, `carga-amigo`, `salvado` y `pisa` (alguien se acerca a un marcador: `haz` empieza por `{ "quita": "tipo" }`).
 - `haz`: pasos en orden. `tira` corta los siguientes si falla. `a` dice a quién: `yo` (por defecto), `rival`, `elegido`, `cerca` (con `radio`) o `amigos`.
 - `libre` da una acción gratis y `tanda` se la da a varios agentes, uno tras otro.
-- `dura`: `ahora`, `propia` (hasta su próxima activación), `activacion`, `punto` o `partida`. En un ataque, si no se dice, solo esa secuencia.
+- `dura`: `dueno` (hasta que quien lo usa vuelva a activarse, caiga o lo repita), `ataque` (hasta su próximo ataque), `ahora`, `propia` (hasta su próxima activación), `activacion`, `punto` o `partida`. En un ataque, si no se dice, solo esa secuencia.
 - `veces`: `{ "punto": 1 }`, `{ "batalla": 1 }`, por agente o por activación. Con `"exito": true` solo cuenta si sale bien.
 - `fijo: true` si no hay nada que decidir. En un ardid de estrategia, los momentos que no son `gambito` actúan solos una vez pagado y no vuelven a costar.
 - `nota`: recordatorio para lo que la app no resuelve. **No lo uses para ocultar un hueco**: apúntalo también en `dudas`.
+
+**Efectos sobre otros**: `{ "a": "elegido", "pone": true }` pone la propia regla sobre el elegido. Si es de los tuyos, recibe sus `efectos`, `rasgos`, `mov`…; si es un enemigo, lo que haya en `sufre`. Para marcar a un enemigo y que lo aprovechen todos, `"todos": true` en el uso y `"si": ["rival-efecto:a:<agente>/<accion>"]` en el efecto. El identificador de una regla es `equipo/<nombre>` y el de una habilidad o acción, `<agente>/<nombre>`, en minúsculas y con guiones.
+
+**Alrededor**: `cerca: { "radio": 3, "yo": true, "claves": […], "da": { … } }` beneficia a los tuyos cercanos (o a quien esté junto a un marcador, con `marca`), y `aura: { "radio": 3, "sufre": { … } }` estorba a los enemigos.
+
+**Lo que vale siempre** aunque el resto haya que usarlo va en `base`. `salva` evita una baja (`propio`, `radio`, `cansa`, `batalla`, `ficha`) y `grupo` obliga a activar después a otro como él.
+
+**Puntos del equipo** (fe, comunión, demolición…): se declaran en `contadores` y se ganan con `{ "puntos": { "id": "fe", "n": "1D3" } }`. Un uso los gasta con `"cuesta": { "id": "fe", "n": 1 }`.
+
+**Marcadores**: `marca: { "tipo", "nombre", "radio", "dura", "cuantos" }`, y en `elige`, `zona` dice dónde pueden ir. `reserva.marcas` deja entrar en la mesa junto a ellos.
 
 **Otros**: `gratis: { "ardid": ["…"] }` en un objeto deja a 0 PM ese ardid. `fichas` y `marcas`, al nivel del equipo, declaran las fichas y marcadores propios que se ponen a mano o con sus reglas.
 

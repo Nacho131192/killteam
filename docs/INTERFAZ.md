@@ -31,7 +31,7 @@ El corte está en 1200 px (`src/estado/pantalla.ts` y `partida.css` usan el mism
 
 ## El tablero 3D
 
-Es solo aspecto: el motor no sabe que existe. Cada nivel tiene su presupuesto en `src/tablero/perfiles.ts`, y cada capa (standees, atmósfera, revelado y cámara de cine) se apaga por separado sin rehacer la escena.
+Es solo aspecto: el motor no sabe que existe. Cada nivel tiene su presupuesto en `src/tablero/perfiles.ts`, y cada capa (standees, atmósfera, revelado, cámara de cine y encuadre de acción) se apaga por separado sin rehacer la escena.
 
 | Archivo | Qué hace |
 | --- | --- |
@@ -40,7 +40,8 @@ Es solo aspecto: el motor no sabe que existe. Cada nivel tiene su presupuesto en
 | `terreno3d.ts` | Escenografía. La huella de cada pieza es la de las reglas |
 | `standee3d.ts` | Troquelado del retrato, relieve, acrílico y peana |
 | `entorno3d.ts` | Entorno HDR por escenario, nave, mesa, haces, niebla y llamas |
-| `revelado.ts` | Oclusión, resplandor, enfoque y etalonaje |
+| `vida3d.ts` | Lo que se mueve fuera del marco: estandartes, incensarios, vapor, ventilador y cráneo mecánico. Nunca entra en el tablero |
+| `revelado.ts` | Oclusión, resplandor, enfoque, etalonaje, nitidez y luz en el aire: recorre cada rayo y pregunta al mapa de sombras, así que un muro corta el haz |
 | `src/ui/Figura.tsx` | Figura propia de cuerpo entero para quien no tiene foto |
 
 Reglas de lectura: la orden se distingue por forma y color, nada tapa el número de un objetivo, los bordes de área son nítidos y, visto desde arriba, el standee cede el sitio al medallón.
@@ -53,6 +54,17 @@ Reglas de lectura: la orden se distingue por forma y color, nada tapa el número
 - **Nada depende solo del color.** Críticos, normales y fallos llevan icono, palabra y orden; la cobertura, icono y palabra.
 - **La rueda de mando es un atajo, no el único camino.** El dedo tapa parte de un menú radial, así que solo aparece si se pide y todo lo que ofrece está también en el panel.
 - **La IA espera a los dados** (`src/estado/tirada.ts`), con un tope por si la pestaña deja de dibujar.
+
+## Fases, confirmar y deshacer
+
+- **Cada cambio de fase se anuncia** con un rótulo que cruza la mesa, dice quién tiene la iniciativa y cómo va el marcador, y no bloquea nada.
+- **Solo se confirma lo que cuesta caro.** Terminar con acciones por gastar pide un segundo toque en el mismo botón y dice cuántas quedan; con todo gastado, basta uno.
+- **Deshacer dice qué ha deshecho.** En línea no se vuelve a tirar un dado que ya han visto los dos, y un paso atrás nunca pisa una jugada del rival.
+- **En una sala, el título de la pestaña avisa** cuando te toca y estás en otra.
+
+## Perfil
+
+La cifra grande contesta a «¿cómo me va?»; lo demás, a «¿por qué?». Victoria, empate y derrota llevan siempre letra o palabra además del color. En móvil la gráfica enseña menos batallas, no letras más pequeñas.
 
 ## Ardides y objetos con uso propio
 

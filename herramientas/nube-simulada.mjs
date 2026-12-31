@@ -16,7 +16,7 @@ export async function preparar(db = new PGlite()) {
     -- Como en Supabase: por defecto lo nuevo de public queda abierto, así que cada migración tiene que cerrarlo.
     alter default privileges in schema public grant all on tables to anon, authenticated;
     alter default privileges in schema public grant execute on functions to anon, authenticated;`)
-  for (const f of ['001_salas.sql', '002_cuentas.sql']) await db.exec(readFileSync(new URL(f, raiz), 'utf8'))
+  for (const f of ['001_salas.sql', '002_cuentas.sql', '003_leyenda_y_resumen.sql']) await db.exec(readFileSync(new URL(f, raiz), 'utf8'))
   return db
 }
 /** Ejecuta una consulta como ese usuario, o sin sesión, igual que PostgREST. */

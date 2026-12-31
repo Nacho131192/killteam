@@ -229,7 +229,19 @@
           "pa": 1,
           "como": "combatir",
           "cercaDeEnemigo": true,
-          "texto": "Cada otro agente visible a 2\" o menos sufre 1D3+2 (tira por separado). Con un 3 en el dado, los enemigos además reciben Veneno. Cuenta como Combatir y exige orden de Trabarse."
+          "texto": "Cada otro agente visible a 2\" o menos sufre 1D3+2 (tira por separado). Con un 3 en el dado, los enemigos además reciben Veneno. Cuenta como Combatir y exige orden de Trabarse.",
+          "uso": {
+            "en": "accion",
+            "si": [
+              "trabado",
+              "cerca:2"
+            ],
+            "haz": [
+              {
+                "especial": "mayal"
+              }
+            ]
+          }
         }
       ],
       "max": 1
@@ -348,11 +360,17 @@
       "habilidades": [
         {
           "nombre": "Portador del icono",
-          "texto": "Cuenta como si tuviera 1 LPA más al decidir quién controla un marcador."
+          "texto": "Cuenta como si tuviera 1 LPA más al decidir quién controla un marcador.",
+          "control": 1
         },
         {
           "nombre": "Icono del contagio",
-          "texto": "Mientras esté en territorio enemigo, Contagio te cuesta 0 PM."
+          "texto": "Mientras esté en territorio enemigo, Contagio te cuesta 0 PM.",
+          "gratis": {
+            "ardid": [
+              "contagio"
+            ]
+          }
         }
       ],
       "acciones": [],
@@ -434,13 +452,54 @@
         {
           "nombre": "Miasma venenoso",
           "pa": 1,
-          "texto": "Psíquica. Un enemigo visible a 7\" o menos, o un blanco válido, recibe Veneno; si ya lo tenía, sufre 3 de daño."
+          "texto": "Psíquica. Un enemigo visible a 7\" o menos, o un blanco válido, recibe Veneno; si ya lo tenía, sufre 3 de daño.",
+          "uso": {
+            "en": "accion",
+            "elige": {
+              "que": "enemigo",
+              "rango": 7,
+              "ve": true
+            },
+            "haz": [
+              {
+                "a": "elegido",
+                "siEl": [
+                  "ficha:veneno"
+                ],
+                "dano": "3"
+              },
+              {
+                "a": "elegido",
+                "siEl": [
+                  "!ficha:veneno"
+                ],
+                "ficha": "veneno"
+              }
+            ]
+          }
         },
         {
           "nombre": "Vitalidad pútrida",
           "pa": 1,
           "vecesPorPunto": 1,
-          "texto": "Psíquica. Un amigo visible a 3\" o menos: tira 2D6 y recupera 7 heridas si suman 7; si no, tantas como el dado más alto. Una vez por punto de inflexión."
+          "texto": "Psíquica. Un amigo visible a 3\" o menos: tira 2D6 y recupera 7 heridas si suman 7; si no, tantas como el dado más alto. Una vez por punto de inflexión.",
+          "uso": {
+            "en": "accion",
+            "elige": {
+              "que": "amigo",
+              "rango": 3,
+              "ve": true,
+              "otro": false,
+              "si": [
+                "herido"
+              ]
+            },
+            "haz": [
+              {
+                "especial": "putrida"
+              }
+            ]
+          }
         }
       ],
       "max": 1

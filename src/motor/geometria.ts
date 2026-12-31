@@ -7,16 +7,30 @@ export interface Disco extends Punto { r: number }
 export const ANCHO = 30
 export const ALTO = 22
 export const radioPeana = (mm: number) => mm / 25.4 / 2
-export const distancia = (a: Punto, b: Punto) => Math.hypot(a.x - b.x, a.y - b.y)
+export const distancia = (a: Punto, b: Punto) => { const x = a.x - b.x, y = a.y - b.y; return Math.sqrt(x * x + y * y) }
 /** Distancia entre bordes de peana. */
 export const separacion = (a: Disco, b: Disco) => Math.max(0, distancia(a, b) - a.r - b.r)
 
-export function esquinas(p: Pieza): Punto[] {
+/** Lo que no cambia de una pieza mientras no se mueva. La IA lo pide millones de veces por batalla. */
+interface Hecha { x: number; y: number; an: number; al: number; g: number; c: number; s: number; r: number; e: Punto[] }
+const hechas = new WeakMap<Pieza, Hecha>()
+function hecha(p: Pieza): Hecha {
+  const h = hechas.get(p)
+  if (h && h.x === p.x && h.y === p.y && h.an === p.an && h.al === p.al && h.g === p.g) return h
   const g = (p.g * Math.PI) / 180, c = Math.cos(g), s = Math.sin(g)
-  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+  const e = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
     const dx = (i * p.an) / 2, dy = (j * p.al) / 2
     return { x: p.x + dx * c - dy * s, y: p.y + dx * s + dy * c }
   })
+  const n = { x: p.x, y: p.y, an: p.an, al: p.al, g: p.g, c, s, r: Math.sqrt(p.an * p.an + p.al * p.al) / 2 + 1e-6, e }
+  hechas.set(p, n)
+  return n
+}
+export const esquinas = (p: Pieza): Punto[] => hecha(p).e
+/** Descarte rápido: el tramo pasa más lejos del centro que la esquina más alejada, con `margen` de más. */
+function lejos(a: Punto, b: Punto, h: Hecha, margen = 0) {
+  const x = b.x - a.x, y = b.y - a.y, l = x * x + y * y, t = l ? Math.max(0, Math.min(1, ((h.x - a.x) * x + (h.y - a.y) * y) / l)) : 0, u = a.x + t * x - h.x, v = a.y + t * y - h.y, m = h.r + margen
+  return u * u + v * v > m * m
 }
 
 const cruz = (o: Punto, a: Punto, b: Punto) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)
@@ -25,13 +39,14 @@ function seCortan(a: Punto, b: Punto, c: Punto, d: Punto) {
   return p * q < 0 && r * s < 0
 }
 export function dentro(p: Punto, z: Pieza) {
-  const g = (-z.g * Math.PI) / 180, dx = p.x - z.x, dy = p.y - z.y
-  const x = dx * Math.cos(g) - dy * Math.sin(g), y = dx * Math.sin(g) + dy * Math.cos(g)
+  const h = hecha(z), dx = p.x - z.x, dy = p.y - z.y
+  const x = dx * h.c + dy * h.s, y = dy * h.c - dx * h.s
   return Math.abs(x) <= z.an / 2 && Math.abs(y) <= z.al / 2
 }
 export function cruzaPieza(a: Punto, b: Punto, z: Pieza) {
-  const e = esquinas(z)
-  return dentro(a, z) || dentro(b, z) || e.some((p, i) => seCortan(a, b, p, e[(i + 1) % 4]))
+  const h = hecha(z), e = h.e
+  if (lejos(a, b, h)) return false
+  return dentro(a, z) || dentro(b, z) || seCortan(a, b, e[0], e[1]) || seCortan(a, b, e[1], e[2]) || seCortan(a, b, e[2], e[3]) || seCortan(a, b, e[3], e[0])
 }
 function aSegmento(p: Punto, a: Punto, b: Punto) {
   const l = (b.x - a.x) ** 2 + (b.y - a.y) ** 2
@@ -73,7 +88,9 @@ export function evaluarVision(de: Disco, a: Disco, piezas: Pieza[], clases: Reco
   const sobre = (d: Disco) => piezas.find((z) => clases[z.tipo]?.aventajado && dentro(d, z))
   const pisoDe = sobre(de), pisoA = sobre(a)
   const altura = pisoDe && !pisoA ? 3 : 0
-  const cuentan = piezas.filter((z) => z !== pisoDe && z !== pisoA && clases[z.tipo] && clases[z.tipo].clase !== 'expuesto')
+  // Ninguna línea entre las dos peanas se aparta de la que une sus centros más que la peana mayor.
+  const ancho = Math.max(de.r, a.r)
+  const cuentan = piezas.filter((z) => z !== pisoDe && z !== pisoA && clases[z.tipo] && clases[z.tipo].clase !== 'expuesto' && !lejos(de, a, hecha(z), ancho))
   const hacia = Math.atan2(de.y - a.y, de.x - a.x), destinos = muestra(a, 12, hacia)
   const visible = destinos.some((q) => !cuentan.some((z) => clases[z.tipo].tapa && cruzaPieza(de, q, z)))
   if (!visible) motivos.push('Un muro tapa toda la línea')
@@ -100,6 +117,9 @@ export function evaluarVision(de: Disco, a: Disco, piezas: Pieza[], clases: Reco
   return { distancia: dist, visible, cubierto, ofuscado, altura, motivos }
 }
 
+/** Zona de control: a 1" o menos y a la vista. Un muro o un pilar entre los dos la corta. */
+export const enControl = (a: Disco, b: Disco, piezas: Pieza[], clases: Record<string, ClaseTerreno>) => separacion(a, b) <= 1 && !tapadas(a, b, piezas, clases)
+const tapadas = (a: Disco, b: Disco, piezas: Pieza[], clases: Record<string, ClaseTerreno>) => { const xs = piezas.filter((z) => clases[z.tipo]?.tapa && distanciaPieza(b, z) - b.r <= 1); return xs.length > 0 && muestra(b, 8, Math.atan2(a.y - b.y, a.x - b.x)).every((q) => xs.some((z) => cruzaPieza(a, q, z))) }
 /** Cada tramo recto se redondea hacia arriba a pulgada entera. */
 export const costeRuta = (ruta: Punto[]) => ruta.slice(1).reduce((s, p, i) => s + Math.ceil(distancia(ruta[i], p) - 0.02), 0)
 export const enTablero = (d: Disco) => d.x - d.r >= 0 && d.y - d.r >= 0 && d.x + d.r <= ANCHO && d.y + d.r <= ALTO
@@ -120,3 +140,6 @@ export function primerCorte(a: Punto, b: Punto, z: Pieza): number | null {
   })
   return t
 }
+
+/** Distancia de un punto a un segmento. */
+export const aTramo = (q: Punto, a: Punto, b: Punto) => { const l = (b.x - a.x) ** 2 + (b.y - a.y) ** 2, t = l ? Math.max(0, Math.min(1, ((q.x - a.x) * (b.x - a.x) + (q.y - a.y) * (b.y - a.y)) / l)) : 0; return Math.hypot(q.x - a.x - t * (b.x - a.x), q.y - a.y - t * (b.y - a.y)) }

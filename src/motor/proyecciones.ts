@@ -3,9 +3,9 @@
  * El tablero 3D y el plano dibujan la misma lista de primitivas.
  */
 import type { Arma } from '../tipos'
-import { ALTO, ANCHO, costeRuta, distancia, distanciaPieza, primerCorte, separacion, type Disco, type Punto } from './geometria'
+import { ALTO, ANCHO, costeRuta, distancia, distanciaPieza, enControl, primerCorte, separacion, type Disco, type Punto } from './geometria'
 import { interpretarReglas } from './reglasArma'
-import { agenteDe, alcanceMovimiento, armasDe, basicas, clases, costeTerreno, disco, movDe, otro, unidad, validarDestino, vivas, type Partida, type Unidad } from './partida'
+import { agenteDe, alcanceMovimiento, armasDe, basicas, clases, congelada, costeTerreno, disco, movDe, otro, rasgo, unidad, validarDestino, vivas, type Partida, type Unidad } from './partida'
 import { visionDe, vetoBlanco } from './asalto'
 
 export type Estilo = 'mov' | 'movmal' | 'alcance' | 'tiro' | 'bloqueo' | 'area' | 'rafaga' | 'llama' | 'control' | 'amenaza' | 'apoyo' | 'rastro' | 'regla' | 'granada' | 'ia' | 'vida'
@@ -58,26 +58,54 @@ export function mascaraMovimiento(p: Partida, accion: string): Mascara | null {
 export interface Alcanzable { mascara: Mascara; coste: Float32Array; previo: Int32Array; inicio: number }
 /** Búsqueda de caminos sobre una rejilla de media pulgada. La usan la previsualización y la IA. */
 export function alcanzable(p: Partida, u: Unidad, accion: string, max: number): Alcanzable | null {
+  if (!congelada(p)) return buscar(p, u, accion, max)
+  // Al pensar, el mismo camino se pregunta muchas veces.
+  let m = caminos.get(p)
+  if (!m) caminos.set(p, (m = new Map()))
+  const k = `${u.id}|${accion}|${max}|${u.pos?.x}|${u.pos?.y}`
+  if (!m.has(k)) m.set(k, buscar(p, u, accion, max))
+  return m.get(k)!
+}
+const caminos = new WeakMap<Partida, Map<string, Alcanzable | null>>()
+const suelos = new WeakMap<Partida['terreno'], Map<number, Int8Array>>()
+/** Qué hay en cada casilla para una peana de ese radio: 1 libre, 2 muro o borde, 3+k sobre la pieza baja k. No cambia en la batalla. */
+function sueloDe(terreno: Partida['terreno'], r: number, n: number, m: number, celda: number) {
+  let g = suelos.get(terreno)
+  if (!g) suelos.set(terreno, (g = new Map()))
+  const ya = g.get(r)
+  if (ya) return ya
+  const muros = terreno.filter((z) => clases[z.tipo]?.tapa), bajos = bajosDe(terreno), s = new Int8Array(n * m)
+  for (let id = 0; id < s.length; id++) {
+    const q = { x: (id % n) * celda, y: ((id / n) | 0) * celda }
+    if (q.x < r || q.y < r || q.x > ANCHO - r || q.y > ALTO - r || muros.some((z) => distanciaPieza(q, z) < r * 0.9)) { s[id] = 2; continue }
+    const k = bajos.findIndex((z) => distanciaPieza(q, z) === 0)
+    s[id] = k >= 0 ? 3 + k : 1
+  }
+  g.set(r, s)
+  return s
+}
+const bajosDe = (t: Partida['terreno']) => t.filter((z) => clases[z.tipo] && !clases[z.tipo].tapa && z.tipo !== 'alambre')
+function buscar(p: Partida, u: Unidad, accion: string, max: number): Alcanzable | null {
   if (!u.pos || !basicas.find((b) => b.id === accion)?.mueve) return null
   const celda = 0.5, n = ANCHO / celda + 1, m = ALTO / celda + 1, r = agenteDe(p, u).peana / 50.8
   const enemigos = vivas(p, otro(u.lado)).map((e) => disco(p, e)).filter((x): x is Disco => !!x), otros = p.unidades.filter((x) => !x.caida && x.id !== u.id).map((x) => disco(p, x)).filter((x): x is Disco => !!x)
-  const libre = accion === 'cargar' || accion === 'retroceder', coste = new Float32Array(n * m).fill(Infinity), datos = new Uint8Array(n * m), previo = new Int32Array(n * m).fill(-1)
-  const cerca = (z: { x: number; y: number; an: number; al: number }) => Math.hypot(z.x - u.pos!.x, z.y - u.pos!.y) - Math.hypot(z.an, z.al) / 2 <= max + 1.5
-  const muros = p.terreno.filter((z) => clases[z.tipo]?.tapa && cerca(z)), bajos = p.terreno.filter((z) => clases[z.tipo] && !clases[z.tipo].tapa && z.tipo !== 'alambre' && cerca(z))
+  const vuela = rasgo(p, u, 'vuela'), libre = accion === 'cargar' || accion === 'retroceder', coste = new Float32Array(n * m).fill(Infinity), datos = new Uint8Array(n * m), previo = new Int32Array(n * m).fill(-1)
+  const fijo = sueloDe(p.terreno, r, n, m, celda), bajos = bajosDe(p.terreno)
   // Cada casilla se examina una sola vez: 0 sin mirar, 1 libre, 2 bloqueada, 3+ sobre terreno bajo.
   const suelo = new Int8Array(n * m)
   const mirar = (id: number) => {
     if (suelo[id]) return suelo[id]
-    const q = { x: (id % n) * celda, y: ((id / n) | 0) * celda }
-    if (q.x < r || q.y < r || q.x > ANCHO - r || q.y > ALTO - r || muros.some((z) => distanciaPieza(q, z) < r * 0.9) || (!libre && enemigos.some((e) => separacion({ ...q, r }, e) <= 1))) return (suelo[id] = 2)
-    const k = bajos.findIndex((z) => distanciaPieza(q, z) === 0)
-    return (suelo[id] = k >= 0 ? 3 + k : 1)
+    const x = (id % n) * celda, y = ((id / n) | 0) * celda
+    if (fijo[id] === 2 || (!libre && enemigos.some((e) => enControl({ x, y, r }, e, p.terreno, clases)))) return (suelo[id] = 2)
+    return (suelo[id] = fijo[id])
   }
+  // Volando no hay camino que buscar: cuenta la distancia en línea recta.
+  if (vuela) for (let id = 0; id < coste.length; id++) { const q = { x: (id % n) * celda, y: ((id / n) | 0) * celda }, k = Math.hypot(q.x - u.pos.x, q.y - u.pos.y); if (k <= max && mirar(id) !== 2) coste[id] = k }
   const i0 = Math.round(u.pos.x / celda), j0 = Math.round(u.pos.y / celda), inicio = j0 * n + i0
   coste[inicio] = Math.hypot(i0 * celda - u.pos.x, j0 * celda - u.pos.y)
   if (mirar(inicio) === 2) suelo[inicio] = 1
   // Montículo binario de casillas por coste.
-  const cola: number[] = [inicio], menor = (a: number, b: number) => coste[cola[a]] < coste[cola[b]]
+  const cola: number[] = vuela ? [] : [inicio], menor = (a: number, b: number) => coste[cola[a]] < coste[cola[b]]
   const sube = (i: number) => { while (i > 0) { const q = (i - 1) >> 1; if (!menor(i, q)) break; [cola[i], cola[q]] = [cola[q], cola[i]]; i = q } }
   const saca = () => { const x = cola[0], f = cola.pop()!; if (cola.length) { cola[0] = f; let i = 0; for (;;) { let k = i; const a = 2 * i + 1; if (a < cola.length && menor(a, k)) k = a; if (a + 1 < cola.length && menor(a + 1, k)) k = a + 1; if (k === i) break; [cola[i], cola[k]] = [cola[k], cola[i]]; i = k } } return x }
   const hecha = new Uint8Array(n * m)
@@ -103,9 +131,11 @@ export function alcanzable(p: Partida, u: Unidad, accion: string, max: number): 
       sube(cola.length - 1)
     }
   }
-  for (let id = 0; id < coste.length; id++) {
+  const salvo = Math.ceil((max + 1) / celda), j1 = Math.max(0, j0 - salvo), j2 = Math.min(m - 1, j0 + salvo), i1 = Math.max(0, i0 - salvo), i2 = Math.min(n - 1, i0 + salvo)
+  for (let j = j1; j <= j2; j++) for (let i = i1; i <= i2; i++) {
+    const id = j * n + i
     if (coste[id] === Infinity) continue
-    const q = { x: (id % n) * celda, y: ((id / n) | 0) * celda, r }, encima = enemigos.some((e) => separacion(q, e) <= 1), choca = otros.some((o) => distancia(q, o) < r + o.r)
+    const q = { x: (id % n) * celda, y: ((id / n) | 0) * celda, r }, encima = enemigos.some((e) => enControl(q, e, p.terreno, clases)), choca = otros.some((o) => distancia(q, o) < r + o.r)
     datos[id] = choca || (accion === 'retroceder' && encima) ? 0 : accion === 'cargar' ? (encima ? 2 : 1) : 1
   }
   return { mascara: { n, m, celda, datos, e: 'mov', e2: 'area' }, coste, previo, inicio }
@@ -114,7 +144,7 @@ const VECINOS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1
 /** Ruta en tramos rectos hasta una casilla, simplificada: recta si se puede, o rodeando lo justo. */
 export function rutaHasta(p: Partida, u: Unidad, accion: string, a: Alcanzable, id: number): Punto[] | null {
   const pt = (k: number): Punto => ({ x: (k % a.mascara.n) * a.mascara.celda, y: ((k / a.mascara.n) | 0) * a.mascara.celda }), fin = pt(id)
-  const vale = (r: Punto[]) => validarDestino(p, accion, u, fin, costeRuta(r) + costeTerreno(p, u, r).extra, r).ok && !cruzaMuro(p, r, agenteDe(p, u).peana / 50.8)
+  const vale = (r: Punto[]) => validarDestino(p, accion, u, fin, costeRuta(r) + costeTerreno(p, u, r).extra, r).ok && (rasgo(p, u, 'vuela') || !cruzaMuro(p, r, agenteDe(p, u).peana / 50.8))
   const recta = [u.pos!, fin]
   if (vale(recta)) return recta
   const paso: Punto[] = []

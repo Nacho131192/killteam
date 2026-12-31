@@ -11,6 +11,7 @@ import { ambienteDe, BRASEROS, crearHDRI, crearLlamas, crearMesa, crearNave, RUM
 import { crearMateriales, texturaRuido, type Materiales } from './materiales3d'
 import { PERFILES, type CapasVisuales, type Nivel3D, type Perfil } from './perfiles'
 import { Revelado } from './revelado'
+import { crearVida, type Vida } from './vida3d'
 import { ANCHO_STANDEE, lamina, peana, recortar, type Recorte } from './standee3d'
 import { cascote, en, Taller } from './taller3d'
 import { ALTURA, construirPieza } from './terreno3d'
@@ -46,7 +47,7 @@ export class Escena3D {
   private revelado: Revelado | null = null
   private perfil: Perfil
   private ruido = texturaRuido()
-  private nave: Nave; private llamas: T.InstancedMesh
+  private vida: Vida; private nave: Nave; private llamas: T.InstancedMesh
   private tiempoGpu = { value: 0 }
   private capas = new Capas3D()
   private fx: Efectos3D; private humo: Efectos3D
@@ -84,7 +85,7 @@ export class Escena3D {
   /** Vista de conjunto en uso; null cuando la persona ha movido la cámara a su gusto */
   private encuadre: 'inclinada' | 'cenital' | null = 'inclinada'
   private alta: boolean
-  private sinOclusion = false
+  private sinOclusion = false; private sinAire = false
   /** Parte de la resolución que se conserva, y fotogramas medidos en movimiento */
   private rebaja = 1; private medidos = 0; private suma = 0
   private temblor = 0
@@ -120,7 +121,9 @@ export class Escena3D {
     this.nave = crearNave(f, this.mats, this.ruido, this.tiempoGpu)
     this.nave.atmosfera.visible = visual.atmosfera
     this.llamas = crearLlamas(BRASEROS.map(([a, b]) => new T.Vector3(a * 16.05, 0.92, b * 12.05)), 1.9, this.ruido, this.tiempoGpu)
-    this.escena.add(this.nave.grupo, this.llamas)
+    this.vida = crearVida(f, this.mats, this.ruido, this.tiempoGpu)
+    this.vida.grupo.visible = visual.atmosfera
+    this.escena.add(this.nave.grupo, this.vida.grupo, this.llamas)
     if (f.luces) for (const [a, b] of BRASEROS) { const l = new T.PointLight(0xff8a3c, 14, 13, 1.7); l.position.set(a * 15.4, 2.3, b * 11.4); this.escena.add(l); this.braseros.push(l) }
     this.fx = new Efectos3D(this.escala); this.humo = new Efectos3D(this.escala, { ruido: this.ruido })
     this.fx.puntos.renderOrder = 12; this.humo.puntos.renderOrder = 11
@@ -171,7 +174,7 @@ export class Escena3D {
     this.sol.color.set(a.sol); this.sol.intensity = a.fuerza
     ;(this.escena.background as T.Color).set(a.bruma); (this.escena.fog as T.Fog).color.set(a.bruma)
     this.r.toneMappingExposure = a.exposicion
-    this.nave.vestir(a); this.suelo.visible = true
+    this.nave.vestir(a); this.vida.vestir(suelo === 'lodo' ? 0x3d4a2c : suelo === 'placa' ? 0x7a2415 : 0x5c1c22, a.haz); this.suelo.visible = true
     const cargar = (n: string, color: boolean) => { const t = this.cargador.load(`./arte/${n}-${suelo}${hd}.webp`, () => { this.sucio = true }); if (color) t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(f.aniso, this.r.capabilities.getMaxAnisotropy()); return t }
     m.map?.dispose(); m.normalMap?.dispose(); m.roughnessMap?.dispose()
     m.map = cargar('t', true); m.normalMap = cargar('n', false); m.normalScale.setScalar(0.85)
@@ -182,9 +185,10 @@ export class Escena3D {
   capasVisuales(v: CapasVisuales) {
     const post = v.post !== this.visual.post
     this.visual = v
-    this.nave.atmosfera.visible = v.atmosfera
+    this.nave.atmosfera.visible = this.vida.grupo.visible = v.atmosfera
+    if (this.revelado) this.revelado.aire = v.atmosfera ? 1 : 0
     this.azimut = 9
-    if (!v.cine) this.corto = null
+    if (!v.cine && !v.accion) this.corto = null
     if (post) this.medir()
     this.sombras()
   }
@@ -198,7 +202,8 @@ export class Escena3D {
     this.camara.updateProjectionMatrix()
     this.escala.value = (h * k) / (2 * Math.tan((this.camara.fov * Math.PI) / 360))
     this.revelado?.dispose()
-    this.revelado = this.perfil.post && this.visual.post ? new Revelado(this.r, Math.round(w * k), Math.round(h * k), this.perfil.oclusion && !this.sinOclusion) : null
+    this.revelado = this.perfil.post && this.visual.post ? new Revelado(this.r, Math.round(w * k), Math.round(h * k), this.perfil.oclusion && !this.sinOclusion, this.perfil.volumen && !this.sinAire ? { pasos: this.perfil.volumen, sol: this.sol, ruido: this.ruido, fuegos: BRASEROS.map(([a, b]) => new T.Vector3(a * 16.05, 1.7, b * 12.05)) } : null, this.perfil.lente) : null
+    if (this.revelado) this.revelado.aire = this.visual.atmosfera ? 1 : 0
     if (v !== this.vertical) { this.vertical = v; this.encuadre = 'inclinada' }
     // El hueco del tablero cambia con el panel de acciones: la vista de conjunto se vuelve a ajustar.
     if (this.mando && this.encuadre) this.vista(this.encuadre, true)
@@ -234,6 +239,14 @@ export class Escena3D {
     this.corto = { hasta: this.tiempo + 1.9, objetivo: o.clone(), camara: c.clone(), encuadre: this.encuadre }
     const t = f.g.position.clone().setY(0), v = c.clone().sub(o)
     this.volar(t, t.clone().add(v.setLength(Math.min(v.length(), 19))), false, 0.75)
+  }
+
+  /** Encuadra a quien ataca y a su blanco mientras dura el ataque, y vuelve. */
+  private planoAccion(a: Ficha3D, b: Ficha3D, dura: number) {
+    if (!this.visual.accion || this.dormida || this.corto) return
+    const o = this.vuelo?.hasta ?? this.mando.target, c = this.vuelo?.camA ?? this.camara.position, medio = a.g.position.clone().lerp(b.g.position, 0.55).setY(0), v = c.clone().sub(o)
+    this.corto = { hasta: this.tiempo + dura, objetivo: o.clone(), camara: c.clone(), encuadre: this.encuadre }
+    this.volar(medio, medio.clone().add(v.setLength(T.MathUtils.clamp(a.g.position.distanceTo(b.g.position) * 1.7 + 11, 15, Math.max(15, v.length())))), false, 0.55)
   }
 
   /* ───────── fichas ───────── */
@@ -459,7 +472,7 @@ export class Escena3D {
     let espera = 0
     for (const x of xs) {
       if (x.t === 'disparo') { espera = this.disparar(x); continue }
-      if (x.t === 'golpe') { const a = this.fichas.get(x.de), b = this.fichas.get(x.a); if (a && b) { const m = a.g.position.clone().lerp(b.g.position, 0.5).setY(0.6); m.y = 1; this.chispas(m, 26, 5, 0xffd27a, 0.12, 0.45); this.fx.rafaga(m, 3, 0.4, 0xffffff, 0.7, 0.12, 0); this.fogonazo(m, 0xffc070, 34); const d = b.g.position.clone().sub(a.g.position).normalize(); this.empujar(b, d, 7); this.empujar(a, d, 3) } continue }
+      if (x.t === 'golpe') { const a = this.fichas.get(x.de), b = this.fichas.get(x.a); if (a && b) { this.planoAccion(a, b, 1.6); const m = a.g.position.clone().lerp(b.g.position, 0.5).setY(0.6); m.y = 1; this.chispas(m, 26, 5, 0xffd27a, 0.12, 0.45); this.fx.rafaga(m, 3, 0.4, 0xffffff, 0.7, 0.12, 0); this.fogonazo(m, 0xffc070, 34); const d = b.g.position.clone().sub(a.g.position).normalize(); this.empujar(b, d, 7); this.empujar(a, d, 3) } continue }
       const f = this.fichas.get(x.id)
       if (!f) continue
       if (x.t === 'mover') {
@@ -513,6 +526,7 @@ export class Escena3D {
     if (!a || !b || this.dormida) return 0
     const de = a.g.position.clone().setY(a.g.position.y + 0.3 + a.alto * 0.52), hasta = b.g.position.clone().setY(b.g.position.y + 0.3 + b.alto * 0.45), dir = hasta.clone().sub(de).normalize()
     this.empujar(a, dir, -2.5)
+    this.planoAccion(a, b, 1.9)
     if (x.estilo === 'fuego') {
       // Cono térmico: blanco en la boquilla, naranja en el vuelo y humo negro al enfriarse.
       const l = de.distanceTo(hasta), por = Math.max(3, Math.round(8 * this.perfil.chispas)), lado = new T.Vector3(-dir.z, 0, dir.x)
@@ -623,11 +637,13 @@ export class Escena3D {
     this.medidos = this.suma = 0
     // Primero se renuncia a la oclusión, que es lo más caro; después, a resolución.
     if (media > 0.036 && this.perfil.oclusion && !this.sinOclusion) { this.sinOclusion = true; this.medir() }
+    else if (media > 0.036 && this.perfil.volumen && !this.sinAire) { this.sinAire = true; this.medir() }
     else if (media > 0.036 && this.rebaja > 0.5) { this.rebaja = Math.max(0.5, this.rebaja * 0.8); this.medir() }
   }
   pintar() {
     this.sucio = false; this.ultimo = this.tiempo
     this.capas.tiempo.value = this.tiempoGpu.value = this.tiempo
+    if (this.vida.grupo.visible) this.vida.animar(this.tiempo)
     this.braseros.forEach((l, i) => { l.intensity = 13 + Math.sin(this.tiempo * 7 + i * 2) * 1.8 + Math.sin(this.tiempo * 17 + i) * 1.4 })
     this.orientar()
     for (const f of this.fichas.values()) if (f.g.visible) this.posar(f)
@@ -702,7 +718,7 @@ export class Escena3D {
     this.lienzo.removeEventListener('webglcontextlost', this.perdido)
     cancelAnimationFrame(this.id)
     this.quitarEscuchas()
-    this.ro.disconnect(); this.mando.dispose(); this.capas.limpiar(); this.fx.dispose(); this.humo.dispose(); this.revelado?.dispose(); this.nave.dispose()
+    this.ro.disconnect(); this.mando.dispose(); this.capas.limpiar(); this.fx.dispose(); this.humo.dispose(); this.revelado?.dispose(); this.nave.dispose(); this.vida.dispose()
     this.escena.traverse((o) => { if (o instanceof T.Mesh || o instanceof T.Points) { o.geometry.dispose(); for (const m of [o.material].flat()) { const s = m as T.MeshStandardMaterial; for (const t of [s.map, s.normalMap, s.roughnessMap]) t?.dispose(); m.dispose() } } })
     this.entorno?.dispose(); this.ruido.dispose(); this.huella.mapa.dispose(); this.sol.shadow.dispose(); Object.values(this.mats).forEach((m) => (m as T.Material).dispose()); this.cantos.forEach((m) => m.dispose())
     this.recortes.forEach((k) => { k.mapa.dispose(); k.relieve?.dispose(); k.placa.dispose() })

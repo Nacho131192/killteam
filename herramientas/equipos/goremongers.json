@@ -15,7 +15,21 @@
  "reglas": [
   {
    "nombre": "Depósitos sangrientos",
-   "texto": "Cada agente tiene un depósito vacío, medio lleno o lleno, y empieza a medias. Sube un nivel cuando tumba a alguien en su zona de control, o visible a 2\" o menos. Baja un nivel cada vez que usa una Sanguavitae; con el depósito vacío no puede usarlas."
+   "texto": "Cada agente tiene un depósito vacío, medio lleno o lleno, y empieza a medias. Sube un nivel cuando tumba a alguien en su zona de control, o visible a 2\" o menos. Baja un nivel cada vez que usa una Sanguavitae; con el depósito vacío no puede usarlas.",
+   "uso": {
+    "en": "mata",
+    "fijo": true,
+    "si": [
+     "d:2",
+     "!ficha:deposito:2"
+    ],
+    "haz": [
+     {
+      "ficha": "deposito",
+      "apila": true
+     }
+    ]
+   }
   },
   {
    "nombre": "Sanguavitae",
@@ -23,23 +37,137 @@
   },
   {
    "nombre": "Sanguavitae: rejuvenecer",
-   "texto": "En su activación o reacción, antes o después de una acción: el agente recupera 1D3+1 heridas."
+   "texto": "En su activación o reacción, antes o después de una acción: el agente recupera 1D3+1 heridas.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "ficha:deposito",
+     "herido",
+     "usos-menos:sanguavitae:2"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "haz": [
+     {
+      "ficha": "deposito",
+      "cambio": -1
+     },
+     {
+      "cura": "1D3+1"
+     }
+    ]
+   }
   },
   {
    "nombre": "Sanguavitae: manía",
-   "texto": "En su activación, antes o después de una acción: el agente gana 1 LPA hasta que empiece su próxima activación."
+   "texto": "En su activación, antes o después de una acción: el agente gana 1 LPA hasta que empiece su próxima activación.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "ficha:deposito",
+     "usos-menos:sanguavitae:2",
+     "usos-menos:sanguavitae-furia:1",
+     "!reaccion"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "dura": "propia",
+    "haz": [
+     {
+      "ficha": "deposito",
+      "cambio": -1
+     },
+     {
+      "lpa": 1
+     }
+    ]
+   }
   },
   {
    "nombre": "Sanguavitae: furia",
-   "texto": "En su activación, antes o después de una acción: el agente puede Combatir dos veces en ella y la segunda le sale gratis."
+   "texto": "En su activación, antes o después de una acción: el agente puede Combatir dos veces en ella y la segunda le sale gratis.",
+   "doble": {
+    "combatir": true
+   },
+   "rebaja": {
+    "segundo-combatir": 1
+   },
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "ficha:deposito",
+     "usos-menos:sanguavitae:2",
+     "usos-menos:sanguavitae-mania:1",
+     "!reaccion"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "haz": [
+     {
+      "ficha": "deposito",
+      "cambio": -1
+     }
+    ]
+   }
   },
   {
    "nombre": "Sanguavitae: embestir",
-   "texto": "Al Cargar en su activación: cuando termina de moverse, hace 1D3 de daño a un enemigo de su zona de control."
+   "texto": "Al Cargar en su activación: cuando termina de moverse, hace 1D3 de daño a un enemigo de su zona de control.",
+   "uso": {
+    "en": "cargo",
+    "si": [
+     "ficha:deposito",
+     "usos-menos:sanguavitae:2"
+    ],
+    "elige": {
+     "que": "enemigo",
+     "rango": 1
+    },
+    "veces": {
+     "activacion": 1
+    },
+    "haz": [
+     {
+      "ficha": "deposito",
+      "cambio": -1
+     },
+     {
+      "a": "elegido",
+      "dano": "1D3"
+     }
+    ]
+   }
   },
   {
    "nombre": "Sanguavitae: acelerar",
-   "texto": "Al Cargar o Reposicionarse: +1\" de Movimiento en esa acción."
+   "texto": "Al Cargar o Reposicionarse: +1\" de Movimiento en esa acción.",
+   "mueve": {
+    "mas": 1,
+    "en": [
+     "cargar",
+     "reposicionarse"
+    ]
+   },
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "ficha:deposito",
+     "!movio",
+     "usos-menos:sanguavitae:2"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "haz": [
+     {
+      "ficha": "deposito",
+      "cambio": -1
+     }
+    ]
+   }
   },
   {
    "nombre": "Sanguavitae: rabia",
@@ -54,7 +182,11 @@
   },
   {
    "nombre": "Runas de Khorne",
-   "texto": "Ninguno de los tuyos pierde más de 8 heridas en una misma acción de Disparar."
+   "texto": "Ninguno de los tuyos pierde más de 8 heridas en una misma acción de Disparar.",
+   "efecto": {
+    "en": "defender",
+    "techo": 8
+   }
   }
  ],
  "agentes": {
@@ -66,11 +198,41 @@
    "habilidades": [
     {
      "nombre": "Favor de Khorne",
-     "texto": "Una vez en cada activación suya, antes o después de una acción, si tiene el depósito vacío lo sube un nivel."
+     "texto": "Una vez en cada activación suya, antes o después de una acción, si tiene el depósito vacío lo sube un nivel.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "activacion": 1
+      },
+      "si": [
+       "!ficha:deposito"
+      ],
+      "haz": [
+       {
+        "ficha": "deposito"
+       }
+      ]
+     }
     },
     {
      "nombre": "Apoteosis inminente",
-     "texto": "Una sola vez en la batalla puedes anular por completo el daño normal que le haga un dado de ataque."
+     "texto": "Una sola vez en la batalla puedes anular por completo el daño normal que le haga un dado de ataque.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "batalla": 1
+      }
+     },
+     "efectos": [
+      {
+       "en": "defender",
+       "anula": 1
+      },
+      {
+       "en": "combatir",
+       "anula": 1
+      }
+     ]
     }
    ]
   },
@@ -81,14 +243,53 @@
    "habilidades": [
     {
      "nombre": "Ritual",
-     "texto": "En cada pelea, la primera vez que su filo ritual hiera a alguien de su zona de control puede subir un nivel su depósito. Si además lo tumba, sube también el nivel de siempre."
+     "texto": "En cada pelea, la primera vez que su filo ritual hiera a alguien de su zona de control puede subir un nivel su depósito. Si además lo tumba, sube también el nivel de siempre.",
+     "uso": {
+      "en": "hiere",
+      "fijo": true,
+      "si": [
+       "combate-ultimo",
+       "arma-ultima:ritual",
+       "!ficha:deposito:2"
+      ],
+      "haz": [
+       {
+        "ficha": "deposito",
+        "apila": true
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Ritual de transfusión",
      "pa": 1,
-     "texto": "Baja un nivel su depósito, sin gastarlo en una Sanguavitae, y sube un nivel el de otro compañero a 8\" o menos. No puede hacerlo con el depósito vacío ni con un enemigo encima."
+     "texto": "Baja un nivel su depósito, sin gastarlo en una Sanguavitae, y sube un nivel el de otro compañero a 8\" o menos. No puede hacerlo con el depósito vacío ni con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 8,
+       "si": [
+        "!ficha:deposito:2"
+       ]
+      },
+      "haz": [
+       {
+        "ficha": "deposito",
+        "cambio": -1
+       },
+       {
+        "a": "elegido",
+        "ficha": "deposito",
+        "apila": true
+       }
+      ],
+      "si": [
+       "ficha:deposito"
+      ]
+     }
     }
    ]
   },
@@ -106,7 +307,36 @@
     {
      "nombre": "Alimentado por las vísceras",
      "pa": 1,
-     "texto": "Baja un nivel su depósito y todos los perfiles del clavacarnes ganan Severa hasta que use uno. No puede hacerlo con el depósito vacío ni con un enemigo encima."
+     "texto": "Baja un nivel su depósito y todos los perfiles del clavacarnes ganan Severa hasta que use uno. No puede hacerlo con el depósito vacío ni con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "ficha:deposito"
+      ],
+      "dura": "ataque",
+      "haz": [
+       {
+        "ficha": "deposito",
+        "cambio": -1
+       }
+      ]
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "arma": "clavacarnes",
+       "reglas": [
+        "Severa"
+       ]
+      },
+      {
+       "en": "combatir",
+       "arma": "clavacarnes",
+       "reglas": [
+        "Severa"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -117,7 +347,29 @@
    "habilidades": [
     {
      "nombre": "Incitar a la caza",
-     "texto": "Si tumba a un enemigo a más de 2\", sube un nivel el depósito de uno de los tuyos a 8\" o menos del caído. Si sus pistolas lo hieren sin tumbarlo, el enemigo gana una ficha de Ampollas (una como mucho). Cualquiera de los tuyos a 8\" o menos de quien la lleve puede retirarla en su activación o reacción, antes o después de una acción, para subir un nivel su depósito."
+     "texto": "Si tumba a un enemigo a más de 2\", sube un nivel el depósito de uno de los tuyos a 8\" o menos del caído. Si sus pistolas lo hieren sin tumbarlo, el enemigo gana una ficha de Ampollas (una como mucho). Cualquiera de los tuyos a 8\" o menos de quien la lleve puede retirarla en su activación o reacción, antes o después de una acción, para subir un nivel su depósito.",
+     "uso": {
+      "en": "mata",
+      "si": [
+       "lejano:2"
+      ],
+      "elige": {
+       "que": "amigo",
+       "rango": 8,
+       "desde": "rival",
+       "otro": false,
+       "si": [
+        "!ficha:deposito:2"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "deposito",
+        "apila": true
+       }
+      ]
+     }
     }
    ],
    "acciones": [
@@ -125,7 +377,27 @@
      "nombre": "Correr y ametrallar",
      "pa": 1,
      "como": "disparar",
-     "texto": "Corre gratis y Dispara gratis con sus pistolas automáticas dobles, en el orden que quieras. No puede hacerlo Oculto ni con un enemigo encima."
+     "texto": "Corre gratis y Dispara gratis con sus pistolas automáticas dobles, en el orden que quieras. No puede hacerlo Oculto ni con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "!oculto"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr",
+          "disparar"
+         ],
+         "n": 2,
+         "distintas": true,
+         "arma": "pistolas automaticas"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -136,11 +408,37 @@
    "habilidades": [
     {
      "nombre": "Bruto",
-     "texto": "Cuando un dado de ataque vaya a hacerle daño crítico, puedes dejarlo en daño normal."
+     "texto": "Cuando un dado de ataque vaya a hacerle daño crítico, puedes dejarlo en daño normal.",
+     "efectos": [
+      {
+       "en": "defender",
+       "rebajaCritico": 9
+      },
+      {
+       "en": "combatir",
+       "rebajaCritico": 9
+      }
+     ]
     },
     {
      "nombre": "Reclamar cráneo",
-     "texto": "Una vez por punto, si tumba a un enemigo con la gran hacha sierra, ganas 1 PM."
+     "texto": "Una vez por punto, si tumba a un enemigo con la gran hacha sierra, ganas 1 PM.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "combate-ultimo",
+       "arma-ultima:hacha"
+      ],
+      "haz": [
+       {
+        "pm": 1
+       }
+      ]
+     }
     }
    ]
   },
@@ -151,7 +449,10 @@
    "habilidades": [
     {
      "nombre": "Garfios de escalada",
-     "texto": "Cuando trepa, la subida le cuesta 2\" de movimiento, por alta que sea."
+     "texto": "Cuando trepa, la subida le cuesta 2\" de movimiento, por alta que sea.",
+     "rasgos": [
+      "sube-2"
+     ]
     },
     {
      "nombre": "Acechar en tejados",
@@ -175,7 +476,27 @@
    "habilidades": [
     {
      "nombre": "Ansia de sangre obsesiva",
-     "texto": "Una vez por punto entre todos tus Aspirantes: cuando uno acaba de Combatir y ya no tiene enemigos encima, puede Cargar gratis, 2\" como máximo, aunque ya hubiera Cargado. Después aún puede Cargar, Correr o Reposicionarse en esa activación."
+     "texto": "Una vez por punto entre todos tus Aspirantes: cuando uno acaba de Combatir y ya no tiene enemigos encima, puede Cargar gratis, 2\" como máximo, aunque ya hubiera Cargado. Después aún puede Cargar, Correr o Reposicionarse en esa activación.",
+     "uso": {
+      "en": "combatio",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "libre"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "cargar"
+         ],
+         "max": 2
+        }
+       }
+      ]
+     }
     }
    ]
   }
@@ -464,8 +785,9 @@
  "fichas": [
   {
    "id": "deposito",
-   "nombre": "Depósito: 1 medio, 2 lleno",
-   "max": 2
+   "nombre": "Depósito",
+   "max": 2,
+   "empieza": 1
   }
  ],
  "marcas": [

@@ -29,6 +29,8 @@ export interface Luchador {
   /** Un golpe suyo da paso a otro sin esperar al rival. «normal»: ese segundo gasta antes un normal */
   doblete?: 'si' | 'normal' | 'toca'
   bloqueoMejor?: boolean
+  /** Sus normales pueden bloquear críticos */
+  duelista?: boolean
   /** Todos sus bloqueos pueden quitar dos */
   bloqueaDos?: boolean
   noBloquea?: boolean
@@ -57,7 +59,7 @@ export function jugadasPosibles(l: Lucha): Jugada[] {
     if (dado === 'normal' && otro.reglas.brutal) continue
     if (dado === 'critico' && otro.exitos.criticos) js.push({ dado, hace: 'bloquear', contra: 'critico' })
     if (otro.exitos.normales) js.push({ dado, hace: 'bloquear', contra: 'normal' })
-    if (yo.bloqueoMejor && dado === 'normal' && otro.exitos.criticos) js.push({ dado, hace: 'bloquear', contra: 'critico' })
+    if ((yo.bloqueoMejor || yo.duelista) && dado === 'normal' && otro.exitos.criticos) js.push({ dado, hace: 'bloquear', contra: 'critico' })
     if ((yo.bloqueoMejor && dado === 'critico') || yo.bloqueaDos) {
       const c = otro.exitos.criticos, n = otro.exitos.normales
       if (dado === 'critico' && c > 1) js.push({ dado, hace: 'bloquear', contra: 'critico', y: 'critico' })

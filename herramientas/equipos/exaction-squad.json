@@ -12,30 +12,63 @@
   {
    "nombre": "Marcado para hacer justicia",
    "texto": "Gambito estratégico: señala a un enemigo como tu marca de este punto. Tus agentes ganan Castigadora al disparar, combatir o contraatacar contra él. Cada vez que la marca caiga puedes nombrar otra en el acto; si cayó en un ataque a varios blancos, al acabar esa acción.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 1
+    },
+    "elige": {
+     "que": "enemigo"
+    }
+   },
    "efectos": [
     {
      "en": "disparar",
      "reglas": [
       "Castigadora"
      ],
-     "condicion": "El blanco es tu marca"
+     "si": [
+      "rival-elegido:equipo/marcado-para-hacer-justicia"
+     ],
+     "condicion": "Es tu marca"
     },
     {
      "en": "combatir",
      "reglas": [
       "Castigadora"
      ],
-     "condicion": "El enemigo es tu marca"
+     "si": [
+      "rival-elegido:equipo/marcado-para-hacer-justicia"
+     ],
+     "condicion": "Es tu marca"
     }
    ]
   },
   {
    "nombre": "Eficiencia despiadada",
-   "texto": "Al elegir a quién Disparar, puedes apuntar a un enemigo aunque tenga compañeros tuyos en su zona de control. No vale con granadas frag ni perforantes."
+   "texto": "Al elegir a quién Disparar, puedes apuntar a un enemigo aunque tenga compañeros tuyos en su zona de control. No vale con granadas frag ni perforantes.",
+   "rasgos": [
+    "apunta-trabados"
+   ]
   },
   {
    "nombre": "Represor",
-   "texto": "Con un arma que lleve esta regla, cada bloqueo puede anular dos éxitos rivales sin resolver en vez de uno. Además, si el agente está contraatacando, el primer dado lo resuelve él."
+   "texto": "Con un arma que lleve esta regla, cada bloqueo puede anular dos éxitos rivales sin resolver en vez de uno. Además, si el agente está contraatacando, el primer dado lo resuelve él.",
+   "efectos": [
+    {
+     "en": "combatir",
+     "arma": "escudo",
+     "lucha": "bloquea-dos"
+    },
+    {
+     "en": "combatir",
+     "arma": "escudo",
+     "lucha": "primero",
+     "si": [
+      "contraataca"
+     ]
+    }
+   ]
   },
   {
    "nombre": "Lentes de guía",
@@ -94,14 +127,43 @@
     },
     {
      "nombre": "Nuncio Aquila",
-     "texto": "Actúa alrededor de tu marcador de Nuncio o, si no está en la mesa, del propio Proctojuez. Los enemigos a 3\" o menos pagan 1 PA más por Recoger marcador y por las acciones de misión. Y si alguno de los que disputan un marcador está así de cerca, la LPA enemiga total para controlarlo cuenta 1 menos (no es un cambio de atributo: se suma a otros)."
+     "texto": "Actúa alrededor de tu marcador de Nuncio o, si no está en la mesa, del propio Proctojuez. Los enemigos a 3\" o menos pagan 1 PA más por Recoger marcador y por las acciones de misión. Y si alguno de los que disputan un marcador está así de cerca, la LPA enemiga total para controlarlo cuenta 1 menos (no es un cambio de atributo: se suma a otros).",
+     "aura": {
+      "radio": 3,
+      "control": 1,
+      "marca": "nuncio",
+      "sufre": {
+       "rebaja": {
+        "mision": -1,
+        "recoger": -1
+       }
+      }
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Desplegar Nuncio Aquila",
      "pa": 0,
-     "texto": "Pone el marcador a 6\" o menos de él en horizontal o, si ya estaba en la mesa, lo desplaza hasta 6\" en horizontal. Se quita cuando cae el Proctojuez. No puede hacerlo con un enemigo encima."
+     "texto": "Pone el marcador a 6\" o menos de él en horizontal o, si ya estaba en la mesa, lo desplaza hasta 6\" en horizontal. Se quita cuando cae el Proctojuez. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio",
+       "rango": 6,
+       "sobre": "enemigo"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "nuncio",
+         "nombre": "Nuncio Aquila",
+         "radio": 3,
+         "dura": "partida"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -111,15 +173,41 @@
    "habilidades": [
     {
      "nombre": "Ni una distracción",
-     "texto": "Puedes pasar por alto los cambios que quieras en sus atributos y en los de sus armas, salvo en su Salvación."
+     "texto": "Puedes pasar por alto los cambios que quieras en sus atributos y en los de sus armas, salvo en su Salvación.",
+     "rasgos": [
+      "ignora-movimiento",
+      "ignora-armas",
+      "ignora-lpa"
+     ]
     },
     {
      "nombre": "Arresto de Castigador",
-     "texto": "Un enemigo que esté en su zona de control no puede Retroceder, siempre que sea el único que hay en ella."
+     "texto": "Un enemigo que esté en su zona de control no puede Retroceder, siempre que sea el único que hay en ella.",
+     "aura": {
+      "radio": 1,
+      "sufre": {
+       "veta": [
+        "retroceder"
+       ],
+       "si": [
+        "solo-combate"
+       ]
+      }
+     }
     },
     {
      "nombre": "Dedicación fanática",
-     "texto": "Por cada dado de ataque que le haga 3 o más de daño, tira 1D6: con 5+ ese daño baja 1."
+     "texto": "Por cada dado de ataque que le haga 3 o más de daño, tira 1D6: con 5+ ese daño baja 1.",
+     "efectos": [
+      {
+       "en": "defender",
+       "resiste": "cinco"
+      },
+      {
+       "en": "combatir",
+       "resiste": "cinco"
+      }
+     ]
     }
    ]
   },
@@ -129,14 +217,48 @@
    "habilidades": [
     {
      "nombre": "¡Sanitario!",
-     "texto": "Una vez por punto, si va a caer un compañero visible a 3\" o menos y ninguno de los dos tiene enemigos en su zona de control, aguanta con 1 herida y no cae en lo que queda de acción. Luego puede Correr gratis, pero acabando junto al Martirizador. Ambos pierden 1 LPA hasta terminar su próxima activación; si era la del herido, acaba ya. No sirve si también cae el Martirizador ni si él iba a ser blanco, primario o secundario, de ese disparo."
+     "texto": "Una vez por punto, si va a caer un compañero visible a 3\" o menos y ninguno de los dos tiene enemigos en su zona de control, aguanta con 1 herida y no cae en lo que queda de acción. Luego puede Correr gratis, pero acabando junto al Martirizador. Ambos pierden 1 LPA hasta terminar su próxima activación; si era la del herido, acaba ya. No sirve si también cae el Martirizador ni si él iba a ser blanco, primario o secundario, de ese disparo.",
+     "salva": {
+      "radio": 3,
+      "con": 1,
+      "cansa": true
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Botiquín",
      "pa": 1,
-     "texto": "Un compañero en su zona de control recupera 2D3 heridas, salvo que ya se le aplicara ¡Sanitario! en este punto. No puede hacerlo con un enemigo encima."
+     "texto": "Un compañero en su zona de control recupera 2D3 heridas, salvo que ya se le aplicara ¡Sanitario! en este punto. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     }
    ]
   },
@@ -146,11 +268,61 @@
    "habilidades": [
     {
      "nombre": "Instructor",
-     "texto": "Al activarlo puedes activar con él a un cibermastín listo e ir alternando las acciones de ambos como quieras."
+     "texto": "Al activarlo puedes activar con él a un cibermastín listo e ir alternando las acciones de ambos como quieras.",
+     "uso": {
+      "en": "activacion",
+      "si": [
+       "sin-actuar"
+      ],
+      "elige": {
+       "que": "amigo",
+       "quien": [
+        "r-vr cibermastin"
+       ],
+       "si": [
+        "listo"
+       ]
+      },
+      "haz": [
+       {
+        "sigue": true
+       }
+      ]
+     }
     },
     {
      "nombre": "Pauta de ataque",
-     "texto": "Gambito estratégico del primer punto de inflexión: un cibermastín recibe dos de estas pautas para toda la batalla. Agresivo: sus armas de combate tienen Implacable. Ágil: +2\" de Movimiento. Defensivo: su Salvación mejora en 1."
+     "texto": "Gambito estratégico del primer punto de inflexión: un cibermastín recibe dos de estas pautas para toda la batalla. Agresivo: sus armas de combate tienen Implacable. Ágil: +2\" de Movimiento. Defensivo: su Salvación mejora en 1.",
+     "claves": [
+      "r-vr cibermastin"
+     ],
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "batalla": 1
+      },
+      "dura": "partida",
+      "elige": {
+       "que": "amigo",
+       "quien": [
+        "r-vr cibermastin"
+       ],
+       "otro": false
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ]
+     },
+     "mov": 2,
+     "efecto": {
+      "en": "combatir",
+      "reglas": [
+       "Implacable"
+      ]
+     }
     }
    ],
    "acciones": [
@@ -169,18 +341,44 @@
    "habilidades": [
     {
      "nombre": "Bestia",
-     "texto": "Puede moverse de cualquier forma, Combatir, Apresar, ponerse en guardia y recoger o colocar marcadores, pero ninguna otra acción: ni las de misión. Tampoco usa armas ajenas a su ficha."
+     "texto": "Puede moverse de cualquier forma, Combatir, Apresar, ponerse en guardia y recoger o colocar marcadores, pero ninguna otra acción: ni las de misión. Tampoco usa armas ajenas a su ficha.",
+     "veta": [
+      "disparar",
+      "mision"
+     ]
     },
     {
      "nombre": "Pauta de ataque",
      "texto": "Lleva las dos que le dé el amo adiestrador en el primer punto: Agresivo (Implacable en combate), Ágil (+2\" de Movimiento) o Defensivo (Salvación 1 mejor).",
+     "claves": [
+      "r-vr cibermastin"
+     ],
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "batalla": 1
+      },
+      "dura": "partida",
+      "elige": {
+       "que": "amigo",
+       "quien": [
+        "r-vr cibermastin"
+       ],
+       "otro": false
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ]
+     },
+     "mov": 2,
      "efecto": {
       "en": "combatir",
-      "tipo": "cuerpo",
       "reglas": [
        "Implacable"
-      ],
-      "condicion": "Tiene la pauta Agresivo"
+      ]
      }
     }
    ],
@@ -189,7 +387,36 @@
      "nombre": "Apresar",
      "pa": 0,
      "cercaDeEnemigo": true,
-     "texto": "Agarra a un enemigo de su zona de control: no puede Retroceder y sus armas impactan 1 peor (no se suma a las lesiones). Dura mientras siga en esa zona o hasta que el cibermastín vuelva a Apresar. No puede hacerlo si lo tiene encima algún otro enemigo."
+     "texto": "Agarra a un enemigo de su zona de control: no puede Retroceder y sus armas impactan 1 peor (no se suma a las lesiones). Dura mientras siga en esa zona o hasta que el cibermastín vuelva a Apresar. No puede hacerlo si lo tiene encima algún otro enemigo.",
+     "sufre": {
+      "veta": [
+       "retroceder"
+      ],
+      "efectos": [
+       {
+        "en": "disparar",
+        "impactar": -1
+       },
+       {
+        "en": "combatir",
+        "impactar": -1
+       }
+      ]
+     },
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 1
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno"
+     }
     }
    ]
   },
@@ -199,14 +426,59 @@
    "habilidades": [
     {
      "nombre": "Atento a todo",
-     "texto": "Una vez por activación paga 1 PA menos por una de estas acciones: Lentes de guía, Recoger marcador, Colocar marcador o una de misión."
+     "texto": "Una vez por activación paga 1 PA menos por una de estas acciones: Lentes de guía, Recoger marcador, Colocar marcador o una de misión.",
+     "rebaja": {
+      "mision": 1,
+      "recoger": 1,
+      "colocar": 1,
+      "lentes de guia": 1
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Lentes de guía",
      "pa": 1,
-     "texto": "Señala a un enemigo visible. Tus agentes ganan Letal 5+ y Severa al disparar, combatir o contraatacar contra él. Dura hasta que el doctoforense se active de nuevo, caiga o repita la acción. No puede hacerlo con un enemigo encima."
+     "texto": "Señala a un enemigo visible. Tus agentes ganan Letal 5+ y Severa al disparar, combatir o contraatacar contra él. Dura hasta que el doctoforense se active de nuevo, caiga o repita la acción. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Letal 5+",
+        "Severa"
+       ],
+       "si": [
+        "rival-efecto:a:arbites-doctoforense/lentes-de-guia"
+       ],
+       "condicion": "Tiene las Lentes de guía"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Letal 5+",
+        "Severa"
+       ],
+       "si": [
+        "rival-efecto:a:arbites-doctoforense/lentes-de-guia"
+       ],
+       "condicion": "Tiene las Lentes de guía"
+      }
+     ]
     }
    ]
   },
@@ -223,7 +495,24 @@
     {
      "nombre": "Óptica",
      "pa": 1,
-     "texto": "Hasta su próxima activación, la escopeta de verdugo gana Letal 5+ en los perfiles oculto e inmóvil, y ningún enemigo al que dispare con ella cuenta como ofuscado. No puede hacerlo con un enemigo encima."
+     "texto": "Hasta su próxima activación, la escopeta de verdugo gana Letal 5+ en los perfiles oculto e inmóvil, y ningún enemigo al que dispare con ella cuenta como ofuscado. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "aclara": true
+      },
+      {
+       "en": "disparar",
+       "arma": "(oculto|inmovil)",
+       "reglas": [
+        "Letal 5+"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -233,14 +522,64 @@
    "habilidades": [
     {
      "nombre": "El primero en llegar",
-     "texto": "Gambito estratégico del primer punto de inflexión: si está por completo en tu zona de descenso, se Reposiciona gratis en ese momento."
+     "texto": "Gambito estratégico del primer punto de inflexión: si está por completo en tu zona de descenso, se Reposiciona gratis en ese momento.",
+     "uso": {
+      "en": "gambito",
+      "actor": true,
+      "si": [
+       "hasta:1",
+       "zona"
+      ],
+      "veces": {
+       "batalla": 1
+      },
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "reposicionarse"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Avistar",
      "pa": 1,
-     "texto": "Señala a un enemigo visible a 8\" o menos hasta que acabe el punto. Cuando le dispare cualquiera de los tuyos, puedes hacer que las armas de ese agente ganen Buscadora (ligera) y que el enemigo no cuente como ofuscado. No puede hacerlo con un enemigo encima."
+     "texto": "Señala a un enemigo visible a 8\" o menos hasta que acabe el punto. Cuando le dispare cualquiera de los tuyos, puedes hacer que las armas de ese agente ganen Buscadora (ligera) y que el enemigo no cuente como ofuscado. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 8,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Buscadora (ligero)"
+       ],
+       "aclara": true,
+       "si": [
+        "rival-efecto:a:arbites-revelatum/avistar"
+       ],
+       "condicion": "Es el enemigo avistado"
+      }
+     ]
     }
    ]
   },
@@ -251,7 +590,10 @@
    "habilidades": [
     {
      "nombre": "Subyugatercos",
-     "texto": "Puedes pasar por alto lo que empeore (o mejore) el Impactar de sus armas de combate."
+     "texto": "Puedes pasar por alto lo que empeore (o mejore) el Impactar de sus armas de combate.",
+     "rasgos": [
+      "ignora-armas"
+     ]
     }
    ]
   },
@@ -297,7 +639,21 @@
     {
      "nombre": "Señal",
      "pa": 1,
-     "texto": "Otro compañero al que vea gana 1 LPA hasta que termine su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Otro compañero al que vea gana 1 LPA hasta que termine su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ]
   },
@@ -308,7 +664,13 @@
    "habilidades": [
     {
      "nombre": "Vigilancia en combate cerrado",
-     "texto": "Puede Disparar con enemigos encima si no ha Cargado en esa activación o si está reaccionando, pero no desde En guardia. Haber Disparado no le impide Cargar después."
+     "texto": "Puede Disparar con enemigos encima si no ha Cargado en esa activación o si está reaccionando, pero no desde En guardia. Haber Disparado no le impide Cargar después.",
+     "rasgos": [
+      "dispara-trabado"
+     ],
+     "si": [
+      "!cargo"
+     ]
     }
    ]
   }
@@ -630,5 +992,12 @@
  ],
  "correcciones": [
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ],
+ "marcas": [
+  {
+   "tipo": "nuncio",
+   "nombre": "Nuncio Aquila",
+   "radio": 0.4
+  }
  ]
 }

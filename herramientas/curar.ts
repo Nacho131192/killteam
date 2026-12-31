@@ -13,12 +13,13 @@ import { interpretarReglas, normal } from '../src/motor/reglasArma'
 
 export interface AgenteCurado {
   nombre?: string; lider?: boolean; min?: number; max?: number; plazas?: number; transforma?: boolean; requiere?: string; desarmado?: boolean; peana?: number; cabeza?: Agente['cabeza']; atributo?: Agente['atributo']
+  prescindible?: boolean
   opciones?: OpcionArmas[]; habilidades?: Habilidad[]; acciones?: AccionUnica[]
   /** Solo si el PDF se ha leído mal. Hay que explicarlo en `correcciones` */
   atributos?: Partial<Pick<Agente, 'lpa' | 'mov' | 'salv' | 'heridas'>>; armas?: Arma[]
 }
 export interface Curado {
-  id: string; arquetipos?: string[]; composicion: Composicion; reglas: Habilidad[]; gambitos?: Equipo['gambitos']; reserva?: Reserva; fichas?: Equipo['fichas']; marcas?: Equipo['marcas']
+  id: string; arquetipos?: string[]; composicion: Composicion; reglas: Habilidad[]; gambitos?: Equipo['gambitos']; reserva?: Reserva; fichas?: Equipo['fichas']; marcas?: Equipo['marcas']; contadores?: Equipo['contadores']
   agentes: Record<string, AgenteCurado>; ardides: Ardid[]; equipo: EquipoObjeto[]
   /** Fichas que faltan en el PDF y salen de otra edición oficial. Hay que explicarlo en `correcciones` */
   extra?: Agente[]
@@ -34,13 +35,13 @@ const sinNota = (s: string) => s.replace(/[*¹²³]+/g, '').trim()
 export function curar(base: Equipo, c: Curado): Equipo {
   const agentes = base.agentes.filter((a) => !c.omitir?.includes(a.id)).map((a): Agente => {
     const k = c.agentes[a.id] ?? {}, armas = (k.armas ?? a.armas).map((w) => ({ ...w, nombre: sinNota(w.nombre), reglas: w.reglas.map(sinNota) }))
-    return { ...a, ...k.atributos, nombre: k.nombre ?? a.nombre, peana: k.peana ?? a.peana, cabeza: k.cabeza ?? a.cabeza, atributo: k.atributo ?? a.atributo, lider: k.lider ? true : undefined, max: k.max ?? 1, min: k.min, plazas: k.plazas, transforma: k.transforma, requiere: k.requiere, desarmado: k.desarmado, armas, opciones: k.opciones?.length ? k.opciones : undefined, habilidades: k.habilidades ?? [], acciones: k.acciones ?? [], cupo: undefined }
+    return { ...a, ...k.atributos, nombre: k.nombre ?? a.nombre, peana: k.peana ?? a.peana, cabeza: k.cabeza ?? a.cabeza, atributo: k.atributo ?? a.atributo, lider: k.lider ? true : undefined, max: k.max ?? 1, min: k.min, plazas: k.plazas, transforma: k.transforma, prescindible: k.prescindible, requiere: k.requiere, desarmado: k.desarmado, armas, opciones: k.opciones?.length ? k.opciones : undefined, habilidades: k.habilidades ?? [], acciones: k.acciones ?? [], cupo: undefined }
   })
   agentes.push(...(c.extra ?? []))
   // El líder abre la lista y el resto sigue el orden de la ficha curada.
   const orden = Object.keys(c.agentes), pos = (a: Agente) => (a.lider ? -100 : 0) + (orden.indexOf(a.id) + 1 || 99)
   agentes.sort((a, b) => pos(a) - pos(b))
-  return JSON.parse(JSON.stringify({ schemaVersion: 1, id: base.id, nombre: base.nombre, familia: base.familia, emblema: base.emblema, origen: 'integrado', actualizado: base.actualizado, arquetipos: c.arquetipos ?? base.arquetipos, composicion: c.composicion, reglas: c.reglas, gambitos: c.gambitos, reserva: c.reserva, fichas: c.fichas, marcas: c.marcas, agentes, ardides: c.ardides, equipo: c.equipo }))
+  return JSON.parse(JSON.stringify({ schemaVersion: 1, id: base.id, nombre: base.nombre, familia: base.familia, emblema: base.emblema, origen: 'integrado', actualizado: base.actualizado, arquetipos: c.arquetipos ?? base.arquetipos, composicion: c.composicion, reglas: c.reglas, gambitos: c.gambitos, reserva: c.reserva, fichas: c.fichas, marcas: c.marcas, contadores: c.contadores, agentes, ardides: c.ardides, equipo: c.equipo }))
 }
 
 const palabras = (s: string) => normal(s).replace(/[^a-z0-9ñ+"]+/g, ' ').trim().split(' ')
@@ -102,7 +103,7 @@ export function comprobar(base: Equipo, c: Curado, crudo: string): Informe {
   const armas = [...e.agentes.flatMap((a) => a.armas), ...e.equipo.flatMap((o) => o.armas ?? [])]
   for (const x of todo as (Habilidad & { nombre: string })[]) for (const f of efectosDe(x)) {
     if (!['disparar', 'combatir', 'defender'].includes(f.en)) mal(`${x.nombre}: efecto.en «${f.en}»`)
-    if (f.arma) { try { const r = new RegExp(f.arma, 'i'); if (!armas.some((w) => r.test(w.nombre) || r.test(normal(w.nombre)))) mal(`${x.nombre}: efecto.arma no encuentra ningún arma`) } catch { mal(`${x.nombre}: efecto.arma no es una expresión válida`) } }
+    if (f.arma) { try { const r = new RegExp(f.arma, 'i'); if (!armas.some((w) => r.test(w.nombre) || r.test(normal(w.nombre)) || (f.arma!.includes('\\[') && r.test(normal(`${w.nombre} [${w.reglas.join(', ')}]`))))) mal(`${x.nombre}: efecto.arma no encuentra ningún arma`) } catch { mal(`${x.nombre}: efecto.arma no es una expresión válida`) } }
     if (f.reglas) { const o = interpretarReglas(f.reglas).otras; if (o.length) mal(`${x.nombre}: el motor no entiende ${o.join(', ')}`) }
     if (!Object.keys(f).some((k) => !['en', 'arma', 'tipo', 'condicion', 'si', 'tope', 'umbral', 'cada', 'minimo', 'aguanteCrit', 'topeImpactar'].includes(k))) mal(`${x.nombre}: efecto vacío`)
   }

@@ -38,7 +38,20 @@
   },
   {
    "nombre": "Activo del Culto",
-   "texto": "Kelermorfo, Locus y los dos Sanctus. Cuando les disparan, el arma pierde Penetración y Saturación. Si pueden guardar un éxito por cobertura, guardan otro más o convierten uno en crítico; no se suma a la cobertura mejorada del terreno Aventajado."
+   "texto": "Kelermorfo, Locus y los dos Sanctus. Cuando les disparan, el arma pierde Penetración y Saturación. Si pueden guardar un éxito por cobertura, guardan otro más o convierten uno en crítico; no se suma a la cobertura mejorada del terreno Aventajado.",
+   "claves": [
+    "activo del culto"
+   ],
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "quita": [
+      "Penetración",
+      "Saturación"
+     ]
+    },
+    "cobertura": "extra"
+   }
   },
   {
    "nombre": "Emboscada del Culto",
@@ -70,7 +83,12 @@
   },
   {
    "nombre": "Hipersentido",
-   "texto": "Al disparar con este perfil, ningún enemigo puede estar ofuscado para el Kelermorfo."
+   "texto": "Al disparar con este perfil, ningún enemigo puede estar ofuscado para el Kelermorfo.",
+   "efecto": {
+    "en": "disparar",
+    "arma": "hipersentido",
+    "aclara": true
+   }
   }
  ],
  "reserva": {
@@ -234,7 +252,20 @@
    "habilidades": [
     {
      "nombre": "Vector de sombra",
-     "texto": "Una vez por punto, Serpiente enroscada o Desvanecerse en la oscuridad te cuesta 0 PM si lo usas con un Neófito al que vea tu líder."
+     "texto": "Una vez por punto, Serpiente enroscada o Desvanecerse en la oscuridad te cuesta 0 PM si lo usas con un Neófito al que vea tu líder.",
+     "gratis": {
+      "ardid": [
+       "serpiente-enroscada",
+       "desvanecerse-en-la-oscuridad"
+      ],
+      "si": [
+       "clave:neofito",
+       "me-ve:#lider-neofito"
+      ],
+      "veces": {
+       "punto": 1
+      }
+     }
     }
    ],
    "acciones": [],
@@ -422,7 +453,33 @@
     },
     {
      "nombre": "Inspiración heroica",
-     "texto": "Si en este punto ya ha hecho caer a un enemigo, los Neófitos que vea a 3\" o menos ganan Severa al Disparar, Combatir y contraatacar."
+     "texto": "Si en este punto ya ha hecho caer a un enemigo, los Neófitos que vea a 3\" o menos ganan Severa al Disparar, Combatir y contraatacar.",
+     "si": [
+      "mato-hoy"
+     ],
+     "cerca": {
+      "radio": 3,
+      "ve": true,
+      "claves": [
+       "neofito"
+      ],
+      "da": {
+       "efectos": [
+        {
+         "en": "disparar",
+         "reglas": [
+          "Severa"
+         ]
+        },
+        {
+         "en": "combatir",
+         "reglas": [
+          "Severa"
+         ]
+        }
+       ]
+      }
+     }
     }
    ],
    "acciones": [],
@@ -487,11 +544,49 @@
     },
     {
      "nombre": "Golpe veloz",
-     "texto": "Una vez por punto, tras una acción en la que un enemigo se mueva o sea colocado, aunque no sea en la fase de tiroteo: el Locus Carga gratis hasta 3\", cambiando de orden si le hace falta, y tiene que acabar con ese enemigo encima. Si no llega, no la gastas."
+     "texto": "Una vez por punto, tras una acción en la que un enemigo se mueva o sea colocado, aunque no sea en la fase de tiroteo: el Locus Carga gratis hasta 3\", cambiando de orden si le hace falta, y tiene que acabar con ese enemigo encima. Si no llega, no la gastas.",
+     "uso": {
+      "en": "mueve-rival",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "libre",
+       "d:4"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "cargar"
+         ],
+         "max": 3,
+         "contra": "rival",
+         "trabarse": true
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Postura de esgrima",
-     "texto": "Al Combatir o contraatacar, puedes resolver uno de sus éxitos antes de que te toque, siempre que lo uses para bloquear."
+     "texto": "Al Combatir o contraatacar, puedes resolver uno de sus éxitos antes de que te toque, siempre que lo uses para bloquear.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 9
+      },
+      "si": [
+       "combate|contraataca",
+       "tiene-exito"
+      ],
+      "haz": [
+       {
+        "especial": "esgrima"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -563,12 +658,53 @@
     {
      "nombre": "Apuntar a punto débil",
      "pa": 1,
-     "texto": "El perfil inmóvil de su rifle gana Letal 5+ hasta que acabe esta activación. No puede hacerla con un enemigo encima."
+     "texto": "El perfil inmóvil de su rifle gana Letal 5+ hasta que acabe esta activación. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "ahora"
+     },
+     "efecto": {
+      "en": "disparar",
+      "arma": "inmovil",
+      "reglas": [
+       "Letal 5+"
+      ]
+     }
     },
     {
      "nombre": "Familiar escrutaalmas",
      "pa": 1,
-     "texto": "Pon tu ficha de Escrutaalmas a un enemigo visible. Contra él, este rifle gana Saturación en los dos perfiles y el blanco no puede estar ofuscado. Dura toda la batalla, o hasta que uno de los tuyos repita la acción. No puede hacerla con un enemigo encima."
+     "texto": "Pon tu ficha de Escrutaalmas a un enemigo visible. Contra él, este rifle gana Saturación en los dos perfiles y el blanco no puede estar ofuscado. Dura toda la batalla, o hasta que uno de los tuyos repita la acción. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!efecto:a:francotirador-sanctus/familiar-escrutaalmas"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "partida"
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "arma": "rifle",
+       "reglas": [
+        "Saturación"
+       ],
+       "aclara": true,
+       "si": [
+        "rival-efecto:a:francotirador-sanctus/familiar-escrutaalmas"
+       ]
+      }
+     ]
     }
    ],
    "max": 1,
@@ -612,19 +748,90 @@
    "habilidades": [
     {
      "nombre": "Sombra reptante",
-     "texto": "Puede Cargar estando Oculto. Después de cada acción de Combatir puede Correr gratis, o Retroceder gratis hasta 3\", aunque lo que ya haya hecho se lo impidiera."
+     "texto": "Puede Cargar estando Oculto. Después de cada acción de Combatir puede Correr gratis, o Retroceder gratis hasta 3\", aunque lo que ya haya hecho se lo impidiera.",
+     "base": {
+      "rasgos": [
+       "cargar-oculto"
+      ]
+     },
+     "uso": {
+      "en": "combatio",
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr",
+          "retroceder"
+         ],
+         "max": 3
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Asesinar",
      "pa": 2,
-     "texto": "Solo Oculto y sin enemigos encima, contra un enemigo que no lo vea. Carga gratis hasta quedar encima de él, sin los 2\" extra, y acto seguido Combate gratis contra él. Tras su primer golpe puede resolver otro éxito más, también como golpe, antes de que responda el rival."
+     "texto": "Solo Oculto y sin enemigos encima, contra un enemigo que no lo vea. Carga gratis hasta quedar encima de él, sin los 2\" extra, y acto seguido Combate gratis contra él. Tras su primer golpe puede resolver otro éxito más, también como golpe, antes de que responda el rival.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "oculto"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "cargar",
+          "combatir"
+         ],
+         "n": 2,
+         "distintas": true,
+         "rasgos": [
+          "cargar-oculto"
+         ]
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Familiar escrutaalmas",
      "pa": 1,
-     "texto": "Pon tu ficha de Escrutaalmas a un enemigo visible. Contra él, al Combatir o contraatacar, su biodaga gana Brutal y Equilibrada. Dura toda la batalla, o hasta que uno de los tuyos repita la acción. No puede hacerla con un enemigo encima."
+     "texto": "Pon tu ficha de Escrutaalmas a un enemigo visible. Contra él, al Combatir o contraatacar, su biodaga gana Brutal y Equilibrada. Dura toda la batalla, o hasta que uno de los tuyos repita la acción. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!efecto:a:zarpa-sanctus/familiar-escrutaalmas"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "partida"
+     },
+     "efectos": [
+      {
+       "en": "combatir",
+       "reglas": [
+        "Brutal",
+        "Equilibrada"
+       ],
+       "si": [
+        "rival-efecto:a:zarpa-sanctus/familiar-escrutaalmas"
+       ]
+      }
+     ]
     }
    ],
    "max": 1,
@@ -981,11 +1188,35 @@
    "habilidades": [
     {
      "nombre": "Portador del icono",
-     "texto": "Cuenta con 1 LPA más al decidir quién controla un marcador, y se suma a cualquier otro cambio de su LPA."
+     "texto": "Cuenta con 1 LPA más al decidir quién controla un marcador, y se suma a cualquier otro cambio de su LPA.",
+     "control": 1
     },
     {
      "nombre": "Derrocar a los opresores",
-     "texto": "Una vez por punto, cuando caiga un Neófito listo que él vea a 6\" o menos, antes de retirarlo elige una: ese Neófito Dispara gratis, cambiando de orden si le hace falta, o usas con él Un plan gestado hace generaciones por 0 PM."
+     "texto": "Una vez por punto, cuando caiga un Neófito listo que él vea a 6\" o menos, antes de retirarlo elige una: ese Neófito Dispara gratis, cambiando de orden si le hace falta, o usas con él Un plan gestado hace generaciones por 0 PM.",
+     "uso": {
+      "en": "baja-amigo",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "ve",
+       "d:6",
+       "rival-cayo-listo",
+       "rival-clave:neofito"
+      ],
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "disparar"
+         ],
+         "trabarse": true
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -1069,7 +1300,10 @@
    "habilidades": [
     {
      "nombre": "Activación en grupo",
-     "texto": "Cuando acabe su activación, si te queda otro Combatiente listo tienes que activarlo enseguida, antes que el rival. Al acabar ese segundo le toca al rival: nunca encadenas más de dos."
+     "texto": "Cuando acabe su activación, si te queda otro Combatiente listo tienes que activarlo enseguida, antes que el rival. Al acabar ese segundo le toca al rival: nunca encadenas más de dos.",
+     "grupo": [
+      "#combatiente-neofito"
+     ]
     }
    ],
    "acciones": [],

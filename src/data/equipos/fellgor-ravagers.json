@@ -21,11 +21,25 @@
  "reglas": [
   {
    "nombre": "Furia asesina",
-   "texto": "Cuando uno de los tuyos fuera a caer y no tenga ficha de Furia asesina, la recibe y sigue en pie. Se descartan los dados de ataque que falten por resolver, también los tuyos si estaba luchando, y pasa a Trabado. El rival puntúa y aplica sus reglas de facción como si hubiera caído ahí, no cuando caiga de verdad."
+   "texto": "Cuando uno de los tuyos fuera a caer y no tenga ficha de Furia asesina, la recibe y sigue en pie. Se descartan los dados de ataque que falten por resolver, también los tuyos si estaba luchando, y pasa a Trabado. El rival puntúa y aplica sus reglas de facción como si hubiera caído ahí, no cuando caiga de verdad.",
+   "salva": {
+    "propio": true,
+    "ficha": "furia"
+   }
   },
   {
    "nombre": "Furia asesina (mientras dura)",
-   "texto": "Quien lleva la ficha está lesionado y nunca puede estar Oculto. No puede Recoger marcador, ni hacer acciones únicas (salvo el Golpe circular del Vándalo) o de misión (salvo Operar portillo y Abrir brecha). Para controlar marcadores y zonas su LPA es siempre 1."
+   "texto": "Quien lleva la ficha está lesionado y nunca puede estar Oculto. No puede Recoger marcador, ni hacer acciones únicas (salvo el Golpe circular del Vándalo) o de misión (salvo Operar portillo y Abrir brecha). Para controlar marcadores y zonas su LPA es siempre 1.",
+   "si": [
+    "ficha:furia"
+   ],
+   "rasgos": [
+    "no-recoge"
+   ],
+   "veta": [
+    "mision",
+    "recoger"
+   ]
   },
   {
    "nombre": "Furia asesina (cómo termina)",
@@ -135,7 +149,27 @@
    "habilidades": [
     {
      "nombre": "¡Al ataque!",
-     "texto": "Gambito estratégico, si no tiene ficha de Furia asesina: elige a un compañero visible a 6\" o menos. Ese y todos los demás compañeros visibles a 2\" o menos del Cuernoférreo Corren gratis, en el orden que quieras."
+     "texto": "Gambito estratégico, si no tiene ficha de Furia asesina: elige a un compañero visible a 6\" o menos. Ese y todos los demás compañeros visibles a 2\" o menos del Cuernoférreo Corren gratis, en el orden que quieras.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "ficha:-furia"
+      ],
+      "tanda": {
+       "libre": {
+        "acciones": [
+         "correr"
+        ]
+       },
+       "cuantos": "3",
+       "si": [
+        "libre"
+       ]
+      }
+     }
     }
    ],
    "acciones": [],
@@ -214,7 +248,26 @@
     },
     {
      "nombre": "Gong de guerra",
-     "texto": "Si no tiene ficha de Furia asesina: cuando un dado vaya a hacer daño crítico a uno de los tuyos a 3\" o menos de él, puedes dejarlo en daño normal."
+     "texto": "Si no tiene ficha de Furia asesina: cuando un dado vaya a hacer daño crítico a uno de los tuyos a 3\" o menos de él, puedes dejarlo en daño normal.",
+     "cerca": {
+      "radio": 3,
+      "yo": true,
+      "da": {
+       "efectos": [
+        {
+         "en": "defender",
+         "rebajaCritico": 1
+        },
+        {
+         "en": "combatir",
+         "rebajaCritico": 1
+        }
+       ]
+      }
+     },
+     "si": [
+      "ficha:-furia"
+     ]
     }
    ],
    "acciones": [
@@ -222,7 +275,15 @@
      "nombre": "Tañido de gong",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Su Salvación mejora en 1 cuando le disparen, hasta su próxima activación o hasta que caiga. Puede hacerlo con enemigos encima."
+     "texto": "Su Salvación mejora en 1 cuando le disparen, hasta su próxima activación o hasta que caiga. Puede hacerlo con enemigos encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     },
+     "efecto": {
+      "en": "defender",
+      "salvMas": 1
+     }
     }
    ],
    "max": 1
@@ -261,7 +322,22 @@
    "habilidades": [
     {
      "nombre": "Filos giratorios",
-     "texto": "Al combatir o contraatacar sin ficha de Furia asesina, puede adelantar uno de sus éxitos sin esperar turno, pero solo para bloquear."
+     "texto": "Al combatir o contraatacar sin ficha de Furia asesina, puede adelantar uno de sus éxitos sin esperar turno, pero solo para bloquear.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 9
+      },
+      "si": [
+       "combate|contraataca",
+       "tiene-exito"
+      ],
+      "haz": [
+       {
+        "especial": "esgrima"
+       }
+      ]
+     }
     }
    ],
    "acciones": [
@@ -269,7 +345,31 @@
      "nombre": "Torbellino de cuchillas",
      "pa": 2,
      "como": "reposicionarse",
-     "texto": "Se Reposiciona gratis con 2\" más y atravesando zonas de control enemigas, sin empezar ni acabar en ninguna. Cada enemigo por cuya zona pase sufre 1D3+1: tira aparte para cada uno, en el orden en que los cruzó. No puede hacerlo Oculto."
+     "texto": "Se Reposiciona gratis con 2\" más y atravesando zonas de control enemigas, sin empezar ni acabar en ninguna. Cada enemigo por cuya zona pase sufre 1D3+1: tira aparte para cada uno, en el orden en que los cruzó. No puede hacerlo Oculto.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "trabado"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "reposicionarse"
+         ],
+         "rasgos": [
+          "atraviesa-enemigos"
+         ]
+        }
+       },
+       {
+        "a": "cerca",
+        "radio": 3,
+        "dano": "1D3+1"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -322,7 +422,15 @@
    "habilidades": [
     {
      "nombre": "Astuto",
-     "texto": "Cuando termina su activación puede cambiar de orden."
+     "texto": "Cuando termina su activación puede cambiar de orden.",
+     "uso": {
+      "en": "fin",
+      "haz": [
+       {
+        "orden": "otra"
+       }
+      ]
+     }
     }
    ],
    "acciones": [
@@ -331,7 +439,29 @@
      "pa": 1,
      "como": "combatir",
      "cercaDeEnemigo": true,
-     "texto": "Combate gratis y luego Dispara gratis con la pistola automática, o al revés. Puede Disparar con enemigos encima, pero entonces tiene que apuntar a uno de su zona de control, aunque haya compañeros junto a él."
+     "texto": "Combate gratis y luego Dispara gratis con la pistola automática, o al revés. Puede Disparar con enemigos encima, pero entonces tiene que apuntar a uno de su zona de control, aunque haya compañeros junto a él.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "encima"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "combatir",
+          "disparar"
+         ],
+         "n": 2,
+         "distintas": true,
+         "rasgos": [
+          "dispara-trabado"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -392,7 +522,16 @@
     },
     {
      "nombre": "Cazacabezas",
-     "texto": "Cada vez que tumba a alguien con el cortacráneos, tira 1D3: cura esas heridas, si no tiene ficha de Furia asesina, y suma lo mismo al daño crítico del arma durante el resto de la batalla, con un tope de 8."
+     "texto": "Cada vez que tumba a alguien con el cortacráneos, tira 1D3: cura esas heridas, si no tiene ficha de Furia asesina, y suma lo mismo al daño crítico del arma durante el resto de la batalla, con un tope de 8.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "haz": [
+       {
+        "cura": "1D3"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -463,14 +602,45 @@
    "habilidades": [
     {
      "nombre": "A latigazos",
-     "texto": "Afecta a los enemigos visibles a 3\" o menos, siempre que el Domador no tenga encima a otro distinto: sus armas de combate tiran 1 dado menos (mínimo 1) y Retroceder les cuesta 1 PA más."
+     "texto": "Afecta a los enemigos visibles a 3\" o menos, siempre que el Domador no tenga encima a otro distinto: sus armas de combate tiran 1 dado menos (mínimo 1) y Retroceder les cuesta 1 PA más.",
+     "aura": {
+      "radio": 3,
+      "sufre": {
+       "efecto": {
+        "en": "combatir",
+        "ataques": -1
+       },
+       "rebaja": {
+        "retroceder": -1
+       }
+      }
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Incitar furia",
      "pa": 1,
-     "texto": "Otro compañero visible a 3\" o menos, que no sea el Chamán ni el Cuernoférreo, gana 1 LPA hasta que termine su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Otro compañero visible a 3\" o menos, que no sea el Chamán ni el Cuernoférreo, gana 1 LPA hasta que termine su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 3,
+       "ve": true,
+       "quien": [
+        "!chaman",
+        "!cuernoferreo"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ],
    "max": 1
@@ -510,7 +680,16 @@
    "habilidades": [
     {
      "nombre": "Cazador sensorial",
-     "texto": "Si combate con las garras contra un enemigo ya activado, tras su primer golpe crítico de la secuencia puede resolver en el acto otro éxito como golpe, antes que el rival."
+     "texto": "Si combate con las garras contra un enemigo ya activado, tras su primer golpe crítico de la secuencia puede resolver en el acto otro éxito como golpe, antes que el rival.",
+     "efecto": {
+      "en": "combatir",
+      "lucha": "doblete",
+      "si": [
+       "combate",
+       "rival-usado"
+      ],
+      "condicion": "El enemigo ya se ha activado"
+     }
     },
     {
      "nombre": "Salvaje",
@@ -521,7 +700,14 @@
     },
     {
      "nombre": "Bersérker",
-     "texto": "No puede Disparar. Sí ponerse en guardia, aunque al interrumpir tampoco Dispara. Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Operar portillo y Abrir brecha."
+     "texto": "No puede Disparar. Sí ponerse en guardia, aunque al interrumpir tampoco Dispara. Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Operar portillo y Abrir brecha.",
+     "veta": [
+      "disparar"
+     ],
+     "rebaja": {
+      "mision": -1,
+      "recoger": -1
+     }
     }
    ],
    "acciones": [],
@@ -595,12 +781,44 @@
     {
      "nombre": "Rejuvenecimiento apopléjico",
      "pa": 1,
-     "texto": "Un compañero visible a 6\" o menos sin ficha de Furia asesina recupera 2D3 heridas, o 6 fijas si en esta batalla ya ha tumbado a un enemigo luchando cuerpo a cuerpo. No puede hacerlo con un enemigo encima."
+     "texto": "Un compañero visible a 6\" o menos sin ficha de Furia asesina recupera 2D3 heridas, o 6 fijas si en esta batalla ya ha tumbado a un enemigo luchando cuerpo a cuerpo. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "si": [
+        "herido",
+        "ficha:-furia"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     },
     {
      "nombre": "Capa de oscuridad",
      "pa": 1,
-     "texto": "Psíquica. Tus agentes visibles a 3\" o menos del Chamán que estén Ocultos y a cubierto no pueden ser blanco, ni con Buscadora ni desde terreno Aventajado, salvo a 2\" o menos. Dura hasta su próxima activación o hasta que caiga. No puede hacerlo con un enemigo encima."
+     "texto": "Psíquica. Tus agentes visibles a 3\" o menos del Chamán que estén Ocultos y a cubierto no pueden ser blanco, ni con Buscadora ni desde terreno Aventajado, salvo a 2\" o menos. Dura hasta su próxima activación o hasta que caiga. No puede hacerlo con un enemigo encima.",
+     "cerca": {
+      "radio": 3,
+      "yo": true,
+      "ve": true,
+      "da": {
+       "rasgos": [
+        "intocable"
+       ]
+      }
+     },
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     }
     }
    ],
    "max": 1
@@ -651,7 +869,28 @@
    "habilidades": [
     {
      "nombre": "Dones tóxicos",
-     "texto": "Puedes pasar por alto los cambios en su LPA, y el Choque enemigo no le afecta. Por cada dado que le haga daño normal de 3 o más, tira 1D6: con 5+ ese daño baja 1."
+     "texto": "Puedes pasar por alto los cambios en su LPA, y el Choque enemigo no le afecta. Por cada dado que le haga daño normal de 3 o más, tira 1D6: con 5+ ese daño baja 1.",
+     "rasgos": [
+      "ignora-lpa"
+     ],
+     "efectos": [
+      {
+       "en": "defender",
+       "resiste": "cinco"
+      },
+      {
+       "en": "combatir",
+       "resiste": "cinco"
+      },
+      {
+       "en": "combatir",
+       "rival": {
+        "quita": [
+         "Choque"
+        ]
+       }
+      }
+     ]
     },
     {
      "nombre": "Bomba de viruelas",
@@ -712,7 +951,23 @@
      "nombre": "Golpe circular",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Todos los demás agentes visibles a 2\" o menos, también los tuyos, sufren 1D3+1 de daño. Vale con enemigos encima y con ficha de Furia asesina, pero no Oculto."
+     "texto": "Todos los demás agentes visibles a 2\" o menos, también los tuyos, sufren 1D3+1 de daño. Vale con enemigos encima y con ficha de Furia asesina, pero no Oculto.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "trabado",
+       "cerca:2"
+      ],
+      "haz": [
+       {
+        "a": "cerca",
+        "radio": 2,
+        "de": "todos",
+        "ve": true,
+        "dano": "1D3+1"
+       }
+      ]
+     }
     }
    ],
    "max": 1

@@ -32,15 +32,56 @@
   },
   {
    "nombre": "Omniinterferidor",
-   "texto": "Gambito estratégico si te queda algún Infiltrador: elige a un enemigo que vea uno de ellos, o que esté a 6\" o menos del Vocopirata. En ese punto no puede activarse ni hacer nada hasta que el rival complete tantas activaciones como Infiltradores tuvieras en mesa al declararlo, o hasta que sea el último que le falte por activar."
+   "texto": "Gambito estratégico si te queda algún Infiltrador: elige a un enemigo que vea uno de ellos, o que esté a 6\" o menos del Vocopirata. En ese punto no puede activarse ni hacer nada hasta que el rival complete tantas activaciones como Infiltradores tuvieras en mesa al declararlo, o hasta que sea el último que le falte por activar.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "vive:infiltrador"
+    ],
+    "elige": {
+     "que": "enemigo",
+     "si": [
+      "visto-de:infiltrador|cerca-de:vocopirata:6"
+     ]
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "retiene": "vivas:infiltrador"
+     }
+    ]
+   }
   },
   {
    "nombre": "Terror",
-   "texto": "A 3\" o menos de un Saqueador, los enemigos pagan 1 PA más por Recoger marcador y por las acciones de misión. Además, si alguno de los que disputan un marcador está así, la LPA conjunta del rival cuenta como 1 menos para controlarlo (se suma a otros cambios)."
+   "texto": "A 3\" o menos de un Saqueador, los enemigos pagan 1 PA más por Recoger marcador y por las acciones de misión. Además, si alguno de los que disputan un marcador está así, la LPA conjunta del rival cuenta como 1 menos para controlarlo (se suma a otros cambios).",
+   "claves": [
+    "saqueador"
+   ],
+   "aura": {
+    "radio": 3,
+    "control": 1,
+    "sufre": {
+     "rebaja": {
+      "mision": -1,
+      "recoger": -1
+     }
+    }
+   }
   },
   {
    "nombre": "Sistema multiespectro",
-   "texto": "Ningún enemigo puede estar ofuscado frente a los disparos de tus Incursores."
+   "texto": "Ningún enemigo puede estar ofuscado frente a los disparos de tus Incursores.",
+   "claves": [
+    "incursor"
+   ],
+   "efecto": {
+    "en": "disparar",
+    "aclara": true
+   }
   },
   {
    "nombre": "Detonar",
@@ -48,7 +89,80 @@
   },
   {
    "nombre": "Personalizada",
-   "texto": "Al terminar de elegir agentes, escoge una o dos reglas que esta carabina tendrá toda la batalla: Equilibrada, Saturación, Desgarradora, Letal 5+ o Críticos de penetración 1."
+   "texto": "Al terminar de elegir agentes, escoge una o dos reglas que esta carabina tendrá toda la batalla: Equilibrada, Saturación, Desgarradora, Letal 5+ o Críticos de penetración 1.",
+   "uso": {
+    "en": "revela",
+    "veces": {
+     "batalla": 1
+    },
+    "dura": "partida",
+    "opciones": [
+     {
+      "id": "a",
+      "nombre": "Equilibrada y Letal 5+"
+     },
+     {
+      "id": "b",
+      "nombre": "Saturación y Letal 5+"
+     },
+     {
+      "id": "c",
+      "nombre": "Letal 5+ y Críticos de penetración 1"
+     },
+     {
+      "id": "d",
+      "nombre": "Equilibrada y Desgarradora"
+     }
+    ]
+   },
+   "base": {
+    "efectos": [
+     {
+      "en": "disparar",
+      "arma": "personalizada",
+      "reglas": [
+       "Equilibrada",
+       "Letal 5+"
+      ],
+      "si": [
+       "opcion:equipo/personalizada:a"
+      ]
+     },
+     {
+      "en": "disparar",
+      "arma": "personalizada",
+      "reglas": [
+       "Saturación",
+       "Letal 5+"
+      ],
+      "si": [
+       "opcion:equipo/personalizada:b"
+      ]
+     },
+     {
+      "en": "disparar",
+      "arma": "personalizada",
+      "reglas": [
+       "Letal 5+",
+       "Críticos de penetración 1"
+      ],
+      "si": [
+       "opcion:equipo/personalizada:c"
+      ]
+     },
+     {
+      "en": "disparar",
+      "arma": "personalizada",
+      "reglas": [
+       "Equilibrada",
+       "Desgarradora"
+      ],
+      "si": [
+       "opcion:equipo/personalizada:d"
+      ]
+     }
+    ]
+   }
   }
  ],
  "agentes": [
@@ -101,7 +215,30 @@
    "habilidades": [
     {
      "nombre": "Ventaja táctica",
-     "texto": "Dos usos, cada uno una vez por batalla. Con él en mesa, repites tu D6 al tirar la iniciativa. Y un ardid de tiroteo te cuesta 0 PM si el protagonista es él (también Repetición de mando con sus dados), o Emboscada paciente si está listo y sin enemigos encima."
+     "texto": "Dos usos, cada uno una vez por batalla. Con él en mesa, repites tu D6 al tirar la iniciativa. Y un ardid de tiroteo te cuesta 0 PM si el protagonista es él (también Repetición de mando con sus dados), o Emboscada paciente si está listo y sin enemigos encima.",
+     "uso": {
+      "en": "iniciativa",
+      "veces": {
+       "batalla": 1
+      },
+      "haz": [
+       {
+        "iniciativa": "repite"
+       }
+      ]
+     },
+     "gratis": {
+      "ardid": [
+       "*",
+       "emboscada-paciente"
+      ],
+      "si": [
+       "clave:sargento"
+      ],
+      "veces": {
+       "batalla": 1
+      }
+     }
     }
    ],
    "acciones": [],
@@ -157,7 +294,30 @@
    "habilidades": [
     {
      "nombre": "Ventaja táctica",
-     "texto": "Dos usos, cada uno una vez por batalla. Con él en mesa, repites tu D6 al tirar la iniciativa. Y un ardid de tiroteo te cuesta 0 PM si el protagonista es él (también Repetición de mando con sus dados), o Emboscada paciente si está listo y sin enemigos encima."
+     "texto": "Dos usos, cada uno una vez por batalla. Con él en mesa, repites tu D6 al tirar la iniciativa. Y un ardid de tiroteo te cuesta 0 PM si el protagonista es él (también Repetición de mando con sus dados), o Emboscada paciente si está listo y sin enemigos encima.",
+     "uso": {
+      "en": "iniciativa",
+      "veces": {
+       "batalla": 1
+      },
+      "haz": [
+       {
+        "iniciativa": "repite"
+       }
+      ]
+     },
+     "gratis": {
+      "ardid": [
+       "*",
+       "emboscada-paciente"
+      ],
+      "si": [
+       "clave:sargento"
+      ],
+      "veces": {
+       "batalla": 1
+      }
+     }
     }
    ],
    "acciones": [],
@@ -240,11 +400,38 @@
    "habilidades": [
     {
      "nombre": "Ventaja táctica",
-     "texto": "Dos usos, cada uno una vez por batalla. Con él en mesa, repites tu D6 al tirar la iniciativa. Y un ardid de tiroteo te cuesta 0 PM si el protagonista es él (también Repetición de mando con sus dados), o Emboscada paciente si está listo y sin enemigos encima."
+     "texto": "Dos usos, cada uno una vez por batalla. Con él en mesa, repites tu D6 al tirar la iniciativa. Y un ardid de tiroteo te cuesta 0 PM si el protagonista es él (también Repetición de mando con sus dados), o Emboscada paciente si está listo y sin enemigos encima.",
+     "uso": {
+      "en": "iniciativa",
+      "veces": {
+       "batalla": 1
+      },
+      "haz": [
+       {
+        "iniciativa": "repite"
+       }
+      ]
+     },
+     "gratis": {
+      "ardid": [
+       "*",
+       "emboscada-paciente"
+      ],
+      "si": [
+       "clave:sargento"
+      ],
+      "veces": {
+       "batalla": 1
+      }
+     }
     },
     {
      "nombre": "Paracaídas gravítico y lanzagarfios",
-     "texto": "Al trepar puede contar cualquier altura como 2\", y al dejarse caer no gasta nada en vertical."
+     "texto": "Al trepar puede contar cualquier altura como 2\", y al dejarse caer no gasta nada en vertical.",
+     "rasgos": [
+      "sube-2",
+      "baja-libre"
+     ]
     }
    ],
    "acciones": [],
@@ -317,7 +504,25 @@
    "habilidades": [
     {
      "nombre": "Vigilancia estratégica",
-     "texto": "En cada preparación, al ganar tus PM: si está en mesa y sin enemigos encima, tira 1D6 y con 4+ ganas 1 PM más."
+     "texto": "En cada preparación, al ganar tus PM: si está en mesa y sin enemigos encima, tira 1D6 y con 4+ ganas 1 PM más.",
+     "uso": {
+      "en": "preparacion",
+      "fijo": true,
+      "si": [
+       "libre"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "1D6",
+         "con": 4
+        }
+       },
+       {
+        "pm": 1
+       }
+      ]
+     }
     },
     {
      "nombre": "Matriz de comunicaciones",
@@ -376,14 +581,48 @@
    "habilidades": [
     {
      "nombre": "¡Sanitario!",
-     "texto": "Una vez por punto, si va a caer otro Asaltante visible a 3\" o menos y ninguno de los dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que resta de acción. Después puede Correr gratis hasta quedar junto al Adepto. Ambos pierden 1 LPA hasta acabar su próxima activación y, si el salvado estaba activado, su activación termina. No vale si el Adepto cae o es blanco de ese mismo disparo."
+     "texto": "Una vez por punto, si va a caer otro Asaltante visible a 3\" o menos y ninguno de los dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que resta de acción. Después puede Correr gratis hasta quedar junto al Adepto. Ambos pierden 1 LPA hasta acabar su próxima activación y, si el salvado estaba activado, su activación termina. No vale si el Adepto cae o es blanco de ese mismo disparo.",
+     "salva": {
+      "radio": 3,
+      "con": 1,
+      "cansa": false
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Guantelete helix",
      "pa": 1,
-     "texto": "Un Asaltante en su zona de control recupera 1D3+3 heridas, salvo que en este punto ya lo haya salvado con ¡Sanitario! No puede hacerlo con un enemigo encima."
+     "texto": "Un Asaltante en su zona de control recupera 1D3+3 heridas, salvo que en este punto ya lo haya salvado con ¡Sanitario! No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "1D3+3"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -557,14 +796,27 @@
    "habilidades": [
     {
      "nombre": "Vocopirata",
-     "texto": "El rival no puede repetir dados de ataque ni de defensa de un agente que esté a 6\" o menos del Vocopirata."
+     "texto": "El rival no puede repetir dados de ataque ni de defensa de un agente que esté a 6\" o menos del Vocopirata.",
+     "aura": {
+      "radio": 6,
+      "sinRepetir": "todo"
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Escaneo auspex",
      "pa": 1,
-     "texto": "Hasta que vuelva a activarse o caiga, los enemigos a 8\" o menos de él no pueden estar ofuscados cuando les disparen los tuyos. Si quien dispara es un Incursor, su arma gana también Buscadora (ligero). No puede hacerlo con un enemigo encima."
+     "texto": "Hasta que vuelva a activarse o caiga, los enemigos a 8\" o menos de él no pueden estar ofuscados cuando les disparen los tuyos. Si quien dispara es un Incursor, su arma gana también Buscadora (ligero). No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "propia",
+      "haz": [
+       {
+        "efecto": "auspex"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -617,7 +869,18 @@
    "habilidades": [
     {
      "nombre": "Vanguardia",
-     "texto": "Una vez por punto entre todos los que tienen esta regla, uno paga 1 PA menos por Recoger marcador o por una acción de misión."
+     "texto": "Una vez por punto entre todos los que tienen esta regla, uno paga 1 PA menos por Recoger marcador o por una acción de misión.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "punto": 1
+      },
+      "comparte": true
+     },
+     "rebaja": {
+      "mision": 1,
+      "recoger": 1
+     }
     }
    ],
    "acciones": [],
@@ -672,7 +935,11 @@
    "habilidades": [
     {
      "nombre": "Rastrear blanco",
-     "texto": "En su activación puede Ponerse en guardia en cualquier tablero, no solo en combate cerrado, y aunque esté Oculto. Si estando Oculto interrumpe para Combatir o Disparar, pasa a Trabado."
+     "texto": "En su activación puede Ponerse en guardia en cualquier tablero, no solo en combate cerrado, y aunque esté Oculto. Si estando Oculto interrumpe para Combatir o Disparar, pasa a Trabado.",
+     "rasgos": [
+      "guardia-oculto",
+      "guardia-abierta"
+     ]
     }
    ],
    "acciones": [],
@@ -726,11 +993,62 @@
    "habilidades": [
     {
      "nombre": "Mina de disrupción",
-     "texto": "Empieza llevando tu marcador de Mina de disrupción: lo deja con Colocar marcador, nunca en zona de control enemiga, y puede volver a recogerlo. Si cae con ella encima y no hay sitio legal donde dejarla, se retira con él."
+     "texto": "Empieza llevando tu marcador de Mina de disrupción: lo deja con Colocar marcador, nunca en zona de control enemiga, y puede volver a recogerlo. Si cae con ella encima y no hay sitio legal donde dejarla, se retira con él.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "batalla": 1
+      },
+      "si": [
+       "libre"
+      ],
+      "elige": {
+       "que": "sitio",
+       "rango": 1.5
+      },
+      "haz": [
+       {
+        "gasta": 1
+       },
+       {
+        "marca": {
+         "tipo": "disrupcion",
+         "nombre": "Mina de disrupción",
+         "radio": 0.4,
+         "dura": "partida"
+        }
+       },
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Mina de proximidad",
-     "texto": "Estalla la primera vez que quede en la zona de control de cualquiera que no sea el Minador, también de los tuyos: se retira, hace 2D3+3 y quita 1 LPA hasta acabar la próxima activación. Si la víctima sobrevive, la acción que estuviera haciendo se corta ahí. Al Minador no le afecta."
+     "texto": "Estalla la primera vez que quede en la zona de control de cualquiera que no sea el Minador, también de los tuyos: se retira, hace 2D3+3 y quita 1 LPA hasta acabar la próxima activación. Si la víctima sobrevive, la acción que estuviera haciendo se corta ahí. Al Minador no le afecta.",
+     "uso": {
+      "en": "pisa",
+      "fijo": true,
+      "haz": [
+       {
+        "quita": "disrupcion"
+       },
+       {
+        "a": "rival",
+        "lpa": -1
+       },
+       {
+        "a": "rival",
+        "dano": "2D3+3"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -784,7 +1102,18 @@
    "habilidades": [
     {
      "nombre": "Vanguardia",
-     "texto": "Una vez por punto entre todos los que tienen esta regla, uno paga 1 PA menos por Recoger marcador o por una acción de misión."
+     "texto": "Una vez por punto entre todos los que tienen esta regla, uno paga 1 PA menos por Recoger marcador o por una acción de misión.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "punto": 1
+      },
+      "comparte": true
+     },
+     "rebaja": {
+      "mision": 1,
+      "recoger": 1
+     }
     }
    ],
    "acciones": [],
@@ -865,11 +1194,26 @@
    "habilidades": [
     {
      "nombre": "Paracaídas gravítico y lanzagarfios",
-     "texto": "Al trepar puede contar cualquier altura como 2\", y al dejarse caer no gasta nada en vertical."
+     "texto": "Al trepar puede contar cualquier altura como 2\", y al dejarse caer no gasta nada en vertical.",
+     "rasgos": [
+      "sube-2",
+      "baja-libre"
+     ]
     },
     {
      "nombre": "Vanguardia",
-     "texto": "Una vez por punto entre todos los que tienen esta regla, uno paga 1 PA menos por Recoger marcador o por una acción de misión."
+     "texto": "Una vez por punto entre todos los que tienen esta regla, uno paga 1 PA menos por Recoger marcador o por una acción de misión.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "punto": 1
+      },
+      "comparte": true
+     },
+     "rebaja": {
+      "mision": 1,
+      "recoger": 1
+     }
     }
    ],
    "acciones": [],

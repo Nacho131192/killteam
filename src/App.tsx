@@ -14,6 +14,7 @@ import { Crear } from './pantallas/Crear'
 import { Solo } from './pantallas/Solo'
 import { Jugar } from './pantallas/Jugar'
 import { Cuenta } from './pantallas/Cuenta'
+import { Perfil } from './pantallas/Perfil'
 import { Escena, FichaCuenta } from './ui/escena'
 import { Diagnostico } from './pantallas/Diagnostico'
 import { Reglas } from './pantallas/Reglas'
@@ -23,13 +24,13 @@ import { Ajustes } from './pantallas/Ajustes'
 import { Tutorial, useTutorial } from './pantallas/Tutorial'
 
 /** Cada sección agrupa sus pantallas, para que el menú sea corto y diga siempre dónde estás. */
-const secciones: [string, string, string[]][] = [['jugar', 'Jugar', ['solo', 'crear', 'sala']], ['batallas', 'Batallas', []], ['equipos', 'Equipos', ['importar', 'diagnostico']], ['reglas', 'Reglas', []]]
+const secciones: [string, string, string[]][] = [['jugar', 'Jugar', ['solo', 'crear', 'sala']], ['batallas', 'Batallas', []], ['equipos', 'Equipos', ['importar', 'diagnostico']], ['reglas', 'Reglas', []], ['perfil', 'Perfil', ['cuenta']]]
 
 export function App() {
   const ruta = useRuta(), { partida, aviso } = usePartida(), a = useAjustes(), tutorial = useTutorial()
   const [ajustando, setAjustando] = useState(false)
   const [base, param] = ruta.split('/')
-  useEffect(() => { window.scrollTo(0, 0) }, [ruta])
+  useEffect(() => { window.scrollTo(0, 0) }, [base])
   // Si este dispositivo estaba en una sala, vuelve a ella solo.
   useEffect(() => { void reconectar().then((si) => { if (si && location.hash.replace(/^#\/?/, '') === '') ir('partida') }) }, [])
   useEffect(() => { if (!aviso) return; const t = setTimeout(() => avisar(null), 6000); return () => clearTimeout(t) }, [aviso])
@@ -59,6 +60,7 @@ export function App() {
         : base === 'crear' ? <Crear inicial={param} />
         : base === 'jugar' ? <Jugar onTutorial={tutorial.abrir} />
         : base === 'cuenta' ? <Cuenta />
+        : base === 'perfil' ? <Perfil vista={param} />
         : base === 'solo' ? <Solo />
         : base === 'diagnostico' ? <Diagnostico equipo={param} />
         : base === 'sala' ? <Sala key={param ?? ''} codigo={param} />
@@ -69,7 +71,7 @@ export function App() {
         : base === 'partida' ? null : <Escena arte="ceniza" titulo="Aquí solo hay ceniza" dato="Esa página no existe." volver={{ a: '', texto: 'Portada' }}>{null}</Escena>}
       {ajustando && <Ajustes onCerrar={() => setAjustando(false)} onTutorial={() => { setAjustando(false); tutorial.abrir() }} />}
       <Tutorial {...tutorial} />
-      {aviso && <div className="tostada" role="alert">{aviso}</div>}
+      {aviso && <div className="tostada" role={aviso.startsWith('Deshecho') ? 'status' : 'alert'}>{aviso}</div>}
     </>
   )
 }

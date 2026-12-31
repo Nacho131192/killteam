@@ -21,27 +21,126 @@
  "reglas": [
   {
    "nombre": "Tecnomaleficio",
-   "texto": "Al acabar de elegir agentes, escoge uno para toda la batalla: Tuercecañón, Oxipúas aullantes o Vocoestática viral. Lo sufre cada enemigo mientras esté a su alcance de infección, que se mide desde tus agentes; las alimañas no contagian."
+   "texto": "Al acabar de elegir agentes, escoge uno para toda la batalla: Tuercecañón, Oxipúas aullantes o Vocoestática viral. Lo sufre cada enemigo mientras esté a su alcance de infección, que se mide desde tus agentes; las alimañas no contagian.",
+   "uso": {
+    "en": "revela",
+    "veces": {
+     "batalla": 1
+    },
+    "dura": "partida",
+    "opciones": [
+     {
+      "id": "tuercecanon",
+      "nombre": "Tuercecañón"
+     },
+     {
+      "id": "oxipuas",
+      "nombre": "Oxipúas aullantes"
+     },
+     {
+      "id": "vocoestatica",
+      "nombre": "Vocoestática viral"
+     }
+    ]
+   }
   },
   {
    "nombre": "Tuercecañón",
-   "texto": "Tecnomaleficio. Los enemigos a 2\" o menos de uno de los tuyos, o a 3\" o menos de un ferronurglete, tiran un dado de ataque menos con sus armas a distancia."
+   "texto": "Tecnomaleficio. Los enemigos a 2\" o menos de uno de los tuyos, o a 3\" o menos de un ferronurglete, tiran un dado de ataque menos con sus armas a distancia.",
+   "claves": [
+    "!alimana mutante"
+   ],
+   "si": [
+    "opcion:equipo/tecnomaleficio:tuercecanon"
+   ],
+   "aura": {
+    "radio": 2,
+    "radios": {
+     "ferronurglete": 3
+    },
+    "sufre": {
+     "efecto": {
+      "en": "disparar",
+      "tipo": "distancia",
+      "ataques": -1
+     }
+    }
+   }
   },
   {
    "nombre": "Oxipúas aullantes",
-   "texto": "Tecnomaleficio. Alcanza a los enemigos en la zona de control de uno de los tuyos. Cuando combaten o contraatacan contra un infectado y descartan algún dado de ataque por fallo, sufren 1 de daño."
+   "texto": "Tecnomaleficio. Alcanza a los enemigos en la zona de control de uno de los tuyos. Cuando combaten o contraatacan contra un infectado y descartan algún dado de ataque por fallo, sufren 1 de daño.",
+   "claves": [
+    "infectado geller",
+    "mole de pesadilla",
+    "alimana mutante"
+   ],
+   "efecto": {
+    "en": "combatir",
+    "lucha": "castiga-uno",
+    "si": [
+     "opcion:equipo/tecnomaleficio:oxipuas"
+    ]
+   }
   },
   {
    "nombre": "Vocoestática viral",
-   "texto": "Tecnomaleficio. Los enemigos a 2\" o menos de uno de los tuyos, o a 4\" o menos de un ferronurglete, no pueden tener LPA de más: pierden cualquier suma que lleven."
+   "texto": "Tecnomaleficio. Los enemigos a 2\" o menos de uno de los tuyos, o a 4\" o menos de un ferronurglete, no pueden tener LPA de más: pierden cualquier suma que lleven.",
+   "claves": [
+    "!alimana mutante"
+   ],
+   "si": [
+    "opcion:equipo/tecnomaleficio:vocoestatica"
+   ],
+   "aura": {
+    "radio": 2,
+    "radios": {
+     "ferronurglete": 4
+    },
+    "sinLpa": true
+   }
   },
   {
    "nombre": "Moles de pesadilla",
-   "texto": "Son Vulgrar, el engendro abotargado, el aullacarnes y el zancaterror. El terreno Ligero no evita que las elijan como blanco, aunque sí les da su salvación por cobertura. No hacen acciones únicas y, salvo Vulgrar, pagan 1 PA más por Recoger marcador y por las acciones de misión (menos Operar portillo y Abrir brecha)."
+   "texto": "Son Vulgrar, el engendro abotargado, el aullacarnes y el zancaterror. El terreno Ligero no evita que las elijan como blanco, aunque sí les da su salvación por cobertura. No hacen acciones únicas y, salvo Vulgrar, pagan 1 PA más por Recoger marcador y por las acciones de misión (menos Operar portillo y Abrir brecha).",
+   "claves": [
+    "mole de pesadilla"
+   ],
+   "rasgos": [
+    "sin-ligero"
+   ],
+   "cerca": {
+    "radio": 0,
+    "yo": true,
+    "claves": [
+     "!vulgrar trimaldito",
+     "mole de pesadilla"
+    ],
+    "da": {
+     "rebaja": {
+      "mision": -1,
+      "recoger": -1
+     }
+    }
+   }
   },
   {
    "nombre": "Repulsivamente resistentes",
-   "texto": "Por cada dado de ataque que haga 3 o más de daño a una mole o a un mutante, tira 1D6: con 4+ ese daño baja 1."
+   "texto": "Por cada dado de ataque que haga 3 o más de daño a una mole o a un mutante, tira 1D6: con 4+ ese daño baja 1.",
+   "claves": [
+    "mole de pesadilla",
+    "mutante"
+   ],
+   "efectos": [
+    {
+     "en": "defender",
+     "resiste": "tirar"
+    },
+    {
+     "en": "combatir",
+     "resiste": "tirar"
+    }
+   ]
   },
   {
    "nombre": "Alimañas mutantes",
@@ -249,11 +348,51 @@
    "habilidades": [
     {
      "nombre": "Barrido",
-     "texto": "Tras Combatir con este perfil, si sigue en pie, puede Combatir otra vez gratis con él, y así hasta haber luchado una vez contra cada enemigo de su zona de control."
+     "texto": "Tras Combatir con este perfil, si sigue en pie, puede Combatir otra vez gratis con él, y así hasta haber luchado una vez contra cada enemigo de su zona de control.",
+     "uso": {
+      "en": "combatio",
+      "si": [
+       "encima:2"
+      ],
+      "veces": {
+       "activacion": 4
+      },
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "combatir"
+         ],
+         "menos": "rival"
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Agarre con tentáculos",
-     "texto": "Cuando un enemigo vaya a Retroceder desde su zona de control, puedes tirar 1D6, con +1 si él tiene Heridas 8 o menos. Con 4+ no puede hacerlo en esa activación o reacción y pierde igualmente los PA."
+     "texto": "Cuando un enemigo vaya a Retroceder desde su zona de control, puedes tirar 1D6, con +1 si él tiene Heridas 8 o menos. Con 4+ no puede hacerlo en esa activación o reacción y pierde igualmente los PA.",
+     "uso": {
+      "en": "retrocede-rival",
+      "si": [
+       "d:1"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "1D6",
+         "con": 4,
+         "mas": [
+          "!rival-heridas:9"
+         ]
+        }
+       },
+       {
+        "impide": true
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -307,7 +446,17 @@
    "habilidades": [
     {
      "nombre": "Chillidos horripilantes",
-     "texto": "Los enemigos a 3\" o menos pagan 1 PA más por Recoger marcador y por las acciones de misión. Y si alguno de los que disputan un marcador está así de cerca, la LPA enemiga total para controlarlo cuenta 1 menos (no es un cambio de atributo: se suma a otros)."
+     "texto": "Los enemigos a 3\" o menos pagan 1 PA más por Recoger marcador y por las acciones de misión. Y si alguno de los que disputan un marcador está así de cerca, la LPA enemiga total para controlarlo cuenta 1 menos (no es un cambio de atributo: se suma a otros).",
+     "aura": {
+      "radio": 3,
+      "control": 1,
+      "sufre": {
+       "rebaja": {
+        "mision": -1,
+        "recoger": -1
+       }
+      }
+     }
     }
    ],
    "acciones": [],
@@ -349,7 +498,17 @@
    "habilidades": [
     {
      "nombre": "Carga con púas",
-     "texto": "Al acabar de moverse en una Carga, puede hacer 1D3 de daño a cada enemigo de su zona de control, tirando aparte para cada uno."
+     "texto": "Al acabar de moverse en una Carga, puede hacer 1D3 de daño a cada enemigo de su zona de control, tirando aparte para cada uno.",
+     "uso": {
+      "en": "cargo",
+      "haz": [
+       {
+        "a": "cerca",
+        "radio": 1,
+        "dano": "1D3"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -421,11 +580,24 @@
    "habilidades": [
     {
      "nombre": "Activación en grupo",
-     "texto": "Al terminar su activación tienes que activar a otro mutante, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos."
+     "texto": "Al terminar su activación tienes que activar a otro mutante, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos.",
+     "grupo": [
+      "#mutante"
+     ]
     },
     {
      "nombre": "Máscaras de Gellercausto",
-     "texto": "Cuando un dado de ataque vaya a hacerle daño crítico, puedes dejarlo en daño normal."
+     "texto": "Cuando un dado de ataque vaya a hacerle daño crítico, puedes dejarlo en daño normal.",
+     "efectos": [
+      {
+       "en": "defender",
+       "rebajaCritico": 9
+      },
+      {
+       "en": "combatir",
+       "rebajaCritico": 9
+      }
+     ]
     }
    ],
    "acciones": [],
@@ -498,15 +670,29 @@
    "habilidades": [
     {
      "nombre": "Daemónico",
-     "texto": "La Penetración no tiene efecto en los disparos contra él."
+     "texto": "La Penetración no tiene efecto en los disparos contra él.",
+     "efecto": {
+      "en": "defender",
+      "rival": {
+       "quita": [
+        "Penetración"
+       ]
+      }
+     }
     },
     {
      "nombre": "Pequeño",
-     "texto": "Oculto y a cubierto no puede ser blanco, ni con Buscadora ni desde terreno Aventajado, salvo a 2\" o menos. No hace acciones únicas ni usa armas ajenas a su ficha."
+     "texto": "Oculto y a cubierto no puede ser blanco, ni con Buscadora ni desde terreno Aventajado, salvo a 2\" o menos. No hace acciones únicas ni usa armas ajenas a su ficha.",
+     "rasgos": [
+      "intocable"
+     ]
     },
     {
      "nombre": "Activación en grupo",
-     "texto": "Al terminar su activación tienes que activar a otro ferronurglete, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos."
+     "texto": "Al terminar su activación tienes que activar a otro ferronurglete, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos.",
+     "grupo": [
+      "#ferronurglete"
+     ]
     }
    ],
    "acciones": [],
@@ -562,7 +748,10 @@
     },
     {
      "nombre": "Activación en grupo",
-     "texto": "Al terminar su activación tienes que activar a otra alimaña mutante, de la clase que sea, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos."
+     "texto": "Al terminar su activación tienes que activar a otra alimaña mutante, de la clase que sea, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos.",
+     "grupo": [
+      "alimana mutante"
+     ]
     }
    ],
    "acciones": [],
@@ -618,7 +807,10 @@
    "habilidades": [
     {
      "nombre": "Activación en grupo",
-     "texto": "Al terminar su activación tienes que activar a otra alimaña mutante, de la clase que sea, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos."
+     "texto": "Al terminar su activación tienes que activar a otra alimaña mutante, de la clase que sea, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos.",
+     "grupo": [
+      "alimana mutante"
+     ]
     }
    ],
    "acciones": [],
@@ -673,11 +865,30 @@
    "habilidades": [
     {
      "nombre": "Defunción cáustica",
-     "texto": "Al caer, antes de retirarlo, tira 1D6 por cada enemigo visible a 2\" o menos: con 4+ sufre 1 de daño."
+     "texto": "Al caer, antes de retirarlo, tira 1D6 por cada enemigo visible a 2\" o menos: con 4+ sufre 1 de daño.",
+     "uso": {
+      "en": "baja",
+      "fijo": true,
+      "haz": [
+       {
+        "a": "cerca",
+        "radio": 2,
+        "ve": true,
+        "cadaUno": {
+         "dado": "1D6",
+         "con": 4
+        },
+        "dano": "1"
+       }
+      ]
+     }
     },
     {
      "nombre": "Activación en grupo",
-     "texto": "Al terminar su activación tienes que activar a otra alimaña mutante, de la clase que sea, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos."
+     "texto": "Al terminar su activación tienes que activar a otra alimaña mutante, de la clase que sea, si queda alguno listo, antes de que juegue el rival. Nunca encadenas más de dos.",
+     "grupo": [
+      "alimana mutante"
+     ]
     }
    ],
    "acciones": [],

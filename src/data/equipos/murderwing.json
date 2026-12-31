@@ -38,7 +38,10 @@
  "reglas": [
   {
    "nombre": "Propulsor de salto",
-   "texto": "Al Cargar, Retroceder o Reposicionarse en su activación, tus agentes pueden cambiar un tramo recto por un Impulso: salen de la mesa y reaparecen en horizontal a la distancia que elijas, saltando por encima de todo. Esa distancia, redondeada hacia arriba, gasta movimiento, y pueden seguir moviéndose si les queda. Ni el despegue ni la caída valen bajo terreno Aventajado, y solo al Cargar pueden caer en zona de control enemiga. Una Carga con Impulso no pasa de 7\" en total."
+   "texto": "Al Cargar, Retroceder o Reposicionarse en su activación, tus agentes pueden cambiar un tramo recto por un Impulso: salen de la mesa y reaparecen en horizontal a la distancia que elijas, saltando por encima de todo. Esa distancia, redondeada hacia arriba, gasta movimiento, y pueden seguir moviéndose si les queda. Ni el despegue ni la caída valen bajo terreno Aventajado, y solo al Cargar pueden caer en zona de control enemiga. Una Carga con Impulso no pasa de 7\" en total.",
+   "rasgos": [
+    "vuela"
+   ]
   },
   {
    "nombre": "Propulsor de salto (combate cerrado)",
@@ -76,7 +79,11 @@
    "espolon-de-la-disformidad-del-ala-asesina"
   ],
   "pa": 0,
-  "entrada": "zona"
+  "entrada": "zona",
+  "marcas": {
+   "tipo": "disformidad",
+   "radio": 1
+  }
  },
  "agentes": [
   {
@@ -374,11 +381,116 @@
    "habilidades": [
     {
      "nombre": "Campeón del Caos",
-     "texto": "Gambito estratégico: pasa tu ficha de Desafío al enemigo que quieras. Cuando el Campeón combata o contraataque contra él, al elegir armas da a las suyas una de estas reglas para esa secuencia: Brutal, Castigadora, Choque, Equilibrada o Severa."
+     "texto": "Gambito estratégico: pasa tu ficha de Desafío al enemigo que quieras. Cuando el Campeón combata o contraataque contra él, al elegir armas da a las suyas una de estas reglas para esa secuencia: Brutal, Castigadora, Choque, Equilibrada o Severa.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "dura": "partida",
+      "elige": {
+       "que": "enemigo"
+      }
+     },
+     "usos2": [
+      {
+       "en": "antes",
+       "si": [
+        "combate|contraataca",
+        "rival-elegido:campeon-del-ala-asesina/campeon-del-caos"
+       ],
+       "opciones": [
+        {
+         "id": "brutal",
+         "nombre": "Brutal"
+        },
+        {
+         "id": "castigadora",
+         "nombre": "Castigadora"
+        },
+        {
+         "id": "choque",
+         "nombre": "Choque"
+        },
+        {
+         "id": "equilibrada",
+         "nombre": "Equilibrada"
+        },
+        {
+         "id": "severa",
+         "nombre": "Severa"
+        }
+       ]
+      }
+     ],
+     "efectos": [
+      {
+       "en": "combatir",
+       "reglas": [
+        "Brutal"
+       ],
+       "si": [
+        "gastado:campeon-del-ala-asesina/campeon-del-caos",
+        "opcion:campeon-del-ala-asesina/campeon-del-caos:brutal"
+       ]
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Castigadora"
+       ],
+       "si": [
+        "gastado:campeon-del-ala-asesina/campeon-del-caos",
+        "opcion:campeon-del-ala-asesina/campeon-del-caos:castigadora"
+       ]
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Choque"
+       ],
+       "si": [
+        "gastado:campeon-del-ala-asesina/campeon-del-caos",
+        "opcion:campeon-del-ala-asesina/campeon-del-caos:choque"
+       ]
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Equilibrada"
+       ],
+       "si": [
+        "gastado:campeon-del-ala-asesina/campeon-del-caos",
+        "opcion:campeon-del-ala-asesina/campeon-del-caos:equilibrada"
+       ]
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Severa"
+       ],
+       "si": [
+        "gastado:campeon-del-ala-asesina/campeon-del-caos",
+        "opcion:campeon-del-ala-asesina/campeon-del-caos:severa"
+       ]
+      }
+     ]
     },
     {
      "nombre": "Sendero a la gloria",
-     "texto": "Ganas 1 PM si deja fuera de combate al enemigo que lleva la ficha de Desafío."
+     "texto": "Ganas 1 PM si deja fuera de combate al enemigo que lleva la ficha de Desafío.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "si": [
+       "rival-elegido:campeon-del-ala-asesina/campeon-del-caos"
+      ],
+      "haz": [
+       {
+        "pm": 1
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -469,7 +581,17 @@
    "habilidades": [
     {
      "nombre": "Ataque frenético",
-     "texto": "Si cae durante una acción de Combatir, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran."
+     "texto": "Si cae durante una acción de Combatir, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran.",
+     "uso": {
+      "en": "baja",
+      "fijo": true,
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "golpe"
+       }
+      ]
+     }
     }
    ],
    "acciones": [
@@ -531,7 +653,24 @@
    "habilidades": [
     {
      "nombre": "Desmembramiento horripilante",
-     "texto": "Cuando deje fuera de combate a un enemigo combatiendo o contraatacando, elige a otro a 3\" o menos del Depredador o del caído, y a la vista de ese mismo: pierde 1 LPA hasta que acabe su próxima activación."
+     "texto": "Cuando deje fuera de combate a un enemigo combatiendo o contraatacando, elige a otro a 3\" o menos del Depredador o del caído, y a la vista de ese mismo: pierde 1 LPA hasta que acabe su próxima activación.",
+     "uso": {
+      "en": "mata",
+      "si": [
+       "combate-ultimo"
+      ],
+      "elige": {
+       "que": "enemigo",
+       "rango": 3,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": -1
+       }
+      ]
+     }
     }
    ],
    "acciones": [
@@ -539,7 +678,23 @@
      "nombre": "Golpe cercenador",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Todos los demás agentes que vea a 2\" o menos, también los tuyos, sufren 2D3, con una tirada para cada uno y en el orden que elijas. Exige estar Trabado. No puede coincidir en la activación con Rebanar desde lo alto, con Cargar con garras ni con dos acciones de Combatir."
+     "texto": "Todos los demás agentes que vea a 2\" o menos, también los tuyos, sufren 2D3, con una tirada para cada uno y en el orden que elijas. Exige estar Trabado. No puede coincidir en la activación con Rebanar desde lo alto, con Cargar con garras ni con dos acciones de Combatir.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "trabado",
+       "cerca:2"
+      ],
+      "haz": [
+       {
+        "a": "cerca",
+        "radio": 2,
+        "de": "todos",
+        "ve": true,
+        "dano": "2D3"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -593,7 +748,27 @@
    "habilidades": [
     {
      "nombre": "Presa acorralada",
-     "texto": "Si un enemigo va a Retroceder desde su zona de control y es el único que hay en ella, tira 2D6, o solo 1D6 si tiene más Heridas de atributo que el Maestro Cazador. Con algún 4+ no puede hacerlo en esta activación o reacción, y conserva los PA."
+     "texto": "Si un enemigo va a Retroceder desde su zona de control y es el único que hay en ella, tira 2D6, o solo 1D6 si tiene más Heridas de atributo que el Maestro Cazador. Con algún 4+ no puede hacerlo en esta activación o reacción, y conserva los PA.",
+     "uso": {
+      "en": "retrocede-rival",
+      "si": [
+       "d:1",
+       "rival-solo-combate"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "2D6",
+         "con": 4,
+         "alguno": true,
+         "grande": true
+        }
+       },
+       {
+        "impide": true
+       }
+      ]
+     }
     }
    ],
    "acciones": [
@@ -601,7 +776,25 @@
      "nombre": "Golpear desde lo alto",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Acción de Impulso, solo al Reposicionarse o Retroceder: un enemigo en su zona de Impulso sufre 2D3+1 de daño."
+     "texto": "Acción de Impulso, solo al Reposicionarse o Retroceder: un enemigo en su zona de Impulso sufre 2D3+1 de daño.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "si": [
+        "cruzado"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "dano": "2D3+1"
+       }
+      ],
+      "si": [
+       "hizo:reposicionarse/retroceder"
+      ]
+     }
     }
    ],
    "max": 1
@@ -685,7 +878,16 @@
    "habilidades": [
     {
      "nombre": "La excitación del vuelo",
-     "texto": "Cuando se dé un Impulso en su activación, puede borrar los cambios que tenga en la LPA e ignorar, hasta que la termine, todo lo que le quite estar lesionado, también en sus armas."
+     "texto": "Cuando se dé un Impulso en su activación, puede borrar los cambios que tenga en la LPA e ignorar, hasta que la termine, todo lo que le quite estar lesionado, también en sus armas.",
+     "rasgos": [
+      "ignora-lpa",
+      "ignora-movimiento",
+      "ignora-armas"
+     ],
+     "si": [
+      "activo",
+      "hizo:cargar/reposicionarse/retroceder"
+     ]
     }
    ],
    "acciones": [],
@@ -757,7 +959,17 @@
    "habilidades": [
     {
      "nombre": "Vocoemisores modificados",
-     "texto": "Los enemigos a 3\" o menos pagan 1 PA más por Recoger marcadores y por las acciones de misión. Si alguno de ellos disputa un marcador, su bando cuenta 1 LPA menos en total para controlarlo; no es un cambio de LPA y se suma a los que haya."
+     "texto": "Los enemigos a 3\" o menos pagan 1 PA más por Recoger marcadores y por las acciones de misión. Si alguno de ellos disputa un marcador, su bando cuenta 1 LPA menos en total para controlarlo; no es un cambio de LPA y se suma a los que haya.",
+     "aura": {
+      "radio": 3,
+      "control": 1,
+      "sufre": {
+       "rebaja": {
+        "mision": -1,
+        "recoger": -1
+       }
+      }
+     }
     }
    ],
    "acciones": [
@@ -765,7 +977,28 @@
      "nombre": "Alarido",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Un enemigo visible a 6\" o menos sufre 1D3 de daño y pierde 1 LPA hasta que acabe su próxima activación. Con enemigos en su zona de control, tiene que elegir a uno de ellos. También puede hacerse como acción de Impulso, al Reposicionarse o Retroceder, contra un enemigo en su zona de Impulso. Exige estar Trabado."
+     "texto": "Un enemigo visible a 6\" o menos sufre 1D3 de daño y pierde 1 LPA hasta que acabe su próxima activación. Con enemigos en su zona de control, tiene que elegir a uno de ellos. También puede hacerse como acción de Impulso, al Reposicionarse o Retroceder, contra un enemigo en su zona de Impulso. Exige estar Trabado.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "dano": "1D3"
+       },
+       {
+        "a": "elegido",
+        "lpa": -1
+       }
+      ],
+      "si": [
+       "trabado"
+      ]
+     }
     }
    ],
    "max": 1

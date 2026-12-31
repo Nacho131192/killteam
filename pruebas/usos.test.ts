@@ -32,11 +32,11 @@ describe('todos los usos de los 50 equipos', () => {
       junta(p, u, contra)
       for (const f of e.fichas ?? []) if (!f.rival) u.fichas[f.id] = 1
       if (x.uso.en === 'gambito') p.fase = 'gambitos'
-      if (['activacion', 'antes', 'guarda', 'tirada', 'dano', 'critico'].includes(x.uso.en)) p = M.aplicar(p, { t: 'activar', unidad: u.id, orden: 'trabar' })
+      if (['activacion', 'accion', 'antes', 'guarda', 'tirada', 'dano', 'critico'].includes(x.uso.en)) p = M.aplicar(p, { t: 'activar', unidad: u.id, orden: 'trabar' })
       p.ofertas = []
       const g = x.uso.elige, elegido = g?.que === 'objetivo' ? 'o0' : g?.que === 'enemigo' ? contra.id : g ? (p.unidades.find((o) => o.lado === 0 && o.id !== u.id) ?? u).id : null
       const { sucesos } = usar(p, x, { u: M.unidad(p, u.id), contra: M.unidad(p, contra.id), elegido, sitio: { x: 10, y: 10 }, opcion: op, golpe: 3 }, fijos)
-      for (const s of sucesos) { if ((s.t === 'dano' && M.unidad(p, s.unidad).caida) || ['ceder', 'siguiente', 'gastaPA'].includes(s.t)) continue; p = M.aplicar(p, s) }
+      for (const s of sucesos) { if ((s.t === 'dano' && M.unidad(p, s.unidad).caida) || ['ceder', 'siguiente', 'gastaPA'].includes(s.t) || (s.t === 'colocar' && !s.pos)) continue; p = M.aplicar(p, s) }
       expect([x.id, invariantes(p).filter((m) => !/solapan/.test(m))]).toEqual([x.id, []])
       expect(M.leerPartida(JSON.parse(JSON.stringify(p))).ok).toBe(true)
     }
@@ -100,7 +100,8 @@ describe('usos con su resultado exacto', () => {
   it('El cepo solo se gasta si atrapa, y entonces el enemigo no puede Retroceder', () => {
     const { p, yo, el } = con('mandrakes'), m = yo('*')
     junta(p, m, el)
-    const q = M.aplicar({ ...p, turno: 1 }, { t: 'activar', unidad: el.id, orden: 'trabar' }), mover: M.Suceso = { t: 'mover', id: 'retroceder', nombre: 'Retroceder', pa: 2, destino: { x: 20, y: 20 }, coste: 4 }
+    // Los susurros y demás respuestas al activarse no vienen al caso.
+    const q = { ...M.aplicar({ ...p, turno: 1 }, { t: 'activar', unidad: el.id, orden: 'trabar' }), ofertas: [] }, mover: M.Suceso = { t: 'mover', id: 'retroceder', nombre: 'Retroceder', pa: 2, destino: { x: 20, y: 20 }, coste: 4 }
     const o = M.aplicar(q, mover)
     expect([o.ofertas?.[0].id, M.unidad(o, el.id).pos]).toEqual(['cepo-de-cadena', el.pos])
     const falla = sigue(o, resolverOferta(o, true, {}, () => 0)), atrapa = sigue(o, resolverOferta(o, true, {}, () => 0.9))

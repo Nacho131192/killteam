@@ -1,4 +1,4 @@
-import type { Efecto } from '../tipos'
+import type { Efecto, Resiste } from '../tipos'
 import type { Reglas } from './reglasArma'
 
 export type Azar = () => number
@@ -159,15 +159,17 @@ export const danosPorDado = (e: Exitos, dano: [number, number]) => [
   ...Array<number>(e.normales).fill(dano[0]),
 ]
 
-/** Reduce 1 en cada dado de 3 o más cuya tirada de resistencia sea 4+. */
-export function resistir(danos: number[], modo: 'tirar' | 'seguro', azar?: Azar) {
+/** Lo que hay que sacar para aguantar un golpe. */
+export const aguantaCon = (m: Resiste) => (m === 'seis' ? 6 : m === 'cinco' ? 5 : 4)
+/** Reduce 1 en cada dado de 3 o más cuya tirada de resistencia salga. */
+export function resistir(danos: number[], modo: Resiste, azar?: Azar) {
   const tiradas: (number | null)[] = []
   const finales = danos.map((x) => {
     if (x < 3) { tiradas.push(null); return x }
     if (modo === 'seguro') { tiradas.push(null); return Math.max(2, x - 1) }
     const t = d6(azar)
     tiradas.push(t)
-    return t >= 4 ? x - 1 : x
+    return t >= aguantaCon(modo) ? x - 1 : x
   })
   return { finales, tiradas, total: finales.reduce((a, b) => a + b, 0) }
 }

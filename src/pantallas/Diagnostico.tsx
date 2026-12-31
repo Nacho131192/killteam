@@ -28,7 +28,7 @@ async function revisarRecursos(): Promise<Prueba[]> {
     { nombre: 'Efectos de sonido', ok: !sonidos.mal.length, detalle: sonidos.mal.length ? `Sin sonido: ${sonidos.mal.join(', ')}.` : `${sonidos.total} efectos con su receta o archivo.` },
     { nombre: 'Guardado de batallas', ok: guarda, detalle: guarda ? 'El navegador deja guardar.' : 'El navegador no deja guardar. Exporta tus batallas.' },
     { nombre: 'Equipos y retratos importados', ok: base, detalle: base ? 'La base de datos local responde.' : 'No se podrán conservar entre visitas.' },
-    { nombre: 'Tablero 3D', ok: !!grafico, detalle: grafico ? `Disponible. Ahora se usa el modo ${{ ultra: 'Ultra', alta: 'Alto', media: 'Equilibrado', baja: 'Rendimiento', plano: 'Plano' }[nivel]}.` : 'Este dispositivo no lo admite: se usa la vista plana.' },
+    { nombre: 'Tablero 3D', ok: !!grafico, detalle: grafico ? `Disponible. Ahora se usa el modo ${{ ultra: 'Ultra AAA', alta: 'Alto', media: 'Equilibrado', baja: 'Mesa', plano: 'Plano' }[nivel]}.` : 'Este dispositivo no lo admite: se usa la vista plana.' },
     { nombre: 'IA en segundo plano', ok: 'Worker' in window, detalle: 'Worker' in window ? 'Piensa en un hilo aparte.' : 'Piensa en el hilo principal: puede dar tirones.' },
   ]
 }

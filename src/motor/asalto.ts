@@ -2,11 +2,11 @@
  * Asaltos: disparos y combates en curso. Viven dentro de la partida, así que sobreviven a una recarga,
  * se deshacen con ella y los ven a la vez los dos jugadores de una sala.
  */
-import type { Arma, Efecto, Equipo, Lado } from '../tipos'
+import type { Arma, Efecto, Equipo, Lado, Resiste } from '../tipos'
 import { conClaves, cumplen, type Contexto } from './requisitos'
-import { ajustarImpactar, contarDefensa, danosPorDado, type Retoques, guardarAtaque, leer, repartirDefensa, reservaDefensa, tirar, tirarAtaque, type Azar, type Dado, type OpcionesDefensa } from './dados'
+import { aguantaCon, ajustarImpactar, contarDefensa, danosPorDado, type Retoques, guardarAtaque, leer, repartirDefensa, reservaDefensa, tirar, tirarAtaque, type Azar, type Dado, type OpcionesDefensa } from './dados'
 import type { Lucha } from './combate'
-import { evaluarVision, separacion, type Vision } from './geometria'
+import { enControl, evaluarVision, separacion, type Vision } from './geometria'
 import { interpretarReglas, normal, type Reglas } from './reglasArma'
 import { enAura, rasgo, agenteDe, agotada, armasDe, clases, disco, efectosDe, enemigosEncima, enOnda, escaneado, esSilenciosa, fuentesDe, granadero, objetosDisponibles, otro, paDe, penalizaImpactar, segundoDisparo, sirveA, tieneRegla, unidad, vivas, type Partida, type Unidad } from './partida'
 
@@ -24,6 +24,8 @@ export interface AsaltoDisparo {
   activas: Record<string, boolean>
   extras: string[]
   manual: boolean
+  criticos?: string[]
+  lesiona?: string[]
   ataque: Dado[] | null
   defensa: Dado[] | null
   repA: Repeticiones
@@ -65,6 +67,8 @@ export interface AsaltoLucha {
   /** Último golpe dado */
   golpe?: { de: string; critico: boolean; /** Quien golpeó no quiere añadirle nada */ visto?: boolean }
   visto?: boolean
+  criticos?: string[]
+  lesiona?: string[]
   /** Cada uno ha decidido ya si se protege de los golpes */
   armado?: [boolean, boolean]
 }
@@ -129,13 +133,16 @@ export function seCumple(p: Partida, condicion: string, u: Unidad, rival: Unidad
 const cubren = new WeakMap<Equipo, boolean>()
 const daCobertura = (e: Equipo) => { if (!cubren.has(e)) cubren.set(e, [...e.ardides, ...e.equipo].some((x) => efectosDe(x).some((f) => f.cubre))); return cubren.get(e)! }
 const quiza = new WeakMap<Equipo, boolean>()
-let ligerasYa: typeof clases | null = null
+const sombrio = (e: Equipo) => e.reglas.some((r) => r.rasgos?.includes('ofuscado-sombra'))
+let ligerasYa: typeof clases | null = null, pesadasYa: typeof clases | null = null
+const soloPesadas = () => (pesadasYa ??= Object.fromEntries(Object.entries(clases).map(([k, c]) => [k, c.clase === 'ligero' ? { ...c, clase: 'expuesto', tapa: false } : c])))
 const ligeras = () => (ligerasYa ??= Object.fromEntries(Object.entries(clases).map(([k, c]) => [k, c.clase === 'ligero' ? { ...c, clase: 'pesado' } : c])))
 const ofuscaLigero = (e: Equipo) => { if (!quiza.has(e)) quiza.set(e, [...e.ardides, ...e.equipo].some((x) => x.rasgos?.includes('ofuscado-ligero'))); return quiza.get(e)! }
 export function visionDe(p: Partida, yo: Unidad, u: Unidad): Vision | null {
   const a = disco(p, yo), b = disco(p, u)
   if (p.modo === 'mesa' || !a || !b) return null
   const v = evaluarVision(a, b, p.terreno, ofuscaLigero(p.equipos[u.lado]) && u.orden === 'ocultar' && u.lado !== yo.lado && rasgo(p, u, 'ofuscado-ligero') ? ligeras() : clases, p.marcadores.filter((m) => m.tipo === 'humo'), p.marcadores.filter((m) => m.tipo === 'moscas' && m.lado === u.lado))
+  if (v.visible && !v.cubierto && !v.ofuscado && v.distancia > 8 && u.lado !== yo.lado && sombrio(p.equipos[u.lado]) && cumplen(p, u, null, ['sombra']) && vivas(p, yo.lado).every((o) => { const d = disco(p, o); return !d || separacion(d, b) > 8 || !evaluarVision(d, b, p.terreno, clases).visible })) return { ...v, ofuscado: true, motivos: [...v.motivos, 'Una regla suya lo ofusca'] }
   // Hay sitios, como un túnel propio, que cubren por sí solos.
   return !v.cubierto && v.distancia > 2 && daCobertura(p.equipos[u.lado]) && fuentesDe(p, u).some((f) => efectosDe(f).some((e) => e.cubre && cumplen(p, u, null, e.si?.filter((r) => !/^lejano/.test(r))))) ? { ...v, cubierto: true, ofuscado: false, motivos: [...v.motivos, 'Una regla suya lo cubre'] } : v
 }
@@ -164,8 +171,10 @@ export function vetoArma(p: Partida, yo: Unidad, w: Arma): string | null {
   const r = interpretarReglas(w.reglas), a = p.activa
   if (conRegla(w, '¡boom!')) return 'Solo estalla al caer'
   if (foco(p, yo, w) === null) return 'Su Espectrocráneo ya no está'
-  if (!conRegla(w, 'explosiva') && enemigosEncima(p, yo)?.length && yo.pos) return 'Tiene un enemigo encima'
+  if (!conRegla(w, 'explosiva') && enemigosEncima(p, yo)?.length && yo.pos && !rasgo(p, yo, 'dispara-trabado')) return 'Tiene un enemigo encima'
+  if (a?.unidad === yo.id && a.libre?.arma && !new RegExp(a.libre.arma).test(normal(w.nombre))) return `Con ${a.libre.nombre} no`
   if (yo.orden === 'ocultar' && !esSilenciosa(p, yo, w)) return 'Oculto: solo armas Silenciosas'
+  if (a?.unidad === yo.id && a.libre?.otraArma && a.armas?.includes(w.id)) return 'Con esa ya ha disparado'
   if (r.limitada && (yo.usos[w.id] ?? 0) >= r.limitada) return 'Agotada'
   if (agotada(p, yo, w)) return 'Sin usos por ahora'
   const antes = a?.unidad === yo.id ? a.armas?.[0] : undefined, primera = antes && armasDe(p, yo).find((x) => x.id === antes)
@@ -181,13 +190,19 @@ export function vetoBlanco(p: Partida, yo: Unidad, w: Arma, u: Unidad): string |
   if (!x) return null
   if (r.alcance && x.distancia > r.alcance) return `Fuera de alcance (${x.distancia.toFixed(1)}")`
   if (!x.visible) return 'No se le ve'
+  const act = p.activa?.unidad === yo.id ? p.activa : null
+  if (act?.libre?.contra && act.libre.contra !== u.id) return `Con ${act.libre.nombre} no`
+  if (act?.atado && act.atado !== u.id && !act.libre) return 'Solo a quien ha marcado en esta activación'
+  const encima = rasgo(p, yo, 'dispara-trabado') ? enemigosEncima(p, yo) : null
+  if (encima?.length && !encima.some((e) => e.id === u.id)) return 'Solo a quien tiene encima'
   if (u.efectos.some((e) => e.id === 'cegador')) return 'Una regla suya impide apuntarle'
+  if (u.orden === 'ocultar' && x.distancia > 3 && (rasgo(p, u, 'sigilo-3') || (x.distancia > 6 && rasgo(p, u, 'sigilo-6')))) return 'Oculto y demasiado lejos para descubrirlo'
   if (u.orden === 'ocultar' && x.cubierto) {
     if (x.distancia > 2 && rasgo(p, u, 'intocable')) return 'Oculto y a cubierto: una regla lo protege'
-    if (r.buscadora !== 'todo' && !x.altura && !rasgo(p, yo, 'mira-alta') && !(x.distancia <= 4 && rasgo(p, yo, 'descubre-4'))) return 'Oculto y a cubierto'
+    if (r.buscadora !== 'todo' && !x.altura && !(rasgo(p, u, 'sin-ligero') && !evaluarVision(disco(p, yo)!, disco(p, u)!, p.terreno, soloPesadas()).cubierto) && !rasgo(p, yo, 'mira-alta') && !(x.distancia <= 4 && rasgo(p, yo, 'descubre-4'))) return 'Oculto y a cubierto'
   }
   const d = disco(p, u)!
-  if (!rasgo(p, yo, 'apunta-trabados') && !(x.distancia <= 6 && rasgo(p, yo, 'apunta-trabados-6')) && vivas(p, yo.lado).some((m) => { const o = m.id !== yo.id && disco(p, m); return o && separacion(o, d) <= 1 })) return 'Tiene encima a un amigo tuyo'
+  if (!encima?.length && !rasgo(p, yo, 'apunta-trabados') && !(x.distancia <= 6 && rasgo(p, yo, 'apunta-trabados-6')) && vivas(p, yo.lado).some((m) => { const o = m.id !== yo.id && disco(p, m); return o && enControl(o, d, p.terreno, clases) })) return 'Tiene encima a un amigo tuyo'
   return null
 }
 /** Con reflectores, un compañero cercano al blanco que lo vea y no tenga a nadie encima evita que esté ofuscado. */
@@ -208,11 +223,12 @@ export function prepararDisparo(p: Partida, yo: Unidad, w: Arma, u: Unidad, prev
     if (m.efecto.si) { activas[m.id] = vale(p, m, yo, u, papel); continue }
     activas[m.id] = !c || vale(p, m, yo, u, papel) || (/^no se ha movido mas de 3/.test(c) && movido <= 3 && p.modo === 'tablero') || (/^blanco sin cobertura/.test(c) && ((!!x && !x.cubierto) || escaneado(p, u))) || barrer
   }
+  if (mejorasDe(p, yo, 'disparar').some((m) => m.efecto.aclara && activas[m.id])) cond.ofuscado = false
   const plantilla = interpretarReglas(w.reglas)
   for (const m of mejorasDe(p, u, 'defender')) activas[`d-${m.id}`] = m.efecto.si ? vale(p, m, u, yo, { papel: 'recibe', d: x?.distancia, cubierto: cond.cubierto, plantilla: !!(plantilla.area || plantilla.rafaga) }) : !m.efecto.condicion || (/^el blanco esta a cubierto/.test(normal(m.efecto.condicion)) && !!x?.cubierto) || seCumple(p, m.efecto.condicion, u, yo, { plantilla: !!(plantilla.area || plantilla.rafaga) })
   return { cond, activas, extras: alto && u.orden === 'trabar' ? ['Certera 1'] : [] }
 }
-export const resistenciaDe = (p: Partida, u: Unidad): 'tirar' | 'seguro' | null => (!tieneRegla(p, u.lado, /^asquerosamente resistente/) ? null : p.bandos[u.lado].ardides.includes('robustez-enfermiza') ? 'seguro' : 'tirar')
+export const resistenciaDe = (p: Partida, u: Unidad): Resiste | null => (!tieneRegla(p, u.lado, /^asquerosamente resistente/) ? null : p.bandos[u.lado].ardides.includes('robustez-enfermiza') ? 'seguro' : 'tirar')
 
 /** Resistencia de ese agente contando reglas de equipo y las que estén en vigor. */
 const resisteCon = (p: Partida, u: Unidad, on: Mejora[]) => { const m = on.map((x) => x.efecto.resiste).filter(Boolean); return m.includes('seguro') ? 'seguro' : (resistenciaDe(p, u) ?? m[0] ?? null) }
@@ -263,13 +279,15 @@ export function calcularDisparo(p: Partida, a: AsaltoDisparo) {
   if (aguante && cada && reparto) porDado.forEach((n, k) => { if (k >= hasta && n >= umbral) porDado[k] = quita(n) })
   else if (aguante && reparto) { const i = porDado.findIndex((n, k) => k >= hasta && n >= umbral); if (i >= 0) porDado[i] = quita(porDado[i]) }
   if (reparto && vigentes.some((m) => m.efecto.mitad)) { const i = porDado.indexOf(Math.max(...porDado)); if (porDado[i] > 0) porDado[i] = Math.max(Math.min(2, porDado[i]), Math.ceil(porDado[i] / 2)) }
+  const mas = vigentes.reduce((s, m) => s + (m.efecto.sufreMas ?? 0), 0), techo = Math.min(Infinity, ...vigentes.map((m) => m.efecto.techo ?? Infinity))
+  if (mas) porDado.forEach((n, k) => { if (n >= 3) porDado[k] = n + mas })
   const bruto = porDado.reduce((s, x) => s + x, 0), modo = obj ? resisteCon(p, obj, vigentes) : null
   const faltaResistir = !!modo && !a.resistencia && porDado.some((x) => x >= 3)
   return {
     on, vigentes, dadosDef, retoques, podridos: podrido ? (a.ataque ?? []).filter((d) => d.valor === 3).length : 0, sinRepetir: sinRepetirDe(p, yo, vigentes), repAta: on.reduce((s, m) => s + (m.efecto.repite ?? 0), 0), repTodo: on.some((m) => m.efecto.repiteTodo), repIguales: vigentes.some((m) => m.efecto.repiteIguales), primerGolpe: on.reduce((s, m) => s + (m.efecto.primerGolpe ?? 0), 0),
     yo, arma, ataques: mejor.ataques, obj, agObj, mias, suyas, reglas, impactar, dano, od, rd, camuflaje, guardado, reserva, nDef, exDef, reparto, devasta, porDado, bruto, modo, faltaResistir, aguante, cada, umbral,
     repDef: vigentes.reduce((s, m) => s + (m.efecto.repetirDefensa ?? 0) + (m.efecto.copia ? (a.ataque ?? []).filter((d) => d.repetido).length : 0), 0),
-    total: Math.max(0, (a.resistencia ? a.resistencia.total : bruto) + devasta + a.ajuste),
+    total: Math.min(techo, Math.max(0, (a.resistencia ? a.resistencia.total : bruto) + devasta + a.ajuste)),
   }
 }
 export type Calculo = ReturnType<typeof calcularDisparo>
@@ -292,7 +310,7 @@ export function pronosticar(p: Partida, a: AsaltoDisparo, n = 500, azar: Azar = 
     if (repite.length) at = at.map((d, k) => (repite.includes(k) ? tirar(1, azar)[0] : d))
     const g = guardarAtaque(at, c.impactar, c.reglas, a.cond.ofuscado, c.retoques), r = reservaDefensa(c.rd, g.exitos, c.od, c.dadosDef)
     const e = contarDefensa(tirar(Math.max(0, r.total - r.guardados), azar), c.od, r), q = repartirDefensa(g.exitos, e, c.dano)
-    let t = danosPorDado(q, c.dano).reduce((s, x) => s + (c.modo && x >= 3 ? (c.modo === 'seguro' || azar() >= 0.5 ? x - 1 : x) : x), 0)
+    let t = danosPorDado(q, c.dano).reduce((s, x) => s + (c.modo && x >= 3 ? (c.modo === 'seguro' || azar() >= (aguantaCon(c.modo) - 1) / 6 ? x - 1 : x) : x), 0)
     if (c.aguante && q.normales && c.dano[0] >= c.umbral) t -= c.aguante * (c.cada ? q.normales : 1)
     t += c.reglas.devastadora * g.exitos.criticos
     suma += t
@@ -304,15 +322,15 @@ export function pronosticar(p: Partida, a: AsaltoDisparo, n = 500, azar: Azar = 
 /** Blancos secundarios que alcanzan Área o Ráfaga desde el primario. */
 export function secundarios(p: Partida, a: AsaltoDisparo): Unidad[] {
   const yo = unidad(p, a.atacante), c = calcularDisparo(p, a), r = c.reglas, prim = a.primario && disco(p, unidad(p, a.primario.id))
-  return p.unidades.filter((u) => !u.caida && u.id !== yo.id && !a.hechos.includes(u.id) && u.id !== a.primario?.id && (r.area ? true : u.lado !== yo.lado)).filter((u) => {
+  return p.unidades.filter((u) => !u.caida && (u.id !== yo.id || (!!r.area && p.modo === 'tablero')) && !a.hechos.includes(u.id) && u.id !== a.primario?.id && (r.area ? true : u.lado !== yo.lado)).filter((u) => {
     if (p.modo === 'mesa') return true
     const d = disco(p, u)
-    return !!prim && !!d && separacion(prim, d) <= (r.area ?? r.rafaga ?? 0) && (r.area ? true : !vetoBlanco(p, yo, c.arma, u))
+    return !!prim && !!d && separacion(prim, d) <= (r.area ?? r.rafaga ?? 0) && (r.area ? evaluarVision(prim, d, p.terreno, clases).visible : !vetoBlanco(p, yo, c.arma, u))
   })
 }
 
 /** Amigos que tienen encima a ese enemigo y a ningún otro. */
-export const apoyosDe = (p: Partida, de: Unidad, contra: Unidad) => (p.modo === 'mesa' ? 0 : vivas(p, de.lado).filter((u) => { const a = disco(p, u), b = disco(p, contra); return u.id !== de.id && a && b && separacion(a, b) <= 1 && (enemigosEncima(p, u)?.length ?? 0) === 1 }).length)
+export const apoyosDe = (p: Partida, de: Unidad, contra: Unidad) => (p.modo === 'mesa' ? 0 : vivas(p, de.lado).filter((u) => { const a = disco(p, u), b = disco(p, contra); return u.id !== de.id && a && b && enControl(a, b, p.terreno, clases) && (enemigosEncima(p, u)?.length ?? 0) === 1 }).length)
 export function calcularLucha(p: Partida, a: AsaltoLucha, i: 0 | 1) {
   const par = [unidad(p, a.atacante), unidad(p, a.blanco)], u = par[i], rival = par[1 - i], w = armaPuesta(p, u, a.armas[i]) ?? agenteDe(p, u).armas.find((x) => x.tipo === 'cuerpo') ?? armasDe(p, u).find((x) => x.tipo === 'cuerpo')!
   const todas = mejorasDe(p, u, 'combatir').filter((m) => sirve(m, w))

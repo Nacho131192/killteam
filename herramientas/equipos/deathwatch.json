@@ -34,7 +34,100 @@
   },
   {
    "nombre": "Munición especial",
-   "texto": "Una vez por punto, al elegir arma para un Disparar, las armas a distancia del agente ganan una de estas reglas hasta acabar la acción: Letal 5+, Devastadora 1, Críticos de penetración 1, Severa, Saturación o Área 1\" (esta no, si el perfil lleva Ráfaga). No sirve con granadas explosivas ni con la bomba de fusión."
+   "texto": "Una vez por punto, al elegir arma para un Disparar, las armas a distancia del agente ganan una de estas reglas hasta acabar la acción: Letal 5+, Devastadora 1, Críticos de penetración 1, Severa, Saturación o Área 1\" (esta no, si el perfil lleva Ráfaga). No sirve con granadas explosivas ni con la bomba de fusión.",
+   "uso": {
+    "en": "antes",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "dispara"
+    ],
+    "opciones": [
+     {
+      "id": "letal-5",
+      "nombre": "Letal 5+"
+     },
+     {
+      "id": "devastadora-1",
+      "nombre": "Devastadora 1"
+     },
+     {
+      "id": "criticos-de-penetracion-1",
+      "nombre": "Críticos de penetración 1"
+     },
+     {
+      "id": "severa",
+      "nombre": "Severa"
+     },
+     {
+      "id": "saturacion",
+      "nombre": "Saturación"
+     }
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "arma": "^(?!granada|bomba)",
+     "reglas": [
+      "Letal 5+"
+     ],
+     "si": [
+      "opcion:equipo/municion-especial:letal-5",
+      "gastado:equipo/municion-especial"
+     ],
+     "condicion": "Letal 5+"
+    },
+    {
+     "en": "disparar",
+     "arma": "^(?!granada|bomba)",
+     "reglas": [
+      "Devastadora 1"
+     ],
+     "si": [
+      "opcion:equipo/municion-especial:devastadora-1",
+      "gastado:equipo/municion-especial"
+     ],
+     "condicion": "Devastadora 1"
+    },
+    {
+     "en": "disparar",
+     "arma": "^(?!granada|bomba)",
+     "reglas": [
+      "Críticos de penetración 1"
+     ],
+     "si": [
+      "opcion:equipo/municion-especial:criticos-de-penetracion-1",
+      "gastado:equipo/municion-especial"
+     ],
+     "condicion": "Críticos de penetración 1"
+    },
+    {
+     "en": "disparar",
+     "arma": "^(?!granada|bomba)",
+     "reglas": [
+      "Severa"
+     ],
+     "si": [
+      "opcion:equipo/municion-especial:severa",
+      "gastado:equipo/municion-especial"
+     ],
+     "condicion": "Severa"
+    },
+    {
+     "en": "disparar",
+     "arma": "^(?!granada|bomba)",
+     "reglas": [
+      "Saturación"
+     ],
+     "si": [
+      "opcion:equipo/municion-especial:saturacion",
+      "gastado:equipo/municion-especial"
+     ],
+     "condicion": "Saturación"
+    }
+   ]
   }
  ],
  "agentes": {
@@ -49,7 +142,21 @@
     },
     {
      "nombre": "Mando estratégico",
-     "texto": "Mientras siga en la mesa, tienes dos ardides de los Vigías gratis (0 PM) en toda la batalla: uno de estrategia y otro de tiroteo."
+     "texto": "Mientras siga en la mesa, tienes dos ardides de los Vigías gratis (0 PM) en toda la batalla: uno de estrategia y otro de tiroteo.",
+     "gratis": {
+      "ardid": [
+       "tacticas-de-mision",
+       "la-larga-vigilia",
+       "el-escudo-que-mata",
+       "no-toleres-al-alienigena",
+       "rastreo-auspicator",
+       "lecturas-de-auspex-avanzadas",
+       "fisiologia-transhumana"
+      ],
+      "veces": {
+       "batalla": 2
+      }
+     }
     }
    ]
   },
@@ -60,11 +167,22 @@
    "habilidades": [
     {
      "nombre": "Escudo",
-     "texto": "Al combatir o contraatacar con la maza y el escudo, cada bloqueo suyo puede anular dos éxitos del rival en vez de uno."
+     "texto": "Al combatir o contraatacar con la maza y el escudo, cada bloqueo suyo puede anular dos éxitos del rival en vez de uno.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "escudo|defensiva",
+      "lucha": "bloquea-dos"
+     }
     },
     {
      "nombre": "Escudo de tormenta",
-     "texto": "La Penetración de las armas que le disparan baja en 1, así que Penetración 1 no le hace nada."
+     "texto": "La Penetración de las armas que le disparan baja en 1, así que Penetración 1 no le hace nada.",
+     "efecto": {
+      "en": "defender",
+      "rival": {
+       "perfora": 1
+      }
+     }
     }
    ]
   },
@@ -75,7 +193,22 @@
    "habilidades": [
     {
      "nombre": "Esgrimista versátil",
-     "texto": "Puedes ignorar cualquier cambio al Impactar de su espada xenofase. Además, al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear."
+     "texto": "Puedes ignorar cualquier cambio al Impactar de su espada xenofase. Además, al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 9
+      },
+      "si": [
+       "combate|contraataca",
+       "tiene-exito"
+      ],
+      "haz": [
+       {
+        "especial": "esgrima"
+       }
+      ]
+     }
     },
     {
      "nombre": "Barrido de fase",
@@ -102,7 +235,13 @@
     },
     {
      "nombre": "Fuerza agresiva",
-     "texto": "Al combatir o contraatacar, cada golpe de 3 o más de daño, normal o crítico, le hace 1 menos. No se suma a El escudo que mata."
+     "texto": "Al combatir o contraatacar, cada golpe de 3 o más de daño, normal o crítico, le hace 1 menos. No se suma a El escudo que mata.",
+     "efecto": {
+      "en": "combatir",
+      "aguante": 1,
+      "cada": true,
+      "aguanteCrit": true
+     }
     }
    ]
   },
@@ -113,11 +252,18 @@
    "habilidades": [
     {
      "nombre": "Paracaídas gravitatorio y lanzagarfios",
-     "texto": "Al trepar, la distancia vertical le cuenta siempre como 2\", sea la que sea; al dejarse caer, no le cuenta nada."
+     "texto": "Al trepar, la distancia vertical le cuenta siempre como 2\", sea la que sea; al dejarse caer, no le cuenta nada.",
+     "rasgos": [
+      "sube-2",
+      "baja-libre"
+     ]
     },
     {
      "nombre": "Cortacabezas clandestino",
-     "texto": "Puede Cargar estando Oculto. Si combate contra alguien que no lo veía al empezar la activación o reacción, tras su primer golpe de la secuencia puede dar otro seguido, antes de que el rival responda."
+     "texto": "Puede Cargar estando Oculto. Si combate contra alguien que no lo veía al empezar la activación o reacción, tras su primer golpe de la secuencia puede dar otro seguido, antes de que el rival responda.",
+     "rasgos": [
+      "cargar-oculto"
+     ]
     }
    ]
   },
@@ -128,7 +274,10 @@
    "habilidades": [
     {
      "nombre": "Tirador vigilante",
-     "texto": "Durante su activación puede Ponerse en guardia en cualquier mesa, aunque no se juegue con combate cerrado. Si se juega con él, una vez por punto, tras un Disparar gratis estando en guardia puede volver a Ponerse en guardia gratis. Si lo hace, no podrá reaccionar en ese punto; y si ya ha reaccionado, no puede hacerlo."
+     "texto": "Durante su activación puede Ponerse en guardia en cualquier mesa, aunque no se juegue con combate cerrado. Si se juega con él, una vez por punto, tras un Disparar gratis estando en guardia puede volver a Ponerse en guardia gratis. Si lo hace, no podrá reaccionar en ese punto; y si ya ha reaccionado, no puede hacerlo.",
+     "rasgos": [
+      "guardia-oculto"
+     ]
     }
    ]
   },
@@ -139,11 +288,32 @@
    "habilidades": [
     {
      "nombre": "Omniinterferidor avanzado",
-     "texto": "Gambito estratégico: elige a un enemigo visible o a 6\" o menos y tira 1D6. En el tiroteo de este punto, ese enemigo no puede activarse ni actuar hasta que el rival haya completado tantas activaciones de otros como el resultado, o hasta que sea el único que le quede por activar."
+     "texto": "Gambito estratégico: elige a un enemigo visible o a 6\" o menos y tira 1D6. En el tiroteo de este punto, ese enemigo no puede activarse ni actuar hasta que el rival haya completado tantas activaciones de otros como el resultado, o hasta que sea el único que le quede por activar.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "elige": {
+       "que": "enemigo",
+       "rango": 6
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "retiene": "1D6"
+       }
+      ]
+     }
     },
     {
      "nombre": "Triangulación Auspex",
-     "texto": "Lecturas de áuspex avanzadas te cuesta 0 PM, dispare quien dispare, si el Disruptor no tiene enemigos encima y ve al blanco principal. Los siguientes disparos de esa activación o reacción tienen que cumplir lo mismo; si no, el ardid no les afecta."
+     "texto": "Lecturas de áuspex avanzadas te cuesta 0 PM, dispare quien dispare, si el Disruptor no tiene enemigos encima y ve al blanco principal. Los siguientes disparos de esa activación o reacción tienen que cumplir lo mismo; si no, el ardid no les afecta.",
+     "gratis": {
+      "ardid": [
+       "lecturas-de-auspex-avanzadas"
+      ]
+     }
     }
    ]
   },

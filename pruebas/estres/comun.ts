@@ -2,7 +2,9 @@ import { appendFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ORDEN_NIVELES } from '../../src/ia/niveles'
 import * as M from '../../src/motor/partida'
-import { jugar, K, P } from '../simulador'
+import { jugar, leyendaLigera, K, P } from '../simulador'
+
+leyendaLigera()
 
 /** Todos los cruces de dificultad y de equipo. RONDAS=4 multiplica la muestra; SEMILLA la cambia. */
 export function estres(n: number, de: number) {

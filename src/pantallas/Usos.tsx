@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Lado } from '../tipos'
 import { encadenar, hacer } from '../estado/partida'
 import { mando } from '../red/sesion'
@@ -7,11 +7,11 @@ import { separacion } from '../motor/geometria'
 import { agenteDe, disco, unidad, type Partida, type Suceso, type Unidad } from '../motor/partida'
 import type { Asalto } from '../motor/asalto'
 import { conClaves } from '../motor/requisitos'
-import { costeUso, elegibles, MOMENTO, opcionesDe, resolverOferta, tandables, usable, usableDe, usables, usar, usosAsalto, vetoUso, type Eleccion, type Usable } from '../motor/usos'
+import { costeUso, elegibles, MOMENTO, vetoSitio, opcionesDe, resolverOferta, tandables, usable, usableDe, usables, usar, usosAsalto, vetoUso, type Eleccion, type Usable } from '../motor/usos'
 import { esDeIA } from '../ia/piloto'
 import type { Intencion } from '../tablero/intencion'
 import { estiloTema } from '../ui/emblemas'
-import { Boton, Dialogo } from '../ui/piezas'
+import { Boton, Contador, Dialogo } from '../ui/piezas'
 import { Cara } from './Cara'
 
 type Poner = (i: Intencion) => void
@@ -31,7 +31,7 @@ export function ElegirUso({ p, x, u = null, contra = null, setIntencion, jugar, 
       <p>{x.texto}</p>
       {faltaActor ? <><h4>¿Quién lo usa?</h4><div className="blancos">{actores(p, x).map((o) => cara(o, () => setActor(o.id)))}</div></>
         : faltaOpcion ? <><h4>Elige una opción</h4><div className="fila envuelve">{ops.map((o) => <Boton key={o.id} title={o.texto} onClick={() => setOpcion(o.id)}>{o.nombre}</Boton>)}</div></>
-          : g?.que === 'sitio' ? <Boton tono="fuerte" onClick={() => { const m = x.uso.haz?.find((h) => h.marca)?.marca; if (p.modo === 'mesa' || !setIntencion) { lanzar(null, { x: 0, y: 0 }); return } setIntencion({ t: 'colocar', punto: null, que: { nombre: m?.nombre ?? x.nombre, tipo: m?.tipo ?? x.id, lado: x.lado, radio: m?.radio ?? 0.5, max: null, desde: null, unico: true, ayuda: 'Toca dónde lo colocas.', hace: (q) => usar(p, x, { u: yo, contra, sitio: q, opcion: opcion ?? undefined }).sucesos } }); onCerrar() }}>Elegir el sitio en el tablero</Boton>
+          : g?.que === 'sitio' ? <Boton tono="fuerte" onClick={() => { const m = x.uso.haz?.find((h) => h.marca)?.marca; if (p.modo === 'mesa' || !setIntencion) { lanzar(null, { x: 0, y: 0 }); return } setIntencion({ t: 'colocar', punto: null, que: { nombre: m?.nombre ?? x.nombre, tipo: m?.tipo ?? x.id, lado: x.lado, radio: Math.max(0.4, Math.min(3, m?.radio ?? 0.5)), max: g.rango && yo?.pos ? g.rango + agenteDe(p, yo).peana / 50.8 : null, desde: g.rango && yo?.pos ? yo.pos : null, unico: !m?.cuantos, ayuda: 'Toca dónde lo colocas.', pega: (q) => vetoSitio(p, x, yo, q), hace: jugar ? (q) => { jugar({ sitio: q, opcion: opcion ?? undefined, actor: yo?.id }); return [] } : (q) => usar(p, x, { u: yo, contra, sitio: q, opcion: opcion ?? undefined }).sucesos } }); onCerrar() }}>Elegir el sitio en el tablero</Boton>
             : g ? <><h4>{g.que === 'enemigo' ? 'Elige a un enemigo' : g.que === 'objetivo' ? 'Elige un objetivo' : 'Elige a uno de los tuyos'}</h4>
               {!candidatos.length && <p className="nota mal">Nadie cumple las condiciones.</p>}
               {g.que === 'objetivo' ? <div className="fila envuelve">{candidatos.map((id) => <Boton key={id} onClick={() => lanzar(id)}>Objetivo {p.objetivos.findIndex((o) => o.id === id) + 1}</Boton>)}</div> : <div className="blancos">{candidatos.map((id) => cara(unidad(p, id), () => lanzar(id)))}</div>}</>
@@ -59,6 +59,7 @@ export function OfertaPendiente({ p, setIntencion }: { p: Partida; setIntencion:
   if (!mando(o.lado)) return <div className="oferta-espera losa" role="status" style={estiloTema(p.equipos[o.lado].familia)}><p><strong>{p.bandos[o.lado].nombre}</strong> {esDeIA(p, o.lado) ? 'está pensando' : 'decide'} si usa {x?.nombre ?? 'una regla'}.</p></div>
   if (!x) return <Dialogo titulo="Regla pendiente" estrecho onCerrar={pasar}><Boton onClick={pasar}>Seguir</Boton></Dialogo>
   const c = costeUso(p, x, u), va = vetoUso(p, x, null, contra)
+  if (!va && x.uso.fijo && !pideAlgo(p, x)) return <Automatica key={`${o.id}${o.k}${p.rev}`} p={p} nombre={x.nombre} />
   return (
     <Dialogo key={`${o.id}${o.unidad}${p.rev}`} titulo={x.nombre} estrecho fijo onCerrar={() => {}}><div className="pila" style={estiloTema(p.equipos[o.lado].familia)}>
       <div className="fila entre envuelve">{u && <span className="fila"><Cara p={p} u={u} tam={52} /><strong>{u.nombre}</strong></span>}{contra && <span className="fila apagado">{x.uso.en === 'baja' ? 'contra' : 'ante'} <Cara p={p} u={contra} tam={40} /> {contra.nombre}</span>}</div>
@@ -69,6 +70,18 @@ export function OfertaPendiente({ p, setIntencion }: { p: Partida; setIntencion:
   )
 }
 
+/** Lo que ocurre siempre no se pregunta: se enseña un momento y se resuelve solo. */
+function Automatica({ p, nombre }: { p: Partida; nombre: string }) {
+  const hecha = useRef(false)
+  useEffect(() => { const t = setTimeout(() => { if (hecha.current) return; hecha.current = true; encadenar(resolverOferta(p, true), { agrupar: true }) }, 450); return () => clearTimeout(t) }, [])
+  return <div className="oferta-espera losa" role="status"><p><strong>{nombre}</strong></p></div>
+}
+/** Puntos que lleva la cuenta del comando: fe, comunión, demolición… Se pueden corregir a mano. */
+export function Contadores({ p, l }: { p: Partida; l: Lado }) {
+  const cs = p.equipos[l].contadores ?? []
+  if (!cs.length) return null
+  return <div className="fila envuelve contadores">{cs.map((c) => { const n = p.bandos[l].puntos?.[c.id] ?? 0; return <span key={c.id} className="fila"><strong>{c.nombre}</strong><Contador etiqueta={c.nombre} valor={n} min={mando(l) ? 0 : n} max={mando(l) ? (c.max ?? 20) : n} onCambio={(v) => hacer({ t: 'puntos', lado: l, id: c.id, cambio: v - n, motivo: 'Corregido a mano' })} /></span> })}</div>
+}
 /** Acciones gratis por turnos: se elige a cada agente, actúa y se sigue con el siguiente. */
 export function PanelTanda({ p, onElegir }: { p: Partida; onElegir: (id: string | null) => void }) {
   const t = p.tanda!, x = usable(p, t.lado, t.id, t.k), us = tandables(p, t)

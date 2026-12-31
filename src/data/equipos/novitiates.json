@@ -21,23 +21,137 @@
  "reglas": [
   {
    "nombre": "Actos de fe",
-   "texto": "En cada preparación ganas tantos puntos de fe como la mitad de tus Novicias en pie, redondeando hacia arriba. Al tirar los dados de ataque de una Novicia (dispare, combata o contraataque), o los de defensa cuando le disparen, puedes gastar fe en un Acto: uno como mucho por secuencia."
+   "texto": "En cada preparación ganas tantos puntos de fe como la mitad de tus Novicias en pie, redondeando hacia arriba. Al tirar los dados de ataque de una Novicia (dispare, combata o contraataque), o los de defensa cuando le disparen, puedes gastar fe en un Acto: uno como mucho por secuencia.",
+   "uso": {
+    "en": "preparacion",
+    "fijo": true,
+    "haz": [
+     {
+      "puntos": {
+       "id": "fe",
+       "n": "medio-comando"
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Guía (1 punto de fe)",
-   "texto": "Repites uno de los dados de esa tirada."
+   "texto": "Repites uno de los dados de esa tirada.",
+   "uso": {
+    "en": "tirada",
+    "cuesta": {
+     "id": "fe",
+     "n": 1
+    },
+    "si": [
+     "asalto-sin:guia-1-punto/bendicion-2-puntos/intervencion-3-puntos"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "repite": 1
+    },
+    {
+     "en": "combatir",
+     "repite": 1
+    },
+    {
+     "en": "defender",
+     "repetirDefensa": 1
+    }
+   ]
   },
   {
    "nombre": "Bendición (2 puntos de fe)",
-   "texto": "Uno de tus éxitos normales pasa a ser crítico."
+   "texto": "Uno de tus éxitos normales pasa a ser crítico.",
+   "uso": {
+    "en": "tirada",
+    "cuesta": {
+     "id": "fe",
+     "n": 2
+    },
+    "si": [
+     "asalto-sin:guia-1-punto/bendicion-2-puntos/intervencion-3-puntos"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "normal"
+    },
+    {
+     "en": "combatir",
+     "mejora": "normal"
+    },
+    {
+     "en": "defender",
+     "mejora": "normal"
+    }
+   ]
   },
   {
    "nombre": "Intervención (3 puntos de fe)",
-   "texto": "Uno de tus fallos se queda como éxito normal."
+   "texto": "Uno de tus fallos se queda como éxito normal.",
+   "uso": {
+    "en": "tirada",
+    "cuesta": {
+     "id": "fe",
+     "n": 3
+    },
+    "si": [
+     "asalto-sin:guia-1-punto/bendicion-2-puntos/intervencion-3-puntos"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "fallo"
+    },
+    {
+     "en": "combatir",
+     "mejora": "fallo"
+    },
+    {
+     "en": "defender",
+     "mejora": "fallo"
+    }
+   ]
   },
   {
    "nombre": "Anti PSÍQUICO",
-   "texto": "Contra un agente Psíquico, el arma hace 1 más en ambos daños y gana Letal 5+."
+   "texto": "Contra un agente Psíquico, el arma hace 1 más en ambos daños y gana Letal 5+.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "arma": "\\[.*anti",
+     "dano": [
+      1,
+      1
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "si": [
+      "rival-clave:psiquico"
+     ]
+    },
+    {
+     "en": "combatir",
+     "arma": "\\[.*anti",
+     "dano": [
+      1,
+      1
+     ],
+     "reglas": [
+      "Letal 5+"
+     ],
+     "si": [
+      "rival-clave:psiquico"
+     ]
+    }
+   ]
   },
   {
    "nombre": "Parada y contraataque",
@@ -45,7 +159,17 @@
   },
   {
    "nombre": "Furia fanática",
-   "texto": "El eviscerador gana Incesante cuando la Penitente Combate, pero no cuando contraataca."
+   "texto": "El eviscerador gana Incesante cuando la Penitente Combate, pero no cuando contraataca.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "eviscerador",
+    "reglas": [
+     "Incesante"
+    ],
+    "si": [
+     "combate"
+    ]
+   }
   }
  ],
  "fichas": [
@@ -54,6 +178,12 @@
    "nombre": "Inmolación",
    "rival": true,
    "quema": "1D3"
+  }
+ ],
+ "contadores": [
+  {
+   "id": "fe",
+   "nombre": "Puntos de fe"
   }
  ],
  "agentes": [
@@ -166,7 +296,28 @@
    "habilidades": [
     {
      "nombre": "Ejemplo inspirador",
-     "texto": "Cada enemigo al que deje fuera de combate te da 1 punto de fe, o 2 si su atributo Heridas es 12 o más. No cuenta lo que mate con Martirio glorioso."
+     "texto": "Cada enemigo al que deje fuera de combate te da 1 punto de fe, o 2 si su atributo Heridas es 12 o más. No cuenta lo que mate con Martirio glorioso.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "haz": [
+       {
+        "puntos": {
+         "id": "fe",
+         "n": "1"
+        }
+       },
+       {
+        "si": [
+         "rival-heridas:12"
+        ],
+        "puntos": {
+         "id": "fe",
+         "n": "1"
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -311,12 +462,49 @@
     {
      "nombre": "Retórica estimulante",
      "pa": 1,
-     "texto": "Apoyo. Otra Novicia a 6\" o menos y visible, o a 6\" o menos de tu Autotransmisora, gana 1 LPA hasta acabar su próxima activación, sin pasar nunca de 3 en total. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otra Novicia a 6\" o menos y visible, o a 6\" o menos de tu Autotransmisora, gana 1 LPA hasta acabar su próxima activación, sin pasar nunca de 3 en total. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     },
     {
      "nombre": "Autotransmisora",
      "pa": 0,
-     "texto": "Coloca su marcador a 8\" o menos en horizontal; si ya está en mesa, lo desplaza hasta 8\". Un enemigo a 3\" o menos del marcador no repite dados de ataque al disparar, combatir o contraatacar. Se retira si ella cae. No puede hacerlo con un enemigo encima."
+     "texto": "Coloca su marcador a 8\" o menos en horizontal; si ya está en mesa, lo desplaza hasta 8\". Un enemigo a 3\" o menos del marcador no repite dados de ataque al disparar, combatir o contraatacar. Se retira si ella cae. No puede hacerlo con un enemigo encima.",
+     "aura": {
+      "radio": 3,
+      "marca": "autotransmisora",
+      "sinRepetir": "todo"
+     },
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio",
+       "rango": 8
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "autotransmisora",
+         "nombre": "Autotransmisora",
+         "radio": 3,
+         "dura": "cae"
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -426,7 +614,36 @@
     {
      "nombre": "Inculcar a latigazos",
      "pa": 1,
-     "texto": "Otra Novicia visible a 3\" o menos, que no sea la Superiora ni esté ya bajo este efecto: hasta acabar su próxima activación tiene +1 LPA y +1\" de Movimiento, y puede Combatir dos veces. La Exactora no puede hacerlo con un enemigo encima."
+     "texto": "Otra Novicia visible a 3\" o menos, que no sea la Superiora ni esté ya bajo este efecto: hasta acabar su próxima activación tiene +1 LPA y +1\" de Movimiento, y puede Combatir dos veces. La Exactora no puede hacerlo con un enemigo encima.",
+     "mov": 1,
+     "doble": {
+      "combatir": true
+     },
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 3,
+       "ve": true,
+       "quien": [
+        "!superiora"
+       ],
+       "si": [
+        "!efecto:a:novicia-exactora/inculcar-a-latigazos"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       },
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ],
    "max": 1
@@ -482,14 +699,47 @@
    "habilidades": [
     {
      "nombre": "¡Sanitaria!",
-     "texto": "Una vez por punto, si va a caer otra Novicia visible a 3\" o menos y ninguna de las dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que resta de acción. Después puede Correr gratis hasta quedar junto a la Hospitalaria. Ambas pierden 1 LPA hasta acabar su próxima activación y, si la salvada estaba activada, su activación termina. No vale si la Hospitalaria cae o es blanco de ese mismo disparo."
+     "texto": "Una vez por punto, si va a caer otra Novicia visible a 3\" o menos y ninguna de las dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que resta de acción. Después puede Correr gratis hasta quedar junto a la Hospitalaria. Ambas pierden 1 LPA hasta acabar su próxima activación y, si la salvada estaba activada, su activación termina. No vale si la Hospitalaria cae o es blanco de ese mismo disparo.",
+     "salva": {
+      "radio": 3,
+      "cansa": true
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Herramientas de cirujana",
      "pa": 1,
-     "texto": "Una Novicia en su zona de control recupera 2D3 heridas, salvo que en este punto ya la haya salvado con ¡Sanitaria! No puede hacerlo con un enemigo encima."
+     "texto": "Una Novicia en su zona de control recupera 2D3 heridas, salvo que en este punto ya la haya salvado con ¡Sanitaria! No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -589,11 +839,56 @@
    "habilidades": [
     {
      "nombre": "Ejemplo implacable",
-     "texto": "Cada enemigo listo al que tumbe teniéndolo en su zona de control te da 1 punto de fe, o 2 si su atributo Heridas es 12 o más."
+     "texto": "Cada enemigo listo al que tumbe teniéndolo en su zona de control te da 1 punto de fe, o 2 si su atributo Heridas es 12 o más.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "si": [
+       "d:1",
+       "rival-cayo-listo"
+      ],
+      "haz": [
+       {
+        "puntos": {
+         "id": "fe",
+         "n": "1"
+        }
+       },
+       {
+        "si": [
+         "rival-heridas:12"
+        ],
+        "puntos": {
+         "id": "fe",
+         "n": "1"
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Himnos gloriosos",
-     "texto": "Apoyo. Las armas de las Novicias que estén a 3\" o menos de ella ganan Severa."
+     "texto": "Apoyo. Las armas de las Novicias que estén a 3\" o menos de ella ganan Severa.",
+     "cerca": {
+      "radio": 3,
+      "yo": true,
+      "da": {
+       "efectos": [
+        {
+         "en": "disparar",
+         "reglas": [
+          "Severa"
+         ]
+        },
+        {
+         "en": "combatir",
+         "reglas": [
+          "Severa"
+         ]
+        }
+       ]
+      }
+     }
     }
    ],
    "acciones": [],
@@ -646,7 +941,15 @@
    "habilidades": [
     {
      "nombre": "Buscadora de reliquias",
-     "texto": "Una vez en cada activación suya, una acción de misión, Recoger marcador o Colocar marcador le cuesta 1 PA menos."
+     "texto": "Una vez en cada activación suya, una acción de misión, Recoger marcador o Colocar marcador le cuesta 1 PA menos.",
+     "rebaja": {
+      "mision": 1,
+      "recoger": 1,
+      "colocar": 1
+     },
+     "si": [
+      "!hizo:mision/recoger/colocar"
+     ]
     },
     {
      "nombre": "Adquisición divina",
@@ -705,7 +1008,18 @@
    "habilidades": [
     {
      "nombre": "Purgar con llamas",
-     "texto": "Una vez por punto, el ardid Inmolación ardiente te cuesta 0 PM si lo usas con ella."
+     "texto": "Una vez por punto, el ardid Inmolación ardiente te cuesta 0 PM si lo usas con ella.",
+     "gratis": {
+      "ardid": [
+       "inmolacion-ardiente"
+      ],
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "clave:purgatus"
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -767,7 +1081,27 @@
      "nombre": "Alzar icono",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Ganas 1 punto de fe y, si ella controla un objetivo, tantos más como el número del punto de inflexión. Una sola vez por punto y nunca con un enemigo encima."
+     "texto": "Ganas 1 punto de fe y, si ella controla un objetivo, tantos más como el número del punto de inflexión. Una sola vez por punto y nunca con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "haz": [
+       {
+        "puntos": {
+         "id": "fe",
+         "n": "1"
+        }
+       },
+       {
+        "si": [
+         "controla"
+        ],
+        "puntos": {
+         "id": "fe",
+         "n": "punto"
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1

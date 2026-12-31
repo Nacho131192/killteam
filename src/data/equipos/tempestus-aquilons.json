@@ -21,7 +21,31 @@
  "reglas": [
   {
    "nombre": "Descenso de inserción",
-   "texto": "El primer tercio de tu comando se despliega normal. Cada tercio siguiente puedes dejarlo entero en las alturas, fuera de la mesa, poniendo a cambio un marcador de descenso completamente en tu zona de descenso. Gambito estratégico en los puntos de inflexión 1 y 2: mueves tus marcadores hasta 4\" en horizontal, incluso a través de muros en combate cerrado."
+   "texto": "El primer tercio de tu comando se despliega normal. Cada tercio siguiente puedes dejarlo entero en las alturas, fuera de la mesa, poniendo a cambio un marcador de descenso completamente en tu zona de descenso. Gambito estratégico en los puntos de inflexión 1 y 2: mueves tus marcadores hasta 4\" en horizontal, incluso a través de muros en combate cerrado.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 2
+    },
+    "si": [
+     "hasta:2"
+    ],
+    "elige": {
+     "que": "sitio",
+     "zona": "descenso"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "descenso",
+       "nombre": "Marcador de descenso",
+       "radio": 0.4,
+       "dura": "partida",
+       "cuantos": 2
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Descenso de inserción (aterrizar)",
@@ -33,7 +57,10 @@
   },
   {
    "nombre": "Paracaídas gravítico",
-   "texto": "Cuando uno de los tuyos se deja caer, la altura no le gasta movimiento."
+   "texto": "Cuando uno de los tuyos se deja caer, la altura no le gasta movimiento.",
+   "rasgos": [
+    "baja-libre"
+   ]
   },
   {
    "nombre": "Salva",
@@ -49,7 +76,11 @@
   "enMesa": 4,
   "pa": 1,
   "como": "reposicionarse",
-  "entrada": "zona"
+  "entrada": "zona",
+  "marcas": {
+   "tipo": "descenso",
+   "radio": 3
+  }
  },
  "fichas": [
   {
@@ -167,14 +198,43 @@
    "habilidades": [
     {
      "nombre": "Veterano tempestus",
-     "texto": "Una vez por batalla, un ardid de tiroteo te cuesta 0 PM si lo usas sobre el Tempestor. También sirve para Repetición de mando con un dado suyo de ataque o de defensa."
+     "texto": "Una vez por batalla, un ardid de tiroteo te cuesta 0 PM si lo usas sobre el Tempestor. También sirve para Repetición de mando con un dado suyo de ataque o de defensa.",
+     "gratis": {
+      "ardid": [
+       "*"
+      ],
+      "si": [
+       "clave:tempestor"
+      ],
+      "veces": {
+       "batalla": 1
+      }
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Mando",
      "pa": 1,
-     "texto": "Apoyo. Otro compañero visible a 6\" o menos, menos el Servocentinela, gana +1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro compañero visible a 6\" o menos, menos el Servocentinela, gana +1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "!servocentinela"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ],
    "max": 1,
@@ -300,7 +360,15 @@
    "habilidades": [
     {
      "nombre": "Máquina",
-     "texto": "Solo puede Correr, Disparar, Reposicionarse y Retroceder. No contraataca, no apoya en combate y no puede usar más armas que las de su ficha."
+     "texto": "Solo puede Correr, Disparar, Reposicionarse y Retroceder. No contraataca, no apoya en combate y no puede usar más armas que las de su ficha.",
+     "veta": [
+      "cargar",
+      "combatir",
+      "recoger",
+      "colocar",
+      "mision",
+      "guardia"
+     ]
     },
     {
      "nombre": "Torreta",
@@ -719,11 +787,39 @@
    "habilidades": [
     {
      "nombre": "Salvaje luchador a cuchillo",
-     "texto": "Al Combatir puede resolver sus dos primeros dados seguidos, antes de que responda el rival."
+     "texto": "Al Combatir puede resolver sus dos primeros dados seguidos, antes de que responda el rival.",
+     "efecto": {
+      "en": "combatir",
+      "lucha": "doblete",
+      "si": [
+       "combate"
+      ]
+     }
     },
     {
      "nombre": "Enérgico",
-     "texto": "Justo después de Combatir o Disparar puede Correr gratis, aunque en esa activación ya haya Cargado."
+     "texto": "Justo después de Combatir o Disparar puede Correr gratis, aunque en esa activación ya haya Cargado.",
+     "uso": {
+      "en": "activacion",
+      "si": [
+       "ultima:disparar/combatir",
+       "libre",
+       "!hizo:correr"
+      ],
+      "veces": {
+       "activacion": 1
+      },
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -773,7 +869,32 @@
    "habilidades": [
     {
      "nombre": "Inserción rápida",
-     "texto": "Gambito estratégico del primer punto de inflexión: cada Soldado que esté completamente en tu zona de descenso puede Reposicionarse gratis, siempre que termine completamente a 3\" o menos de ella."
+     "texto": "Gambito estratégico del primer punto de inflexión: cada Soldado que esté completamente en tu zona de descenso puede Reposicionarse gratis, siempre que termine completamente a 3\" o menos de ella.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "batalla": 1
+      },
+      "si": [
+       "hasta:1"
+      ],
+      "tanda": {
+       "libre": {
+        "acciones": [
+         "reposicionarse"
+        ],
+        "acaba": [
+         "zona"
+        ]
+       },
+       "quien": [
+        "soldado"
+       ],
+       "si": [
+        "zona"
+       ]
+      }
+     }
     },
     {
      "nombre": "Aterrizaje raudo",

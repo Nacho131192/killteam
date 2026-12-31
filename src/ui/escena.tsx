@@ -35,7 +35,7 @@ export function FichaCuenta() {
   if (!hayServidor()) return null
   const dentro = c.tipo !== 'fuera', fase = c.nube.fase, pend = c.nube.pendientes
   return (
-    <button type="button" className="ficha-cuenta" data-fase={dentro ? fase : undefined} data-guia="cuenta" onClick={() => { sonar('pulsar'); ir('cuenta') }}>
+    <button type="button" className="ficha-cuenta" data-fase={dentro ? fase : undefined} data-guia="cuenta" onClick={() => { sonar('pulsar'); ir(dentro ? 'perfil' : 'cuenta') }}>
       <Emblema familia={dentro ? e.familia : 'forja'} carga={dentro ? e.emblema : 'llave'} tam={34} />
       <span><strong>{dentro ? (c.perfil?.alias ?? 'Mi cuenta') : 'Entrar'}</strong><small>{!dentro ? 'Guarda tu progreso' : fase === 'sin-conexion' && pend ? `${pend} por subir` : NUBE[fase]}</small></span>
     </button>

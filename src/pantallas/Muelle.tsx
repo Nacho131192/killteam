@@ -7,7 +7,6 @@ import { sonar } from '../audio/sonido'
 import { d3, d6 } from '../motor/dados'
 import { radioPeana, separacion } from '../motor/geometria'
 import { normal } from '../motor/reglasArma'
-import { GUIADAS } from '../motor/unicas'
 import { accionMarcador } from '../motor/resolver'
 import { esDeIA } from '../ia/piloto'
 import { activables, activar, agenteDe, aunNoEntra, basicas, costeBasica, costeUnica, limitePA, reaccionOculta, disco, enemigosEncima, fuenteGranada, gradoBajas, motivoReserva, movDe, objetosDisponibles, otro, propuestaCritica, propuestaTactica, puede, puedenReaccionar, umbralesBajas, unidad, vivas, type Operacion, type Partida, type Suceso, type Unidad } from '../motor/partida'
@@ -15,13 +14,13 @@ import type { Colocable, Intencion } from '../tablero/intencion'
 import { estiloTema } from '../ui/emblemas'
 import { Icono, type NombreIcono } from '../ui/iconos'
 import { Bandeja } from '../ui/Bandeja'
-import { Boton, Contador, Dialogo } from '../ui/piezas'
+import { Boton, BotonSeguro, Contador, Dialogo } from '../ui/piezas'
 import { apuntarVacio, PanelApuntar, PanelTrabar, trabarVacio } from './Apuntar'
 import { Cara } from './Cara'
 import { PanelIA } from './PanelIA'
 import { conClaves } from '../motor/requisitos'
-import { usable, usar } from '../motor/usos'
-import { cuandoSeOfrece, MarcasPropias, PanelTanda, PanelUsos } from './Usos'
+import { nombreAccion, usable, usables, usar, vetoUso } from '../motor/usos'
+import { Contadores, cuandoSeOfrece, ElegirUso, MarcasPropias, PanelTanda, PanelUsos } from './Usos'
 
 export interface PropsMuelle { p: Partida; sel: Unidad | null; elegida: string | null; intencion: Intencion; setIntencion: (i: Intencion) => void; onFicha: (id: string) => void; onElegir: (id: string | null) => void }
 export function Muelle(m: PropsMuelle) {
@@ -99,6 +98,7 @@ function Gambitos({ p, setIntencion }: PropsMuelle) {
       <div className="fila entre envuelve"><h2>{b.nombre}: gambito o pasar</h2><Boton mudo tono="fuerte" data-guia="pasar" onClick={() => hacer({ t: 'pasar', lado: l })}>{p.pases ? 'Pasar y empezar el tiroteo' : 'Pasar'}</Boton></div>
       {p.punto === 1 && !b.primaria && (secreto ? <div className="losa pila"><p>Elige tu operación primaria. Al final sumarás la mitad de lo que saques con ella.</p><div className="fila envuelve">{([['critica', 'Crítica'], ['tactica', 'Táctica'], ['bajas', 'Bajas']] as [Operacion, string][]).map(([o, t]) => <Boton key={o} mudo onClick={() => { hacer({ t: 'primaria', lado: l, op: o }); setSecreto(false) }}>{t}</Boton>)}</div></div> : <Boton icono="ocultar" onClick={() => setSecreto(true)}>Elegir operación primaria en secreto</Boton>)}
       {e.gambitos && !b.gambitos.length && <div className="losa pila"><div className="fila entre envuelve"><h3>{e.gambitos.nombre}</h3><span className="apagado">Elige {max === 2 ? 'hasta 2, sin coste' : '1, sin coste'}</span></div><div className="fila envuelve">{e.gambitos.opciones.map((g) => <Boton key={g.id} chico aria-pressed={ids.includes(g.id)} title={g.texto} onClick={() => setIds(ids.includes(g.id) ? ids.filter((x) => x !== g.id) : [...ids, g.id].slice(-max))}>{g.nombre}</Boton>)}</div>{ids.map((i) => <p key={i} className="ayuda">{e.gambitos!.opciones.find((g) => g.id === i)!.texto}</p>)}<Boton mudo tono="fuerte" disabled={!ids.length} onClick={() => hacer({ t: 'gambito', lado: l, ids })}>Aplicar</Boton></div>}
+      <Contadores p={p} l={l} />
       <MarcasPropias p={p} l={l} setIntencion={setIntencion} />
       <Ardides p={p} l={l} fase="estrategia" setIntencion={setIntencion} />
     </div>
@@ -137,22 +137,18 @@ export function usarAccion(p: Partida, id: string, intencion: Intencion, setInte
   if (hacer({ t: 'accion', id, nombre: b.nombre, pa: costeBasica(p, u, id) }) && b.mueve) sonar('mover')
 }
 
-function AccionGuiada({ p, u, c, onCerrar }: { p: Partida; u: Unidad; c: AccionUnica; onCerrar: () => void }) {
-  const g = GUIADAS[normal(c.nombre)], [opcion, setOpcion] = useState(''), d = disco(p, u), ops = g.opciones?.(p, u.lado) ?? []
-  const candidatos = p.unidades.filter((o) => !o.caida && (g.quien === 'amigo' ? o.lado === u.lado && !(g.otro && o.id === u.id) : g.quien === 'enemigo' ? o.lado !== u.lado : g.quien === 'cerca' ? o.id !== u.id : false)).filter((o) => { const e = disco(p, o); return g.rango === null || p.modo === 'mesa' || !d || !e || separacion(d, e) <= g.rango }), [marcados, setMarcados] = useState<string[]>(() => (g.quien === 'cerca' && p.modo === 'tablero' ? candidatos.map((x) => x.id) : []))
-  const lanzar = (os: Unidad[]) => { if (!hacer({ t: 'accion', id: `u-${normal(c.nombre)}`, nombre: c.nombre, pa: c.pa, como: c.como })) return; sonar('dados'); g.hace(p, u, os, opcion).forEach((s) => hacer(s, { agrupar: true, mudo: s.t !== 'dano' })); onCerrar() }
-  return (
-    <Dialogo titulo={c.nombre} estrecho onCerrar={onCerrar}><div className="pila">
-      <p>{c.texto}</p>
-      {ops.length > 0 && <div className="fila envuelve">{ops.map((o) => <Boton key={o.id} chico aria-pressed={opcion === o.id} onClick={() => setOpcion(o.id)}>{o.nombre}</Boton>)}</div>}
-      {g.quien !== 'si' && !candidatos.length && <p className="nota mal">No hay nadie a {g.rango}" o menos.</p>}
-      {g.quien !== 'si' && <div className="blancos">{candidatos.map((o) => <button key={o.id} type="button" className="blanco" aria-pressed={marcados.includes(o.id) || undefined} disabled={ops.length > 0 && !opcion} onClick={() => (g.quien === 'cerca' ? setMarcados((v) => (v.includes(o.id) ? v.filter((x) => x !== o.id) : [...v, o.id])) : lanzar([o]))}><Cara p={p} u={o} tam={46} /><span><strong>{o.nombre}</strong><small className="cifra">{o.heridas}/{agenteDe(p, o).heridas} heridas</small></span></button>)}</div>}
-      {(g.quien === 'si' || g.quien === 'cerca') && <Boton tono="fuerte" mudo disabled={g.quien === 'cerca' && !marcados.length} onClick={() => lanzar(candidatos.filter((o) => marcados.includes(o.id)))}>Hacer por {c.pa} PA</Boton>}
-    </div></Dialogo>
-  )
+/** Una acción de la ficha: si la app sabe resolverla pregunta lo justo; si no, la apunta y enseña la ficha. */
+function AccionPropia({ p, u, c, setIntencion, onFicha }: { p: Partida; u: Unidad; c: AccionUnica; setIntencion: (i: Intencion) => void; onFicha: (id: string) => void }) {
+  const [abierta, setAbierta] = useState(false), a = p.activa!, id = nombreAccion(c), pa = costeUnica(p, u, c), veces = a.hechas.filter((h) => h === id).length
+  const usos = usables(p, u.lado).filter((x) => x.accion && x.agente === u.agente && x.nombre === c.nombre).map((x) => ({ x, no: vetoUso(p, x, u) })), y = usos.find((q) => !q.no) ?? usos[0]
+  const enPunto = p.registro.some((r) => c.vecesPorPunto && r.punto === p.punto && r.lado === u.lado && r.texto.startsWith(`${u.nombre}: ${c.nombre}`)), suelta = puede(p, c.como ?? (c.veces ? `${id}-${veces}` : id), pa)
+  const no = y ? y.no : veces >= (c.veces ?? 1) ? 'Ya la ha hecho' : enPunto ? 'Una vez por punto' : !c.cercaDeEnemigo && enemigosEncima(p, u)?.length ? 'Tiene un enemigo encima' : suelta.ok ? null : suelta.motivo
+  const pulsar = () => { if (!y) { if (hacer({ t: 'accion', id, nombre: c.nombre, pa, como: c.como })) onFicha(u.id) } else { sonar('pulsar'); setAbierta(true) } }
+  return <><button type="button" className="accion unica" disabled={!!no} title={c.texto} onClick={pulsar}><Icono n="unica" tam={26} /><strong>{c.nombre}</strong><small className="cifra">{no ?? `${pa} PA`}</small></button>
+    {abierta && y && !y.no && <Dialogo titulo={c.nombre} estrecho onCerrar={() => setAbierta(false)}><ElegirUso p={p} x={y.x} u={u} setIntencion={setIntencion} onCerrar={() => setAbierta(false)} /></Dialogo>}</>
 }
 function Activacion({ p, intencion, setIntencion, onFicha }: PropsMuelle) {
-  const a = p.activa!, u = unidad(p, a.unidad), ag = agenteDe(p, u), lpa = a.libre ? 0 : limitePA(p), encima = enemigosEncima(p, u), [guiada, setGuiada] = useState<AccionUnica | null>(null), [aturde, setAturde] = useState(false)
+  const a = p.activa!, u = unidad(p, a.unidad), ag = agenteDe(p, u), lpa = a.libre ? 0 : limitePA(p), encima = enemigosEncima(p, u), [aturde, setAturde] = useState(false)
   const cabecera = <div className="crece"><h2>{u.nombre}</h2><p className="fila envuelve"><span>{a.libre ? a.libre.nombre : a.reaccion ? 'Reacciona' : u.orden === 'trabar' ? 'Trabado' : 'Oculto'}</span><span className="cifra">{u.heridas}/{ag.heridas} heridas</span><span className="cifra">{movDe(p, u)}" mov.</span>{!!encima?.length && <span className="alerta">Enemigo encima</span>}</p>
     <span className="pas" role="img" aria-label={`${Math.max(0, lpa - a.pa)} de ${lpa} puntos de acción`}>{Array.from({ length: Math.max(lpa, a.pa) }, (_, i) => <i key={i} data-gastado={i < a.pa || undefined} />)}<small>PA</small></span></div>
   if (esDeIA(p, u.lado)) return <PanelIA p={p}>{cabecera}</PanelIA>
@@ -163,25 +159,25 @@ function Activacion({ p, intencion, setIntencion, onFicha }: PropsMuelle) {
       {pronto ? <><p>{pronto}. {r?.marca && !puesto ? `Coloca tu ${r.marca.nombre.toLowerCase()} entero en tu territorio y termina: quedará usado.` : 'Termina: quedará usado.'}</p>
         <div className="fila envuelve">{r?.marca && !puesto && <Boton tono="fuerte" aria-pressed={intencion?.t === 'colocar'} onClick={() => setIntencion({ t: 'colocar', punto: null, que: { nombre: r.marca!.nombre, tipo: r.marca!.tipo, lado: u.lado, radio: 0.4, max: null, desde: null, unico: true, pega: mitad, ayuda: 'Toca un punto de tu territorio.' } })}>Colocar el marcador</Boton>}<Boton mudo tono={!r?.marca || puesto ? 'fuerte' : undefined} onClick={() => { setIntencion(null); if (hacer({ t: 'terminarActivacion' }, { mudo: true })) sonar('fase') }}>Terminar</Boton></div></> : <>
       <p>Espera fuera de la mesa. Si entra ahora, colócalo donde permita su regla; si no, termina y quedará usado.{r?.tope ? ` En esta activación gasta ${r.tope.pa} PA y mueve ${r.tope.mov}" como mucho.` : ''}</p>
-      <div className="fila envuelve"><Boton tono="fuerte" aria-pressed={intencion?.t === 'colocar'} onClick={() => setIntencion({ t: 'colocar', punto: null, que: { nombre: u.nombre, tipo: 'agente', lado: u.lado, radio: radioPeana(ag.peana), max: null, desde: null, unidad: u.id, antes, ayuda: 'Toca dónde entra en la mesa.' } })}>Entrar en la mesa{r?.pa ? ` (${r.pa} PA)` : ''}</Boton><Boton mudo onClick={() => { setIntencion(null); if (hacer({ t: 'terminarActivacion' }, { mudo: true })) sonar('fase') }}>Terminar</Boton></div></>}</div>
+      <div className="fila envuelve"><Boton tono="fuerte" aria-pressed={intencion?.t === 'colocar'} onClick={() => setIntencion({ t: 'colocar', punto: null, que: { nombre: u.nombre, tipo: 'agente', lado: u.lado, radio: radioPeana(ag.peana), max: null, desde: null, unidad: u.id, antes, ayuda: r?.marcas ? `Toca dónde entra: como dice su regla, o a ${r.marcas.radio}" o menos de uno de tus marcadores.` : 'Toca dónde entra en la mesa.' } })}>Entrar en la mesa{r?.pa ? ` (${r.pa} PA)` : ''}</Boton><Boton mudo onClick={() => { setIntencion(null); if (hacer({ t: 'terminarActivacion' }, { mudo: true })) sonar('fase') }}>Terminar</Boton></div></>}</div>
   }
   const humo = fuenteGranada(p, u, 'humo'), aturdidora = fuenteGranada(p, u, 'aturdidora'), libre = !encima?.length, granada = puede(p, 'granada', 1), motivo = (x: { ok: boolean; motivo?: string }) => (!libre ? 'Tiene un enemigo encima' : x.motivo ?? '1 PA')
   const lanzarHumo = () => { const s: Suceso[] = [{ t: 'accion', id: 'granada', nombre: 'Granada de humo', pa: 1 }, { t: 'usarObjeto', lado: u.lado, ...humo! }]; if (p.modo === 'mesa') s.forEach((x, k) => hacer(x, { agrupar: k > 0 })); else setIntencion({ t: 'colocar', punto: null, que: { nombre: 'Humo', tipo: 'humo', lado: u.lado, radio: 1, max: 6 + radioPeana(ag.peana), desde: u.pos, antes: s, ayuda: 'Toca un punto a 6" o menos: el humo ocupará 1" alrededor.' } }) }
-  const mina = ag.habilidades.some((h) => /^mina de fusion/.test(normal(h.nombre))) && !p.marcadores.some((m) => m.tipo === 'mina-fusion' && m.lado === u.lado) && !u.usos['mina-fusion']
   return (
     <div className="pila" style={estiloTema(p.equipos[u.lado].familia)}>
-      <div className="activa-cab fila envuelve"><Cara p={p} u={u} tam={72} />{cabecera}<div className="fila envuelve"><Boton icono="ojo" onClick={() => onFicha(u.id)}>Ficha</Boton><Boton mudo tono={a.pa >= lpa ? 'fuerte' : undefined} icono="check" data-guia="terminar" onClick={() => { setIntencion(null); if (hacer({ t: 'terminarActivacion' }, { mudo: true })) sonar('fase') }}>Terminar</Boton></div></div>
+      <div className="activa-cab fila envuelve"><Cara p={p} u={u} tam={72} />{cabecera}<div className="fila envuelve"><Boton icono="ojo" onClick={() => onFicha(u.id)}>Ficha</Boton>{(() => { const acabar = () => { setIntencion(null); if (hacer({ t: 'terminarActivacion' }, { mudo: true })) sonar('fase') }, quedan = lpa - a.pa
+        // Con acciones por gastar, el primer toque solo avisa: así no se pierde media activación por un dedo mal puesto.
+        return quedan > 0 && !a.libre && !a.reaccion && basicas.some((b) => puede(p, b.id).ok) ? <BotonSeguro icono="check" data-guia="terminar" seguro={quedan === 1 ? 'Sí, queda 1 PA' : `Sí, quedan ${quedan} PA`} onConfirmar={acabar}>Terminar</BotonSeguro> : <Boton mudo tono="fuerte" icono="check" data-guia="terminar" onClick={acabar}>Terminar</Boton> })()}</div></div>
       {a.libre && <p className="ayuda">Acción gratis{a.libre.max ? `, ${a.libre.max}" como mucho` : ''}. Hazla o termina.</p>}
       <div className="acciones" data-guia="acciones">{basicas.filter((b) => (b.id !== 'guardia' || p.cerrado) && (!a.libre || a.libre.acciones.includes(b.id))).map((b) => { const x = puede(p, b.id); return <button key={b.id} type="button" className="accion" aria-pressed={intencion?.t === 'mover' && intencion.accion === b.id} disabled={!x.ok} title={b.texto} onClick={() => usarAccion(p, b.id, intencion, setIntencion)}><Icono n={b.id as NombreIcono} tam={26} /><strong>{b.nombre}</strong><small className="cifra">{x.ok ? `${costeBasica(p, u, b.id)} PA` : x.motivo}</small></button> })}
-        {(a.libre ? [] : ag.acciones).map((c0) => { const c = { ...c0, pa: costeUnica(p, u, c0) }; const id = `u-${normal(c.nombre)}`, veces = a.hechas.filter((h) => h === id).length, enPunto = p.registro.some((r) => c.vecesPorPunto && r.punto === p.punto && r.lado === u.lado && r.texto.startsWith(`${u.nombre}: ${c.nombre}`)), x = veces >= (c.veces ?? 1) ? { ok: false, motivo: 'Ya la ha hecho' } : enPunto ? { ok: false, motivo: 'Una vez por punto' } : !c.cercaDeEnemigo && !libre ? { ok: false, motivo: 'Tiene un enemigo encima' } : puede(p, c.como ?? (c.veces ? `${id}-${veces}` : id), c.pa); return <button key={c.nombre} type="button" className="accion unica" disabled={!x.ok} title={c.texto} onClick={() => { if (GUIADAS[normal(c.nombre)]) { sonar('pulsar'); setGuiada(c) } else if (hacer({ t: 'accion', id, nombre: c.nombre, pa: c.pa, como: c.como })) onFicha(u.id) }}><Icono n="unica" tam={26} /><strong>{c.nombre}</strong><small className="cifra">{x.ok ? `${c.pa} PA` : x.motivo}</small></button> })}
+        {(a.libre ? [] : ag.acciones).map((c) => <AccionPropia key={c.nombre} p={p} u={u} c={c} setIntencion={setIntencion} onFicha={onFicha} />)}
         {humo && !a.libre && <button type="button" className="accion" disabled={!granada.ok || !libre} onClick={lanzarHumo}><Icono n="gota" tam={26} /><strong>Granada de humo</strong><small className="cifra">{motivo(granada)}</small></button>}
         {aturdidora && !a.libre && <button type="button" className="accion" disabled={!puede(p, 'aturdidora', 1).ok || !libre} onClick={() => { sonar('pulsar'); setAturde(true) }}><Icono n="unica" tam={26} /><strong>Granada aturdidora</strong><small className="cifra">{motivo(puede(p, 'aturdidora', 1))}</small></button>}
-        {mina && !a.libre && <button type="button" className="accion unica" disabled={!puede(p, 'colocar-mina', 1).ok || !libre} onClick={() => setIntencion({ t: 'colocar', punto: null, que: { nombre: 'Mina de fusión', tipo: 'mina-fusion', lado: u.lado, radio: 0.8, max: 1 + radioPeana(ag.peana) + 0.8, desde: u.pos, antes: [{ t: 'accion', id: 'colocar-mina', nombre: 'Colocar mina de fusión', pa: 1 }, { t: 'usarArma', unidad: u.id, arma: 'mina-fusion' }], ayuda: 'Toca un punto junto al agente. Después puede Correr gratis.' } })}><Icono n="colocar" tam={26} /><strong>Mina de fusión</strong><small className="cifra">1 PA</small></button>}
       </div>
       {!a.libre && <PanelUsos p={p} l={u.lado} momentos={['activacion']} u={u} setIntencion={setIntencion} solo />}
+      <Contadores p={p} l={u.lado} />
       <MarcasPropias p={p} l={u.lado} setIntencion={setIntencion} />
       {!a.libre && ([u.lado, otro(u.lado)] as Lado[]).filter(mando).map((l) => <details key={l} style={estiloTema(p.equipos[l].familia)}><summary>Ardides de tiroteo de {p.bandos[l].nombre} ({p.bandos[l].pm} PM)</summary><Ardides p={p} l={l} fase="tiroteo" setIntencion={setIntencion} /></details>)}
-      {guiada && <AccionGuiada p={p} u={u} c={guiada} onCerrar={() => setGuiada(null)} />}
       {aturde && <Aturdidora p={p} u={u} fuente={aturdidora!} onCerrar={() => setAturde(false)} />}
     </div>
   )

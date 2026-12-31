@@ -13,7 +13,7 @@ export interface Nube {
   partida(clave: string): Promise<unknown>
   borrarTodo(): Promise<void>
 }
-const COLUMNAS = 'clave,nombre,modo,contra,nivel_ia,lado,equipo,equipo_rival,rival,critica,mapa,estado,resultado,turnos,puntos,puntos_rival,objetivos,bajas,bajas_sufridas,rev,iniciada_en,terminada_en,borrado_en,schema_version,updated_at,guardada:partida->schemaVersion'
+const COLUMNAS = 'clave,nombre,modo,contra,nivel_ia,lado,equipo,equipo_rival,rival,critica,mapa,estado,resultado,turnos,puntos,puntos_rival,objetivos,bajas,bajas_sufridas,rev,iniciada_en,terminada_en,borrado_en,resumen,schema_version,updated_at,guardada:partida->schemaVersion'
 const FUNDIR = { Prefer: 'resolution=merge-duplicates,return=representation' }, PAGINA = 200
 async function paginas<T extends { updated_at?: string }>(ruta: string, desde: string | null): Promise<T[]> {
   const todo: T[] = []

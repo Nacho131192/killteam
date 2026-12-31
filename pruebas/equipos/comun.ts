@@ -8,7 +8,9 @@ import { revisarEquipo } from '../../src/motor/diagnostico'
 import * as M from '../../src/motor/partida'
 import { preajustes } from '../../src/motor/preajustes'
 import type { Equipo } from '../../src/tipos'
-import { jugar } from '../simulador'
+import { jugar, leyendaLigera } from '../simulador'
+
+leyendaLigera()
 
 export const equipos = [...todos].sort((a, b) => a.id.localeCompare(b.id))
 const legal = (e: Equipo, l: { agentes: M.SeleccionAgente[]; objetos: string[] }) => M.validarLista(e, l.agentes, l.objetos)

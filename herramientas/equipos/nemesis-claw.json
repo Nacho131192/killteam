@@ -22,12 +22,30 @@
   },
   {
    "nombre": "Ataviados de medianoche",
-   "texto": "Cuando disparen a uno de los tuyos, está ofuscado si se cumplen las dos condiciones: todos los enemigos que lo ven están a más de 8\", y tiene terreno Pesado a 1\" o menos (el que pisa no cuenta) o parte de la peana bajo terreno Aventajado."
+   "texto": "Cuando disparen a uno de los tuyos, está ofuscado si se cumplen las dos condiciones: todos los enemigos que lo ven están a más de 8\", y tiene terreno Pesado a 1\" o menos (el que pisa no cuenta) o parte de la peana bajo terreno Aventajado.",
+   "rasgos": [
+    "ofuscado-sombra"
+   ]
   },
   {
    "nombre": "Terrortoxinas",
    "texto": "Si el vial o el filo contaminado hacen daño con algún crítico, contando el daño de Devastadora, quien lo recibe se queda una ficha de Terrortoxinas. Nadie puede tener más de una. En la app, márcala como Veneno en la ficha del enemigo: ella tirará el 1D3.",
-   "veneno": "1D3"
+   "veneno": "1D3",
+   "uso": {
+    "en": "hiere",
+    "fijo": true,
+    "si": [
+     "arma-ultima:terrortoxinas/contaminado",
+     "critico-ultimo",
+     "!rival-ficha:veneno"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "ficha": "veneno"
+     }
+    ]
+   }
   }
  ],
  "agentes": {
@@ -74,15 +92,62 @@
    "habilidades": [
     {
      "nombre": "Clarividencia",
-     "texto": "Psíquica. En cada preparación ganas 1D3 puntos de Clarividencia; los que no gastes se pierden al acabar el punto de inflexión. Sirven para Corazonada, Portento y Premonición, cada una una vez por punto. Si el Visionario cae, no puedes ganar ni gastar más."
+     "texto": "Psíquica. En cada preparación ganas 1D3 puntos de Clarividencia; los que no gastes se pierden al acabar el punto de inflexión. Sirven para Corazonada, Portento y Premonición, cada una una vez por punto. Si el Visionario cae, no puedes ganar ni gastar más.",
+     "uso": {
+      "en": "preparacion",
+      "fijo": true,
+      "haz": [
+       {
+        "puntos": {
+         "id": "clarividencia",
+         "n": "1D3"
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Corazonada",
-     "texto": "Psíquica. Cuando te toque activar en la fase de tiroteo, gasta 1 punto de Clarividencia y te saltas ese turno."
+     "texto": "Psíquica. Cuando te toque activar en la fase de tiroteo, gasta 1 punto de Clarividencia y te saltas ese turno.",
+     "uso": {
+      "en": "turno",
+      "veces": {
+       "punto": 1
+      },
+      "cuesta": {
+       "id": "clarividencia",
+       "n": 1
+      },
+      "haz": [
+       {
+        "pasa": true
+       }
+      ]
+     }
     },
     {
      "nombre": "Portento",
-     "texto": "Psíquica. En la fase de tiroteo, cuando un dado haga Daño normal al Visionario, gasta 1 punto de Clarividencia y lo anulas."
+     "texto": "Psíquica. En la fase de tiroteo, cuando un dado haga Daño normal al Visionario, gasta 1 punto de Clarividencia y lo anulas.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 1
+      },
+      "cuesta": {
+       "id": "clarividencia",
+       "n": 1
+      }
+     },
+     "efectos": [
+      {
+       "en": "defender",
+       "anula": 1
+      },
+      {
+       "en": "combatir",
+       "anula": 1
+      }
+     ]
     }
    ],
    "acciones": [
@@ -90,7 +155,19 @@
      "nombre": "Premonición",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Psíquica. Cambia 1 punto de Clarividencia por 1 PM. Una vez por punto y nunca con un enemigo encima."
+     "texto": "Psíquica. Cambia 1 punto de Clarividencia por 1 PM. Una vez por punto y nunca con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "cuesta": {
+       "id": "clarividencia",
+       "n": 1
+      },
+      "haz": [
+       {
+        "pm": 1
+       }
+      ]
+     }
     }
    ]
   },
@@ -108,7 +185,49 @@
     {
      "nombre": "Envenenar objetivo",
      "pa": 1,
-     "texto": "Pone una ficha de Terrortoxinas en un marcador de objetivo que controle, si no la tiene ya ni está en zona de control enemiga. El primer enemigo sin ficha que lo dispute se la queda y sufre 2D3 de daño; si es en mitad de una acción, cuando esta acabe. No con un enemigo encima."
+     "texto": "Pone una ficha de Terrortoxinas en un marcador de objetivo que controle, si no la tiene ya ni está en zona de control enemiga. El primer enemigo sin ficha que lo dispute se la queda y sufre 2D3 de daño; si es en mitad de una acción, cuando esta acabe. No con un enemigo encima.",
+     "usos2": [
+      {
+       "en": "pisa",
+       "fijo": true,
+       "si": [
+        "solo-rival"
+       ],
+       "haz": [
+        {
+         "quita": "toxina"
+        },
+        {
+         "a": "rival",
+         "dano": "2D3"
+        },
+        {
+         "a": "rival",
+         "ficha": "veneno"
+        }
+       ]
+      }
+     ],
+     "uso": {
+      "en": "accion",
+      "si": [
+       "controla",
+       "!marcas:toxina:3"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "especial": "marca-junto",
+        "marca": {
+         "tipo": "toxina",
+         "nombre": "Terrortoxinas",
+         "radio": 1,
+         "dura": "partida",
+         "cuantos": 3
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -181,7 +300,11 @@
    "habilidades": [
     {
      "nombre": "Aullador",
-     "texto": "Los enemigos a 3\" o menos de él no pueden repetir dados de ataque, ni disparando, ni combatiendo, ni contraatacando."
+     "texto": "Los enemigos a 3\" o menos de él no pueden repetir dados de ataque, ni disparando, ni combatiendo, ni contraatacando.",
+     "aura": {
+      "radio": 3,
+      "sinRepetir": "todo"
+     }
     },
     {
      "nombre": "Apetito por la crueldad",
@@ -204,11 +327,48 @@
    "habilidades": [
     {
      "nombre": "Arrancadle la piel",
-     "texto": "Una vez por punto, cuando deje fuera de combate a un enemigo en su zona de control, elige a otro a 6\" o menos del Robapieles o del caído, y a la vista de ese mismo. Hasta que empiece el próximo punto no puede controlar marcadores, recogerlos ni hacer acciones de misión."
+     "texto": "Una vez por punto, cuando deje fuera de combate a un enemigo en su zona de control, elige a otro a 6\" o menos del Robapieles o del caído, y a la vista de ese mismo. Hasta que empiece el próximo punto no puede controlar marcadores, recogerlos ni hacer acciones de misión.",
+     "sufre": {
+      "rasgos": [
+       "no-recoge"
+      ],
+      "veta": [
+       "mision",
+       "recoger"
+      ],
+      "control": -9
+     },
+     "uso": {
+      "en": "mata",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "d:1"
+      ],
+      "elige": {
+       "que": "enemigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto"
+     }
     },
     {
      "nombre": "Tirano de los pozos de desollado",
-     "texto": "Al combatir o contraatacar, cada golpe de 3 o más de daño, normal o crítico, le hace 1 menos."
+     "texto": "Al combatir o contraatacar, cada golpe de 3 o más de daño, normal o crítico, le hace 1 menos.",
+     "efecto": {
+      "en": "combatir",
+      "aguante": 1,
+      "cada": true,
+      "aguanteCrit": true
+     }
     }
    ]
   },
@@ -227,7 +387,39 @@
     {
      "nombre": "Imitación desconcertante",
      "pa": 1,
-     "texto": "Psíquica. Elige a un enemigo a 6\" o menos, aunque no lo vea, y uno de estos efectos: pierde 1 LPA hasta que acabe su próxima activación; cambia de orden; o Corre gratis hacia donde tú digas, sin usar reglas propias suyas. Cada efecto, una vez por batalla. No con un enemigo encima."
+     "texto": "Psíquica. Elige a un enemigo a 6\" o menos, aunque no lo vea, y uno de estos efectos: pierde 1 LPA hasta que acabe su próxima activación; cambia de orden; o Corre gratis hacia donde tú digas, sin usar reglas propias suyas. Cada efecto, una vez por batalla. No con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 6
+      },
+      "haz": [
+       {
+        "opcion": "lpa",
+        "a": "elegido",
+        "lpa": -1
+       },
+       {
+        "opcion": "orden",
+        "a": "elegido",
+        "orden": "otra"
+       }
+      ],
+      "veces": {
+       "opcion": 1
+      },
+      "opciones": [
+       {
+        "id": "lpa",
+        "nombre": "Pierde 1 LPA"
+       },
+       {
+        "id": "orden",
+        "nombre": "Cambia de orden"
+       }
+      ]
+     }
     }
    ]
   },
@@ -612,5 +804,12 @@
  ],
  "correcciones": [
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ],
+ "contadores": [
+  {
+   "id": "clarividencia",
+   "nombre": "Clarividencia",
+   "borra": true
+  }
  ]
 }

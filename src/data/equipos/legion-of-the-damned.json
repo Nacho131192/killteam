@@ -21,7 +21,31 @@
  "reglas": [
   {
    "nombre": "Llegar en momentos de necesidad",
-   "texto": "Antes de la batalla despliegas al Sargento y a otro agente; el resto aguarda en reserva. En los puntos 1, 2 y 3 tienes un gambito estratégico: colocar dos marcadores de Manifestación, enteros, a no más de 2\", 4\" o 6\" en horizontal de tu zona de descenso (el doble del número de punto). Esa distancia es tu alcance de manifestación."
+   "texto": "Antes de la batalla despliegas al Sargento y a otro agente; el resto aguarda en reserva. En los puntos 1, 2 y 3 tienes un gambito estratégico: colocar dos marcadores de Manifestación, enteros, a no más de 2\", 4\" o 6\" en horizontal de tu zona de descenso (el doble del número de punto). Esa distancia es tu alcance de manifestación.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 2
+    },
+    "si": [
+     "hasta:3"
+    ],
+    "elige": {
+     "que": "sitio",
+     "zona": "punto"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "manifestacion",
+       "nombre": "Manifestación",
+       "radio": 0.4,
+       "dura": "punto",
+       "cuantos": 2
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Llegar en momentos de necesidad (materializarse)",
@@ -94,7 +118,11 @@
   "alFinal": true,
   "pa": 1,
   "como": "reposicionarse",
-  "entrada": "zona"
+  "entrada": "zona",
+  "marcas": {
+   "tipo": "manifestacion",
+   "radio": 1
+  }
  },
  "fichas": [
   {
@@ -243,7 +271,23 @@
     },
     {
      "nombre": "Aura de hierro",
-     "texto": "Una vez por batalla, cuando un dado le haga Daño normal, anulas todo el daño de ese dado."
+     "texto": "Una vez por batalla, cuando un dado le haga Daño normal, anulas todo el daño de ese dado.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "batalla": 1
+      }
+     },
+     "efectos": [
+      {
+       "en": "defender",
+       "anula": 1
+      },
+      {
+       "en": "combatir",
+       "anula": 1
+      }
+     ]
     }
    ],
    "acciones": [],
@@ -437,7 +481,8 @@
     },
     {
      "nombre": "Portador del icono",
-     "texto": "Al decidir quién controla un marcador cuenta con 1 LPA más. No es un cambio de LPA, así que se suma a cualquier otro."
+     "texto": "Al decidir quién controla un marcador cuenta con 1 LPA más. No es un cambio de LPA, así que se suma a cualquier otro.",
+     "control": 1
     }
    ],
    "acciones": [],

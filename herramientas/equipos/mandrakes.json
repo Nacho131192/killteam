@@ -11,7 +11,42 @@
  "reglas": [
   {
    "nombre": "Paso sombrío",
-   "texto": "Una vez por punto de inflexión, al Reposicionarse, una Mandrágora puede desaparecer y reaparecer en cualquier lugar donde quede ensombrecida, fuera de zonas de control enemigas y sin ser blanco válido. Ya no podrá Disparar ni Combatir hasta el siguiente punto."
+   "texto": "Una vez por punto de inflexión, al Reposicionarse, una Mandrágora puede desaparecer y reaparecer en cualquier lugar donde quede ensombrecida, fuera de zonas de control enemigas y sin ser blanco válido. Ya no podrá Disparar ni Combatir hasta el siguiente punto.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "!movio",
+     "libre",
+     "!reaccion"
+    ],
+    "haz": [
+     {
+      "gasta": 1
+     },
+     {
+      "a": "yo",
+      "libre": {
+       "acciones": [
+        "reposicionarse"
+       ],
+       "salta": 99,
+       "acaba": [
+        "sombra",
+        "refugio"
+       ],
+       "veta": [
+        "disparar",
+        "combatir",
+        "cargar",
+        "reposicionarse"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Rompealmas",
@@ -19,7 +54,24 @@
   },
   {
    "nombre": "Entes umbríos",
-   "texto": "Los disparos contra tus Mandrágoras pierden Penetración. Mientras están ensombrecidas, su Salvación mejora en 1."
+   "texto": "Los disparos contra tus Mandrágoras pierden Penetración. Mientras están ensombrecidas, su Salvación mejora en 1.",
+   "efectos": [
+    {
+     "en": "defender",
+     "rival": {
+      "quita": [
+       "Penetración"
+      ]
+     }
+    },
+    {
+     "en": "defender",
+     "salvMas": 1,
+     "si": [
+      "sombra"
+     ]
+    }
+   ]
   },
   {
    "nombre": "Ensombrecido",
@@ -34,7 +86,30 @@
    "habilidades": [
     {
      "nombre": "Susurros atormentadores",
-     "texto": "Cuando el rival quiera activar a alguien a 6\" o menos de ella, tira 1D6: si supera la LPA de ese agente, tendrá que activar a otro, si puede. Una sola interrupción por enemigo y punto, sumando la Persecución obsesiva."
+     "texto": "Cuando el rival quiera activar a alguien a 6\" o menos de ella, tira 1D6: si supera la LPA de ese agente, tendrá que activar a otro, si puede. Una sola interrupción por enemigo y punto, sumando la Persecución obsesiva.",
+     "uso": {
+      "en": "activa-rival",
+      "si": [
+       "d:6",
+       "!rival-efecto:a:mandragora-nocturna/susurros-atormentadores"
+      ],
+      "dura": "punto",
+      "haz": [
+       {
+        "a": "rival",
+        "pone": true
+       },
+       {
+        "tira": {
+         "dado": "1D6",
+         "con": "lpa"
+        }
+       },
+       {
+        "impide": true
+       }
+      ]
+     }
     },
     {
      "nombre": "Oubliex",
@@ -55,7 +130,35 @@
     {
      "nombre": "Envolver en fuegoimpío",
      "pa": 1,
-     "texto": "Pone una ficha de Fuegoimpío a un agente visible que no la tenga. Dura hasta la próxima activación de la Abisal, hasta que caiga o hasta que repita la acción. No puede hacerlo con un enemigo encima."
+     "texto": "Pone una ficha de Fuegoimpío a un agente visible que no la tenga. Dura hasta la próxima activación de la Abisal, hasta que caiga o hasta que repita la acción. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno",
+      "todos": true
+     },
+     "efecto": {
+      "en": "disparar",
+      "dano": [
+       1,
+       1
+      ],
+      "reglas": [
+       "Saturación"
+      ],
+      "si": [
+       "rival-efecto:a:mandragora-abisal/envolver-en-fuegoimpio"
+      ]
+     }
     }
    ]
   },
@@ -65,11 +168,84 @@
    "habilidades": [
     {
      "nombre": "Cosecha de almas",
-     "texto": "Ganas 1 punto por cada enemigo que caiga por su filo impío o por Cobrarse una parte, o 2 si tenía LPA 3 o más. Al activar a cualquier Mandrágora puedes gastar 1 punto en darle +1 LPA hasta que acabe la batalla o en curarle 2D3 heridas, aunque la Catadora ya no esté."
+     "texto": "Ganas 1 punto por cada enemigo que caiga por su filo impío o por Cobrarse una parte, o 2 si tenía LPA 3 o más. Al activar a cualquier Mandrágora puedes gastar 1 punto en darle +1 LPA hasta que acabe la batalla o en curarle 2D3 heridas, aunque la Catadora ya no esté.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "si": [
+       "arma-ultima:impio"
+      ],
+      "haz": [
+       {
+        "puntos": {
+         "id": "almas",
+         "n": "1"
+        }
+       },
+       {
+        "si": [
+         "rival-lpa:3"
+        ],
+        "puntos": {
+         "id": "almas",
+         "n": "1"
+        }
+       }
+      ]
+     },
+     "usos2": [
+      {
+       "en": "activacion",
+       "comun": true,
+       "cuesta": {
+        "id": "almas",
+        "n": 1
+       },
+       "si": [
+        "sin-actuar",
+        "!efecto:lpa+mandragora-catadora-de-carnes/cosecha-de-almas"
+       ],
+       "dura": "partida",
+       "haz": [
+        {
+         "lpa": 1
+        }
+       ]
+      },
+      {
+       "en": "activacion",
+       "comun": true,
+       "cuesta": {
+        "id": "almas",
+        "n": 1
+       },
+       "si": [
+        "sin-actuar",
+        "herido"
+       ],
+       "haz": [
+        {
+         "cura": "2D3"
+        }
+       ]
+      }
+     ]
     },
     {
      "nombre": "Cobrarse una parte",
-     "texto": "Si un enemigo Retrocede desde su zona de control, antes de moverse puedes hacerle 2D3 de daño."
+     "texto": "Si un enemigo Retrocede desde su zona de control, antes de moverse puedes hacerle 2D3 de daño.",
+     "uso": {
+      "en": "retrocede-rival",
+      "si": [
+       "d:1"
+      ],
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "2D3"
+       }
+      ]
+     }
     }
    ]
   },
@@ -87,7 +263,34 @@
      "nombre": "Proyección pareidólica",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Sobre un enemigo que sea blanco válido o esté ensombrecido: sus armas impactan 1 peor, y pierde 2\" de Movimiento (no se suma a las lesiones). Dura hasta la próxima activación de esta agente. Con enemigos encima, solo vale sobre el único que la trabe."
+     "texto": "Sobre un enemigo que sea blanco válido o esté ensombrecido: sus armas impactan 1 peor, y pierde 2\" de Movimiento (no se suma a las lesiones). Dura hasta la próxima activación de esta agente. Con enemigos encima, solo vale sobre el único que la trabe.",
+     "sufre": {
+      "mov": -2,
+      "efectos": [
+       {
+        "en": "disparar",
+        "impactar": -1
+       },
+       {
+        "en": "combatir",
+        "impactar": -1
+       }
+      ]
+     },
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno"
+     }
     }
    ]
   },
@@ -104,7 +307,23 @@
     {
      "nombre": "Tejer las tinieblas",
      "pa": 1,
-     "texto": "Coloca su marcador a la vista, o sobre terreno Aventajado visible: crea humo igual que una granada, pero no se disipa solo. Solo puede haber uno, y desaparece si ella cae. No puede hacerlo con un enemigo encima."
+     "texto": "Coloca su marcador a la vista, o sobre terreno Aventajado visible: crea humo igual que una granada, pero no se disipa solo. Solo puede haber uno, y desaparece si ella cae. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "humo",
+         "nombre": "Tinieblas",
+         "radio": 1,
+         "dura": "cae"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -115,7 +334,15 @@
    "habilidades": [
     {
      "nombre": "Guerrera sombría",
-     "texto": "Mientras está ensombrecida, el crítico de su filo trémulo hace 1 de daño más."
+     "texto": "Mientras está ensombrecida, el crítico de su filo trémulo hace 1 de daño más.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "tremulo",
+      "critMas": 1,
+      "si": [
+       "sombra"
+      ]
+     }
     }
    ]
   }
@@ -383,6 +610,12 @@
    "tipo": "portal",
    "nombre": "Portal sombrío",
    "radio": 0.4
+  }
+ ],
+ "contadores": [
+  {
+   "id": "almas",
+   "nombre": "Almas"
   }
  ]
 }

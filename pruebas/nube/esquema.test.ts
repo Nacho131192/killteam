@@ -56,6 +56,13 @@ describe('batallas y totales', () => {
     expect(f.partida).toBeNull()
     expect((await totales(blas)).partidas).toBe(1)
   })
+  it('acepta el nivel Leyenda y el resumen de la batalla, con límites', async () => {
+    const caro = await b.alta('caro@prueba.test'), [f] = await guardar(caro, batalla('leyenda', { nivel_ia: 'leyenda', resumen: { dano: [30, 12] } }))
+    expect(f.resumen).toEqual({ dano: [30, 12] })
+    expect((await totales(caro)).partidas).toBe(1)
+    await expect(guardar(caro, batalla('mal', { nivel_ia: 'dios' }))).rejects.toThrow(/nivel_ia/)
+    await expect(guardar(caro, batalla('largo', { resumen: { x: 'a'.repeat(5000) } }))).rejects.toThrow(/resumen/)
+  })
   it('un dispositivo atrasado no pisa una batalla más avanzada', async () => {
     await guardar(blas, batalla('viva', { estado: 'en-curso', resultado: null, rev: 40, partida: { rev: 40 } }))
     const [f] = await guardar(blas, batalla('viva', { estado: 'en-curso', resultado: null, rev: 12, partida: { rev: 12 } }))

@@ -12,20 +12,85 @@
   {
    "nombre": "Loz fuertez mandan",
    "claves": [
-    "!GROT"
+    "!grot"
    ],
    "doble": {
     "combatir": true
    },
-   "texto": "Tus Noblez (todos salvo los Grots) pueden Combatir dos veces en cada activación. Cada vez que uno sufra daño, o cuando vayas a reunir sus dados de ataque o de defensa, puede pasar de Oculto a Trabado, ganar una ficha de Cabreado si no tiene, o las dos cosas."
+   "texto": "Tus Noblez (todos salvo los Grots) pueden Combatir dos veces en cada activación. Cada vez que uno sufra daño, o cuando vayas a reunir sus dados de ataque o de defensa, puede pasar de Oculto a Trabado, ganar una ficha de Cabreado si no tiene, o las dos cosas.",
+   "base": {
+    "doble": {
+     "combatir": true
+    }
+   },
+   "uso": {
+    "en": "atacado",
+    "si": [
+     "!ficha:cabreado"
+    ],
+    "haz": [
+     {
+      "ficha": "cabreado"
+     },
+     {
+      "orden": "trabar"
+     }
+    ]
+   }
   },
   {
    "nombre": "Cabreado",
-   "texto": "Un Noble Trabado puede gastar su ficha de dos maneras: al sufrir daño, para anular 1D6 (no sirve contra Devastadora ni contra el daño de un dado crítico), o al golpear combatiendo o contraatacando, para hacer 1D3 más. No puede ganar y gastar la ficha en la misma acción."
+   "texto": "Un Noble Trabado puede gastar su ficha de dos maneras: al sufrir daño, para anular 1D6 (no sirve contra Devastadora ni contra el daño de un dado crítico), o al golpear combatiendo o contraatacando, para hacer 1D3 más. No puede ganar y gastar la ficha en la misma acción.",
+   "claves": [
+    "!grot"
+   ],
+   "uso": {
+    "en": "dano",
+    "si": [
+     "combate|contraataca",
+     "golpeo",
+     "trabado",
+     "ficha:cabreado"
+    ],
+    "haz": [
+     {
+      "ficha": "cabreado",
+      "cambio": -1
+     },
+     {
+      "a": "rival",
+      "dano": "1D3"
+     }
+    ]
+   },
+   "efecto": {
+    "en": "combatir",
+    "critMas": "D3"
+   }
   },
   {
    "nombre": "Kanijo furriel",
-   "texto": "A un Grot Oculto y a cubierto solo se le puede apuntar desde 2\" o menos, diga lo que diga cualquier otra regla (Buscadora, terreno Aventajado…). Además, un Noble con un Grot tuyo a 3\" o menos que lo vea puede Disparar dos veces en su activación, si al menos una es con un arma o perfil que lleve «akribillador» en el nombre (el kobete no cuenta)."
+   "texto": "A un Grot Oculto y a cubierto solo se le puede apuntar desde 2\" o menos, diga lo que diga cualquier otra regla (Buscadora, terreno Aventajado…). Además, un Noble con un Grot tuyo a 3\" o menos que lo vea puede Disparar dos veces en su activación, si al menos una es con un arma o perfil que lleve «akribillador» en el nombre (el kobete no cuenta).",
+   "claves": [
+    "grot"
+   ],
+   "rasgos": [
+    "intocable"
+   ],
+   "cerca": {
+    "radio": 3,
+    "ve": true,
+    "claves": [
+     "!grot"
+    ],
+    "da": {
+     "doble": {
+      "disparar": {
+       "arma": "akribillador"
+      }
+     }
+    }
+   }
   },
   {
    "nombre": "Rociar",
@@ -103,7 +168,30 @@
    "habilidades": [
     {
      "nombre": "¡Bazta d’azer el kateto!",
-     "texto": "Apoyo. Gambito estratégico con el Kazike en mesa: un Noble visible para él y a 6\" o menos gana una ficha de Cabreado, si no la tenía. No vale para Grots."
+     "texto": "Apoyo. Gambito estratégico con el Kazike en mesa: un Noble visible para él y a 6\" o menos gana una ficha de Cabreado, si no la tenía. No vale para Grots.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "elige": {
+       "que": "amigo",
+       "quien": [
+        "!grot"
+       ],
+       "rango": 6,
+       "ve": true,
+       "si": [
+        "!ficha:cabreado"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "cabreado"
+       }
+      ]
+     }
     },
     {
      "nombre": "Amenaza verde",
@@ -154,7 +242,62 @@
    "habilidades": [
     {
      "nombre": "Perzonalizá",
-     "texto": "Tras elegir agentes, escoge Brutal, Desgarradora o Letal 5+: la ganan durante toda la batalla las rebanadoras ezpezialez de tus Jefez Noblez. Es la misma para todos ellos y no afecta a la del Kazike."
+     "texto": "Tras elegir agentes, escoge Brutal, Desgarradora o Letal 5+: la ganan durante toda la batalla las rebanadoras ezpezialez de tus Jefez Noblez. Es la misma para todos ellos y no afecta a la del Kazike.",
+     "uso": {
+      "en": "revela",
+      "veces": {
+       "batalla": 1
+      },
+      "dura": "partida",
+      "opciones": [
+       {
+        "id": "b",
+        "nombre": "Brutal"
+       },
+       {
+        "id": "d",
+        "nombre": "Desgarradora"
+       },
+       {
+        "id": "l",
+        "nombre": "Letal 5+"
+       }
+      ]
+     },
+     "base": {
+      "efectos": [
+       {
+        "en": "combatir",
+        "arma": "rebanadoras ezpezialez",
+        "reglas": [
+         "Brutal"
+        ],
+        "si": [
+         "opcion:jefe-noble/perzonaliza:b"
+        ]
+       },
+       {
+        "en": "combatir",
+        "arma": "rebanadoras ezpezialez",
+        "reglas": [
+         "Desgarradora"
+        ],
+        "si": [
+         "opcion:jefe-noble/perzonaliza:d"
+        ]
+       },
+       {
+        "en": "combatir",
+        "arma": "rebanadoras ezpezialez",
+        "reglas": [
+         "Letal 5+"
+        ],
+        "si": [
+         "opcion:jefe-noble/perzonaliza:l"
+        ]
+       }
+      ]
+     }
     }
    ]
   },
@@ -168,7 +311,29 @@
    "habilidades": [
     {
      "nombre": "Akorazado",
-     "texto": "Cuando le disparan, y cuando combate o contraataca, el rival solo saca críticos con un 6: Desgarradora, Letal, Severa y similares no le dan ninguno más."
+     "texto": "Cuando le disparan, y cuando combate o contraataca, el rival solo saca críticos con un 6: Desgarradora, Letal, Severa y similares no le dan ninguno más.",
+     "efectos": [
+      {
+       "en": "defender",
+       "rival": {
+        "quita": [
+         "Letal",
+         "Severa",
+         "Desgarradora"
+        ]
+       }
+      },
+      {
+       "en": "combatir",
+       "rival": {
+        "quita": [
+         "Letal",
+         "Severa",
+         "Desgarradora"
+        ]
+       }
+      }
+     ]
     }
    ],
    "acciones": [
@@ -177,7 +342,23 @@
      "pa": 1,
      "como": "combatir",
      "cercaDeEnemigo": true,
-     "texto": "Todos los demás agentes visibles a 2\" o menos, también los tuyos, sufren 2D3 (tira por cada uno, en el orden que quieras). Cuenta como Combatir, incluso para el límite de dos por activación, y no puede hacerlo Oculto."
+     "texto": "Todos los demás agentes visibles a 2\" o menos, también los tuyos, sufren 2D3 (tira por cada uno, en el orden que quieras). Cuenta como Combatir, incluso para el límite de dos por activación, y no puede hacerlo Oculto.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "trabado",
+       "cerca:2"
+      ],
+      "haz": [
+       {
+        "a": "cerca",
+        "radio": 2,
+        "de": "todos",
+        "ve": true,
+        "dano": "2D3"
+       }
+      ]
+     }
     }
    ]
   },
@@ -187,11 +368,38 @@
    "habilidades": [
     {
      "nombre": "Trínkaloz",
-     "texto": "Si un enemigo va a Retroceder desde su zona de control, puedes tirar 1D6: +1 si su atributo Heridas es 8 o menos y +1 si en esta batalla ya lo ha herido con sus garraz. Con 4+ no puede Retroceder en esa activación o reacción, y pierde los PA."
+     "texto": "Si un enemigo va a Retroceder desde su zona de control, puedes tirar 1D6: +1 si su atributo Heridas es 8 o menos y +1 si en esta batalla ya lo ha herido con sus garraz. Con 4+ no puede Retroceder en esa activación o reacción, y pierde los PA.",
+     "uso": {
+      "en": "retrocede-rival",
+      "si": [
+       "d:1"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "1D6",
+         "con": 4,
+         "mas": [
+          "!rival-heridas:9"
+         ]
+        }
+       },
+       {
+        "impide": true
+       }
+      ]
+     }
     },
     {
      "nombre": "Manoz de garraz",
-     "texto": "Solo puede Combatir, Cargar, Reposicionarse, Correr, Retroceder, Operar portillo y Abrir brecha (esta última, en Mundo Necrópolis). Nada de disparar, recoger marcadores, otras acciones de misión ni armas que no sean las de su ficha."
+     "texto": "Solo puede Combatir, Cargar, Reposicionarse, Correr, Retroceder, Operar portillo y Abrir brecha (esta última, en Mundo Necrópolis). Nada de disparar, recoger marcadores, otras acciones de misión ni armas que no sean las de su ficha.",
+     "veta": [
+      "disparar",
+      "recoger",
+      "colocar",
+      "mision",
+      "guardia"
+     ]
     }
    ]
   },
@@ -220,7 +428,13 @@
    "habilidades": [
     {
      "nombre": "Tiparrako duro",
-     "texto": "Combatiendo o contraatacando, cada golpe normal o crítico de 3 o más le quita 1 herida menos."
+     "texto": "Combatiendo o contraatacando, cada golpe normal o crítico de 3 o más le quita 1 herida menos.",
+     "efecto": {
+      "en": "combatir",
+      "aguante": 1,
+      "cada": true,
+      "aguanteCrit": true
+     }
     }
    ],
    "acciones": [
@@ -229,7 +443,27 @@
      "pa": 1,
      "como": "combatir",
      "cercaDeEnemigo": true,
-     "texto": "Un enemigo en su zona de control sufre 1D3 y, hasta acabar su próxima activación, pierde 1 LPA y queda machakado: los tuyos entran y salen de su zona de control, y tenerlo encima no les impide Cargar, Correr ni Reposicionarse. Cuenta como Combatir, incluso para el límite de dos, y no puede hacerlo Oculto."
+     "texto": "Un enemigo en su zona de control sufre 1D3 y, hasta acabar su próxima activación, pierde 1 LPA y queda machakado: los tuyos entran y salen de su zona de control, y tenerlo encima no les impide Cargar, Correr ni Reposicionarse. Cuenta como Combatir, incluso para el límite de dos, y no puede hacerlo Oculto.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 1
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "dano": "1D3"
+       },
+       {
+        "a": "elegido",
+        "lpa": -1
+       }
+      ],
+      "si": [
+       "trabado"
+      ]
+     }
     }
    ]
   },
@@ -249,7 +483,35 @@
     },
     {
      "nombre": "¡Boom!",
-     "texto": "Si cae sin haber usado la bolsa en toda la batalla, tira 1D6 o 2D6, a tu elección: con algún 4+ la detona gratis antes de retirarlo, aunque esté Oculto o con enemigos encima. El blanco principal es él, nunca a cubierto ni ofuscado, y el Área alcanza a los demás."
+     "texto": "Si cae sin haber usado la bolsa en toda la batalla, tira 1D6 o 2D6, a tu elección: con algún 4+ la detona gratis antes de retirarlo, aunque esté Oculto o con enemigos encima. El blanco principal es él, nunca a cubierto ni ofuscado, y el Área alcanza a los demás.",
+     "uso": {
+      "en": "baja",
+      "veces": {
+       "agente": 1
+      },
+      "si": [
+       "arma-nueva:bolsa"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "2D6",
+         "con": 4,
+         "alguno": true
+        }
+       },
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "disparar"
+         ],
+         "arma": "bolsa",
+         "trabarse": true
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -277,11 +539,41 @@
    "habilidades": [
     {
      "nombre": "Furtivo",
-     "texto": "Se mueve a través de los enemigos y de sus zonas de control. Puede Cargar estando Oculto, y también salir con esa Carga de una zona de control enemiga, siempre que termine en un sitio permitido."
+     "texto": "Se mueve a través de los enemigos y de sus zonas de control. Puede Cargar estando Oculto, y también salir con esa Carga de una zona de control enemiga, siempre que termine en un sitio permitido.",
+     "rasgos": [
+      "cargar-oculto",
+      "cargar-trabado",
+      "atraviesa-enemigos"
+     ]
     },
     {
      "nombre": "Luchador taimado",
-     "texto": "Al Combatir o contraatacar, después de cada golpe suyo puedes dar el combate por terminado: se descartan los dados que queden y Corre o Retrocede gratis hasta 3\", aunque lo que ya haya hecho en la activación no se lo permita."
+     "texto": "Al Combatir o contraatacar, después de cada golpe suyo puedes dar el combate por terminado: se descartan los dados que queden y Corre o Retrocede gratis hasta 3\", aunque lo que ya haya hecho en la activación no se lo permita.",
+     "uso": {
+      "en": "dano",
+      "si": [
+       "combate|contraataca",
+       "golpeo"
+      ],
+      "haz": [
+       {
+        "acaba": true
+       },
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr",
+          "retroceder"
+         ],
+         "max": 3,
+         "rasgos": [
+          "correr-tras-cargar"
+         ]
+        }
+       }
+      ]
+     }
     }
    ]
   }
@@ -540,5 +832,11 @@
  ],
  "dudas": [
   "¡Al lío, chikoz!: el PDF no aclara si Korta y Machaka hacen una sola acción gratis o las dos (Combatir y la suya)."
+ ],
+ "fichas": [
+  {
+   "id": "cabreado",
+   "nombre": "Cabreado"
+  }
  ]
 }

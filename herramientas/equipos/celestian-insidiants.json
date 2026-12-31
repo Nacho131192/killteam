@@ -12,17 +12,107 @@
   {
    "nombre": "Inspiración",
    "texto": "Una Insidiadora queda inspirada cuando deja fuera de combate a un enemigo cuyo atributo Heridas sea 6 o más, y también al Cargar, justo antes de moverse. Mientras lo esté, todas las armas de su ficha ganan Severa.",
-   "efecto": {
-    "en": "combatir",
-    "reglas": [
-     "Severa"
+   "uso": {
+    "en": "mata",
+    "fijo": true,
+    "si": [
+     "ficha:-inspirada",
+     "rival-heridas:6"
     ],
-    "condicion": "La Insidiadora está inspirada"
-   }
+    "haz": [
+     {
+      "ficha": "inspirada"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "cargo",
+     "fijo": true,
+     "si": [
+      "ficha:-inspirada"
+     ],
+     "haz": [
+      {
+       "ficha": "inspirada"
+      }
+     ]
+    }
+   ],
+   "efectos": [
+    {
+     "en": "disparar",
+     "reglas": [
+      "Severa"
+     ],
+     "si": [
+      "ficha:inspirada"
+     ],
+     "condicion": "Está inspirada"
+    },
+    {
+     "en": "combatir",
+     "reglas": [
+      "Severa"
+     ],
+     "si": [
+      "ficha:inspirada"
+     ],
+     "condicion": "Está inspirada"
+    }
+   ]
   },
   {
    "nombre": "Martirio",
-   "texto": "Cuando cae una Insidiadora inspirada, antes de retirarla eliges a una compañera que la vea o que esté a 6\" o menos: esa otra recibe una Exaltación. No puedes dársela a quien también haya caído."
+   "texto": "Cuando cae una Insidiadora inspirada, antes de retirarla eliges a una compañera que la vea o que esté a 6\" o menos: esa otra recibe una Exaltación. No puedes dársela a quien también haya caído.",
+   "uso": {
+    "en": "baja",
+    "si": [
+     "ficha:inspirada"
+    ],
+    "elige": {
+     "que": "amigo",
+     "rango": 6
+    },
+    "opciones": [
+     {
+      "id": "ardor",
+      "nombre": "Ardor: +1 LPA"
+     },
+     {
+      "id": "restauracion",
+      "nombre": "Restauración: cura 1D3+2"
+     },
+     {
+      "id": "exigencia",
+      "nombre": "Exigencia: se mueve gratis"
+     }
+    ],
+    "dura": "partida",
+    "haz": [
+     {
+      "opcion": "ardor",
+      "a": "elegido",
+      "lpa": 1
+     },
+     {
+      "opcion": "restauracion",
+      "a": "elegido",
+      "cura": "1D3+2"
+     },
+     {
+      "opcion": "exigencia",
+      "a": "elegido",
+      "libre": {
+       "acciones": [
+        "correr",
+        "cargar"
+       ],
+       "max": 3
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Exaltaciones",
@@ -34,7 +124,31 @@
   },
   {
    "nombre": "AntiPSÍQUICO",
-   "texto": "Contra un agente con la clave Psíquico, el arma gana Letal 5+."
+   "texto": "Contra un agente con la clave Psíquico, el arma gana Letal 5+.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "arma": "condenacion|nulificadora|monicion",
+     "reglas": [
+      "Letal 5+"
+     ],
+     "si": [
+      "rival-clave:psiquico"
+     ],
+     "condicion": "Es Psíquico"
+    },
+    {
+     "en": "combatir",
+     "arma": "condenacion|nulificadora|monicion",
+     "reglas": [
+      "Letal 5+"
+     ],
+     "si": [
+      "rival-clave:psiquico"
+     ],
+     "condicion": "Es Psíquico"
+    }
+   ]
   }
  ],
  "agentes": {
@@ -72,7 +186,24 @@
      "nombre": "Mentora espiritual",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Apoyo. Una Insidiadora visible a 6\" o menos queda inspirada. Una sola vez por punto y nunca con un enemigo encima."
+     "texto": "Apoyo. Una Insidiadora visible a 6\" o menos queda inspirada. Una sola vez por punto y nunca con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "si": [
+        "ficha:-inspirada"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "inspirada"
+       }
+      ]
+     }
     }
    ]
   },
@@ -86,7 +217,12 @@
     },
     {
      "nombre": "Escudo",
-     "texto": "Con el perfil defensivo, tanto al combatir como al contraatacar, cada bloqueo suyo puede anular dos éxitos del rival en vez de uno."
+     "texto": "Con el perfil defensivo, tanto al combatir como al contraatacar, cada bloqueo suyo puede anular dos éxitos del rival en vez de uno.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "escudo|defensiva",
+      "lucha": "bloquea-dos"
+     }
     }
    ]
   },
@@ -147,7 +283,29 @@
    "habilidades": [
     {
      "nombre": "Pira de inspiración",
-     "texto": "Una vez por punto, si hiere a un enemigo con su pistola lanzallamas (cualquier perfil) y no lo deja fuera de combate, puedes inspirar a una Insidiadora a 6\" o menos."
+     "texto": "Una vez por punto, si hiere a un enemigo con su pistola lanzallamas (cualquier perfil) y no lo deja fuera de combate, puedes inspirar a una Insidiadora a 6\" o menos.",
+     "uso": {
+      "en": "hiere",
+      "si": [
+       "disparo-ultimo"
+      ],
+      "veces": {
+       "punto": 1
+      },
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "si": [
+        "ficha:-inspirada"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "inspirada"
+       }
+      ]
+     }
     },
     {
      "nombre": "Ráfaga 0\"",
@@ -161,14 +319,40 @@
    "habilidades": [
     {
      "nombre": "Exorcista acusadora",
-     "texto": "Mientras está inspirada, Sospechar y eliminar te cuesta 0 PM si ve al enemigo o marcador señalado, o si lo tiene a 6\" o menos."
+     "texto": "Mientras está inspirada, Sospechar y eliminar te cuesta 0 PM si ve al enemigo o marcador señalado, o si lo tiene a 6\" o menos.",
+     "gratis": {
+      "ardid": [
+       "sospechar-y-eliminar"
+      ],
+      "si": [
+       "ficha:inspirada"
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Contad sus hazañas",
      "pa": 1,
-     "texto": "Apoyo. Quita la inspiración a una Insidiadora visible a 6\" o menos y, a cambio, da una Exaltación (menos Exigencia) a otra que también vea a esa distancia. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Quita la inspiración a una Insidiadora visible a 6\" o menos y, a cambio, da una Exaltación (menos Exigencia) a otra que también vea a esa distancia. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "si": [
+        "ficha:inspirada"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ]
   },
@@ -183,7 +367,23 @@
     },
     {
      "nombre": "Campo nulificador",
-     "texto": "Tiene un alcance nulificador que empieza en 1\". El enemigo que esté dentro pierde 2\" de Movimiento y sus armas impactan 1 peor (no se suma a estar lesionado)."
+     "texto": "Tiene un alcance nulificador que empieza en 1\". El enemigo que esté dentro pierde 2\" de Movimiento y sus armas impactan 1 peor (no se suma a estar lesionado).",
+     "aura": {
+      "radio": 2,
+      "sufre": {
+       "mov": -2,
+       "efectos": [
+        {
+         "en": "disparar",
+         "impactar": -1
+        },
+        {
+         "en": "combatir",
+         "impactar": -1
+        }
+       ]
+      }
+     }
     }
    ],
    "acciones": [
@@ -191,7 +391,17 @@
      "nombre": "Ritual de nulificación",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Su alcance nulificador crece 1\", con tope en 5\". Una sola vez por punto y nunca con un enemigo encima."
+     "texto": "Su alcance nulificador crece 1\", con tope en 5\". Una sola vez por punto y nunca con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "haz": [
+       {
+        "a": "yo",
+        "ficha": "nulifica",
+        "apila": true
+       }
+      ]
+     }
     }
    ]
   },
@@ -201,11 +411,56 @@
    "habilidades": [
     {
      "nombre": "Postura de esgrima",
-     "texto": "Al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear."
+     "texto": "Al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 9
+      },
+      "si": [
+       "combate|contraataca",
+       "tiene-exito"
+      ],
+      "haz": [
+       {
+        "especial": "esgrima"
+       }
+      ]
+     }
     },
     {
      "nombre": "Ultimátum fervoroso",
-     "texto": "Gambito estratégico, una vez por batalla: reta a un enemigo a 8\" o menos. Si el rival acepta, el espadón tiene 1 Ataque más contra ese enemigo, y la primera vez que lo deje fuera de combate luchando gana otro para siempre (tope: 5 Ataques). Si lo rechaza, las armas de ese enemigo pierden 1 Ataque al combatir o contraatacar contra tus Insidiadoras. Si no hay una persona al otro lado, tira 1D6: acepta con 4+."
+     "texto": "Gambito estratégico, una vez por batalla: reta a un enemigo a 8\" o menos. Si el rival acepta, el espadón tiene 1 Ataque más contra ese enemigo, y la primera vez que lo deje fuera de combate luchando gana otro para siempre (tope: 5 Ataques). Si lo rechaza, las armas de ese enemigo pierden 1 Ataque al combatir o contraatacar contra tus Insidiadoras. Si no hay una persona al otro lado, tira 1D6: acepta con 4+.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "batalla": 1
+      },
+      "dura": "partida",
+      "elige": {
+       "que": "enemigo",
+       "rango": 8
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "todos": true
+     },
+     "claves": [
+      "mortisanctus"
+     ],
+     "efecto": {
+      "en": "combatir",
+      "ataques": 1,
+      "tope": 5,
+      "si": [
+       "rival-efecto:a:insidiadora-mortisanctus/ultimatum-fervoroso"
+      ],
+      "condicion": "Es el enemigo retado"
+     }
     }
    ]
   },
@@ -215,11 +470,36 @@
    "habilidades": [
     {
      "nombre": "Portadora del simulacrum nullificatus",
-     "texto": "Al decidir el control de un marcador, si algún enemigo que lo dispute está a 3\" o menos de ella, la LPA total del enemigo cuenta 1 menos. No modifica su LPA: se suma a otros cambios."
+     "texto": "Al decidir el control de un marcador, si algún enemigo que lo dispute está a 3\" o menos de ella, la LPA total del enemigo cuenta 1 menos. No modifica su LPA: se suma a otros cambios.",
+     "aura": {
+      "radio": 3,
+      "control": 1
+     }
     },
     {
      "nombre": "Devoción",
-     "texto": "Al terminar su activación, si está inspirada y controla un objetivo o uno de tus marcadores de misión, inspira a una Insidiadora que la vea y esté a 6\" o menos."
+     "texto": "Al terminar su activación, si está inspirada y controla un objetivo o uno de tus marcadores de misión, inspira a una Insidiadora que la vea y esté a 6\" o menos.",
+     "uso": {
+      "en": "fin",
+      "si": [
+       "ficha:inspirada",
+       "controla"
+      ],
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "si": [
+        "ficha:-inspirada"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "inspirada"
+       }
+      ]
+     }
     }
    ]
   },
@@ -230,7 +510,31 @@
    "habilidades": [
     {
      "nombre": "Golpes inspirados",
-     "texto": "Mientras está inspirada, el Daño crítico de todas las armas de su ficha sube 1."
+     "texto": "Mientras está inspirada, el Daño crítico de todas las armas de su ficha sube 1.",
+     "efectos": [
+      {
+       "en": "disparar",
+       "dano": [
+        0,
+        1
+       ],
+       "si": [
+        "ficha:inspirada"
+       ],
+       "condicion": "Está inspirada"
+      },
+      {
+       "en": "combatir",
+       "dano": [
+        0,
+        1
+       ],
+       "si": [
+        "ficha:inspirada"
+       ],
+       "condicion": "Está inspirada"
+      }
+     ]
     }
    ]
   }
@@ -573,6 +877,11 @@
   {
    "id": "inspirada",
    "nombre": "Inspirada"
+  },
+  {
+   "id": "nulifica",
+   "nombre": "Alcance nulificador",
+   "max": 4
   }
  ]
 }

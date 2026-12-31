@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { Equipo } from '../tipos'
 import { aplicar, leerPartida, rechazo, sanear, type Partida, type Suceso } from '../motor/partida'
 import { explicar } from '../motor/versiones'
 import { compararPartidas } from '../motor/animaciones'
@@ -21,6 +22,18 @@ if (cruda) {
   // Lo que no se entiende se aparta antes de que otra batalla ocupe su sitio.
   else { guardarLocal(RESCATE, cruda); estado.aviso = explicar(l) }
 }
+/**
+ * Una batalla a medias guarda las fichas de cuando empezó. Si los equipos vienen con la app, se cambian por los de esta versión para que
+ * sus reglas nuevas también valgan; la mesa, las heridas y las decisiones no se tocan. Si algo no encaja, se queda como estaba.
+ */
+export function alDia(p: Partida, integrados: Equipo[]): Partida {
+  const nuevos = p.equipos.map((e, l) => {
+    const n = e.origen === 'integrado' ? integrados.find((x) => x.id === e.id) : undefined
+    return n && p.unidades.every((u) => u.lado !== l || n.agentes.some((a) => a.id === u.agente && (!u.opcion || a.opciones?.some((o) => o.id === u.opcion)))) ? n : e
+  }) as Partida['equipos']
+  return { ...p, equipos: nuevos }
+}
+if (estado.partida && estado.partida.fase !== 'fin') void import('./integrados').then((m) => { const p = estado.partida; if (p && p.fase !== 'fin' && !activo(p)) poner({ partida: alDia(p, m.default) }) }).catch(() => { /* sin conexión: sigue con las suyas */ })
 /** Batalla que esta versión no sabe abrir, para poder exportarla tal cual. */
 export const rescatada = () => leerLocal<unknown>(RESCATE, null)
 export const olvidarRescate = () => { try { localStorage.removeItem(RESCATE) } catch { /* sin permiso */ } }
@@ -54,6 +67,13 @@ const SONIDOS: Partial<Record<Suceso['t'], Sonido>> = {
   colocar: 'seleccionar', autodesplegar: 'mover', terminarDespliegue: 'fase', iniciativa: 'fase', gambito: 'mando', ardid: 'mando', activar: 'orden', reaccionar: 'orden', mover: 'mover',
   usar: 'mando', libre: 'orden', ceder: 'pulsar', curar: 'curar', tirada: 'dados', marcador: 'orden', orden: 'orden', pm: 'mando', primaria: 'mando', puntuar: 'victoria', cerrarPunto: 'fase', ficha: 'pulsar', efecto: 'pulsar', objetivo: 'pulsar', accion: 'pulsar', pasar: 'pulsar',
 }
+/** Dados ya vistos por los dos: en una batalla online no se vuelven a tirar deshaciendo. En la mesa física los apunta cada uno y se pueden corregir. */
+export function conDados(s: Suceso, p: Partida): boolean {
+  if (p.modo === 'mesa') return false
+  if (s.t === 'asalto') { const c = s.cambio as { ataque?: unknown; defensa?: unknown; resistencia?: unknown; dados?: unknown; calor?: unknown }; return !!(c.ataque || c.defensa || c.resistencia || c.dados || c.calor) }
+  if (s.t === 'activar') return s.veneno !== undefined || s.quema !== undefined
+  return ['iniciativa', 'tirada', 'dano', 'tanda', 'destino'].includes(s.t)
+}
 /** Único camino para cambiar la partida: guarda el paso anterior, suena y persiste. */
 export function hacer(s: Suceso, o: { agrupar?: boolean; mudo?: boolean; ia?: boolean } = {}) {
   const antes = estado.partida
@@ -62,7 +82,8 @@ export function hacer(s: Suceso, o: { agrupar?: boolean; mudo?: boolean; ia?: bo
   const no = rechazo(antes, s) ?? (o.ia ? null : vetoIA(antes, s)) ?? activo(antes)?.puede(s, antes) ?? null
   if (no) { if (!o.ia) { sonar('error'); avisar(`${no}.`) } return false }
   const p = aplicar(antes, s)
-  poner({ partida: p, futuro: [], pasado: o.agrupar && estado.pasado.length ? estado.pasado : [...estado.pasado.slice(-PASOS + 1), { p: antes, ia: !!o.ia }] })
+  const online = !!activo(antes)
+  poner({ partida: p, futuro: [], pasado: online && conDados(s, antes) ? [] : o.agrupar && (online || estado.pasado.length) ? estado.pasado : [...estado.pasado.slice(-PASOS + 1), { p: antes, ia: !!o.ia }] })
   if (!o.mudo) {
     const caen = p.unidades.some((u, i) => u.caida && !antes.unidades[i]?.caida)
     const fin = p.fase === 'fin' && antes.fase !== 'fin'
@@ -112,6 +133,8 @@ export function deshacer() {
   // La revisión sigue creciendo para que el rival no confunda un paso atrás con un estado viejo.
   poner({ partida: { ...pasado[i].p, rev: partida.rev + 1 }, pasado: pasado.slice(0, i), futuro: [...estado.futuro.slice(-PASOS), { partida, pasado }] })
   activo(partida)?.deshecho()
+  const que = [...partida.registro].slice(pasado[i].p.registro.length)[0]
+  if (que) avisar(`Deshecho: ${que.texto.length > 90 ? `${que.texto.slice(0, 88)}…` : que.texto}`)
   sonar('deshacer')
   persistir()
   return true
@@ -121,6 +144,7 @@ export function rehacer() {
   if (!f) return false
   poner({ partida: { ...f.partida, rev: Math.max(rev, f.partida.rev) + 1 }, pasado: f.pasado, futuro: estado.futuro.slice(0, -1) })
   activo(f.partida)?.deshecho()
+  if (estado.aviso?.startsWith('Deshecho')) avisar(null)
   sonar('orden')
   persistir()
   return true

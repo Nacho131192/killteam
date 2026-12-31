@@ -15,10 +15,36 @@
  "reglas": [
   {
    "nombre": "Nodos de obeliscos",
-   "texto": "Gambito estratégico: en el primer punto colocas tus tres nodos completamente en tu territorio y en los siguientes mueves cada uno hasta 3\" en horizontal. Solo los frenan los muros. Un nodo controla los marcadores a 1\" o menos que no dispute ningún enemigo; si también los reclama un nodo rival, no los controla nadie."
+   "texto": "Gambito estratégico: en el primer punto colocas tus tres nodos completamente en tu territorio y en los siguientes mueves cada uno hasta 3\" en horizontal. Solo los frenan los muros. Un nodo controla los marcadores a 1\" o menos que no dispute ningún enemigo; si también los reclama un nodo rival, no los controla nadie.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 3
+    },
+    "elige": {
+     "que": "sitio"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "nodo",
+       "nombre": "Nodo de obelisco",
+       "radio": 0.4,
+       "dura": "partida",
+       "cuantos": 3,
+       "paso": 3
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Matriz de nodos de obeliscos",
+   "texto": "Entre cada dos nodos a 6\" o menos en horizontal, sin muros en medio, hay una franja de 20 mm de ancho que vale a cualquier altura; las tres se suman. Tus agentes que estén en ella tienen Certera 1 con las armas de su ficha y +1 LPA, hasta 3 como máximo.",
+   "lpa": 1,
+   "si": [
+    "matriz"
+   ],
    "efectos": [
     {
      "en": "disparar",
@@ -34,8 +60,7 @@
      ],
      "condicion": "Está en tu Matriz"
     }
-   ],
-   "texto": "Entre cada dos nodos a 6\" o menos en horizontal, sin muros en medio, hay una franja de 20 mm de ancho que vale a cualquier altura; las tres se suman. Tus agentes que estén en ella tienen Certera 1 con las armas de su ficha y +1 LPA, hasta 3 como máximo."
+   ]
   }
  ],
  "agentes": {
@@ -102,17 +127,84 @@
     {
      "nombre": "Perturbación geomántica",
      "pa": 1,
-     "texto": "Elige un punto visible de un elemento de terreno a 8\" o menos. Por cada agente, tuyo o no, a 2\" o menos de ese punto tira 2D6: si superas las heridas que le quedan, sufre la diferencia. No puede hacerla Oculto ni con un enemigo encima."
+     "texto": "Elige un punto visible de un elemento de terreno a 8\" o menos. Por cada agente, tuyo o no, a 2\" o menos de ese punto tira 2D6: si superas las heridas que le quedan, sufre la diferencia. No puede hacerla Oculto ni con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "trabado"
+      ],
+      "elige": {
+       "que": "sitio",
+       "rango": 8,
+       "sobre": "enemigo"
+      },
+      "haz": [
+       {
+        "especial": "acumula"
+       }
+      ]
+     }
     },
     {
      "nombre": "Control canóptico",
      "pa": 1,
-     "texto": "Apoyo. Un Canóptico visible a 6\" o menos, o a cualquier distancia si está en tu Matriz, hace gratis una acción de 1 PA; ni se mueve ni reaparece a más de 2\". No puede hacerla con un enemigo encima ni como reacción."
+     "texto": "Apoyo. Un Canóptico visible a 6\" o menos, o a cualquier distancia si está en tu Matriz, hace gratis una acción de 1 PA; ni se mueve ni reaparece a más de 2\". No puede hacerla con un enemigo encima ni como reacción.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "canoptico"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "reposicionarse",
+          "correr",
+          "cargar",
+          "disparar",
+          "combatir",
+          "mision",
+          "recoger",
+          "colocar"
+         ],
+         "max": 2
+        }
+       }
+      ],
+      "si": [
+       "!reaccion"
+      ]
+     }
     },
     {
      "nombre": "Brecha molecular",
      "pa": 1,
-     "texto": "Apoyo. Elige a uno de los tuyos visible, a 6\" o menos o dentro de tu Matriz. Su próxima acción de movimiento será un salto: reaparece entero a una distancia horizontal de hasta su Movimiento (3\" si Corre), incluso tras un muro en combate cerrado. Cargar no le da distancia de más y es la única forma de acabar en zona de control enemiga. No puede hacerla con un enemigo encima."
+     "texto": "Apoyo. Elige a uno de los tuyos visible, a 6\" o menos o dentro de tu Matriz. Su próxima acción de movimiento será un salto: reaparece entero a una distancia horizontal de hasta su Movimiento (3\" si Corre), incluso tras un muro en combate cerrado. Cargar no le da distancia de más y es la única forma de acabar en zona de control enemiga. No puede hacerla con un enemigo encima.",
+     "rasgos": [
+      "atraviesa-terreno",
+      "atraviesa-enemigos"
+     ],
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ]
   },
@@ -203,15 +295,40 @@
    "habilidades": [
     {
      "nombre": "Destierro dimensional",
-     "texto": "Tras usar el aislador, si hizo daño o guardaste algún crítico, tira 2D6: si superas las heridas que le quedan, cae, sin que pueda evitarlo ninguna regla como ¡Sanitario! ni dejar marcador de reanimación. No afecta a los agentes Némesis ni a un Ánj Terror Rojo."
+     "texto": "Tras usar el aislador, si hizo daño o guardaste algún crítico, tira 2D6: si superas las heridas que le quedan, cae, sin que pueda evitarlo ninguna regla como ¡Sanitario! ni dejar marcador de reanimación. No afecta a los agentes Némesis ni a un Ánj Terror Rojo.",
+     "uso": {
+      "en": "hiere",
+      "si": [
+       "disparo-ultimo"
+      ],
+      "fijo": true,
+      "haz": [
+       {
+        "tira": {
+         "dado": "2D6",
+         "con": "heridas"
+        }
+       },
+       {
+        "a": "rival",
+        "dano": "99"
+       }
+      ]
+     }
     },
     {
      "nombre": "Centinela armado",
-     "texto": "Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. Sí conserva su salvación por cobertura."
+     "texto": "Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. Sí conserva su salvación por cobertura.",
+     "rasgos": [
+      "sin-ligero"
+     ]
     },
     {
      "nombre": "Firmeza",
-     "texto": "Al decidir quién controla un marcador, puede contar como si tuviera LPA 3, pase lo que pase con la suya."
+     "texto": "Al decidir quién controla un marcador, puede contar como si tuviera LPA 3, pase lo que pase con la suya.",
+     "rasgos": [
+      "firme"
+     ]
     }
    ]
   },
@@ -256,12 +373,44 @@
     {
      "nombre": "Sobrecarga",
      "pa": 1,
-     "texto": "Un Canóptico visible a 3\" o menos gana 1 LPA hasta que acabe su próxima activación. Si el Acelerador está en tu Matriz, puede dársela a cualquier otro Canóptico que también esté en ella. No puede hacerla con un enemigo encima."
+     "texto": "Un Canóptico visible a 3\" o menos gana 1 LPA hasta que acabe su próxima activación. Si el Acelerador está en tu Matriz, puede dársela a cualquier otro Canóptico que también esté en ella. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 3,
+       "ve": true,
+       "quien": [
+        "canoptico"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     },
     {
      "nombre": "Sobrecarga craneal",
      "pa": 1,
-     "texto": "Un enemigo visible a 3\" o menos pierde 1 LPA hasta que acabe su próxima activación. Si el Acelerador está en tu Matriz, puede elegir a cualquier enemigo que también esté en ella. No puede hacerla con un enemigo encima."
+     "texto": "Un enemigo visible a 3\" o menos pierde 1 LPA hasta que acabe su próxima activación. Si el Acelerador está en tu Matriz, puede elegir a cualquier enemigo que también esté en ella. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 3,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": -1
+       }
+      ]
+     }
     }
    ]
   },
@@ -273,7 +422,24 @@
    "habilidades": [
     {
      "nombre": "Reanimar",
-     "texto": "Una vez por punto, si otro de los tuyos va a caer a su vista y a 6\" o menos, o estando ambos en tu Matriz, sin enemigos encima de ninguno, aguanta con 1 herida lo que quede de acción y luego puede Correr gratis hasta su zona de control o tu Matriz. Ambos pierden 1 LPA hasta acabar su próxima activación, y si era el turno del salvado, termina. No sirve si el Reanimador cae o iba a ser blanco, primario o secundario, de ese disparo."
+     "texto": "Una vez por punto, si otro de los tuyos va a caer a su vista y a 6\" o menos, o estando ambos en tu Matriz, sin enemigos encima de ninguno, aguanta con 1 herida lo que quede de acción y luego puede Correr gratis hasta su zona de control o tu Matriz. Ambos pierden 1 LPA hasta acabar su próxima activación, y si era el turno del salvado, termina. No sirve si el Reanimador cae o iba a ser blanco, primario o secundario, de ese disparo.",
+     "salva": {
+      "radio": 6,
+      "cansa": true
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
@@ -281,7 +447,24 @@
      "nombre": "Haz de nanoescarabajos",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Uno de los tuyos visible a 6\" o menos recupera 3D3 heridas; si el Reanimador está en tu Matriz, vale cualquier otro que también esté en ella. No sobre quien ya haya salvado con Reanimar en este punto. Una vez por punto y sin enemigos encima."
+     "texto": "Uno de los tuyos visible a 6\" o menos recupera 3D3 heridas; si el Reanimador está en tu Matriz, vale cualquier otro que también esté en ella. No sobre quien ya haya salvado con Reanimar en este punto. Una vez por punto y sin enemigos encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "3D3"
+       }
+      ]
+     }
     }
    ]
   },
@@ -312,7 +495,26 @@
    "habilidades": [
     {
      "nombre": "Defensa agresiva",
-     "texto": "Si lo hace caer un enemigo situado a 2\" o menos, antes de retirarlo tira 1D3: con 2+, ese enemigo sufre 1 de daño."
+     "texto": "Si lo hace caer un enemigo situado a 2\" o menos, antes de retirarlo tira 1D3: con 2+, ese enemigo sufre 1 de daño.",
+     "uso": {
+      "en": "baja",
+      "fijo": true,
+      "si": [
+       "d:2"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "1D3",
+         "con": 2
+        }
+       },
+       {
+        "a": "rival",
+        "dano": "1"
+       }
+      ]
+     }
     },
     {
      "nombre": "Constructo prescindible",
@@ -322,7 +524,8 @@
      "nombre": "Escabullirse incesantemente",
      "texto": "Gambito estratégico desde el segundo punto: si te quedan menos de tres Combatientes en pie, aunque sean cero, despliega uno más en tu zona de descenso, listo, Oculto y con las armas que elijas."
     }
-   ]
+   ],
+   "prescindible": true
   }
  },
  "ardides": [

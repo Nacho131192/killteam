@@ -11,11 +11,79 @@
  "reglas": [
   {
    "nombre": "Marcadores telemétricos",
-   "texto": "Por 1 PA, quien lleve la acción en su ficha pone una a un enemigo visible (máximo cinco). Si esa misma activación también Dispara, blanco y marcado deben coincidir, salvo para el dron MB3 y los disparos hechos en guardia. Una vez por activación, cuando el marcado Corra, Cargue, Retroceda o se Reposicione, pierde una."
+   "texto": "Por 1 PA, quien lleve la acción en su ficha pone una a un enemigo visible (máximo cinco). Si esa misma activación también Dispara, blanco y marcado deben coincidir, salvo para el dron MB3 y los disparos hechos en guardia. Una vez por activación, cuando el marcado Corra, Cargue, Retroceda o se Reposicione, pierde una.",
+   "uso": {
+    "en": "mueve-rival",
+    "fijo": true,
+    "veces": {
+     "activacion": 1
+    },
+    "si": [
+     "rival-ficha:telemetrico"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "ficha": "telemetrico",
+      "cambio": -1
+     }
+    ]
+   }
   },
   {
    "nombre": "Reglas adicionales",
-   "texto": "Cualquier Rastreador que dispare con un arma de su ficha (menos la granada fundidora) suma lo que permitan las fichas del blanco. Con 1: Saturación y Equilibrada. Con 2: impacta 1 mejor, sin pasar de 3+. Con 3: el blanco no puede estar ofuscado. Con 4: Buscadora (ligero). Con 5: Buscadora, si lo tiene a 8\" o menos."
+   "texto": "Cualquier Rastreador que dispare con un arma de su ficha (menos la granada fundidora) suma lo que permitan las fichas del blanco. Con 1: Saturación y Equilibrada. Con 2: impacta 1 mejor, sin pasar de 3+. Con 3: el blanco no puede estar ofuscado. Con 4: Buscadora (ligero). Con 5: Buscadora, si lo tiene a 8\" o menos.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "arma": "^(?!granada)",
+     "reglas": [
+      "Saturación",
+      "Equilibrada"
+     ],
+     "si": [
+      "rival-ficha:telemetrico"
+     ]
+    },
+    {
+     "en": "disparar",
+     "arma": "^(?!granada)",
+     "impactar": 1,
+     "topeImpactar": 3,
+     "si": [
+      "rival-ficha:telemetrico:2"
+     ]
+    },
+    {
+     "en": "disparar",
+     "arma": "^(?!granada)",
+     "aclara": true,
+     "si": [
+      "rival-ficha:telemetrico:3"
+     ]
+    },
+    {
+     "en": "disparar",
+     "arma": "^(?!granada)",
+     "reglas": [
+      "Buscadora (ligero)"
+     ],
+     "si": [
+      "rival-ficha:telemetrico:4"
+     ]
+    },
+    {
+     "en": "disparar",
+     "arma": "^(?!granada)",
+     "reglas": [
+      "Buscadora"
+     ],
+     "si": [
+      "rival-ficha:telemetrico:5",
+      "d:8"
+     ]
+    }
+   ]
   },
   {
    "nombre": "Armas de inducción",
@@ -33,14 +101,87 @@
    "habilidades": [
     {
      "nombre": "Arte de la guerra",
-     "texto": "Gambito estratégico con el Shas’ui en mesa; dura hasta el final del punto y cada opción se elige una sola vez por batalla. Mont’ka: +1\" de Movimiento para tus Rastreadores. Kauyon: los que estén Ocultos pueden poner gratis un Marcador telemétrico en su activación."
+     "texto": "Gambito estratégico con el Shas’ui en mesa; dura hasta el final del punto y cada opción se elige una sola vez por batalla. Mont’ka: +1\" de Movimiento para tus Rastreadores. Kauyon: los que estén Ocultos pueden poner gratis un Marcador telemétrico en su activación.",
+     "base": {
+      "cerca": [
+       {
+        "radio": 99,
+        "yo": true,
+        "siempre": true,
+        "claves": [
+         "!dron"
+        ],
+        "si": [
+         "opcion:rastreador-shas-ui/arte-de-la-guerra:montka"
+        ],
+        "da": {
+         "mov": 1
+        }
+       },
+       {
+        "radio": 99,
+        "yo": true,
+        "siempre": true,
+        "claves": [
+         "!dron"
+        ],
+        "si": [
+         "opcion:rastreador-shas-ui/arte-de-la-guerra:kauyon"
+        ],
+        "da": {
+         "rebaja": {
+          "marcador telemetrico": 1
+         },
+         "si": [
+          "oculto"
+         ]
+        }
+       }
+      ]
+     },
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1,
+       "opcion": 1
+      },
+      "opciones": [
+       {
+        "id": "montka",
+        "nombre": "Mont’ka: +1\" de Movimiento"
+       },
+       {
+        "id": "kauyon",
+        "nombre": "Kauyon: los Ocultos marcan gratis"
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Marcador telemétrico",
      "pa": 1,
-     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima."
+     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!ficha:telemetrico:5"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "telemetrico",
+        "cambio": 1,
+        "apila": true
+       }
+      ],
+      "ata": true
+     }
     }
    ]
   },
@@ -57,7 +198,26 @@
     {
      "nombre": "Marcador telemétrico",
      "pa": 1,
-     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima."
+     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!ficha:telemetrico:5"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "telemetrico",
+        "cambio": 1,
+        "apila": true
+       }
+      ],
+      "ata": true
+     }
     }
    ]
   },
@@ -74,7 +234,26 @@
     {
      "nombre": "Marcador telemétrico",
      "pa": 1,
-     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima."
+     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!ficha:telemetrico:5"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "telemetrico",
+        "cambio": 1,
+        "apila": true
+       }
+      ],
+      "ata": true
+     }
     }
    ]
   },
@@ -85,12 +264,46 @@
     {
      "nombre": "Marcador telemétrico",
      "pa": 1,
-     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima."
+     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!ficha:telemetrico:5"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "telemetrico",
+        "cambio": 1,
+        "apila": true
+       }
+      ],
+      "ata": true
+     }
     },
     {
      "nombre": "Señal",
      "pa": 1,
-     "texto": "Apoyo. Otro Rastreador visible a 6\" o menos gana 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro Rastreador visible a 6\" o menos gana 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ]
   },
@@ -100,7 +313,21 @@
    "habilidades": [
     {
      "nombre": "Controlador de drones",
-     "texto": "Mientras esté en mesa, tus drones tienen +2\" de Movimiento y el ardid Protocolos de salvamento te cuesta 0 PM."
+     "texto": "Mientras esté en mesa, tus drones tienen +2\" de Movimiento y el ardid Protocolos de salvamento te cuesta 0 PM.",
+     "cerca": {
+      "radio": 99,
+      "claves": [
+       "dron"
+      ],
+      "da": {
+       "mov": 2
+      }
+     },
+     "gratis": {
+      "ardid": [
+       "protocolos-de-salvamento"
+      ]
+     }
     }
    ],
    "acciones": [
@@ -108,12 +335,58 @@
      "nombre": "Pilotaje remoto",
      "pa": 1,
      "veces": 3,
-     "texto": "Uno de tus drones hace ya una acción gratis, moviendo 2\" como mucho; puede ser incluso una que su regla Dron le prohíba. Se puede repetir en la activación, pero el mismo dron no repite así la misma acción. No puede hacerlo con un enemigo encima."
+     "texto": "Uno de tus drones hace ya una acción gratis, moviendo 2\" como mucho; puede ser incluso una que su regla Dron le prohíba. Se puede repetir en la activación, pero el mismo dron no repite así la misma acción. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "quien": [
+        "dron"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "reposicionarse",
+          "correr",
+          "cargar",
+          "disparar",
+          "combatir",
+          "mision",
+          "recoger",
+          "colocar"
+         ],
+         "max": 2
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Marcador telemétrico",
      "pa": 1,
-     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima."
+     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!ficha:telemetrico:5"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "telemetrico",
+        "cambio": 1,
+        "apila": true
+       }
+      ],
+      "ata": true
+     }
     }
    ]
   },
@@ -123,7 +396,10 @@
    "habilidades": [
     {
      "nombre": "Amortiguador de inercia",
-     "texto": "Puede ignorar los cambios que quiera al Impactar de su rifle acelerador de precisión, por ejemplo el de estar lesionado."
+     "texto": "Puede ignorar los cambios que quiera al Impactar de su rifle acelerador de precisión, por ejemplo el de estar lesionado.",
+     "rasgos": [
+      "ignora-armas"
+     ]
     }
    ]
   },
@@ -133,19 +409,75 @@
    "habilidades": [
     {
      "nombre": "¡Sanitario!",
-     "texto": "Una vez por punto, si va a caer otro Rastreador (no un dron) visible a 3\" o menos y ninguno de los dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que resta de acción. Después puede Correr gratis hasta quedar junto al sanitario. Ambos pierden 1 LPA hasta acabar su próxima activación y, si el salvado estaba activado, su activación termina. No vale si el sanitario cae o es blanco de ese mismo disparo."
+     "texto": "Una vez por punto, si va a caer otro Rastreador (no un dron) visible a 3\" o menos y ninguno de los dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que resta de acción. Después puede Correr gratis hasta quedar junto al sanitario. Ambos pierden 1 LPA hasta acabar su próxima activación y, si el salvado estaba activado, su activación termina. No vale si el sanitario cae o es blanco de ese mismo disparo.",
+     "salva": {
+      "radio": 3,
+      "con": 1,
+      "cansa": true,
+      "quien": [
+       "!dron"
+      ]
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Botiquín",
      "pa": 1,
-     "texto": "Un Rastreador (no un dron) en su zona de control recupera 2D3 heridas, salvo que en este punto ya lo haya salvado con ¡Sanitario! No puede hacerlo con un enemigo encima."
+     "texto": "Un Rastreador (no un dron) en su zona de control recupera 2D3 heridas, salvo que en este punto ya lo haya salvado con ¡Sanitario! No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     },
     {
      "nombre": "Marcador telemétrico",
      "pa": 1,
-     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima."
+     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!ficha:telemetrico:5"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "telemetrico",
+        "cambio": 1,
+        "apila": true
+       }
+      ],
+      "ata": true
+     }
     }
    ]
   },
@@ -157,7 +489,10 @@
    "habilidades": [
     {
      "nombre": "Activación en grupo",
-     "texto": "Al terminar su activación tienes que activar enseguida a otro Shas’la que siga listo, si lo hay, antes de que juegue el rival. Nunca más de dos seguidos por esta regla."
+     "texto": "Al terminar su activación tienes que activar enseguida a otro Shas’la que siga listo, si lo hay, antes de que juegue el rival. Nunca más de dos seguidos por esta regla.",
+     "grupo": [
+      "#rastreador-shas-la"
+     ]
     },
     {
      "nombre": "Valor en primera línea",
@@ -172,7 +507,26 @@
      "nombre": "Marcador telemétrico",
      "pa": 1,
      "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. El Shas’la puede hacerlo aunque tenga enemigos encima.",
-     "cercaDeEnemigo": true
+     "cercaDeEnemigo": true,
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!ficha:telemetrico:5"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "telemetrico",
+        "cambio": 1,
+        "apila": true
+       }
+      ],
+      "ata": true
+     }
     }
    ]
   },
@@ -182,19 +536,55 @@
    "habilidades": [
     {
      "nombre": "Visión multidimensional",
-     "texto": "Nadie puede estar ofuscado frente a sus disparos."
+     "texto": "Nadie puede estar ofuscado frente a sus disparos.",
+     "efecto": {
+      "en": "disparar",
+      "aclara": true
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Interferir sistemas",
      "pa": 1,
-     "texto": "Un enemigo visible pierde 1 LPA hasta que acabe su próxima activación. No puede hacerlo Oculto ni con un enemigo encima."
+     "texto": "Un enemigo visible pierde 1 LPA hasta que acabe su próxima activación. No puede hacerlo Oculto ni con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": -1
+       }
+      ]
+     }
     },
     {
      "nombre": "Marcador telemétrico",
      "pa": 1,
-     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima."
+     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo. Si en esta activación también Dispara, ambas acciones tienen que ir contra el mismo. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!ficha:telemetrico:5"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "telemetrico",
+        "cambio": 1,
+        "apila": true
+       }
+      ],
+      "ata": true
+     }
     }
    ]
   },
@@ -242,7 +632,32 @@
     {
      "nombre": "Marcador telemétrico",
      "pa": 1,
-     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo, y Analizar la extiende a los que lo rodean. A diferencia de los demás, puede Disparar a otro blanco en la misma activación. No puede hacerlo con un enemigo encima."
+     "texto": "Un enemigo visible recibe una ficha de Marcador telemétrico, hasta cinco por enemigo, y Analizar la extiende a los que lo rodean. A diferencia de los demás, puede Disparar a otro blanco en la misma activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!ficha:telemetrico:5"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "telemetrico",
+        "apila": true
+       },
+       {
+        "a": "cerca",
+        "desde": "elegido",
+        "radio": 3,
+        "ve": true,
+        "ficha": "telemetrico",
+        "apila": true
+       }
+      ]
+     }
     }
    ]
   },
@@ -265,7 +680,33 @@
    "habilidades": [
     {
      "nombre": "Generador de escudos",
-     "texto": "La Penetración no le afecta. Una vez por punto puedes anular por completo el daño normal de un dado de ataque que le hiera. Y si es él quien se interpone, Protocolos de salvamento te cuesta 0 PM."
+     "texto": "La Penetración no le afecta. Una vez por punto puedes anular por completo el daño normal de un dado de ataque que le hiera. Y si es él quien se interpone, Protocolos de salvamento te cuesta 0 PM.",
+     "base": {
+      "efecto": {
+       "en": "defender",
+       "rival": {
+        "quita": [
+         "Penetración"
+        ]
+       }
+      }
+     },
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 1
+      }
+     },
+     "efectos": [
+      {
+       "en": "defender",
+       "anula": 1
+      },
+      {
+       "en": "combatir",
+       "anula": 1
+      }
+     ]
     },
     {
      "nombre": "Dron",
@@ -293,7 +734,26 @@
     {
      "nombre": "Marcador telemétrico",
      "pa": 1,
-     "texto": "Un enemigo visible recibe dos fichas de Marcador telemétrico, hasta cinco por enemigo. No puede hacerlo con un enemigo encima."
+     "texto": "Un enemigo visible recibe dos fichas de Marcador telemétrico, hasta cinco por enemigo. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "!ficha:telemetrico:5"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "telemetrico",
+        "cambio": 2,
+        "apila": true
+       }
+      ],
+      "ata": true
+     }
     }
    ]
   },
@@ -313,7 +773,27 @@
      "nombre": "Acelerador de inducción",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Hasta que vuelva a activarse o caiga, las armas de inducción de tus demás Rastreadores ganan Letal 5+ y Severa mientras disparen a 3\" o menos de este dron."
+     "texto": "Hasta que vuelva a activarse o caiga, las armas de inducción de tus demás Rastreadores ganan Letal 5+ y Severa mientras disparen a 3\" o menos de este dron.",
+     "cerca": {
+      "radio": 3,
+      "claves": [
+       "!dron"
+      ],
+      "da": {
+       "efecto": {
+        "en": "disparar",
+        "arma": "induccion|canon rotativo",
+        "reglas": [
+         "Letal 5+",
+         "Severa"
+        ]
+       }
+      }
+     },
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     }
     }
    ]
   },
@@ -324,7 +804,16 @@
    "habilidades": [
     {
      "nombre": "Inhibidor de gravedad",
-     "texto": "Si un enemigo se mueve (menos al Correr) hacia un punto visible para el dron a 6\" o menos de él, le cuesta 2\" más; a cambio no paga los recargos de terreno Obstructor ni Accesible. Los enemigos visibles a 6\" o menos impactan 1 peor al combatir y contraatacar, y esto se suma a estar lesionado."
+     "texto": "Si un enemigo se mueve (menos al Correr) hacia un punto visible para el dron a 6\" o menos de él, le cuesta 2\" más; a cambio no paga los recargos de terreno Obstructor ni Accesible. Los enemigos visibles a 6\" o menos impactan 1 peor al combatir y contraatacar, y esto se suma a estar lesionado.",
+     "aura": {
+      "radio": 6,
+      "sufre": {
+       "efecto": {
+        "en": "combatir",
+        "impactar": -1
+       }
+      }
+     }
     },
     {
      "nombre": "Dron",

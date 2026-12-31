@@ -33,7 +33,53 @@
   },
   {
    "nombre": "Túnel",
-   "texto": "Acabado el despliegue, pon el marcador 0 en el suelo de tu zona de descenso, sin salirse de ella y pegado a tu borde del tablero. En cada uno de los cuatro primeros puntos, como gambito estratégico, añade el siguiente en el suelo, completamente a 5\" o menos del anterior. Tu Túnel son los marcadores y la franja entre cada par de números seguidos. En combate cerrado se mide a través de los Muros."
+   "texto": "Acabado el despliegue, pon el marcador 0 en el suelo de tu zona de descenso, sin salirse de ella y pegado a tu borde del tablero. En cada uno de los cuatro primeros puntos, como gambito estratégico, añade el siguiente en el suelo, completamente a 5\" o menos del anterior. Tu Túnel son los marcadores y la franja entre cada par de números seguidos. En combate cerrado se mide a través de los Muros.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 1
+    },
+    "elige": {
+     "que": "sitio",
+     "zona": "cadena"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "tunel",
+       "nombre": "Marcador de Túnel",
+       "radio": 0.4,
+       "dura": "partida",
+       "cuantos": 5,
+       "paso": 5
+      }
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "revela",
+     "veces": {
+      "batalla": 1
+     },
+     "elige": {
+      "que": "sitio",
+      "zona": "zona"
+     },
+     "haz": [
+      {
+       "marca": {
+        "tipo": "tunel",
+        "nombre": "Marcador de Túnel",
+        "radio": 0.4,
+        "dura": "partida",
+        "cuantos": 5,
+        "paso": 5
+       }
+      }
+     ]
+    }
+   ]
   },
   {
    "nombre": "Veneno",
@@ -49,7 +95,11 @@
   "nombre": "Bajo tierra",
   "enMesa": 2,
   "pa": 1,
-  "entrada": "zona"
+  "entrada": "zona",
+  "marcas": {
+   "tipo": "tunel",
+   "radio": 1
+  }
  },
  "marcas": [
   {
@@ -112,11 +162,33 @@
    "habilidades": [
     {
      "nombre": "Cresta neurodepredadora",
-     "texto": "Un enemigo a 3\" o menos del Primus no repite dados de ataque ni de defensa y paga 1 PA más por Recoger marcador y por las acciones de misión. Si alguno de los que disputan un marcador está así, la LPA conjunta del rival cuenta como 1 menos para controlarlo (se suma a otros cambios)."
+     "texto": "Un enemigo a 3\" o menos del Primus no repite dados de ataque ni de defensa y paga 1 PA más por Recoger marcador y por las acciones de misión. Si alguno de los que disputan un marcador está así, la LPA conjunta del rival cuenta como 1 menos para controlarlo (se suma a otros cambios).",
+     "aura": {
+      "radio": 3,
+      "control": 1,
+      "sufre": {
+       "rebaja": {
+        "mision": -1,
+        "recoger": -1
+       }
+      },
+      "sinRepetir": "todo"
+     }
     },
     {
      "nombre": "Enlace sináptico",
-     "texto": "Gambito estratégico mientras el Primus viva: tira 1D6 y compáralo con el número del punto. Si es el doble o más, ganas 1 PM; si es menor, el Primus sufre ese resultado como daño; en otro caso no pasa nada."
+     "texto": "Gambito estratégico mientras el Primus viva: tira 1D6 y compáralo con el número del punto. Si es el doble o más, ganas 1 PM; si es menor, el Primus sufre ese resultado como daño; en otro caso no pasa nada.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "haz": [
+       {
+        "especial": "sinaptico"
+       }
+      ]
+     }
     }
    ],
    "acciones": [
@@ -124,7 +196,18 @@
      "nombre": "Excavar",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "tunel"
+      ],
+      "haz": [
+       {
+        "especial": "excava"
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -194,7 +277,18 @@
      "nombre": "Excavar",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "tunel"
+      ],
+      "haz": [
+       {
+        "especial": "excava"
+       }
+      ]
+     }
     }
    ],
    "max": 4
@@ -270,13 +364,43 @@
      "nombre": "Embestida tóxica",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Un enemigo visible a 2\" o menos sufre 1D3+2 y gana dos fichas de Veneno si no tenía ninguna; con enemigos en su zona de control, tiene que ser uno de ellos. También puede hacerla bajo tierra, contra un enemigo situado en tu Túnel."
+     "texto": "Un enemigo visible a 2\" o menos sufre 1D3+2 y gana dos fichas de Veneno si no tenía ninguna; con enemigos en su zona de control, tiene que ser uno de ellos. También puede hacerla bajo tierra, contra un enemigo situado en tu Túnel.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 2,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "dano": "1D3+2"
+       },
+       {
+        "a": "elegido",
+        "ficha": "veneno",
+        "cambio": 2
+       }
+      ]
+     }
     },
     {
      "nombre": "Excavar",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "tunel"
+      ],
+      "haz": [
+       {
+        "especial": "excava"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -335,7 +459,13 @@
     },
     {
      "nombre": "Cazador hipersensorial",
-     "texto": "Puede Cargar estando Oculta si ha Excavado en esa misma activación o reacción."
+     "texto": "Puede Cargar estando Oculta si ha Excavado en esa misma activación o reacción.",
+     "rasgos": [
+      "cargar-oculto"
+     ],
+     "si": [
+      "acaba-de-entrar"
+     ]
     }
    ],
    "acciones": [
@@ -343,7 +473,18 @@
      "nombre": "Excavar",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "tunel"
+      ],
+      "haz": [
+       {
+        "especial": "excava"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -431,13 +572,40 @@
      "nombre": "Saco dorsal distendido",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Los dos perfiles de su proyectil venenoso ganan 1 ataque y Letal 5+, y pierden el límite de alcance de 8\". Dura hasta que lo dispare, Excave o repita esta acción."
+     "texto": "Los dos perfiles de su proyectil venenoso ganan 1 ataque y Letal 5+, y pierden el límite de alcance de 8\". Dura hasta que lo dispare, Excave o repita esta acción.",
+     "uso": {
+      "en": "accion",
+      "dura": "ataque"
+     },
+     "efecto": {
+      "en": "disparar",
+      "arma": "proyectil venenoso",
+      "ataques": 1,
+      "tope": 9,
+      "reglas": [
+       "Letal 5+"
+      ],
+      "pierde": [
+       "Alcance"
+      ]
+     }
     },
     {
      "nombre": "Excavar",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "tunel"
+      ],
+      "haz": [
+       {
+        "especial": "excava"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -493,7 +661,23 @@
    "habilidades": [
     {
      "nombre": "Cascarón reforzado",
-     "texto": "Todo daño de 4 o más que reciba, sea normal o crítico, le hace 1 menos."
+     "texto": "Todo daño de 4 o más que reciba, sea normal o crítico, le hace 1 menos.",
+     "efectos": [
+      {
+       "en": "defender",
+       "aguante": 1,
+       "cada": true,
+       "umbral": 4,
+       "aguanteCrit": true
+      },
+      {
+       "en": "combatir",
+       "aguante": 1,
+       "cada": true,
+       "umbral": 4,
+       "aguanteCrit": true
+      }
+     ]
     }
    ],
    "acciones": [
@@ -501,7 +685,18 @@
      "nombre": "Excavar",
      "pa": 1,
      "cercaDeEnemigo": true,
-     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador."
+     "texto": "Bajo tierra: sale en cualquier sitio de tu Túnel donde quepa, incluso en zona de control enemiga, y pierde 2\" de Movimiento hasta acabar esa activación o reacción. En la superficie y dentro de tu Túnel: se entierra. Solo una de las dos cosas por activación, y nunca mientras lleve un marcador.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "tunel"
+      ],
+      "haz": [
+       {
+        "especial": "excava"
+       }
+      ]
+     }
     }
    ],
    "max": 1

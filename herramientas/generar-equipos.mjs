@@ -188,5 +188,7 @@ const plaga = {
 // Lo que la app hace sola con cada ardid y objeto está aparte, con el mismo formato que en las fichas curadas.
 const usos = JSON.parse(readFileSync(new URL('./usos-base.json', import.meta.url), 'utf8'))
 for (const e of [kasrkin, plaga]) for (const x of [...e.ardides, ...e.equipo]) { const u = usos[e.id][x.id]; if (u) { delete x.efecto; delete x.efectos; Object.assign(x, u) } }
+for (const e of [kasrkin, plaga]) for (const a of e.agentes) for (const x of [...a.habilidades, ...a.acciones]) { const u = usos[e.id][`${a.id}/${id(x.nombre)}`]; if (u) Object.assign(x, u) }
+for (const e of [kasrkin, plaga]) if (usos[e.id].$marcas) e.marcas = usos[e.id].$marcas
 for (const e of [kasrkin, plaga]) writeFileSync(new URL(`../src/data/equipos/${e.id}.json`, import.meta.url), JSON.stringify({ schemaVersion: 1, ...e }, null, 2) + '\n')
 console.log('Equipos generados:', kasrkin.agentes.length, plaga.agentes.length)

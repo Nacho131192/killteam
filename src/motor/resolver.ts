@@ -1,11 +1,11 @@
 /** Resolución de asaltos como listas de sucesos. La mesa y la IA llaman a las mismas funciones. */
 import { calcularDisparo, calcularLucha, conRegla, mejorasDe, secundarios, sinRepetir, type AsaltoDisparo, type AsaltoLucha } from './asalto'
 import { resolverJugada, type Jugada, type Luchador } from './combate'
-import { ajustarImpactar, contar, d3, d6, guardarAtaque, leer, tirar, type Azar, type Dado } from './dados'
-import { separacion, type Punto } from './geometria'
+import { aguantaCon, ajustarImpactar, contar, d3, d6, guardarAtaque, leer, tirar, type Azar, type Dado } from './dados'
+import { evaluarVision, separacion, type Punto } from './geometria'
 import { interpretarReglas } from './reglasArma'
 import { usables } from './usos'
-import { agenteDe, basicas, controlDe, costeBasica, disco, peorImpactar, rasgo, vivas, otro, tieneRegla, unidad, type Partida, type Suceso } from './partida'
+import { agenteDe, basicas, clases, controlDe, costeBasica, disco, peorImpactar, rasgo, vivas, otro, tieneRegla, unidad, type Partida, type Suceso } from './partida'
 
 const inmune = (p: Partida, l: 0 | 1) => tieneRegla(p, l, /^asquerosamente resistente/)
 /** Daño, aturdimiento, veneno y Devastadora de un disparo ya defendido, y lo que toca después. */
@@ -22,7 +22,7 @@ export function aplicarDisparo(p: Partida, a: AsaltoDisparo, azar?: Azar): Suces
   if (c.guardado.exitos.criticos && c.reglas.aturdidora && !cae) xs.push({ t: 'efecto', unidad: obj.id, efecto: { id: 'aturdido', nombre: 'Aturdido: −1 LPA', lpa: -1, caduca: 'activacion' } })
   if (c.reparto?.criticos && c.reglas.otras.some((x) => /^llamarada/i.test(x)) && !obj.fichas.llamarada && !cae) xs.push({ t: 'ficha', unidad: obj.id, ficha: 'llamarada', cambio: 1 })
   if (c.reglas.veneno && c.total && !obj.fichas.veneno && !cae && !inmune(p, obj.lado)) xs.push({ t: 'ficha', unidad: obj.id, ficha: 'veneno', cambio: 1 })
-  if (c.reglas.devastadoraRadio && c.devasta && p.modo === 'tablero') for (const u of p.unidades) { const d = !u.caida && u.id !== obj.id && disco(p, u); if (d && separacion(d, disco(p, obj)!) <= c.reglas.devastadoraRadio) xs.push({ t: 'dano', unidad: u.id, dano: c.devasta, fuente: 'Devastadora' }) }
+  if (c.reglas.devastadoraRadio && c.devasta && p.modo === 'tablero') for (const u of p.unidades) { const d = !u.caida && u.id !== obj.id && disco(p, u); if (d && separacion(d, disco(p, obj)!) <= c.reglas.devastadoraRadio && evaluarVision(disco(p, obj)!, d, p.terreno, clases).visible) xs.push({ t: 'dano', unidad: u.id, dano: c.devasta, fuente: 'Devastadora' }) }
   const hechos = [...a.hechos, obj.id], r = c.reglas
   if ((r.area || r.rafaga) && secundarios(p, { ...a, hechos }).length) xs.push({ t: 'asalto', cambio: { hechos, blanco: null, ataque: null, defensa: null, resistencia: null, ajuste: 0, repA: sinRepetir(), repD: sinRepetir(), listoA: false, listoD: false, usos: (a.usos ?? []).filter((u) => p.equipos[yo.lado].ardides.some((x) => u === `${yo.id}|${x.id}` && x.uso?.en === 'antes')) } })
   else xs.push(...terminarDisparo(p, a, hechos, azar))
@@ -42,21 +42,22 @@ export const exitosLucha = (p: Partida, a: AsaltoLucha, i: 0 | 1, dados: Dado[] 
 export function abrirLucha(p: Partida, a: AsaltoLucha): Suceso {
   const C = [calcularLucha(p, a, 0), calcularLucha(p, a, 1)] as const
   const uno = (i: 0 | 1): Luchador => {
-    const c = C[i], def = mejorasDe(p, c.u, 'defender').filter((m) => !m.efecto.condicion && !m.efecto.si).map((m) => m.efecto), pro = [...def, ...c.on.map((m) => m.efecto)], suma = (k: 'aguante' | 'anula' | 'anulaMayor' | 'rebajaCritico' | 'primerGolpe') => pro.reduce((s, f) => s + (f[k] ?? 0), 0), con = pro.filter((f) => f.aguante)
+    const c = C[i], def = mejorasDe(p, c.u, 'defender').filter((m) => !m.efecto.condicion && !m.efecto.si && !c.todas.some((o) => o.id.split('~')[0] === m.id.split('~')[0])).map((m) => m.efecto), pro = [...def, ...c.on.map((m) => m.efecto)], suma = (k: 'aguante' | 'anula' | 'anulaMayor' | 'rebajaCritico' | 'primerGolpe') => pro.reduce((s, f) => s + (f[k] ?? 0), 0), con = pro.filter((f) => f.aguante)
     return {
       exitos: exitosLucha(p, a, i), dano: c.dano, reglas: c.reglas, heridas: c.u.heridas, extraPrimero: (i === 0 && c.on.some((m) => m.id === 'por-cadia') ? 1 : 0) + suma('primerGolpe'),
       aguante: suma('aguante'), cada: con.some((f) => f.cada), umbral: Math.max(3, ...con.map((f) => f.umbral ?? 3)), aguanteCrit: con.some((f) => f.aguanteCrit), minimo: Math.max(0, ...con.map((f) => f.minimo ?? 0)),
       mitad: pro.some((f) => f.mitad), anula: suma('anula'), anulaMayor: suma('anulaMayor'), rebaja: suma('rebajaCritico'), critMas: c.on.reduce((s, m) => s + (typeof m.efecto.critMas === 'number' ? m.efecto.critMas : 0), 0),
-      noBloquea: c.orden.includes('no-bloquea'), unico: c.orden.includes('unico'), doblete: c.orden.includes('doblete') ? 'si' : c.orden.includes('doblete-normal') ? 'normal' : undefined, bloqueoMejor: pro.some((f) => f.bloqueoMejor), bloqueaDos: c.orden.includes('bloquea-dos'),
+      noBloquea: c.orden.includes('no-bloquea'), unico: c.orden.includes('unico'), doblete: c.orden.includes('doblete') ? 'si' : c.orden.includes('doblete-normal') ? 'normal' : undefined, bloqueoMejor: pro.some((f) => f.bloqueoMejor), bloqueaDos: c.orden.includes('bloquea-dos'), duelista: c.orden.includes('duelista'),
     }
   }
   const b: [Luchador, Luchador] = [uno(0), uno(1)], n = (x: Luchador) => x.exitos.criticos + x.exitos.normales
   // Quien se adelanta resuelve un solo éxito y renuncia a los demás.
   if (C[1].orden.includes('previo') && n(b[1])) b[1].exitos = b[1].exitos.criticos ? { criticos: 1, normales: 0 } : { criticos: 0, normales: 1 }
   const antes = n(b[1]) > 0 && (C[1].orden.includes('primero') || C[1].orden.includes('previo'))
-  return { t: 'asalto', cambio: { lucha: { bandos: b, turno: n(b[0]) && !antes ? 0 : 1, acabada: n(b[0]) + n(b[1]) === 0, ...(C.some((c) => c.orden.includes('sin-bloqueo')) ? { sinBloqueo: true } : {}) } } }
+  return { t: 'asalto', cambio: { lucha: { bandos: b, turno: n(b[0]) && !antes ? 0 : 1, acabada: n(b[0]) + n(b[1]) === 0 || b.some((x) => x.heridas <= 0), ...(C.some((c) => c.orden.includes('sin-bloqueo')) ? { sinBloqueo: true } : {}) } } }
 }
 export function jugarLucha(p: Partida, a: AsaltoLucha, j: Jugada, azar?: Azar): Suceso[] {
+  let espinas: Suceso[] = []
   const l = a.lucha!, q = l.turno, par = [unidad(p, a.atacante), unidad(p, a.blanco)], u = par[q], contra = par[1 - q], c = calcularLucha(p, a, q), k2 = calcularLucha(p, a, (1 - q) as 0 | 1), modo = k2.resiste
   if (j.hace === 'golpear' && conRegla(c.w, 'detonar') && !u.usos[c.w.id]) return detonar(p, a, j.dado === 'critico', azar)
   // Broma de Cegorach: un golpe normal puede quedarse en bloqueo.
@@ -72,8 +73,9 @@ export function jugarLucha(p: Partida, a: AsaltoLucha, j: Jugada, azar?: Azar): 
     }
     a = { ...a, cronica: [...a.cronica, `Broma: sale ${t} y no funciona`] }
   }
+  if (k2.orden.includes('espinas') && j.dado === 'normal') espinas = [{ t: 'dano', unidad: u.id, dano: 1, fuente: 'el contraataque' }]
   let nota = ''
-  const s = resolverJugada(l, j, (x) => { if (!modo || x < 3) return x; if (modo === 'seguro') return Math.max(2, x - 1); const t = d6(azar); nota = ` (resistencia: ${t})`; return t >= 4 ? x - 1 : x })
+  const s = resolverJugada(l, j, (x) => { if (!modo || x < 3) return x; if (modo === 'seguro') return Math.max(2, x - 1); const t = d6(azar); nota = ` (resistencia: ${t})`; return t >= aguantaCon(modo) ? x - 1 : x })
   const golpe = j.hace === 'golpear', texto = golpe ? `${u.nombre} golpea con un ${j.dado === 'critico' ? 'crítico' : 'normal'}: ${s.dano} de daño${nota}${s.choque ? '. Choque descarta un éxito' : ''}` : `${u.nombre} bloquea un ${j.contra === 'critico' ? 'crítico' : 'normal'}${j.y ? ` y un ${j.y === 'critico' ? 'crítico' : 'normal'}` : ''}`
   const xs: Suceso[] = [{ t: 'asalto', cambio: { lucha: s.lucha, cronica: [...a.cronica, texto], ...(golpe ? { golpe: { de: u.id, critico: j.dado === 'critico' } } : {}) } }]
   if (golpe && s.dano) {
@@ -82,7 +84,7 @@ export function jugarLucha(p: Partida, a: AsaltoLucha, j: Jugada, azar?: Azar): 
     if (k2.orden.includes('acido') && d6(azar) >= 5) xs.push({ t: 'dano', unidad: u.id, dano: 1, fuente: 'sangre ácida' })
     if (s.dano < contra.heridas && c.reglas.veneno && !contra.fichas.veneno && !inmune(p, contra.lado)) xs.push({ t: 'ficha', unidad: contra.id, ficha: 'veneno', cambio: 1 })
   }
-  return xs
+  return [...xs, ...espinas]
 }
 /**
  * Detonar: el primer golpe con ese perfil en toda la batalla hace 1D6+6 (2D6+6 con un crítico) al enemigo y a cuantos
@@ -117,6 +119,8 @@ export function cerrarLucha(p: Partida, a: AsaltoLucha): Suceso[] {
   // Las armas con usos contados también se gastan al combatir.
   for (const i of [0, 1] as const) { const w = calcularLucha(p, a, i).w; if (a.dados[i] && (w.limite || interpretarReglas(w.reglas).limitada)) xs.push({ t: 'usarArma', unidad: par[i].id, arma: w.id }) }
   for (const i of [0, 1] as const) { const n = calcularLucha(p, a, i).podridos; if (n && !par[i].caida) xs.push({ t: 'dano', unidad: par[i].id, dano: n, fuente: 'podredumbre' }) }
+  // Hay quien castiga cada fallo del contrario.
+  for (const i of [0, 1] as const) { const o = calcularLucha(p, a, (1 - i) as 0 | 1).orden, c = calcularLucha(p, a, i), n = (a.dados[i] ?? []).filter((d) => leer(d, c.impactar, c.reglas.letal ?? 6) === 'fallo').length, d = o.includes('castiga-fallos') ? n : o.includes('castiga-uno') ? Math.min(1, n) : 0; if (d && !par[i].caida) xs.push({ t: 'dano', unidad: par[i].id, dano: d, fuente: 'sus propios fallos' }) }
   for (const i of [0, 1] as const) if (a.dados[i] && calcularLucha(p, a, i).reglas.aturdidora && exitosLucha(p, a, i).criticos && !par[1 - i].caida) xs.push({ t: 'efecto', unidad: par[1 - i].id, efecto: { id: 'aturdido', nombre: 'Aturdido: −1 LPA', lpa: -1, caduca: 'activacion' } })
   return [...xs, { t: 'finAsalto' }]
 }

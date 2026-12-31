@@ -24,7 +24,7 @@ import { Final } from './Final'
 import { compacto, useCompacto } from '../estado/pantalla'
 import { Muelle, usarAccion } from './Muelle'
 import { Rueda, type Llamada } from './Rueda'
-import { Telon } from './Telon'
+import { AvisoTurno, Telon } from './Telon'
 import { FichasPropias, OfertaPendiente } from './Usos'
 import { Compendio } from './Reglas'
 import { BotonesResumen } from './Resumen'
@@ -135,9 +135,9 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
       <section className="muelle" aria-label="Acciones" data-guia="muelle" data-plegado={(estrecha && !cajon) || undefined}>
         {estrecha && p.modo === 'tablero' && <button type="button" className="tirador" aria-expanded={cajon} onClick={() => { sonar('pulsar'); setCajon(!cajon) }}><i aria-hidden="true" /><span>{cajon ? 'Plegar acciones' : 'Ver acciones'}</span></button>}
         <div className="muelle-cuerpo">{p.fase === 'fin' ? <div className="fila entre envuelve"><h2>Así quedó el campo</h2><Boton tono="fuerte" onClick={() => setEnMesa(false)}>Volver al resultado</Boton></div> : <Muelle p={p} sel={sel} elegida={elegida} intencion={intencion} setIntencion={setIntencion} onFicha={setFicha} onElegir={elegir} />}</div></section>
-      <Registro p={p} abierto={registro} />
+      <Registro p={p} abierto={registro} /><AvisoTurno p={p} />
       <nav className="pestanas-mesa" aria-label="Vistas">{([['mesa', 'Mesa', 'mapa'], ['0', p.bandos[0].nombre, 'escudo'], ['1', p.bandos[1].nombre, 'escudo'], ['registro', 'Registro', 'registro']] as [typeof pest, string, NombreIcono][]).map(([id, t, i]) => <button key={id} type="button" aria-current={pest === id || undefined} onClick={() => { sonar('pulsar'); setPest(id) }}><Icono n={i} tam={20} /><span>{t}</span></button>)}</nav>
-      {!!p.ofertas?.length && <OfertaPendiente p={p} setIntencion={setIntencion} />}
+      {!!p.ofertas?.length && intencion?.t !== 'colocar' && <OfertaPendiente p={p} setIntencion={setIntencion} />}
       {rueda && !p.asalto && <Rueda key={`${rueda.unidad}${rueda.x}`} p={p} en={rueda} intencion={intencion} setIntencion={setIntencion} onCerrar={() => setRueda(null)} onElegir={elegir} onFicha={setFicha} />}
       {p.asalto?.tipo === 'disparo' && <DialogoDisparo p={p} a={p.asalto} />}
       {p.asalto?.tipo === 'lucha' && <DialogoCombate p={p} a={p.asalto} />}

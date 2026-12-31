@@ -38,42 +38,183 @@
   },
   {
    "nombre": "Tácticas de Capítulo",
-   "texto": "Al montar el comando eliges dos de las ocho Tácticas, una primaria y una secundaria, y las tienen todos tus Ángeles esa batalla. Tener dos veces la misma no suma. En una campaña o torneo se mantienen de una partida a otra."
+   "texto": "Al montar el comando eliges dos de las ocho Tácticas, una primaria y una secundaria, y las tienen todos tus Ángeles esa batalla. Tener dos veces la misma no suma. En una campaña o torneo se mantienen de una partida a otra.",
+   "uso": {
+    "en": "revela",
+    "veces": {
+     "batalla": 2
+    },
+    "dura": "partida",
+    "opciones": [
+     {
+      "id": "agresivos",
+      "nombre": "Primaria: Agresivos"
+     },
+     {
+      "id": "duelistas",
+      "nombre": "Primaria: Duelistas"
+     },
+     {
+      "id": "resueltos",
+      "nombre": "Primaria: Resueltos"
+     },
+     {
+      "id": "sigilosos",
+      "nombre": "Primaria: Sigilosos"
+     },
+     {
+      "id": "moviles",
+      "nombre": "Primaria: Móviles"
+     },
+     {
+      "id": "robustos",
+      "nombre": "Primaria: Robustos"
+     },
+     {
+      "id": "tiradores-certeros",
+      "nombre": "Primaria: Tiradores certeros"
+     },
+     {
+      "id": "especialistas-en-asedios",
+      "nombre": "Primaria: Especialistas en asedios"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "revela",
+     "veces": {
+      "batalla": 2
+     },
+     "dura": "partida",
+     "opciones": [
+      {
+       "id": "agresivos",
+       "nombre": "Secundaria: Agresivos"
+      },
+      {
+       "id": "duelistas",
+       "nombre": "Secundaria: Duelistas"
+      },
+      {
+       "id": "resueltos",
+       "nombre": "Secundaria: Resueltos"
+      },
+      {
+       "id": "sigilosos",
+       "nombre": "Secundaria: Sigilosos"
+      },
+      {
+       "id": "moviles",
+       "nombre": "Secundaria: Móviles"
+      },
+      {
+       "id": "robustos",
+       "nombre": "Secundaria: Robustos"
+      },
+      {
+       "id": "tiradores-certeros",
+       "nombre": "Secundaria: Tiradores certeros"
+      },
+      {
+       "id": "especialistas-en-asedios",
+       "nombre": "Secundaria: Especialistas en asedios"
+      }
+     ]
+    }
+   ]
   },
   {
    "nombre": "Agresivos",
+   "texto": "Táctica de Capítulo: sus armas de cuerpo a cuerpo ganan Desgarradora.",
    "efecto": {
     "en": "combatir",
     "tipo": "cuerpo",
     "reglas": [
      "Desgarradora"
     ],
-    "condicion": "Tu Táctica es Agresivos"
-   },
-   "texto": "Táctica de Capítulo: sus armas de cuerpo a cuerpo ganan Desgarradora."
+    "si": [
+     "opcion:equipo/tacticas-de-capitulo:agresivos"
+    ]
+   }
   },
   {
    "nombre": "Duelistas",
-   "texto": "Táctica de Capítulo: al combatir o contraatacar, un éxito normal tuyo puede bloquear uno crítico del rival, salvo que el arma de este sea Brutal."
+   "texto": "Táctica de Capítulo: al combatir o contraatacar, un éxito normal tuyo puede bloquear uno crítico del rival, salvo que el arma de este sea Brutal.",
+   "efecto": {
+    "en": "combatir",
+    "lucha": "duelista",
+    "si": [
+     "opcion:equipo/tacticas-de-capitulo:duelistas"
+    ]
+   }
   },
   {
    "nombre": "Resueltos",
-   "texto": "Táctica de Capítulo: puedes ignorar cualquier cambio en su LPA, y el Choque de las armas enemigas no les afecta."
+   "texto": "Táctica de Capítulo: puedes ignorar cualquier cambio en su LPA, y el Choque de las armas enemigas no les afecta.",
+   "si": [
+    "opcion:equipo/tacticas-de-capitulo:resueltos"
+   ],
+   "rasgos": [
+    "ignora-lpa"
+   ],
+   "efecto": {
+    "en": "combatir",
+    "rival": {
+     "quita": [
+      "Choque"
+     ]
+    }
+   }
   },
   {
    "nombre": "Sigilosos",
-   "texto": "Táctica de Capítulo: cuando les disparen y puedan guardar alguna salvación por cobertura, guardan una más o, si lo prefieres, una de ellas cuenta como crítica. No se suma a la mejora que da el terreno Aventajado."
+   "texto": "Táctica de Capítulo: cuando les disparen y puedan guardar alguna salvación por cobertura, guardan una más o, si lo prefieres, una de ellas cuenta como crítica. No se suma a la mejora que da el terreno Aventajado.",
+   "efecto": {
+    "en": "defender",
+    "cobertura": "extra",
+    "si": [
+     "opcion:equipo/tacticas-de-capitulo:sigilosos"
+    ]
+   }
   },
   {
    "nombre": "Móviles",
-   "texto": "Táctica de Capítulo: Retroceder les cuesta 1 PA menos. También pueden Cargar con un enemigo encima y salir así de su zona de control, siempre que el movimiento acabe como exige cualquier Carga."
+   "texto": "Táctica de Capítulo: Retroceder les cuesta 1 PA menos. También pueden Cargar con un enemigo encima y salir así de su zona de control, siempre que el movimiento acabe como exige cualquier Carga.",
+   "si": [
+    "opcion:equipo/tacticas-de-capitulo:moviles"
+   ],
+   "rasgos": [
+    "cargar-trabado"
+   ],
+   "rebaja": {
+    "retroceder": 1
+   }
   },
   {
    "nombre": "Robustos",
-   "texto": "Táctica de Capítulo: cuando les disparan, sus defensas de 5+ son críticas. Y al contraatacar, el primer dado que les haga 3 o más de Daño normal en esa secuencia quita 1 menos."
+   "texto": "Táctica de Capítulo: cuando les disparan, sus defensas de 5+ son críticas. Y al contraatacar, el primer dado que les haga 3 o más de Daño normal en esa secuencia quita 1 menos.",
+   "efectos": [
+    {
+     "en": "defender",
+     "critDef": 5,
+     "si": [
+      "opcion:equipo/tacticas-de-capitulo:robustos"
+     ]
+    },
+    {
+     "en": "combatir",
+     "aguante": 1,
+     "si": [
+      "contraataca",
+      "opcion:equipo/tacticas-de-capitulo:robustos"
+     ]
+    }
+   ]
   },
   {
    "nombre": "Tiradores certeros",
+   "texto": "Táctica de Capítulo: al Disparar en una activación en la que no hayan Cargado, ni se hayan Reposicionado, ni hayan Retrocedido, sus armas bólter ganan Certera 1 y Severa.",
    "efecto": {
     "en": "disparar",
     "arma": "bolter",
@@ -81,20 +222,24 @@
      "Certera 1",
      "Severa"
     ],
-    "condicion": "Tu Táctica es Tiradores certeros y, como mucho, ha Corrido"
-   },
-   "texto": "Táctica de Capítulo: al Disparar en una activación en la que no hayan Cargado, ni se hayan Reposicionado, ni hayan Retrocedido, sus armas bólter ganan Certera 1 y Severa."
+    "si": [
+     "!hizo:reposicionarse/cargar/retroceder",
+     "opcion:equipo/tacticas-de-capitulo:tiradores-certeros"
+    ]
+   }
   },
   {
    "nombre": "Especialistas en asedios",
+   "texto": "Táctica de Capítulo: sus armas a distancia ganan Saturación. Además, cuando combaten o contraatacan, el rival no recibe ayuda de sus compañeros.",
    "efecto": {
     "en": "disparar",
     "reglas": [
      "Saturación"
     ],
-    "condicion": "Tu Táctica es Especialistas en asedios"
-   },
-   "texto": "Táctica de Capítulo: sus armas a distancia ganan Saturación. Además, cuando combaten o contraatacan, el rival no recibe ayuda de sus compañeros."
+    "si": [
+     "opcion:equipo/tacticas-de-capitulo:especialistas-en-asedios"
+    ]
+   }
   }
  ],
  "agentes": [
@@ -170,7 +315,23 @@
     },
     {
      "nombre": "Aura de hierro",
-     "texto": "Una vez por batalla, anula por completo el Daño normal de un dado que le haya impactado."
+     "texto": "Una vez por batalla, anula por completo el Daño normal de un dado que le haya impactado.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "batalla": 1
+      }
+     },
+     "efectos": [
+      {
+       "en": "defender",
+       "anula": 1
+      },
+      {
+       "en": "combatir",
+       "anula": 1
+      }
+     ]
     }
    ],
    "acciones": [],
@@ -1078,7 +1239,17 @@
     {
      "nombre": "Óptica",
      "pa": 1,
-     "texto": "Hasta que vuelva a activarse, ningún enemigo cuenta como ofuscado cuando dispara él. No puede hacerla con un enemigo encima."
+     "texto": "Hasta que vuelva a activarse, ningún enemigo cuenta como ofuscado cuando dispara él. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "aclara": true
+      }
+     ]
     }
    ],
    "max": 1

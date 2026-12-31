@@ -112,7 +112,19 @@
    "habilidades": [
     {
      "nombre": "Tomo consagrado",
-     "texto": "Puede tener uno de los Tomos inquisitoriales del Interrogador, y lo conserva aunque este caiga."
+     "texto": "Puede tener uno de los Tomos inquisitoriales del Interrogador, y lo conserva aunque este caiga.",
+     "cerca": {
+      "radio": 2,
+      "yo": true,
+      "da": {
+       "efecto": {
+        "en": "combatir",
+        "rival": {
+         "ataques": -1
+        }
+       }
+      }
+     }
     },
     {
      "nombre": "Máquina",
@@ -125,9 +137,13 @@
     },
     {
      "nombre": "Activación en grupo",
-     "texto": "En cuanto termine su activación activas también al Interrogador, si sigue listo, antes de que le toque al rival. Funciona igual al revés: primero el Interrogador y después él."
+     "texto": "En cuanto termine su activación activas también al Interrogador, si sigue listo, antes de que le toque al rival. Funciona igual al revés: primero el Interrogador y después él.",
+     "grupo": [
+      "interrogador"
+     ]
     }
-   ]
+   ],
+   "prescindible": true
   },
   "operativo-autosabio": {
    "cabeza": "capucha",
@@ -139,7 +155,8 @@
     },
     {
      "nombre": "Informe irrefutable",
-     "texto": "Todo marcador que dispute, de objetivo o de tu misión, lo controla él, diga lo que diga cualquier otra regla."
+     "texto": "Todo marcador que dispute, de objetivo o de tu misión, lo controla él, diga lo que diga cualquier otra regla.",
+     "control": 9
     },
     {
      "nombre": "Armamento ligero",
@@ -153,11 +170,31 @@
    "habilidades": [
     {
      "nombre": "Propósito imparable",
-     "texto": "Si cae durante una acción de Combatir, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran."
+     "texto": "Si cae durante una acción de Combatir, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran.",
+     "uso": {
+      "en": "baja",
+      "fijo": true,
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "golpe"
+       }
+      ]
+     }
     },
     {
      "nombre": "Fanático",
-     "texto": "Por cada dado que le haga 3 o más de daño, tira 1D6: con 5+ hace 1 menos."
+     "texto": "Por cada dado que le haga 3 o más de daño, tira 1D6: con 5+ hace 1 menos.",
+     "efectos": [
+      {
+       "en": "defender",
+       "resiste": "cinco"
+      },
+      {
+       "en": "combatir",
+       "resiste": "cinco"
+      }
+     ]
     }
    ]
   },
@@ -167,11 +204,24 @@
    "habilidades": [
     {
      "nombre": "Cazador",
-     "texto": "Puede Cargar aunque esté Oculto."
+     "texto": "Puede Cargar aunque esté Oculto.",
+     "rasgos": [
+      "cargar-oculto"
+     ]
     },
     {
      "nombre": "Ahí se las den todas",
-     "texto": "Una vez por punto, al combatir o contraatacar, anula el daño que le haga un éxito normal."
+     "texto": "Una vez por punto, al combatir o contraatacar, anula el daño que le haga un éxito normal.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 1
+      }
+     },
+     "efecto": {
+      "en": "combatir",
+      "anula": 1
+     }
     }
    ]
   },
@@ -181,11 +231,46 @@
    "habilidades": [
     {
      "nombre": "Sin escapatoria",
-     "texto": "Cuando un enemigo vaya a Retroceder desde su zona de control, puedes tirar 1D6: resta 1 si tiene más Heridas de atributo que el Iluminador y suma 1 si está herido. Con 4+ no puede hacerlo en esta activación o reacción y, además, pierde los PA."
+     "texto": "Cuando un enemigo vaya a Retroceder desde su zona de control, puedes tirar 1D6: resta 1 si tiene más Heridas de atributo que el Iluminador y suma 1 si está herido. Con 4+ no puede hacerlo en esta activación o reacción y, además, pierde los PA.",
+     "uso": {
+      "en": "retrocede-rival",
+      "si": [
+       "d:1"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "1D6",
+         "con": 4,
+         "mas": [
+          "rival-herido"
+         ],
+         "menos": [
+          "rival-mejor-ficha"
+         ]
+        }
+       },
+       {
+        "impide": true
+       }
+      ]
+     }
     },
     {
      "nombre": "Extraer información",
-     "texto": "Ganas 1 PM cada vez que un enemigo caiga estando en su zona de control."
+     "texto": "Ganas 1 PM cada vez que un enemigo caiga estando en su zona de control.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "si": [
+       "d:1"
+      ],
+      "haz": [
+       {
+        "pm": 1
+       }
+      ]
+     }
     }
    ]
   },
@@ -195,7 +280,11 @@
    "habilidades": [
     {
      "nombre": "Arcanosorcismo",
-     "texto": "El rival no puede repetir dados de ataque ni de defensa por los enemigos que estén a 6\" o menos del Arcanosorcista y a su vista."
+     "texto": "El rival no puede repetir dados de ataque ni de defensa por los enemigos que estén a 6\" o menos del Arcanosorcista y a su vista.",
+     "aura": {
+      "radio": 6,
+      "sinRepetir": "todo"
+     }
     }
    ],
    "acciones": [
@@ -232,7 +321,55 @@
     {
      "nombre": "Adivinación",
      "pa": 1,
-     "texto": "Psíquica. Elige a uno de los tuyos a 6\" o menos y dale Guía o Protección. Dura hasta que el Místico vuelva a activarse, caiga o repita la acción. No con un enemigo encima."
+     "texto": "Psíquica. Elige a uno de los tuyos a 6\" o menos y dale Guía o Protección. Dura hasta que el Místico vuelva a activarse, caiga o repita la acción. No con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "otro": false
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno",
+      "opciones": [
+       {
+        "id": "guia",
+        "nombre": "Guía: mejora un dado de ataque"
+       },
+       {
+        "id": "proteccion",
+        "nombre": "Protección: mejora un dado de defensa"
+       }
+      ]
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "mejora": "paso",
+       "si": [
+        "opcion:operativo-mistico/adivinacion:guia"
+       ]
+      },
+      {
+       "en": "combatir",
+       "mejora": "paso",
+       "si": [
+        "opcion:operativo-mistico/adivinacion:guia"
+       ]
+      },
+      {
+       "en": "defender",
+       "mejora": "paso",
+       "si": [
+        "opcion:operativo-mistico/adivinacion:proteccion"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -242,7 +379,20 @@
    "habilidades": [
     {
      "nombre": "Potenciación química",
-     "texto": "Puedes ignorar cualquier cambio en su LPA y todo lo que le quite estar lesionado. Las reglas Aturdidora y Choque de las armas enemigas no le afectan."
+     "texto": "Puedes ignorar cualquier cambio en su LPA y todo lo que le quite estar lesionado. Las reglas Aturdidora y Choque de las armas enemigas no le afectan.",
+     "rasgos": [
+      "ignora-lpa",
+      "ignora-movimiento",
+      "ignora-armas"
+     ],
+     "efecto": {
+      "en": "combatir",
+      "rival": {
+       "quita": [
+        "Choque"
+       ]
+      }
+     }
     },
     {
      "nombre": "Cruel",
@@ -272,7 +422,10 @@
    "habilidades": [
     {
      "nombre": "Pistolero",
-     "texto": "Puedes ignorar cualquier cambio en el Impactar de sus armas a distancia."
+     "texto": "Puedes ignorar cualquier cambio en el Impactar de sus armas a distancia.",
+     "rasgos": [
+      "ignora-armas"
+     ]
     }
    ],
    "acciones": [
@@ -280,7 +433,27 @@
      "nombre": "Ráfaga con pistolas",
      "pa": 1,
      "como": "disparar",
-     "texto": "Dispara gratis dos veces, en el orden que quieras: una con la pistola de plasma, en cualquiera de sus perfiles, y otra con la automática con silenciador. Exige estar Trabado y no puede coincidir en la activación con una acción normal de Disparar."
+     "texto": "Dispara gratis dos veces, en el orden que quieras: una con la pistola de plasma, en cualquiera de sus perfiles, y otra con la automática con silenciador. Exige estar Trabado y no puede coincidir en la activación con una acción normal de Disparar.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "trabado",
+       "!hizo:disparar"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "disparar"
+         ],
+         "n": 2,
+         "arma": "pistola",
+         "otraArma": true
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -323,7 +496,12 @@
    "habilidades": [
     {
      "nombre": "Lobotomizado",
-     "texto": "Al activarlo gana +1 LPA para esa activación si tiene a 3\" o menos a otro de los tuyos que no sea un Servidor y alguno de los dos ve al otro."
+     "texto": "Al activarlo gana +1 LPA para esa activación si tiene a 3\" o menos a otro de los tuyos que no sea un Servidor y alguno de los dos ve al otro.",
+     "lpa": 1,
+     "si": [
+      "activo",
+      "amigo:!servidor de ataque:3"
+     ]
     }
    ]
   },
@@ -560,14 +738,48 @@
    "habilidades": [
     {
      "nombre": "¡Sanitario!",
-     "texto": "Una vez por punto, si otro de los tuyos a 3\" o menos y a su vista fuera a caer, y ninguno de los dos tiene enemigos encima: sobrevive con 1 herida y no puede caer en lo que quede de acción. Después puede Correr gratis si acaba en la zona de control del médico. Ambos pierden 1 LPA hasta acabar su próxima activación y, si era la activación del salvado, termina. No vale si el médico cae o si iba a ser blanco, primario o secundario, de ese disparo."
+     "texto": "Una vez por punto, si otro de los tuyos a 3\" o menos y a su vista fuera a caer, y ninguno de los dos tiene enemigos encima: sobrevive con 1 herida y no puede caer en lo que quede de acción. Después puede Correr gratis si acaba en la zona de control del médico. Ambos pierden 1 LPA hasta acabar su próxima activación y, si era la activación del salvado, termina. No vale si el médico cae o si iba a ser blanco, primario o secundario, de ese disparo.",
+     "salva": {
+      "radio": 3,
+      "con": 1,
+      "cansa": true
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Botiquín",
      "pa": 1,
-     "texto": "Uno de los tuyos en su zona de control recupera 2D3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No con un enemigo encima."
+     "texto": "Uno de los tuyos en su zona de control recupera 2D3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     }
    ]
   },
@@ -581,7 +793,20 @@
      "nombre": "Señal",
      "pa": 1,
      "veces": 2,
-     "texto": "Otro de los tuyos, esté donde esté, gana +1 LPA hasta que acabe su próxima activación. Es una acción de Apoyo, y puede hacerla dos veces por activación. No con un enemigo encima."
+     "texto": "Otro de los tuyos, esté donde esté, gana +1 LPA hasta que acabe su próxima activación. Es una acción de Apoyo, y puede hacerla dos veces por activación. No con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo"
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ]
   },

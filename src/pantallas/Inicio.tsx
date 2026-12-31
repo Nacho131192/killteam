@@ -12,7 +12,7 @@ export function Inicio({ onAjustes, onTutorial }: { onAjustes: () => void; onTut
   const [abre, setAbre] = useState(false), eqs = useEquipos(), { partida } = usePartida(), a = useAjustes(), viva = partida && !partida.instruccion && partida.fase !== 'fin' ? partida : null
   /** El portón se abre y deja ver el siguiente lugar. */
   const cruzar = (ruta: string) => { if (abre) return; setAbre(true); sonar('crear'); setTimeout(() => ir(ruta), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 950) }
-  const menu: [string, () => void, string?][] = [['Batallas', () => ir('batallas')], ['Equipos y listas', () => ir('equipos')], ['Reglas', () => ir('reglas')], ['Tutorial', onTutorial], ['Ajustes', onAjustes]]
+  const menu: [string, () => void, string?][] = [['Perfil', () => ir('perfil')], ['Batallas', () => ir('batallas')], ['Equipos y listas', () => ir('equipos')], ['Reglas', () => ir('reglas')], ['Tutorial', onTutorial], ['Ajustes', onAjustes]]
   const listos = [...eqs.values()], resto = catalogo.filter((c) => !eqs.has(c.id))
   return (
     <main className="inicio" data-abre={abre || undefined}>

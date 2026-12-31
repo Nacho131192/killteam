@@ -81,7 +81,16 @@
   },
   {
    "nombre": "Campos de sigilo",
-   "texto": "Mientras uno de los tuyos esté Oculto, los enemigos a más de 3\" no pueden verlo, por encima de cualquier otra regla. Además, estando Oculto, Retroceder le cuesta 1 PA menos."
+   "texto": "Mientras uno de los tuyos esté Oculto, los enemigos a más de 3\" no pueden verlo, por encima de cualquier otra regla. Además, estando Oculto, Retroceder le cuesta 1 PA menos.",
+   "rasgos": [
+    "sigilo-3"
+   ],
+   "rebaja": {
+    "retroceder": 1
+   },
+   "si": [
+    "oculto"
+   ]
   }
  ],
  "marcas": [
@@ -340,7 +349,31 @@
     {
      "nombre": "Marcador telemétrico concentrado",
      "pa": 1,
-     "texto": "Elige a un enemigo visible. Una vez en este punto, cuando uno de los tuyos le dispare, las armas a distancia de su ficha impactan 1 mejor hasta acabar la acción. No puede hacerla con un enemigo encima."
+     "texto": "Elige a un enemigo visible. Una vez en este punto, cuando uno de los tuyos le dispare, las armas a distancia de su ficha impactan 1 mejor hasta acabar la acción. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "impactar": 1,
+       "si": [
+        "rival-efecto:a:designador-xv26/marcador-telemetrico-concentrado"
+       ]
+      }
+     ]
     }
    ],
    "max": 1,
@@ -845,7 +878,20 @@
     {
      "nombre": "Interferir sistemas",
      "pa": 1,
-     "texto": "Un enemigo visible pierde 1 LPA hasta que acabe su próxima activación. Si el Neutralizador está Oculto, la acción cuesta 2 PA. No puede hacerla con un enemigo encima."
+     "texto": "Un enemigo visible pierde 1 LPA hasta que acabe su próxima activación. Si el Neutralizador está Oculto, la acción cuesta 2 PA. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": -1
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -917,18 +963,45 @@
    "habilidades": [
     {
      "nombre": "Dron",
-     "texto": "Solo puede Cargar, Correr, Reposicionarse, Retroceder, Combatir, Disparar y lanzar su granada de fotones, con las armas de su ficha. Controla objetivos con 1 LPA menos y ve desde su disco superior. Para el rival no cuenta en las operaciones de bajas (ni en tu tamaño inicial), ni para ganar o puntuar por agentes que escapen, sobrevivan o caigan ante él."
+     "texto": "Solo puede Cargar, Correr, Reposicionarse, Retroceder, Combatir, Disparar y lanzar su granada de fotones, con las armas de su ficha. Controla objetivos con 1 LPA menos y ve desde su disco superior. Para el rival no cuenta en las operaciones de bajas (ni en tu tamaño inicial), ni para ganar o puntuar por agentes que escapen, sobrevivan o caigan ante él.",
+     "control": -1,
+     "veta": [
+      "recoger",
+      "colocar",
+      "mision",
+      "guardia"
+     ]
     }
    ],
    "acciones": [
     {
      "nombre": "Lanzador de granada de fotones",
      "pa": 1,
-     "texto": "Elige a un enemigo visible y tira 1D6: con 3+ pierde 2\" de Movimiento hasta que acabe su próxima activación. No puede hacerla con un enemigo encima."
+     "texto": "Elige a un enemigo visible y tira 1D6: con 3+ pierde 2\" de Movimiento hasta que acabe su próxima activación. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "tira": {
+         "dado": "1D6",
+         "con": 3
+        }
+       },
+       {
+        "a": "elegido",
+        "mov": "-2"
+       }
+      ]
+     }
     }
    ],
    "max": 1,
-   "min": 1
+   "min": 1,
+   "prescindible": true
   },
   {
    "id": "dron-telemetrico-mv75",
@@ -963,16 +1036,39 @@
    "habilidades": [
     {
      "nombre": "Marcador telemétrico",
-     "texto": "Un enemigo queda marcado si es blanco válido para el dron, aunque no sea su activación, o si lo ve y tu marcador de Emboscada está a 2\" o menos de ese enemigo. Los disparos de todo tu comando contra los marcados ganan Severa."
+     "texto": "Un enemigo queda marcado si es blanco válido para el dron, aunque no sea su activación, o si lo ve y tu marcador de Emboscada está a 2\" o menos de ese enemigo. Los disparos de todo tu comando contra los marcados ganan Severa.",
+     "cerca": {
+      "radio": 99,
+      "yo": true,
+      "da": {
+       "efecto": {
+        "en": "disparar",
+        "reglas": [
+         "Severa"
+        ],
+        "si": [
+         "visto-por:dron telemetrico mv75"
+        ]
+       }
+      }
+     }
     },
     {
      "nombre": "Dron",
-     "texto": "Solo puede Cargar, Correr, Reposicionarse, Retroceder, Combatir y Disparar, con las armas de su ficha. Controla objetivos con 1 LPA menos y ve desde su disco superior. Para el rival no cuenta en las operaciones de bajas (ni en tu tamaño inicial), ni para ganar o puntuar por agentes que escapen, sobrevivan o caigan ante él."
+     "texto": "Solo puede Cargar, Correr, Reposicionarse, Retroceder, Combatir y Disparar, con las armas de su ficha. Controla objetivos con 1 LPA menos y ve desde su disco superior. Para el rival no cuenta en las operaciones de bajas (ni en tu tamaño inicial), ni para ganar o puntuar por agentes que escapen, sobrevivan o caigan ante él.",
+     "control": -1,
+     "veta": [
+      "recoger",
+      "colocar",
+      "mision",
+      "guardia"
+     ]
     }
    ],
    "acciones": [],
    "max": 1,
-   "min": 1
+   "min": 1,
+   "prescindible": true
   }
  ],
  "ardides": [

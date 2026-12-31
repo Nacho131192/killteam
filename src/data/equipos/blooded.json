@@ -77,7 +77,25 @@
   },
   {
    "nombre": "Mirada de los dioses",
-   "texto": "Si tras repartir las fichas hay en mesa cuatro o más de los tuyos con una, elige a uno de ellos: hasta que acabe el punto, el éxito normal que guarda gracias a Certera 1 puede contar como crítico."
+   "texto": "Si tras repartir las fichas hay en mesa cuatro o más de los tuyos con una, elige a uno de ellos: hasta que acabe el punto, el éxito normal que guarda gracias a Certera 1 puede contar como crítico.",
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "normal",
+     "si": [
+      "ficha:mirada"
+     ],
+     "condicion": "Está bajo la mirada de los dioses"
+    },
+    {
+     "en": "combatir",
+     "mejora": "normal",
+     "si": [
+      "ficha:mirada"
+     ],
+     "condicion": "Está bajo la mirada de los dioses"
+    }
+   ]
   }
  ],
  "fichas": [
@@ -248,7 +266,23 @@
    "habilidades": [
     {
      "nombre": "Icono Ungido",
-     "texto": "Una vez por punto, si cae a 6\" o menos de él uno de los tuyos con ficha de Ungido, recuperas esa ficha."
+     "texto": "Una vez por punto, si cae a 6\" o menos de él uno de los tuyos con ficha de Ungido, recuperas esa ficha.",
+     "uso": {
+      "en": "baja-amigo",
+      "veces": {
+       "punto": 1
+      },
+      "fijo": true,
+      "si": [
+       "rival-ficha:ungido",
+       "d:6"
+      ],
+      "haz": [
+       {
+        "ficha": "ungido"
+       }
+      ]
+     }
     },
     {
      "nombre": "Liderar por la fuerza",
@@ -428,11 +462,37 @@
    "habilidades": [
     {
      "nombre": "Alimento impío",
-     "texto": "Si hace caer a su rival al combatir o contraatacar, recupera 1D3 heridas. Se suma a los Símbolos de adoración sangrienta."
+     "texto": "Si hace caer a su rival al combatir o contraatacar, recupera 1D3 heridas. Se suma a los Símbolos de adoración sangrienta.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "si": [
+       "combate-ultimo"
+      ],
+      "haz": [
+       {
+        "cura": "1D3"
+       }
+      ]
+     }
     },
     {
      "nombre": "Ofrenda de sangre",
-     "texto": "Cada vez que combate o contraataca con su arma, el primer golpe crítico de la secuencia te da una ficha de Ungido."
+     "texto": "Cada vez que combate o contraataca con su arma, el primer golpe crítico de la secuencia te da una ficha de Ungido.",
+     "uso": {
+      "en": "critico",
+      "veces": {
+       "punto": 2
+      },
+      "si": [
+       "ficha:-ungido"
+      ],
+      "haz": [
+       {
+        "ficha": "ungido"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -484,12 +544,48 @@
     {
      "nombre": "Señal",
      "pa": 1,
-     "texto": "Apoyo. Otro de los tuyos visible a 6\" o menos, que no sea el Ogrete, gana 1 LPA hasta que acabe su próxima activación. No puede hacerla con un enemigo encima."
+     "texto": "Apoyo. Otro de los tuyos visible a 6\" o menos, que no sea el Ogrete, gana 1 LPA hasta que acabe su próxima activación. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "!ogrete"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     },
     {
      "nombre": "Actuación sacrílega",
      "pa": 1,
-     "texto": "Ganas una ficha de Ungido. Tiene que llevar él una y no tener enemigos encima."
+     "texto": "Ganas una ficha de Ungido. Tiene que llevar él una y no tener enemigos encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "si": [
+        "ficha:-ungido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "ungido"
+       }
+      ],
+      "si": [
+       "ficha:ungido"
+      ]
+     }
     }
    ],
    "max": 1
@@ -541,7 +637,20 @@
     },
     {
      "nombre": "Mezquino",
-     "texto": "Puede Cargar estando Oculto. Y si cae durante una acción de Combatir, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran por usar."
+     "texto": "Puede Cargar estando Oculto. Y si cae durante una acción de Combatir, antes de retirarlo golpea a su rival con uno de los éxitos que le quedaran por usar.",
+     "rasgos": [
+      "cargar-oculto"
+     ],
+     "uso": {
+      "en": "baja",
+      "fijo": true,
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "golpe"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -814,7 +923,19 @@
    "habilidades": [
     {
      "nombre": "Robusto",
-     "texto": "Todos los dados de Daño normal de 3 o más, le disparen, combata o contraataque, le quitan 1 menos. No se acumula con los Estimulantes."
+     "texto": "Todos los dados de Daño normal de 3 o más, le disparen, combata o contraataque, le quitan 1 menos. No se acumula con los Estimulantes.",
+     "efectos": [
+      {
+       "en": "defender",
+       "aguante": 1,
+       "cada": true
+      },
+      {
+       "en": "combatir",
+       "aguante": 1,
+       "cada": true
+      }
+     ]
     }
    ],
    "acciones": [],
@@ -868,7 +989,12 @@
    "habilidades": [
     {
      "nombre": "Escudo",
-     "texto": "Con su bayoneta y escudo, cada bloqueo que haga puede anular dos éxitos del rival en lugar de uno."
+     "texto": "Con su bayoneta y escudo, cada bloqueo que haga puede anular dos éxitos del rival en lugar de uno.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "escudo|defensiva",
+      "lucha": "bloquea-dos"
+     }
     },
     {
      "nombre": "Escudarse",
@@ -948,7 +1074,44 @@
     {
      "nombre": "Estimulantes",
      "pa": 1,
-     "texto": "Da uno a alguien de los tuyos en su zona de control. Revitalizado: recupera 2D3 heridas. Enfurecido: Implacable en sus armas de cuerpo a cuerpo toda la batalla. Fortificado: toda la batalla, tira 1D6 por cada dado que le haga 3 o más de daño y con 5+ hace 1 menos. No puede hacerla con un enemigo encima."
+     "texto": "Da uno a alguien de los tuyos en su zona de control. Revitalizado: recupera 2D3 heridas. Enfurecido: Implacable en sus armas de cuerpo a cuerpo toda la batalla. Fortificado: toda la batalla, tira 1D6 por cada dado que le haga 3 o más de daño y con 5+ hace 1 menos. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1
+      },
+      "opciones": [
+       {
+        "id": "cura",
+        "nombre": "Revitalizado: cura 2D3"
+       },
+       {
+        "id": "enfurecido",
+        "nombre": "Enfurecido: Implacable"
+       }
+      ],
+      "dura": "partida",
+      "haz": [
+       {
+        "opcion": "cura",
+        "a": "elegido",
+        "cura": "2D3"
+       },
+       {
+        "opcion": "enfurecido",
+        "a": "elegido",
+        "pone": true
+       }
+      ]
+     },
+     "efecto": {
+      "en": "combatir",
+      "reglas": [
+       "Implacable"
+      ],
+      "tipo": "cuerpo"
+     }
     }
    ],
    "max": 1
@@ -1001,14 +1164,48 @@
    "habilidades": [
     {
      "nombre": "Disciplina rigurosa",
-     "texto": "Mientras estén a 6\" o menos de él, los tuyos pueden ignorar lo que les reste estar lesionados, también en sus armas. A quien se active dentro de esa distancia le dura toda la activación, aunque se aleje."
+     "texto": "Mientras estén a 6\" o menos de él, los tuyos pueden ignorar lo que les reste estar lesionados, también en sus armas. A quien se active dentro de esa distancia le dura toda la activación, aunque se aleje.",
+     "cerca": {
+      "radio": 6,
+      "yo": true,
+      "da": {
+       "rasgos": [
+        "ignora-movimiento",
+        "ignora-armas"
+       ]
+      }
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Imponer orden",
      "pa": 1,
-     "texto": "Otro de los tuyos visible a 3\" o menos hace gratis una acción de 1 PA, sin moverse más de 2\". Si es el Comunicador, no puede ser Señal ni Actuación sacrílega. No puede hacerla con un enemigo encima."
+     "texto": "Otro de los tuyos visible a 3\" o menos hace gratis una acción de 1 PA, sin moverse más de 2\". Si es el Comunicador, no puede ser Señal ni Actuación sacrílega. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 3,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "disparar",
+          "combatir",
+          "correr",
+          "reposicionarse",
+          "cargar",
+          "mision"
+         ],
+         "max": 2
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -1049,19 +1246,50 @@
    "habilidades": [
     {
      "nombre": "Avalancha de músculo",
-     "texto": "Al acabar el movimiento de una Carga puede hacer 1D3 de daño a un enemigo de su zona de control."
+     "texto": "Al acabar el movimiento de una Carga puede hacer 1D3 de daño a un enemigo de su zona de control.",
+     "uso": {
+      "en": "cargo",
+      "elige": {
+       "que": "enemigo",
+       "rango": 1
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "dano": "1D3"
+       }
+      ]
+     }
     },
     {
      "nombre": "Potenciación química",
-     "texto": "Puede ignorar cualquier cambio en su LPA, y no le afectan ni Aturdidora ni Choque de las armas enemigas."
+     "texto": "Puede ignorar cualquier cambio en su LPA, y no le afectan ni Aturdidora ni Choque de las armas enemigas.",
+     "rasgos": [
+      "ignora-lpa"
+     ],
+     "efecto": {
+      "en": "combatir",
+      "rival": {
+       "quita": [
+        "Choque"
+       ]
+      }
+     }
     },
     {
      "nombre": "Grandote",
-     "texto": "Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. Sí conserva su salvación por cobertura."
+     "texto": "Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. Sí conserva su salvación por cobertura.",
+     "rasgos": [
+      "sin-ligero"
+     ]
     },
     {
      "nombre": "Zoquete",
-     "texto": "Recoger un marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo."
+     "texto": "Recoger un marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo.",
+     "rebaja": {
+      "mision": -1,
+      "recoger": -1
+     }
     }
    ],
    "acciones": [],
@@ -1112,7 +1340,10 @@
    "habilidades": [
     {
      "nombre": "Activación en grupo",
-     "texto": "Al terminar su activación tienes que activar enseguida a otro Soldado listo, si queda alguno, antes de que juegue el rival. Nunca más de dos seguidos."
+     "texto": "Al terminar su activación tienes que activar enseguida a otro Soldado listo, si queda alguno, antes de que juegue el rival. Nunca más de dos seguidos.",
+     "grupo": [
+      "#soldado-traidor"
+     ]
     }
    ],
    "acciones": [],

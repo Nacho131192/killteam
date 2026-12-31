@@ -21,15 +21,164 @@
  "reglas": [
   {
    "nombre": "Habilidosos",
-   "texto": "Desde el segundo punto, en cada preparación ganas puntos según cuántos de los tuyos sigan en la mesa sin enemigos encima: 2 si son 5+, 1 si son de 1 a 4. Los que sobren se pierden al acabar el punto."
+   "texto": "Desde el segundo punto, en cada preparación ganas puntos según cuántos de los tuyos sigan en la mesa sin enemigos encima: 2 si son 5+, 1 si son de 1 a 4. Los que sobren se pierden al acabar el punto.",
+   "uso": {
+    "en": "preparacion",
+    "fijo": true,
+    "si": [
+     "desde:2",
+     "libres:1"
+    ],
+    "haz": [
+     {
+      "puntos": {
+       "id": "habilidoso",
+       "n": "1"
+      }
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "preparacion",
+     "fijo": true,
+     "si": [
+      "desde:2",
+      "libres:5"
+     ],
+     "haz": [
+      {
+       "puntos": {
+        "id": "habilidoso",
+        "n": "1"
+       }
+      }
+     ]
+    }
+   ]
   },
   {
    "nombre": "Puntos de Habilidosos",
-   "texto": "Puedes gastar 1 en cada activación de los tuyos, si no tiene enemigos encima: o suma 1 LPA hasta que acabe esa activación, antes o después de una de sus acciones, o al activarse se cura hasta 1D3+1 heridas."
+   "texto": "Puedes gastar 1 en cada activación de los tuyos, si no tiene enemigos encima: o suma 1 LPA hasta que acabe esa activación, antes o después de una de sus acciones, o al activarse se cura hasta 1D3+1 heridas.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!combatiente"
+    ],
+    "cuesta": {
+     "id": "habilidoso",
+     "n": 1
+    },
+    "veces": {
+     "activacion": 1
+    },
+    "si": [
+     "libre",
+     "!reaccion"
+    ],
+    "haz": [
+     {
+      "lpa": 1
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "activacion",
+     "quien": [
+      "!combatiente"
+     ],
+     "cuesta": {
+      "id": "habilidoso",
+      "n": 1
+     },
+     "veces": {
+      "activacion": 1
+     },
+     "si": [
+      "libre",
+      "sin-actuar",
+      "herido"
+     ],
+     "haz": [
+      {
+       "cura": "1D3+1"
+      }
+     ]
+    },
+    {
+     "en": "activacion",
+     "quien": [
+      "combatiente"
+     ],
+     "cuesta": {
+      "id": "habilidoso",
+      "n": 1
+     },
+     "veces": {
+      "activacion": 1
+     },
+     "si": [
+      "libre",
+      "!reaccion"
+     ],
+     "dura": "propia",
+     "haz": [
+      {
+       "lpa": 1
+      }
+     ]
+    },
+    {
+     "en": "activacion",
+     "quien": [
+      "combatiente"
+     ],
+     "cuesta": {
+      "id": "habilidoso",
+      "n": 1
+     },
+     "veces": {
+      "activacion": 1
+     },
+     "si": [
+      "libre",
+      "sin-actuar",
+      "herido"
+     ],
+     "haz": [
+      {
+       "cura": "4"
+      }
+     ]
+    }
+   ]
   },
   {
    "nombre": "Exploradores intrépidos",
-   "texto": "Gambito estratégico del primer punto: cada agente que esté entero dentro de tu zona de descenso puede Reposicionarse gratis, siempre que acabe por completo a 4\" o menos de ella."
+   "texto": "Gambito estratégico del primer punto: cada agente que esté entero dentro de tu zona de descenso puede Reposicionarse gratis, siempre que acabe por completo a 4\" o menos de ella.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "hasta:1"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "reposicionarse"
+      ],
+      "acaba": [
+       "zona"
+      ]
+     },
+     "si": [
+      "zona"
+     ]
+    }
+   }
   },
   {
    "nombre": "Posición oculta",
@@ -41,6 +190,13 @@
    "tipo": "familiar",
    "nombre": "Familiar caído",
    "radio": 0.4
+  }
+ ],
+ "contadores": [
+  {
+   "id": "habilidoso",
+   "nombre": "Habilidosos",
+   "borra": true
   }
  ],
  "agentes": [
@@ -119,11 +275,30 @@
    "habilidades": [
     {
      "nombre": "Aventurero veterano",
-     "texto": "En cada preparación, si está en la mesa y no tiene enemigos encima, ganas 1 punto de Habilidosos. Vale también en el primer punto."
+     "texto": "En cada preparación, si está en la mesa y no tiene enemigos encima, ganas 1 punto de Habilidosos. Vale también en el primer punto.",
+     "uso": {
+      "en": "preparacion",
+      "fijo": true,
+      "si": [
+       "libre"
+      ],
+      "haz": [
+       {
+        "puntos": {
+         "id": "habilidoso",
+         "n": "1"
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Convicción total",
-     "texto": "La primera vez en la batalla que fuera a caer, se queda con 1 herida y no puede caer durante el resto de esa acción. Los dados de ataque que falten por resolver se descartan, incluidos los suyos si estaba luchando."
+     "texto": "La primera vez en la batalla que fuera a caer, se queda con 1 herida y no puede caer durante el resto de esa acción. Los dados de ataque que falten por resolver se descartan, incluidos los suyos si estaba luchando.",
+     "salva": {
+      "propio": true,
+      "batalla": true
+     }
     }
    ],
    "acciones": [],
@@ -182,11 +357,24 @@
    "habilidades": [
     {
      "nombre": "Acechador",
-     "texto": "Puede Cargar aunque esté Oculto."
+     "texto": "Puede Cargar aunque esté Oculto.",
+     "rasgos": [
+      "cargar-oculto"
+     ]
     },
     {
      "nombre": "Dureza incontrolable",
-     "texto": "Si cae mientras se Combate, antes de retirarlo golpeas a su rival con uno de tus éxitos pendientes."
+     "texto": "Si cae mientras se Combate, antes de retirarlo golpeas a su rival con uno de tus éxitos pendientes.",
+     "uso": {
+      "en": "baja",
+      "fijo": true,
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "golpe"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -240,11 +428,52 @@
    "habilidades": [
     {
      "nombre": "Negociación implacable",
-     "texto": "Gambito estratégico: Dispara gratis en el acto. Si estaba Oculto, puedes pasarlo a Trabado para hacerlo."
+     "texto": "Gambito estratégico: Dispara gratis en el acto. Si estaba Oculto, puedes pasarlo a Trabado para hacerlo.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "libre"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "disparar"
+         ],
+         "trabarse": true
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Asesino descarado",
-     "texto": "Cada enemigo que cae por sus revólveres implacables asusta a los que él viera a 2\" o menos: tira 1D6 por cada uno y, si el resultado supera su LPA, pierde 1 LPA hasta el final de su próxima activación."
+     "texto": "Cada enemigo que cae por sus revólveres implacables asusta a los que él viera a 2\" o menos: tira 1D6 por cada uno y, si el resultado supera su LPA, pierde 1 LPA hasta el final de su próxima activación.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "si": [
+       "disparo-ultimo",
+       "arma-ultima:revolver"
+      ],
+      "haz": [
+       {
+        "a": "cerca",
+        "desde": "rival",
+        "radio": 2,
+        "ve": true,
+        "cadaUno": {
+         "dado": "1D6",
+         "con": "lpa"
+        },
+        "lpa": -1
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -390,11 +619,89 @@
    "habilidades": [
     {
      "nombre": "Campo de minas",
-     "texto": "Junto con el equipo colocas bocabajo 5 marcadores: 3 minas y 2 en blanco. Ninguno puede quedar a 2\" o menos de otro marcador, un acceso o terreno Accesible, ni a 6\" o menos de la zona de descenso rival o de otra de tus minas. Cuando el Ferrobraek queda listo sin enemigos encima, puede volver a ocultar uno ya descubierto en su zona de control."
+     "texto": "Junto con el equipo colocas bocabajo 5 marcadores: 3 minas y 2 en blanco. Ninguno puede quedar a 2\" o menos de otro marcador, un acceso o terreno Accesible, ni a 6\" o menos de la zona de descenso rival o de otra de tus minas. Cuando el Ferrobraek queda listo sin enemigos encima, puede volver a ocultar uno ya descubierto en su zona de control.",
+     "uso": {
+      "en": "revela",
+      "veces": {
+       "batalla": 3
+      },
+      "elige": {
+       "que": "sitio"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "ap-pex",
+         "nombre": "Mina Ap-Pex",
+         "radio": 0.4,
+         "dura": "partida",
+         "cuantos": 3
+        }
+       }
+      ]
+     },
+     "usos2": [
+      {
+       "en": "revela",
+       "veces": {
+        "batalla": 3
+       },
+       "elige": {
+        "que": "sitio"
+       },
+       "haz": [
+        {
+         "marca": {
+          "tipo": "ap-pex",
+          "nombre": "Mina Ap-Pex",
+          "radio": 0.4,
+          "dura": "partida",
+          "cuantos": 3
+         }
+        }
+       ]
+      },
+      {
+       "en": "revela",
+       "veces": {
+        "batalla": 3
+       },
+       "elige": {
+        "que": "sitio"
+       },
+       "haz": [
+        {
+         "marca": {
+          "tipo": "ap-pex",
+          "nombre": "Mina Ap-Pex",
+          "radio": 0.4,
+          "dura": "partida",
+          "cuantos": 3
+         }
+        }
+       ]
+      }
+     ]
     },
     {
      "nombre": "Minas AP-Pex",
-     "texto": "Se descubre un marcador cuando entra en la zona de control de un enemigo y no hay ninguno de los tuyos con él en la suya. En blanco no pasa nada. Si es mina, hace 3 de daño y tiras 1D6: si sale menos que su Salvación, sufre también ese resultado. Si sobrevive, su acción acaba ahí mismo. El marcador se queda en la mesa."
+     "texto": "Se descubre un marcador cuando entra en la zona de control de un enemigo y no hay ninguno de los tuyos con él en la suya. En blanco no pasa nada. Si es mina, hace 3 de daño y tiras 1D6: si sale menos que su Salvación, sufre también ese resultado. Si sobrevive, su acción acaba ahí mismo. El marcador se queda en la mesa.",
+     "uso": {
+      "en": "pisa",
+      "fijo": true,
+      "haz": [
+       {
+        "quita": "ap-pex"
+       },
+       {
+        "a": "rival",
+        "dano": "3"
+       },
+       {
+        "especial": "salv"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],

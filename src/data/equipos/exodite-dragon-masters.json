@@ -71,7 +71,30 @@
   },
   {
    "nombre": "Veloces cual rayo",
-   "texto": "Todos empiezan con VELOCIDAD 3-. Un jinete sube a 4+ si mueve 4\" o más en un Esprintar y a 7+ si son 7\" o más; baja a 3- si retrocede, mueve menos o acaba su activación sin Esprintar. Cuando les disparan, con 4+ guardas un dado de defensa como éxito normal sin lanzarlo y con 7+ lo guardas como crítico. Los dracolitas la ganan según su ficha."
+   "texto": "Todos empiezan con VELOCIDAD 3-. Un jinete sube a 4+ si mueve 4\" o más en un Esprintar y a 7+ si son 7\" o más; baja a 3- si retrocede, mueve menos o acaba su activación sin Esprintar. Cuando les disparan, con 4+ guardas un dado de defensa como éxito normal sin lanzarlo y con 7+ lo guardas como crítico. Los dracolitas la ganan según su ficha.",
+   "claves": [
+    "montado"
+   ],
+   "efectos": [
+    {
+     "en": "defender",
+     "fijo": 1,
+     "si": [
+      "ficha:velocidad",
+      "!ficha:velocidad:2"
+     ],
+     "condicion": "VELOCIDAD 4+"
+    },
+    {
+     "en": "defender",
+     "fijo": 1,
+     "mejora": "normal",
+     "si": [
+      "ficha:velocidad:2"
+     ],
+     "condicion": "VELOCIDAD 7+"
+    }
+   ]
   }
  ],
  "reserva": {
@@ -165,7 +188,13 @@
    "habilidades": [
     {
      "nombre": "Escudo de escamas",
-     "texto": "Si el tirador no guarda ningún crítico, la Penetración de su arma baja 1 contra él (Penetración 1 desaparece)."
+     "texto": "Si el tirador no guarda ningún crítico, la Penetración de su arma baja 1 contra él (Penetración 1 desaparece).",
+     "efecto": {
+      "en": "defender",
+      "rival": {
+       "perfora": 1
+      }
+     }
     },
     {
      "nombre": "Mejoras de Filo del Clan",
@@ -300,7 +329,10 @@
     },
     {
      "nombre": "Escama oscura implacable",
-     "texto": "Las lesiones no empeoran el Impactar de los colmillos y espolones de su dracocorcel."
+     "texto": "Las lesiones no empeoran el Impactar de los colmillos y espolones de su dracocorcel.",
+     "rasgos": [
+      "ignora-armas"
+     ]
     },
     {
      "nombre": "Mejoras de Leyacechador",
@@ -324,7 +356,16 @@
     },
     {
      "nombre": "Manto crepuscular",
-     "texto": "Mejora. Cuando le disparen desde más de 8\": si no tiene salvación por cobertura, guarda un dado de defensa como éxito normal sin tirarlo; si la tiene, puede guardar una de ellas como crítica."
+     "texto": "Mejora. Cuando le disparen desde más de 8\": si no tiene salvación por cobertura, guarda un dado de defensa como éxito normal sin tirarlo; si la tiene, puede guardar una de ellas como crítica.",
+     "efecto": {
+      "en": "defender",
+      "fijo": 1,
+      "si": [
+       "lejano:8",
+       "!cubierto"
+      ],
+      "condicion": "Le disparan desde más de 8\""
+     }
     }
    ],
    "acciones": [
@@ -479,24 +520,95 @@
      "nombre": "Canción de renovación",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Psíquica. Cura 2D3 heridas a un compañero visible o, si lo prefieres, 1D3 a cada uno de tus agentes. Una vez por punto y sin enemigos encima."
+     "texto": "Psíquica. Cura 2D3 heridas a un compañero visible o, si lo prefieres, 1D3 a cada uno de tus agentes. Una vez por punto y sin enemigos encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "ve": true,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     },
     {
      "nombre": "Lamentos del mundo",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Mejora psíquica. Un enemigo visible y los demás enemigos a 2\" o menos de él pierden 2\" de Movimiento hasta acabar su próxima activación (no se suma a las lesiones). Además, tira 2D3 por cada uno: sufre tanto daño como difiera la tirada de su nuevo Movimiento. No afecta a montados. Una vez por punto y sin enemigos encima."
+     "texto": "Mejora psíquica. Un enemigo visible y los demás enemigos a 2\" o menos de él pierden 2\" de Movimiento hasta acabar su próxima activación (no se suma a las lesiones). Además, tira 2D3 por cada uno: sufre tanto daño como difiera la tirada de su nuevo Movimiento. No afecta a montados. Una vez por punto y sin enemigos encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "mov": "-2"
+       },
+       {
+        "a": "cerca",
+        "desde": "elegido",
+        "radio": 2,
+        "mov": "-2"
+       }
+      ]
+     }
     },
     {
      "nombre": "Purificación de la luna pálida",
      "pa": 1,
-     "texto": "Mejora psíquica. Libra a un compañero visible de un efecto o cambio de atributos que le haya puesto el rival (veneno, −1 LPA…), con todas sus fichas. No cura, ni quita lesiones, reglas de la misión o efectos ligados a una zona. No puede hacerlo con un enemigo encima; sí en sus dos activaciones del punto."
+     "texto": "Mejora psíquica. Libra a un compañero visible de un efecto o cambio de atributos que le haya puesto el rival (veneno, −1 LPA…), con todas sus fichas. No cura, ni quita lesiones, reglas de la misión o efectos ligados a una zona. No puede hacerlo con un enemigo encima; sí en sus dos activaciones del punto.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "ve": true,
+       "si": [
+        "estorbado"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "limpia": true
+       }
+      ]
+     }
     },
     {
      "nombre": "Viento protector",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Mejora psíquica. Un compañero visible cuenta con un nivel más de VELOCIDAD: de 3- a 4+, o de 4+ a 7+. Dura hasta la primera activación del Cantarroca en el próximo punto, o hasta que este caiga o la repita. Una vez por punto y sin enemigos encima."
+     "texto": "Mejora psíquica. Un compañero visible cuenta con un nivel más de VELOCIDAD: de 3- a 4+, o de 4+ a 7+. Dura hasta la primera activación del Cantarroca en el próximo punto, o hasta que este caiga o la repita. Una vez por punto y sin enemigos encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "ve": true,
+       "quien": [
+        "montado"
+       ],
+       "si": [
+        "!ficha:velocidad:2"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "velocidad",
+        "apila": true
+       }
+      ]
+     }
     }
    ],
    "max": 1,

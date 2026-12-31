@@ -15,11 +15,91 @@
  "reglas": [
   {
    "nombre": "Habilidades de campo de élite",
-   "texto": "En cada preparación ganas 1 punto de habilidades de campo (PHC), o 2 si tu Vocooperador está en la mesa sin enemigos encima; los que sobren se pierden al acabar el punto. Cuando un enemigo Trabado termine una acción en su activación, gasta 1 PHC para interrumpirlo: un compañero listo y sin enemigos encima Dispara, Corre o se Reposiciona gratis. Una interrupción por activación enemiga, contando Ponerse en guardia, y una acción gratis por compañero y punto de inflexión."
+   "texto": "En cada preparación ganas 1 punto de habilidades de campo (PHC), o 2 si tu Vocooperador está en la mesa sin enemigos encima; los que sobren se pierden al acabar el punto. Cuando un enemigo Trabado termine una acción en su activación, gasta 1 PHC para interrumpirlo: un compañero listo y sin enemigos encima Dispara, Corre o se Reposiciona gratis. Una interrupción por activación enemiga, contando Ponerse en guardia, y una acción gratis por compañero y punto de inflexión.",
+   "uso": {
+    "en": "preparacion",
+    "fijo": true,
+    "haz": [
+     {
+      "puntos": {
+       "id": "phc",
+       "n": "1"
+      }
+     },
+     {
+      "si": [
+       "vive-libre:vocooperador"
+      ],
+      "puntos": {
+       "id": "phc",
+       "n": "1"
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Habilidades de campo de élite (Disparar)",
-   "texto": "Puede cambiar de orden para hacerlo, pero solo contra el enemigo interrumpido. Aunque tenga encima a ese enemigo, y a nadie más, dispara igual, como en un disparo a bocajarro de Ponerse en guardia. No sirve para Ponerse en guardia."
+   "texto": "Puede cambiar de orden para hacerlo, pero solo contra el enemigo interrumpido. Aunque tenga encima a ese enemigo, y a nadie más, dispara igual, como en un disparo a bocajarro de Ponerse en guardia. No sirve para Ponerse en guardia.",
+   "uso": {
+    "en": "mueve-rival",
+    "cuesta": {
+     "id": "phc",
+     "n": 1
+    },
+    "veces": {
+     "activacion": 1,
+     "agentePunto": 1
+    },
+    "si": [
+     "rival-trabado",
+     "listo",
+     "libre",
+     "ve"
+    ],
+    "haz": [
+     {
+      "a": "yo",
+      "libre": {
+       "acciones": [
+        "disparar"
+       ],
+       "contra": "rival",
+       "trabarse": true
+      }
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "fin-rival",
+     "cuesta": {
+      "id": "phc",
+      "n": 1
+     },
+     "veces": {
+      "agentePunto": 1
+     },
+     "si": [
+      "rival-trabado",
+      "listo",
+      "libre",
+      "ve"
+     ],
+     "haz": [
+      {
+       "a": "yo",
+       "libre": {
+        "acciones": [
+         "disparar"
+        ],
+        "contra": "rival",
+        "trabarse": true
+       }
+      }
+     ]
+    }
+   ]
   },
   {
    "nombre": "Habilidades de campo de élite (moverse)",
@@ -71,14 +151,44 @@
     },
     {
      "nombre": "Prescindible",
-     "texto": "Solo puede hacer Señal: no reacciona, no contraataca, no apoya en combate ni disputa marcadores o zonas. No cuenta como baja ni para el tamaño de tu comando, ni en puntos por escapar, sobrevivir o caer. Cualquiera puede atravesarla. El rival puede ignorar su zona de control, y tú también al elegir blanco para Disparar."
+     "texto": "Solo puede hacer Señal: no reacciona, no contraataca, no apoya en combate ni disputa marcadores o zonas. No cuenta como baja ni para el tamaño de tu comando, ni en puntos por escapar, sobrevivir o caer. Cualquiera puede atravesarla. El rival puede ignorar su zona de control, y tú también al elegir blanco para Disparar.",
+     "control": -9,
+     "rasgos": [
+      "no-recoge"
+     ],
+     "veta": [
+      "reposicionarse",
+      "correr",
+      "cargar",
+      "retroceder",
+      "disparar",
+      "combatir",
+      "recoger",
+      "colocar",
+      "mision",
+      "guardia"
+     ]
     }
    ],
    "acciones": [
     {
      "nombre": "Señal",
      "pa": 1,
-     "texto": "Otro compañero a 6\" o menos, aunque no lo vea, gana +1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Otro compañero a 6\" o menos, aunque no lo vea, gana +1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ]
   },
@@ -107,14 +217,51 @@
    "habilidades": [
     {
      "nombre": "¡Sanitario!",
-     "texto": "Una vez por punto de inflexión, cuando otro compañero visible a 3\" o menos (no la Vocobaliza) fuera a caer y ninguno de los dos tenga enemigos encima: queda con 1 herida y no cae en esa acción. Después puede Correr gratis si acaba en zona de control del Medicae. Los dos pierden 1 LPA hasta acabar su próxima activación; si ocurre en la del herido, esta termina. No vale si el Medicae ha caído o era blanco, principal o secundario, de ese disparo."
+     "texto": "Una vez por punto de inflexión, cuando otro compañero visible a 3\" o menos (no la Vocobaliza) fuera a caer y ninguno de los dos tenga enemigos encima: queda con 1 herida y no cae en esa acción. Después puede Correr gratis si acaba en zona de control del Medicae. Los dos pierden 1 LPA hasta acabar su próxima activación; si ocurre en la del herido, esta termina. No vale si el Medicae ha caído o era blanco, principal o secundario, de ese disparo.",
+     "salva": {
+      "radio": 3,
+      "con": 1,
+      "cansa": true,
+      "quien": [
+       "!vocobaliza"
+      ]
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Botiquín",
      "pa": 0,
-     "texto": "Un compañero en su zona de control (no la Vocobaliza) recupera 2D3 heridas, salvo que ya le aplicaras ¡Sanitario! en este punto de inflexión. No puede hacerlo con un enemigo encima."
+     "texto": "Un compañero en su zona de control (no la Vocobaliza) recupera 2D3 heridas, salvo que ya le aplicaras ¡Sanitario! en este punto de inflexión. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     }
    ]
   },
@@ -147,11 +294,58 @@
     },
     {
      "nombre": "Mina de fusión",
-     "texto": "Lleva tu marcador de mina, que puede Recoger como cualquier otro. Al colocarlo puede Correr gratis. No puede dejarlo en zona de control enemiga; si cae llevándolo y no se puede colocar, se retira con él."
+     "texto": "Lleva tu marcador de mina, que puede Recoger como cualquier otro. Al colocarlo puede Correr gratis. No puede dejarlo en zona de control enemiga; si cae llevándolo y no se puede colocar, se retira con él.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "batalla": 1
+      },
+      "si": [
+       "libre"
+      ],
+      "elige": {
+       "que": "sitio",
+       "rango": 1.5
+      },
+      "haz": [
+       {
+        "gasta": 1
+       },
+       {
+        "marca": {
+         "tipo": "mina-fusion",
+         "nombre": "Mina de fusión",
+         "radio": 0.4,
+         "dura": "partida"
+        }
+       },
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Mina de proximidad",
-     "texto": "El primer otro agente, de cualquier bando, que tenga la mina en su zona de control sufre 2D6+3 y, si sobrevive, termina ahí su acción; la mina se retira. El Granadero ni la activa ni sufre su daño. Si no cabe donde toca, muévela lo mínimo."
+     "texto": "El primer otro agente, de cualquier bando, que tenga la mina en su zona de control sufre 2D6+3 y, si sobrevive, termina ahí su acción; la mina se retira. El Granadero ni la activa ni sufre su daño. Si no cabe donde toca, muévela lo mínimo.",
+     "uso": {
+      "en": "pisa",
+      "fijo": true,
+      "haz": [
+       {
+        "quita": "mina-fusion"
+       },
+       {
+        "a": "rival",
+        "dano": "2D6+3"
+       }
+      ]
+     }
     }
    ]
   },
@@ -230,14 +424,48 @@
    "habilidades": [
     {
      "nombre": "Asistencia en combate",
-     "texto": "Cuando dispare otro compañero que esté en su zona de control, repite uno de los dados de ataque."
+     "texto": "Cuando dispare otro compañero que esté en su zona de control, repite uno de los dados de ataque.",
+     "cerca": {
+      "radio": 1,
+      "da": {
+       "efecto": {
+        "en": "disparar",
+        "repite": 1
+       }
+      }
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Cargar arma",
      "pa": 1,
-     "texto": "Un compañero en su zona de control y a más de 3\" de todo enemigo Dispara gratis (no vale Ponerse en guardia), cambiando de orden si quiere. El Cargador no puede hacerlo con un enemigo encima, ni al reaccionar, ni en la misma activación en que Cargue, Corra o Dispare."
+     "texto": "Un compañero en su zona de control y a más de 3\" de todo enemigo Dispara gratis (no vale Ponerse en guardia), cambiando de orden si quiere. El Cargador no puede hacerlo con un enemigo encima, ni al reaccionar, ni en la misma activación en que Cargue, Corra o Dispare.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "lejos:3"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "disparar"
+         ],
+         "trabarse": true
+        }
+       }
+      ],
+      "si": [
+       "!reaccion",
+       "!hizo:cargar/correr/disparar"
+      ]
+     }
     }
    ]
   },
@@ -314,7 +542,27 @@
    "habilidades": [
     {
      "nombre": "Fuego de supresión",
-     "texto": "Mientras esté Trabado y sin enemigos encima, los enemigos visibles a 3\" o menos tiran 1 dado de ataque menos con todas sus armas (mínimo 1). No funciona en un punto de inflexión en el que haya Cargado."
+     "texto": "Mientras esté Trabado y sin enemigos encima, los enemigos visibles a 3\" o menos tiran 1 dado de ataque menos con todas sus armas (mínimo 1). No funciona en un punto de inflexión en el que haya Cargado.",
+     "si": [
+      "trabado",
+      "libre",
+      "!hizo-hoy:cargar"
+     ],
+     "aura": {
+      "radio": 3,
+      "sufre": {
+       "efectos": [
+        {
+         "en": "disparar",
+         "ataques": -1
+        },
+        {
+         "en": "combatir",
+         "ataques": -1
+        }
+       ]
+      }
+     }
     }
    ]
   },
@@ -344,7 +592,24 @@
     {
      "nombre": "Señal",
      "pa": 1,
-     "texto": "Apoyo. Otro compañero visible, menos la Vocobaliza, gana +1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro compañero visible, menos la Vocobaliza, gana +1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "ve": true,
+       "quien": [
+        "!vocobaliza"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ]
   },
@@ -685,5 +950,12 @@
   "Tirador: la lista de selección le da puños y su carta, culata (3 ataques, 4+, 2/3). Se usa la carta.",
   "Zona preparada del Guía: la app no deja elegir una quinta opción de equipo.",
   "A mano todavía: el PHC de Reacciones instantáneas."
+ ],
+ "contadores": [
+  {
+   "id": "phc",
+   "nombre": "Habilidades de campo",
+   "borra": true
+  }
  ]
 }

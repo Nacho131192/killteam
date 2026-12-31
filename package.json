@@ -1,7 +1,7 @@
 {
   "name": "hierro-y-ceniza",
   "private": true,
-  "version": "2.4.0",
+  "version": "3.0.0",
   "description": "Mesa de guerra digital en español para jugar escaramuzas de miniaturas. Proyecto personal no oficial.",
   "type": "module",
   "scripts": {
@@ -14,6 +14,7 @@
     "equipos": "vitest run --config vitest.equipos.config.ts",
     "estres": "vitest run --config vitest.estres.config.ts",
     "torneo": "vitest run --config vitest.torneo.config.ts",
+    "entrenar": "vite build --config vite.entreno.config.ts && node dist-entreno/entrenar.js",
     "probar-pdf": "vitest run --config vitest.pdf.config.ts"
   },
   "dependencies": {

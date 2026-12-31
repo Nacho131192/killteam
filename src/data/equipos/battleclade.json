@@ -21,7 +21,45 @@
  "reglas": [
   {
    "nombre": "Red noosférica",
-   "texto": "Una vez en la activación de cada Servidor, antes o después de una acción, puede gastar 1 PA en Transferir potencia: al terminar, y antes de que active el rival, otro Servidor Reacciona en red. Nadie con LPA menor que 2 puede hacer ni una cosa ni la otra."
+   "texto": "Una vez en la activación de cada Servidor, antes o después de una acción, puede gastar 1 PA en Transferir potencia: al terminar, y antes de que active el rival, otro Servidor Reacciona en red. Nadie con LPA menor que 2 puede hacer ni una cosa ni la otra.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "servidor"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "si": [
+     "libre"
+    ],
+    "elige": {
+     "que": "amigo",
+     "quien": [
+      "servidor"
+     ],
+     "si": [
+      "hoy-no:equipo/red-noosferica"
+     ]
+    },
+    "haz": [
+     {
+      "gasta": 1
+     },
+     {
+      "a": "elegido",
+      "libre": {
+       "acciones": [
+        "disparar",
+        "combatir",
+        "mision",
+        "correr"
+       ],
+       "max": 2
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Reaccionar en red",
@@ -83,14 +121,74 @@
    "habilidades": [
     {
      "nombre": "Buscador de misterios divinos",
-     "texto": "Gambito estratégico: hace gratis una de estas acciones: Omniescáner, Retroceder, Reposicionarse, colocar o recoger un marcador, o una de misión. Si se mueve sin llevar un marcador, acaba dentro de tu zona de descenso (o lo más cerca que pueda) o con un objetivo o marcador de misión tuyo en su zona de control."
+     "texto": "Gambito estratégico: hace gratis una de estas acciones: Omniescáner, Retroceder, Reposicionarse, colocar o recoger un marcador, o una de misión. Si se mueve sin llevar un marcador, acaba dentro de tu zona de descenso (o lo más cerca que pueda) o con un objetivo o marcador de misión tuyo en su zona de control.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "actor": true,
+      "si": [
+       "libre"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "reposicionarse",
+          "recoger",
+          "colocar",
+          "mision"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Omniescáner",
      "pa": 1,
-     "texto": "Marca a un enemigo que esté a 8\" o menos o que él vea. Al disparar, combatir o contraatacar contra ese enemigo, tus agentes ganan Incesante. No puede hacerla con un enemigo encima."
+     "texto": "Marca a un enemigo que esté a 8\" o menos o que él vea. Al disparar, combatir o contraatacar contra ese enemigo, tus agentes ganan Incesante. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 8
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Incesante"
+       ],
+       "si": [
+        "rival-efecto:a:tecnoarqueologo-de-clado-de-batalla/omniescaner"
+       ],
+       "condicion": "Es el enemigo escaneado"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Incesante"
+       ],
+       "si": [
+        "rival-efecto:a:tecnoarqueologo-de-clado-de-batalla/omniescaner"
+       ],
+       "condicion": "Es el enemigo escaneado"
+      }
+     ]
     }
    ],
    "max": 1,
@@ -149,13 +247,41 @@
      "nombre": "Acumulador datacoronario",
      "pa": 1,
      "veces": 2,
-     "texto": "Apoyo. Cuenta los objetivos que disputan tus agentes a 6\" o menos del Supervisor o del Autotransmisor y tira 1D3: si no sacas más que esa cuenta, ganas 1 PM. Puede repetirla en la activación, eligiendo cada vez un agente distinto. No puede hacerla con un enemigo encima. El Aparato de comunicaciones suma sus 3\" solo si lo controla quien mide."
+     "texto": "Apoyo. Cuenta los objetivos que disputan tus agentes a 6\" o menos del Supervisor o del Autotransmisor y tira 1D3: si no sacas más que esa cuenta, ganas 1 PM. Puede repetirla en la activación, eligiendo cada vez un agente distinto. No puede hacerla con un enemigo encima. El Aparato de comunicaciones suma sus 3\" solo si lo controla quien mide.",
+     "uso": {
+      "en": "accion",
+      "haz": [
+       {
+        "especial": "nodo-pm"
+       }
+      ]
+     }
     },
     {
      "nombre": "Anulación de red",
      "pa": 1,
      "veces": 2,
-     "texto": "Apoyo. Un Servidor a 6\" o menos del Supervisor o del Autotransmisor Corre gratis o Reacciona en red en el acto, sin que nadie Transfiera potencia. Luego sigue la activación. Puede hacerla dos veces, con Servidores distintos, y nunca con un enemigo encima."
+     "texto": "Apoyo. Un Servidor a 6\" o menos del Supervisor o del Autotransmisor Corre gratis o Reacciona en red en el acto, sin que nadie Transfiera potencia. Luego sigue la activación. Puede hacerla dos veces, con Servidores distintos, y nunca con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "quien": [
+        "servidor"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -198,14 +324,56 @@
    "habilidades": [
     {
      "nombre": "Ojo aquiliano",
-     "texto": "Mientras no tenga enemigos encima, los disparos de tus agentes contra cualquier enemigo que él vea ganan Saturación."
+     "texto": "Mientras no tenga enemigos encima, los disparos de tus agentes contra cualquier enemigo que él vea ganan Saturación.",
+     "uso": {
+      "en": "gambito",
+      "todos": true
+     },
+     "efecto": {
+      "en": "disparar",
+      "reglas": [
+       "Saturación"
+      ],
+      "si": [
+       "visto-por:autotransmisor"
+      ],
+      "condicion": "Lo ve el Autotransmisor"
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Mirada del Omnissiah",
      "pa": 1,
-     "texto": "Elige a un enemigo visible. Durante el resto del punto, cuando uno de los tuyos le dispare puedes darle Buscadora (Ligero) a su arma y tratar al blanco como no ofuscado. No puede hacerla con un enemigo encima."
+     "texto": "Elige a un enemigo visible. Durante el resto del punto, cuando uno de los tuyos le dispare puedes darle Buscadora (Ligero) a su arma y tratar al blanco como no ofuscado. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Buscadora (ligero)"
+       ],
+       "aclara": true,
+       "si": [
+        "rival-efecto:a:servidor-autotransmisor-de-clado-de-batalla/mirada-del-omnissiah"
+       ],
+       "condicion": "Es el enemigo avistado"
+      }
+     ]
     }
    ],
    "max": 1
@@ -279,7 +447,24 @@
     {
      "nombre": "Abrir brecha",
      "pa": 1,
-     "texto": "Deja un marcador de Brecha en su zona de control, pegado a un elemento de terreno. Para quien esté a 1\" o menos del marcador, las partes de ese terreno de hasta 1\" de grosor son Accesibles. Necesita terreno en su zona de control y ningún enemigo encima."
+     "texto": "Deja un marcador de Brecha en su zona de control, pegado a un elemento de terreno. Para quien esté a 1\" o menos del marcador, las partes de ese terreno de hasta 1\" de grosor son Accesibles. Necesita terreno en su zona de control y ningún enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "brecha",
+         "nombre": "Brecha",
+         "radio": 1,
+         "dura": "partida",
+         "cuantos": 3
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -321,14 +506,47 @@
    "habilidades": [
     {
      "nombre": "Matriz de mecanosutura",
-     "texto": "Una vez por punto, si otro de los tuyos va a caer a la vista del Tecnomédico y a 3\" o menos, sin enemigos encima de ninguno, aguanta con 1 herida lo que quede de acción y luego puede Correr gratis hasta quedar en su zona de control. Ambos pierden 1 LPA hasta acabar su próxima activación, y si era el turno del salvado, termina. No sirve si el Tecnomédico cae o iba a ser blanco, primario o secundario, de ese disparo."
+     "texto": "Una vez por punto, si otro de los tuyos va a caer a la vista del Tecnomédico y a 3\" o menos, sin enemigos encima de ninguno, aguanta con 1 herida lo que quede de acción y luego puede Correr gratis hasta quedar en su zona de control. Ambos pierden 1 LPA hasta acabar su próxima activación, y si era el turno del salvado, termina. No sirve si el Tecnomédico cae o iba a ser blanco, primario o secundario, de ese disparo.",
+     "salva": {
+      "radio": 3,
+      "cansa": true
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Reparación conveniente",
      "pa": 1,
-     "texto": "Uno de los tuyos en su zona de control recupera 1D3+3 heridas, salvo que la Matriz de mecanosutura ya lo haya salvado en este punto. No puede hacerla con un enemigo encima."
+     "texto": "Uno de los tuyos en su zona de control recupera 1D3+3 heridas, salvo que la Matriz de mecanosutura ya lo haya salvado en este punto. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "1D3+3"
+       }
+      ]
+     }
     }
    ],
    "max": 1

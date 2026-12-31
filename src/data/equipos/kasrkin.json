@@ -221,7 +221,21 @@
         {
           "nombre": "Orden táctica",
           "pa": 0,
-          "texto": "Un agente amigo recibe además otra Habilidad con armas que no tenga, hasta la próxima preparación. O bien recolocas tu marcador de Barrer área."
+          "texto": "Un agente amigo recibe además otra Habilidad con armas que no tenga, hasta la próxima preparación. O bien recolocas tu marcador de Barrer área.",
+          "uso": {
+            "en": "accion",
+            "elige": {
+              "que": "amigo",
+              "otro": false
+            },
+            "haz": [
+              {
+                "a": "elegido",
+                "da": "opcion"
+              }
+            ],
+            "opciones": "gambitos"
+          }
         }
       ],
       "max": 1,
@@ -306,14 +320,48 @@
       "habilidades": [
         {
           "nombre": "¡Sanitario!",
-          "texto": "Una vez por punto de inflexión: si un compañero visible a 3\" o menos fuera a caer, y ninguno de los dos tiene enemigos en su zona de control, sobrevive con 1 herida. Después puede Correr gratis hasta quedar junto al médico. Ambos pierden 1 LPA hasta acabar su próxima activación."
+          "texto": "Una vez por punto de inflexión: si un compañero visible a 3\" o menos fuera a caer, y ninguno de los dos tiene enemigos en su zona de control, sobrevive con 1 herida. Después puede Correr gratis hasta quedar junto al médico. Ambos pierden 1 LPA hasta acabar su próxima activación.",
+          "salva": {
+            "radio": 3,
+            "con": 1,
+            "cansa": true
+          },
+          "uso": {
+            "en": "salvado",
+            "haz": [
+              {
+                "a": "rival",
+                "libre": {
+                  "acciones": [
+                    "correr"
+                  ]
+                }
+              }
+            ]
+          }
         }
       ],
       "acciones": [
         {
           "nombre": "Botiquín",
           "pa": 0,
-          "texto": "Un compañero en zona de control recupera 2D3 heridas, salvo que ya se le aplicara ¡Sanitario! en este punto de inflexión."
+          "texto": "Un compañero en zona de control recupera 2D3 heridas, salvo que ya se le aplicara ¡Sanitario! en este punto de inflexión.",
+          "uso": {
+            "en": "accion",
+            "elige": {
+              "que": "amigo",
+              "rango": 1,
+              "si": [
+                "herido"
+              ]
+            },
+            "haz": [
+              {
+                "a": "elegido",
+                "cura": "2D3"
+              }
+            ]
+          }
         }
       ],
       "max": 1
@@ -364,11 +412,58 @@
       "habilidades": [
         {
           "nombre": "Mina de fusión",
-          "texto": "Lleva un marcador de mina. Al colocarlo puede Correr gratis. No puede dejarlo en zona de control enemiga."
+          "texto": "Lleva un marcador de mina. Al colocarlo puede Correr gratis. No puede dejarlo en zona de control enemiga.",
+          "uso": {
+            "en": "activacion",
+            "veces": {
+              "batalla": 1
+            },
+            "si": [
+              "libre"
+            ],
+            "elige": {
+              "que": "sitio",
+              "rango": 1.5
+            },
+            "haz": [
+              {
+                "gasta": 1
+              },
+              {
+                "marca": {
+                  "tipo": "mina-fusion",
+                  "nombre": "Mina de fusión",
+                  "radio": 0.4,
+                  "dura": "partida"
+                }
+              },
+              {
+                "a": "yo",
+                "libre": {
+                  "acciones": [
+                    "correr"
+                  ]
+                }
+              }
+            ]
+          }
         },
         {
           "nombre": "Mina de proximidad",
-          "texto": "El primer otro agente que tenga la mina en su zona de control sufre 2D6+3 de daño y termina su acción; la mina se retira."
+          "texto": "El primer otro agente que tenga la mina en su zona de control sufre 2D6+3 de daño y termina su acción; la mina se retira.",
+          "uso": {
+            "en": "pisa",
+            "fijo": true,
+            "haz": [
+              {
+                "quita": "mina-fusion"
+              },
+              {
+                "a": "rival",
+                "dano": "2D6+3"
+              }
+            ]
+          }
         },
         {
           "nombre": "Blindaje antiexplosiones",
@@ -716,14 +811,31 @@
       "habilidades": [
         {
           "nombre": "Reconocer zona",
-          "texto": "Si es el agente elegido para Reubicarse, ese ardid te cuesta 0 PM."
+          "texto": "Si es el agente elegido para Reubicarse, ese ardid te cuesta 0 PM.",
+          "gratis": {
+            "ardid": [
+              "reubicarse"
+            ],
+            "si": [
+              "clave:#soldado-de-reconocimiento"
+            ]
+          }
         }
       ],
       "acciones": [
         {
           "nombre": "Escaneo auspex",
           "pa": 1,
-          "texto": "Hasta su próxima activación, los enemigos a 8\" o menos quedan escaneados: tus agentes nunca los consideran ofuscados."
+          "texto": "Hasta su próxima activación, los enemigos a 8\" o menos quedan escaneados: tus agentes nunca los consideran ofuscados.",
+          "uso": {
+            "en": "accion",
+            "dura": "propia",
+            "haz": [
+              {
+                "efecto": "auspex"
+              }
+            ]
+          }
         }
       ],
       "max": 1
@@ -912,7 +1024,20 @@
           "nombre": "Comunicaciones de batalla",
           "pa": 1,
           "veces": 2,
-          "texto": "Otro agente amigo gana +1 LPA (tope 3) hasta el final de su próxima activación. Puede hacerlo dos veces por activación."
+          "texto": "Otro agente amigo gana +1 LPA (tope 3) hasta el final de su próxima activación. Puede hacerlo dos veces por activación.",
+          "uso": {
+            "en": "accion",
+            "elige": {
+              "que": "amigo"
+            },
+            "haz": [
+              {
+                "a": "elegido",
+                "lpa": 1
+              }
+            ],
+            "dura": "activacion"
+          }
         }
       ],
       "max": 1

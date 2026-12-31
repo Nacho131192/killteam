@@ -24,28 +24,116 @@
    "claves": [
     "Espectro aullante"
    ],
-   "texto": "Si en su activación solo ha Cargado y Combatido, y en ese combate ha hecho caer a un enemigo sin que le quede ninguno encima, Carga otra vez gratis con la distancia que le sobró de la primera. Después sí puede hacer otras acciones."
+   "texto": "Si en su activación solo ha Cargado y Combatido, y en ese combate ha hecho caer a un enemigo sin que le quede ninguno encima, Carga otra vez gratis con la distancia que le sobró de la primera. Después sí puede hacer otras acciones.",
+   "uso": {
+    "en": "combatio",
+    "quien": [
+     "espectro aullante"
+    ],
+    "si": [
+     "cargo",
+     "libre",
+     "ha-matado",
+     "solo-hizo:cargar/combatir"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "a": "yo",
+      "libre": {
+       "acciones": [
+        "cargar"
+       ],
+       "resto": true
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Lluvia de lágrimas (Espectros Aullantes)",
    "claves": [
     "Espectro aullante"
    ],
-   "texto": "Al combatir, tras dar un golpe crítico que no haga caer al enemigo: la secuencia acaba ahí, se pierden los dados pendientes y ella Retrocede gratis hasta 3\", aunque ya hubiera hecho algo que se lo impidiera."
+   "texto": "Al combatir, tras dar un golpe crítico que no haga caer al enemigo: la secuencia acaba ahí, se pierden los dados pendientes y ella Retrocede gratis hasta 3\", aunque ya hubiera hecho algo que se lo impidiera.",
+   "uso": {
+    "en": "critico",
+    "quien": [
+     "espectro aullante"
+    ],
+    "si": [
+     "combate"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "acaba": true
+     },
+     {
+      "a": "yo",
+      "libre": {
+       "acciones": [
+        "retroceder"
+       ],
+       "max": 3
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Acróbatas (Espectros Aullantes)",
    "claves": [
     "Espectro aullante"
    ],
-   "texto": "En una acción con movimiento: no cuenta la distancia vertical al trepar o dejarse caer, atraviesa a los enemigos y sus zonas de control y, si Carga, puede salir de una. El final cumple las normas de siempre. Si Carga, no pasa de su Movimiento."
+   "texto": "En una acción con movimiento: no cuenta la distancia vertical al trepar o dejarse caer, atraviesa a los enemigos y sus zonas de control y, si Carga, puede salir de una. El final cumple las normas de siempre. Si Carga, no pasa de su Movimiento.",
+   "rasgos": [
+    "trepa-libre",
+    "baja-libre",
+    "atraviesa-enemigos",
+    "cargar-trabado"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "espectro aullante"
+    ],
+    "si": [
+     "!movio"
+    ],
+    "veces": {
+     "punto": 1
+    }
+   }
   },
   {
    "nombre": "El grito ladrón (Espectros Aullantes)",
    "claves": [
     "Espectro aullante"
    ],
-   "texto": "Al empezar a resolver los dados de un combate, ataque ella o se defienda, resuelve uno de sus éxitos antes de que toque. Tiene que usarlo para bloquear."
+   "texto": "Al empezar a resolver los dados de un combate, ataque ella o se defienda, resuelve uno de sus éxitos antes de que toque. Tiene que usarlo para bloquear.",
+   "uso": {
+    "en": "dano",
+    "quien": [
+     "espectro aullante"
+    ],
+    "si": [
+     "combate|contraataca",
+     "tiene-exito"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "especial": "esgrima"
+     }
+    ]
+   }
   },
   {
    "nombre": "Alarido mortífero (Espectros Aullantes)",
@@ -82,7 +170,31 @@
    "claves": [
     "Vengador implacable"
    ],
-   "texto": "Mientras se Reposiciona puede Disparar desde un punto del recorrido en el que quepa, y luego seguir con el movimiento que le quede. Tiene que usar catapulta shuriken, normal o doble, o pistola shuriken. Un Exarca puede hacer sus dos disparos durante el mismo movimiento."
+   "texto": "Mientras se Reposiciona puede Disparar desde un punto del recorrido en el que quepa, y luego seguir con el movimiento que le quede. Tiene que usar catapulta shuriken, normal o doble, o pistola shuriken. Un Exarca puede hacer sus dos disparos durante el mismo movimiento.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "vengador implacable"
+    ],
+    "si": [
+     "hizo:reposicionarse",
+     "hizo:disparar"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "a": "yo",
+      "libre": {
+       "acciones": [
+        "reposicionarse"
+       ],
+       "resto": true
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Muerte por mil filos (Vengadores Implacables)",
@@ -117,37 +229,151 @@
   {
    "nombre": "Insensible, inamovible (Vengadores Implacables)",
    "claves": [
-    "Vengador implacable"
+    "vengador implacable"
    ],
-   "texto": "Cuando le disparen y falle dos o más dados de defensa, pierde uno de esos fallos y otro pasa a ser un éxito normal."
+   "texto": "Cuando le disparen y falle dos o más dados de defensa, pierde uno de esos fallos y otro pasa a ser un éxito normal.",
+   "uso": {
+    "en": "tirada",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "recibe"
+    ]
+   },
+   "efecto": {
+    "en": "defender",
+    "mejora": "dos-fallos"
+   }
   },
   {
    "nombre": "Calor furioso de la llama que se apaga (Vengadores Implacables)",
    "claves": [
     "Vengador implacable"
    ],
-   "texto": "En su activación: hasta que empiece la siguiente, puede ignorar lo que le reste estar lesionado, también en sus armas."
+   "texto": "En su activación: hasta que empiece la siguiente, puede ignorar lo que le reste estar lesionado, también en sus armas.",
+   "rasgos": [
+    "ignora-movimiento",
+    "ignora-armas"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "vengador implacable"
+    ],
+    "si": [
+     "lesionado"
+    ],
+    "dura": "propia",
+    "veces": {
+     "punto": 1
+    }
+   }
   },
   {
    "nombre": "Espera paciente, ataque súbito (Escorpiones Asesinos)",
    "claves": [
     "Escorpión asesino"
    ],
-   "texto": "Al Reposicionarse estando Oculto, cruza zonas de control enemigas, aunque no puede acabar en ellas. Al terminar puede hacerle 1D3+2 de daño a uno de los enemigos por cuya zona haya pasado."
+   "texto": "Al Reposicionarse estando Oculto, cruza zonas de control enemigas, aunque no puede acabar en ellas. Al terminar puede hacerle 1D3+2 de daño a uno de los enemigos por cuya zona haya pasado.",
+   "rasgos": [
+    "atraviesa-enemigos"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "escorpion asesino"
+    ],
+    "si": [
+     "oculto",
+     "!movio"
+    ],
+    "veces": {
+     "punto": 1
+    }
+   },
+   "usos2": [
+    {
+     "en": "activacion",
+     "quien": [
+      "escorpion asesino"
+     ],
+     "si": [
+      "hizo:reposicionarse",
+      "oculto",
+      "efecto:a:equipo/espera-paciente-ataque-subito-escorpiones-asesinos"
+     ],
+     "veces": {
+      "activacion": 2
+     },
+     "elige": {
+      "que": "enemigo",
+      "rango": 3
+     },
+     "haz": [
+      {
+       "a": "elegido",
+       "dano": "1D3+2"
+      }
+     ]
+    }
+   ]
   },
   {
    "nombre": "Golpear y desvanecerse (Escorpiones Asesinos)",
    "claves": [
     "Escorpión asesino"
    ],
-   "texto": "Cuando haga caer a un enemigo combatiendo o contraatacando, si no le queda ninguno a 3\" o menos, pasa a estar Oculto y puede Correr gratis, aunque ya hubiera hecho algo que se lo impidiera."
+   "texto": "Cuando haga caer a un enemigo combatiendo o contraatacando, si no le queda ninguno a 3\" o menos, pasa a estar Oculto y puede Correr gratis, aunque ya hubiera hecho algo que se lo impidiera.",
+   "uso": {
+    "en": "mata",
+    "quien": [
+     "escorpion asesino"
+    ],
+    "si": [
+     "lejos:3",
+     "combate-ultimo"
+    ],
+    "veces": {
+     "punto": 1
+    },
+    "haz": [
+     {
+      "orden": "ocultar"
+     },
+     {
+      "a": "yo",
+      "libre": {
+       "acciones": [
+        "correr"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Ojo del escorpión (Escorpiones Asesinos)",
    "claves": [
     "Escorpión asesino"
    ],
-   "texto": "Al Disparar con la pistola shuriken, el arma gana Buscadora (Ligero) en esa acción."
+   "texto": "Al Disparar con la pistola shuriken, el arma gana Buscadora (Ligero) en esa acción.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "escorpion asesino"
+    ],
+    "veces": {
+     "punto": 1
+    }
+   },
+   "efecto": {
+    "en": "disparar",
+    "arma": "pistola shuriken",
+    "reglas": [
+     "Buscadora (ligero)"
+    ]
+   }
   },
   {
    "nombre": "Golpes despiadados (Escorpiones Asesinos)",
@@ -169,7 +395,20 @@
    "claves": [
     "Escorpión asesino"
    ],
-   "texto": "En su activación: hasta que empiece la siguiente, mientras siga Oculto y a cubierto nadie puede elegirlo como blanco, ni con Buscadora ni desde terreno Aventajado, salvo quien esté a 2\" o menos."
+   "texto": "En su activación: hasta que empiece la siguiente, mientras siga Oculto y a cubierto nadie puede elegirlo como blanco, ni con Buscadora ni desde terreno Aventajado, salvo quien esté a 2\" o menos.",
+   "rasgos": [
+    "intocable"
+   ],
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "escorpion asesino"
+    ],
+    "dura": "propia",
+    "veces": {
+     "punto": 1
+    }
+   }
   }
  ],
  "agentes": {
@@ -256,7 +495,25 @@
     },
     {
      "nombre": "Escudo iridiscente",
-     "texto": "Solo si lo has elegido entre sus armas: los disparos contra cualquiera de los tuyos que él vea y tenga a 2\" o menos pierden Penetración."
+     "texto": "Solo si lo has elegido entre sus armas: los disparos contra cualquiera de los tuyos que él vea y tenga a 2\" o menos pierden Penetración.",
+     "cerca": {
+      "radio": 2,
+      "yo": true,
+      "ve": true,
+      "da": {
+       "efecto": {
+        "en": "defender",
+        "rival": {
+         "quita": [
+          "Penetración"
+         ]
+        }
+       }
+      }
+     },
+     "si": [
+      "opcion-arma:escudo"
+     ]
     }
    ]
   },
@@ -318,7 +575,16 @@
     },
     {
      "nombre": "Máscara de espectro",
-     "texto": "Cuando es ella quien combate, las armas de cuerpo a cuerpo del rival impactan 1 peor. No se suma a la penalización por estar lesionado."
+     "texto": "Cuando es ella quien combate, las armas de cuerpo a cuerpo del rival impactan 1 peor. No se suma a la penalización por estar lesionado.",
+     "efecto": {
+      "en": "combatir",
+      "si": [
+       "combate"
+      ],
+      "rival": {
+       "impactar": 1
+      }
+     }
     }
    ]
   },
@@ -440,7 +706,19 @@
     },
     {
      "nombre": "Mandiblásteres",
-     "texto": "Al Combatir, justo antes de tirar los dados de ataque, puede hacerle 2 de daño a su rival."
+     "texto": "Al Combatir, justo antes de tirar los dados de ataque, puede hacerle 2 de daño a su rival.",
+     "uso": {
+      "en": "antes",
+      "si": [
+       "combate"
+      ],
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "2"
+       }
+      ]
+     }
     }
    ]
   },
@@ -478,7 +756,16 @@
    "habilidades": [
     {
      "nombre": "Máscara de espectro",
-     "texto": "Cuando es ella quien combate, las armas de cuerpo a cuerpo del rival impactan 1 peor. No se suma a la penalización por estar lesionado."
+     "texto": "Cuando es ella quien combate, las armas de cuerpo a cuerpo del rival impactan 1 peor. No se suma a la penalización por estar lesionado.",
+     "efecto": {
+      "en": "combatir",
+      "si": [
+       "combate"
+      ],
+      "rival": {
+       "impactar": 1
+      }
+     }
     }
    ]
   },
@@ -489,7 +776,19 @@
    "habilidades": [
     {
      "nombre": "Mandiblásteres",
-     "texto": "Al Combatir, justo antes de tirar los dados de ataque, puede hacerle 2 de daño a su rival."
+     "texto": "Al Combatir, justo antes de tirar los dados de ataque, puede hacerle 2 de daño a su rival.",
+     "uso": {
+      "en": "antes",
+      "si": [
+       "combate"
+      ],
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "2"
+       }
+      ]
+     }
     }
    ]
   }

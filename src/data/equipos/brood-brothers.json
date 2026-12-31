@@ -73,23 +73,25 @@
  "reglas": [
   {
    "nombre": "Fuego cruzado",
+   "texto": "Si uno de los tuyos dispara o combate contra un enemigo y este sigue en pie tras resolver tus dados, recibe una ficha de Fuego cruzado. Después, al disparar, combatir o contraatacar contra alguien con fichas, puedes retirarle las que quieras: por cada una repites un dado de ataque.",
    "efectos": [
     {
      "en": "disparar",
-     "reglas": [
-      "Equilibrada"
+     "repite": 1,
+     "si": [
+      "rival-ficha:cruzado"
      ],
-     "condicion": "Retiras una ficha de Fuego cruzado (cada una de más, otro dado)"
+     "condicion": "Tiene ficha de Fuego cruzado"
     },
     {
      "en": "combatir",
-     "reglas": [
-      "Equilibrada"
+     "repite": 1,
+     "si": [
+      "rival-ficha:cruzado"
      ],
-     "condicion": "Retiras una ficha de Fuego cruzado (cada una de más, otro dado)"
+     "condicion": "Tiene ficha de Fuego cruzado"
     }
-   ],
-   "texto": "Si uno de los tuyos dispara o combate contra un enemigo y este sigue en pie tras resolver tus dados, recibe una ficha de Fuego cruzado. Después, al disparar, combatir o contraatacar contra alguien con fichas, puedes retirarle las que quieras: por cada una repites un dado de ataque."
+   ]
   },
   {
    "nombre": "Conciliábulo",
@@ -102,6 +104,13 @@
    "nombre": "Fuego cruzado",
    "rival": true,
    "max": 5
+  }
+ ],
+ "marcas": [
+  {
+   "tipo": "explosivos",
+   "nombre": "Explosivos",
+   "radio": 0.4
   }
  ],
  "agentes": [
@@ -212,7 +221,25 @@
    "habilidades": [
     {
      "nombre": "Coordinar",
-     "texto": "Gambito estratégico mientras esté en mesa: un enemigo a tu elección recibe una ficha de Fuego cruzado."
+     "texto": "Gambito estratégico mientras esté en mesa: un enemigo a tu elección recibe una ficha de Fuego cruzado.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "elige": {
+       "que": "enemigo",
+       "si": [
+        "ficha:-cruzado"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "cruzado"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -281,7 +308,23 @@
    "habilidades": [
     {
      "nombre": "Devoto",
-     "texto": "Una vez por punto, al combatir o contraatacar, anula el daño de un éxito normal del rival."
+     "texto": "Una vez por punto, al combatir o contraatacar, anula el daño de un éxito normal del rival.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 1
+      }
+     },
+     "efectos": [
+      {
+       "en": "defender",
+       "anula": 1
+      },
+      {
+       "en": "combatir",
+       "anula": 1
+      }
+     ]
     },
     {
      "nombre": "Emisor psirena",
@@ -496,11 +539,42 @@
    "habilidades": [
     {
      "nombre": "Icono del culto",
-     "texto": "Al decidir quién controla un marcador a 4\" o menos de él, sumas 1 a la LPA total de los tuyos si alguno lo disputa."
+     "texto": "Al decidir quién controla un marcador a 4\" o menos de él, sumas 1 a la LPA total de los tuyos si alguno lo disputa.",
+     "cerca": {
+      "radio": 4,
+      "yo": true,
+      "da": {
+       "control": 1
+      }
+     }
     },
     {
      "nombre": "Devoción de la Mente progenie",
-     "texto": "Una vez por punto, si cae un Guardia de Progenie que él vea a 6\" o menos, antes de retirarlo puede cambiar de orden y hacer gratis una acción de 1 PA, menos Combatir y Explosivos. No se combina con ¡Sanitario! sobre el mismo agente."
+     "texto": "Una vez por punto, si cae un Guardia de Progenie que él vea a 6\" o menos, antes de retirarlo puede cambiar de orden y hacer gratis una acción de 1 PA, menos Combatir y Explosivos. No se combina con ¡Sanitario! sobre el mismo agente.",
+     "uso": {
+      "en": "baja-amigo",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "ve",
+       "d:6"
+      ],
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "disparar",
+          "correr",
+          "reposicionarse",
+          "cargar",
+          "mision"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -543,11 +617,18 @@
    "habilidades": [
     {
      "nombre": "Asesino",
-     "texto": "Puede Cargar estando Oculto."
+     "texto": "Puede Cargar estando Oculto.",
+     "rasgos": [
+      "cargar-oculto"
+     ]
     },
     {
      "nombre": "Contraataque",
-     "texto": "Al combatir o contraatacar, cada éxito normal que resuelva el rival le cuesta a él 1 de daño."
+     "texto": "Al combatir o contraatacar, cada éxito normal que resuelva el rival le cuesta a él 1 de daño.",
+     "efecto": {
+      "en": "combatir",
+      "lucha": "espinas"
+     }
     }
    ],
    "acciones": [],
@@ -613,14 +694,51 @@
    "habilidades": [
     {
      "nombre": "¡Sanitario!",
-     "texto": "La primera vez que en cada punto vaya a caer otro de los tuyos (menos el Patriarca) a la vista del Médico y a 3\" o menos, sin enemigos encima de ninguno, aguanta con 1 herida lo que quede de acción y luego puede Correr gratis hasta su zona de control. Ambos pierden 1 LPA hasta acabar su próxima activación, y si era el turno del salvado, termina. No sirve si el Médico cae o iba a ser blanco, primario o secundario, de ese disparo."
+     "texto": "La primera vez que en cada punto vaya a caer otro de los tuyos (menos el Patriarca) a la vista del Médico y a 3\" o menos, sin enemigos encima de ninguno, aguanta con 1 herida lo que quede de acción y luego puede Correr gratis hasta su zona de control. Ambos pierden 1 LPA hasta acabar su próxima activación, y si era el turno del salvado, termina. No sirve si el Médico cae o iba a ser blanco, primario o secundario, de ese disparo.",
+     "salva": {
+      "radio": 3,
+      "con": 1,
+      "cansa": true,
+      "quien": [
+       "!patriarca"
+      ]
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Botiquín",
      "pa": 1,
-     "texto": "Uno de los tuyos en su zona de control, menos el Patriarca, recupera 2D3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No puede hacerla con un enemigo encima."
+     "texto": "Uno de los tuyos en su zona de control, menos el Patriarca, recupera 2D3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -681,14 +799,76 @@
     },
     {
      "nombre": "Desafío final",
-     "texto": "Al caer, antes de retirarlo, puede hacer gratis la acción Explosivos."
+     "texto": "Al caer, antes de retirarlo, puede hacer gratis la acción Explosivos.",
+     "uso": {
+      "en": "baja",
+      "si": [
+       "marcas:explosivos"
+      ],
+      "haz": [
+       {
+        "a": "cerca",
+        "marcaDe": "explosivos",
+        "radio": 2,
+        "de": "todos",
+        "dano": "2D6"
+       },
+       {
+        "quita": "explosivos"
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Explosivos",
      "pa": 1,
-     "texto": "La primera vez deja el marcador en su zona de control; la segunda lo detona: 2D6 de daño a cada agente a 2\" o menos (una tirada por cada uno), salvo a quien tape por completo terreno Pesado. Dos usos por batalla. No puede hacerla con un enemigo encima ni en una activación en la que Cargue, Corra o Retroceda."
+     "texto": "La primera vez deja el marcador en su zona de control; la segunda lo detona: 2D6 de daño a cada agente a 2\" o menos (una tirada por cada uno), salvo a quien tape por completo terreno Pesado. Dos usos por batalla. No puede hacerla con un enemigo encima ni en una activación en la que Cargue, Corra o Retroceda.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "!marcas:explosivos",
+       "!hizo:cargar/correr/retroceder"
+      ],
+      "veces": {
+       "batalla": 2
+      },
+      "elige": {
+       "que": "sitio"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "explosivos",
+         "nombre": "Explosivos",
+         "radio": 2,
+         "dura": "partida"
+        }
+       }
+      ]
+     },
+     "usos2": [
+      {
+       "en": "accion",
+       "si": [
+        "marcas:explosivos",
+        "!hizo:cargar/correr/retroceder"
+       ],
+       "haz": [
+        {
+         "a": "cerca",
+         "marcaDe": "explosivos",
+         "radio": 2,
+         "de": "todos",
+         "dano": "2D6"
+        },
+        {
+         "quita": "explosivos"
+        }
+       ]
+      }
+     ]
     }
    ],
    "max": 1
@@ -839,11 +1019,28 @@
    "habilidades": [
     {
      "nombre": "Resistente",
-     "texto": "Todos los dados de Daño normal de 3 o más le quitan 1 menos."
+     "texto": "Todos los dados de Daño normal de 3 o más le quitan 1 menos.",
+     "efectos": [
+      {
+       "en": "defender",
+       "aguante": 1,
+       "cada": true
+      },
+      {
+       "en": "combatir",
+       "aguante": 1,
+       "cada": true
+      }
+     ]
     },
     {
      "nombre": "Escolta",
-     "texto": "Lealtad incuestionable te cuesta 0 PM si es él quien se pone en medio."
+     "texto": "Lealtad incuestionable te cuesta 0 PM si es él quien se pone en medio.",
+     "gratis": {
+      "ardid": [
+       "lealtad-incuestionable"
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -896,13 +1093,44 @@
     {
      "nombre": "Señal",
      "pa": 1,
-     "texto": "Apoyo. Otro Guardia de Progenie visible a 6\" o menos gana 1 LPA hasta que acabe su próxima activación. No puede hacerla con un enemigo encima."
+     "texto": "Apoyo. Otro Guardia de Progenie visible a 6\" o menos gana 1 LPA hasta que acabe su próxima activación. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     },
     {
      "nombre": "Interferir comunicaciones",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Un enemigo listo que sea blanco válido, o al que solo vea si gastas 1 PA más. Tira 1D6: durante este punto no puede activarse ni actuar hasta que sea el último de los suyos por activar o el rival haya completado tantas activaciones como marque el dado. Una vez por punto y sin enemigos encima."
+     "texto": "Un enemigo listo que sea blanco válido, o al que solo vea si gastas 1 PA más. Tira 1D6: durante este punto no puede activarse ni actuar hasta que sea el último de los suyos por activar o el rival haya completado tantas activaciones como marque el dado. Una vez por punto y sin enemigos encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "listo"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "retiene": "1D6"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -973,19 +1201,62 @@
    "habilidades": [
     {
      "nombre": "Líder espiritual",
-     "texto": "Gambito estratégico mientras esté en mesa. Hasta que acabe el punto o caiga el Magus, los tuyos pueden ignorar, a tu elección, lo que les reste estar lesionados (también en sus armas) o los cambios en su LPA."
+     "texto": "Gambito estratégico mientras esté en mesa. Hasta que acabe el punto o caiga el Magus, los tuyos pueden ignorar, a tu elección, lo que les reste estar lesionados (también en sus armas) o los cambios en su LPA.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "dura": "punto",
+      "haz": [
+       {
+        "a": "amigos",
+        "radio": 99,
+        "pone": true
+       }
+      ]
+     },
+     "rasgos": [
+      "ignora-movimiento",
+      "ignora-armas"
+     ]
     }
    ],
    "acciones": [
     {
      "nombre": "Sobrecarga telepática",
      "pa": 1,
-     "texto": "Psíquica. Un enemigo que sea blanco válido pierde 1 LPA hasta que acabe su próxima activación. No puede hacerla con un enemigo encima."
+     "texto": "Psíquica. Un enemigo que sea blanco válido pierde 1 LPA hasta que acabe su próxima activación. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": -1
+       }
+      ]
+     }
     },
     {
      "nombre": "Masacre mental",
      "pa": 1,
-     "texto": "Psíquica. Un enemigo que sea blanco válido sufre 2 de daño, o 4 si está a 6\" o menos. Después tira 1D6: si supera su LPA, vuelve a sufrir lo mismo y tiras otra vez. Se acaba al no superarla, al caer él o al sumar 8 de daño. No puede hacerla con un enemigo encima."
+     "texto": "Psíquica. Un enemigo que sea blanco válido sufre 2 de daño, o 4 si está a 6\" o menos. Después tira 1D6: si supera su LPA, vuelve a sufrir lo mismo y tiras otra vez. Se acaba al no superarla, al caer él o al sumar 8 de daño. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "especial": "masacre"
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -1039,20 +1310,58 @@
     },
     {
      "nombre": "Monstruo",
-     "texto": "Solo usa las armas de su ficha, y sus únicas acciones especiales son Fundirse en la sombra y Control mental. Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve, pero conserva su salvación por cobertura."
+     "texto": "Solo usa las armas de su ficha, y sus únicas acciones especiales son Fundirse en la sombra y Control mental. Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve, pero conserva su salvación por cobertura.",
+     "rasgos": [
+      "sin-ligero"
+     ]
     }
    ],
    "acciones": [
     {
      "nombre": "Fundirse en la sombra",
      "pa": 1,
-     "texto": "Cambia su propia orden. No puede hacerla con un enemigo encima."
+     "texto": "Cambia su propia orden. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "haz": [
+       {
+        "orden": "otra"
+       }
+      ]
+     }
     },
     {
      "nombre": "Control mental",
      "pa": 2,
      "cercaDeEnemigo": true,
-     "texto": "Psíquica. Contra un enemigo visible a 2\" o menos: cada jugador tira 1D6 y suma la LPA de su agente. Si ganas, y solo una vez por batalla, ese enemigo es tuyo hasta acabar la activación: cámbiale la orden si quieres y haz con él una acción gratis; de movimiento, solo Correr. Con enemigos encima, vale solo sobre el único que lo trabe."
+     "texto": "Psíquica. Contra un enemigo visible a 2\" o menos: cada jugador tira 1D6 y suma la LPA de su agente. Si ganas, y solo una vez por batalla, ese enemigo es tuyo hasta acabar la activación: cámbiale la orden si quieres y haz con él una acción gratis; de movimiento, solo Correr. Con enemigos encima, vale solo sobre el único que lo trabe.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 2,
+       "ve": true
+      },
+      "haz": [
+       {
+        "tira": {
+         "dado": "2D6",
+         "con": 7
+        }
+       },
+       {
+        "a": "elegido",
+        "lpa": -1
+       },
+       {
+        "a": "elegido",
+        "orden": "otra"
+       }
+      ],
+      "veces": {
+       "batalla": 1
+      }
+     }
     }
    ],
    "max": 1,
@@ -1134,7 +1443,19 @@
     },
     {
      "nombre": "Cerebro",
-     "texto": "Una vez por punto, tras la tirada de iniciativa y si está en mesa: suma 1 a tu resultado o, si no tuviste la iniciativa en el punto anterior, repite la tirada. Cada opción, una sola vez por batalla."
+     "texto": "Una vez por punto, tras la tirada de iniciativa y si está en mesa: suma 1 a tu resultado o, si no tuviste la iniciativa en el punto anterior, repite la tirada. Cada opción, una sola vez por batalla.",
+     "uso": {
+      "en": "iniciativa",
+      "veces": {
+       "batalla": 2,
+       "punto": 1
+      },
+      "haz": [
+       {
+        "iniciativa": "1"
+       }
+      ]
+     }
     }
    ],
    "acciones": [
@@ -1142,7 +1463,15 @@
      "nombre": "Conspirar",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Ganas 1 PM. Una vez por punto y sin enemigos encima."
+     "texto": "Ganas 1 PM. Una vez por punto y sin enemigos encima.",
+     "uso": {
+      "en": "accion",
+      "haz": [
+       {
+        "pm": 1
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -1183,7 +1512,10 @@
    "habilidades": [
     {
      "nombre": "Activación en grupo",
-     "texto": "Al terminar su activación tienes que activar enseguida al otro Familiar, si sigue listo, antes de que juegue el rival."
+     "texto": "Al terminar su activación tienes que activar enseguida al otro Familiar, si sigue listo, antes de que juegue el rival.",
+     "grupo": [
+      "#familiar-psiquico"
+     ]
     },
     {
      "nombre": "Pequeño",
@@ -1194,7 +1526,12 @@
     },
     {
      "nombre": "Elusivo",
-     "texto": "Puede hacer acciones de misión con enemigos encima. Atraviesa a los enemigos y sus zonas de control, y al Cargar puede salir de una; eso sí, el movimiento tiene que acabar como siempre."
+     "texto": "Puede hacer acciones de misión con enemigos encima. Atraviesa a los enemigos y sus zonas de control, y al Cargar puede salir de una; eso sí, el movimiento tiene que acabar como siempre.",
+     "rasgos": [
+      "mision-trabado",
+      "atraviesa-enemigos",
+      "cargar-trabado"
+     ]
     }
    ],
    "acciones": [],
@@ -1247,7 +1584,10 @@
    "habilidades": [
     {
      "nombre": "Activación en grupo",
-     "texto": "Al terminar su activación tienes que activar enseguida a otro Soldado listo, si queda alguno, antes de que juegue el rival. Nunca más de dos seguidos."
+     "texto": "Al terminar su activación tienes que activar enseguida a otro Soldado listo, si queda alguno, antes de que juegue el rival. Nunca más de dos seguidos.",
+     "grupo": [
+      "#soldado-hermano-de-progenie"
+     ]
     }
    ],
    "acciones": [],

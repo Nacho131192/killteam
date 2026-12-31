@@ -208,7 +208,22 @@
    "habilidades": [
     {
      "nombre": "Cántico de Eliminación",
-     "texto": "Las armas a distancia de tus Exploradores a 3\" o menos de él ganan Castigadora."
+     "texto": "Las armas a distancia de tus Exploradores a 3\" o menos de él ganan Castigadora.",
+     "cerca": {
+      "radio": 3,
+      "yo": true,
+      "claves": [
+       "explorador"
+      ],
+      "da": {
+       "efecto": {
+        "en": "disparar",
+        "reglas": [
+         "Castigadora"
+        ]
+       }
+      }
+     }
     },
     {
      "nombre": "Protocolos de apuntado",
@@ -224,7 +239,15 @@
     },
     {
      "nombre": "Protocolo de control",
-     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea."
+     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea.",
+     "gratis": {
+      "ardid": [
+       "sobreescribir-orden"
+      ],
+      "si": [
+       "me-ve:#alfa-explorador-skitarii"
+      ]
+     }
     }
    ]
   },
@@ -285,15 +308,45 @@
    "habilidades": [
     {
      "nombre": "Cántico del Brillo",
-     "texto": "Los enemigos a 3\" o menos de él que estén sufriendo Irradiación tienen 1 Ataque menos con todas sus armas."
+     "texto": "Los enemigos a 3\" o menos de él que estén sufriendo Irradiación tienen 1 Ataque menos con todas sus armas.",
+     "aura": {
+      "radio": 3,
+      "sufre": {
+       "si": [
+        "cerca-de:vanguardia:2"
+       ],
+       "efectos": [
+        {
+         "en": "disparar",
+         "ataques": -1
+        },
+        {
+         "en": "combatir",
+         "ataques": -1
+        }
+       ]
+      }
+     }
     },
     {
      "nombre": "Irradiación",
-     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado."
+     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado.",
+     "aura": {
+      "radio": 2,
+      "impactar": 1
+     }
     },
     {
      "nombre": "Protocolo de control",
-     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea."
+     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea.",
+     "gratis": {
+      "ardid": [
+       "sobreescribir-orden"
+      ],
+      "si": [
+       "me-ve:#alfa-de-vanguardia-skitarii"
+      ]
+     }
     }
    ]
   },
@@ -338,11 +391,31 @@
    "habilidades": [
     {
      "nombre": "Cántico de Salmo ensombrecedor",
-     "texto": "Tus Infiltradores a 3\" o menos de él, si están Ocultos y a cubierto, no son blanco válido digan lo que digan otras reglas. La única excepción es un atacante a 2\" o menos."
+     "texto": "Tus Infiltradores a 3\" o menos de él, si están Ocultos y a cubierto, no son blanco válido digan lo que digan otras reglas. La única excepción es un atacante a 2\" o menos.",
+     "cerca": {
+      "radio": 3,
+      "yo": true,
+      "claves": [
+       "infiltrador"
+      ],
+      "da": {
+       "rasgos": [
+        "intocable"
+       ]
+      }
+     }
     },
     {
      "nombre": "Protocolo de control",
-     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea."
+     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea.",
+     "gratis": {
+      "ardid": [
+       "sobreescribir-orden"
+      ],
+      "si": [
+       "me-ve:#princeps-infiltrador-sicariano"
+      ]
+     }
     }
    ]
   },
@@ -365,7 +438,15 @@
     },
     {
      "nombre": "Protocolo de control",
-     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea."
+     "texto": "Sobreescribir orden te sale por 0 PM cuando lo usas sobre un agente que él vea.",
+     "gratis": {
+      "ardid": [
+       "sobreescribir-orden"
+      ],
+      "si": [
+       "me-ve:#princeps-ferracechador-sicariano"
+      ]
+     }
     }
    ]
   },
@@ -490,7 +571,22 @@
     {
      "nombre": "Señal",
      "pa": 1,
-     "texto": "Apoyo. Otro agente tuyo visible a 6\" o menos suma 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro agente tuyo visible a 6\" o menos suma 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ]
   },
@@ -661,7 +757,35 @@
     {
      "nombre": "Avistar",
      "pa": 1,
-     "texto": "Apoyo. Señala a un enemigo visible hasta que acabe el punto. Cuando un agente tuyo a 3\" o menos de este le dispare, sus armas pueden ganar Buscadora (ligero) y el blanco no cuenta como ofuscado. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Señala a un enemigo visible hasta que acabe el punto. Cuando un agente tuyo a 3\" o menos de este le dispare, sus armas pueden ganar Buscadora (ligero) y el blanco no cuenta como ofuscado. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Buscadora (ligero)"
+       ],
+       "aclara": true,
+       "si": [
+        "rival-efecto:a:supervisor-explorador-skitarii/avistar",
+        "clave:supervisor|amigo:supervisor:3"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -690,14 +814,33 @@
    "habilidades": [
     {
      "nombre": "Irradiación",
-     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado."
+     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado.",
+     "aura": {
+      "radio": 2,
+      "impactar": 1
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Señal",
      "pa": 1,
-     "texto": "Apoyo. Otro agente tuyo visible a 6\" o menos suma 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro agente tuyo visible a 6\" o menos suma 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ]
   },
@@ -835,7 +978,11 @@
    "habilidades": [
     {
      "nombre": "Irradiación",
-     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado."
+     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado.",
+     "aura": {
+      "radio": 2,
+      "impactar": 1
+     }
     }
    ]
   },
@@ -845,14 +992,46 @@
    "habilidades": [
     {
      "nombre": "Irradiación",
-     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado."
+     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado.",
+     "aura": {
+      "radio": 2,
+      "impactar": 1
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Avistar",
      "pa": 1,
-     "texto": "Apoyo. Señala a un enemigo visible hasta que acabe el punto. Cuando un agente tuyo a 3\" o menos de este le dispare, sus armas pueden ganar Buscadora (ligero) y el blanco no cuenta como ofuscado. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Señala a un enemigo visible hasta que acabe el punto. Cuando un agente tuyo a 3\" o menos de este le dispare, sus armas pueden ganar Buscadora (ligero) y el blanco no cuenta como ofuscado. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Buscadora (ligero)"
+       ],
+       "aclara": true,
+       "si": [
+        "rival-efecto:a:supervisor-de-vanguardia-skitarii/avistar",
+        "clave:supervisor|amigo:supervisor:3"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -863,7 +1042,11 @@
    "habilidades": [
     {
      "nombre": "Irradiación",
-     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado."
+     "texto": "Los enemigos a 2\" o menos de cualquier Vanguardia tuya tienen un Impactar 1 peor con todas sus armas. No se suma a lo que ya empeora por estar lesionado.",
+     "aura": {
+      "radio": 2,
+      "impactar": 1
+     }
     }
    ]
   }

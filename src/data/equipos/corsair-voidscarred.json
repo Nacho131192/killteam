@@ -32,7 +32,31 @@
  "reglas": [
   {
    "nombre": "Incursores aeldari",
-   "texto": "Cada Corsario puede Correr una vez gratis en su activación."
+   "texto": "Cada Corsario puede Correr una vez gratis en su activación.",
+   "uso": {
+    "en": "activacion",
+    "quien": [
+     "!ferarca"
+    ],
+    "veces": {
+     "activacion": 1
+    },
+    "si": [
+     "libre",
+     "!hizo:cargar",
+     "!hizo:correr"
+    ],
+    "haz": [
+     {
+      "a": "yo",
+      "libre": {
+       "acciones": [
+        "correr"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Rifles",
@@ -129,11 +153,66 @@
    "habilidades": [
     {
      "nombre": "Incursor veterano",
-     "texto": "Con Incursores aeldari no está limitado a Correr: puede hacer gratis cualquier acción que cueste 1 PA."
+     "texto": "Con Incursores aeldari no está limitado a Correr: puede hacer gratis cualquier acción que cueste 1 PA.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "activacion": 1
+      },
+      "si": [
+       "libre"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr",
+          "reposicionarse",
+          "disparar",
+          "mision",
+          "recoger"
+         ]
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Un paso por delante",
-     "texto": "Una vez por batalla, si el Ferarca está listo cuando un enemigo acaba una acción, tira 1D6. Si sacas más que la LPA de ese enemigo, lo interrumpes para Disparar o Combatir gratis contra él y contra nadie más (Área sí puede salpicar a otros). Después el Ferarca pierde 1 LPA hasta acabar su próxima activación."
+     "texto": "Una vez por batalla, si el Ferarca está listo cuando un enemigo acaba una acción, tira 1D6. Si sacas más que la LPA de ese enemigo, lo interrumpes para Disparar o Combatir gratis contra él y contra nadie más (Área sí puede salpicar a otros). Después el Ferarca pierde 1 LPA hasta acabar su próxima activación.",
+     "uso": {
+      "en": "fin-rival",
+      "veces": {
+       "batalla": 1,
+       "exito": true
+      },
+      "si": [
+       "listo",
+       "ve"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "1D6",
+         "con": "lpa"
+        }
+       },
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "disparar",
+          "combatir"
+         ],
+         "contra": "rival"
+        }
+       },
+       {
+        "lpa": -1
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -507,11 +586,29 @@
    "habilidades": [
     {
      "nombre": "Maestro espadachín",
-     "texto": "Aunque haya Cargado en esta activación puede Correr, pero solo con las pulgadas que no gastó en la Carga y 3\" como mucho."
+     "texto": "Aunque haya Cargado en esta activación puede Correr, pero solo con las pulgadas que no gastó en la Carga y 3\" como mucho.",
+     "rasgos": [
+      "correr-tras-cargar"
+     ]
     },
     {
      "nombre": "Postura de esgrima",
-     "texto": "Al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear."
+     "texto": "Al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 9
+      },
+      "si": [
+       "combate|contraataca",
+       "tiene-exito"
+      ],
+      "haz": [
+       {
+        "especial": "esgrima"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -584,7 +681,15 @@
    "habilidades": [
     {
      "nombre": "Vínculo del Faolchú",
-     "texto": "La primera vez que contraataque en cada punto, si está listo, es él y no el atacante quien resuelve el primer dado."
+     "texto": "La primera vez que contraataque en cada punto, si está listo, es él y no el atacante quien resuelve el primer dado.",
+     "efecto": {
+      "en": "combatir",
+      "lucha": "primero",
+      "si": [
+       "contraataca",
+       "listo"
+      ]
+     }
     },
     {
      "nombre": "Cazador erudito",
@@ -660,7 +765,14 @@
    "habilidades": [
     {
      "nombre": "Mochila de parpadeo",
-     "texto": "Al Cargar, Retroceder o Reposicionarse puede saltar en vez de moverse: lo retiras y reaparece por completo a 7\" o menos en horizontal, en un sitio donde quepa y, si no está Cargando, sin enemigos encima. En combate cerrado la distancia se mide a través de los Muros."
+     "texto": "Al Cargar, Retroceder o Reposicionarse puede saltar en vez de moverse: lo retiras y reaparece por completo a 7\" o menos en horizontal, en un sitio donde quepa y, si no está Cargando, sin enemigos encima. En combate cerrado la distancia se mide a través de los Muros.",
+     "rasgos": [
+      "atraviesa-terreno",
+      "atraviesa-enemigos"
+     ],
+     "mueve": {
+      "mas": 1
+     }
     },
     {
      "nombre": "Ataque tajante",
@@ -724,12 +836,44 @@
     {
      "nombre": "Canalización de almas",
      "pa": 1,
-     "texto": "Psíquica. Otro Corsario visible a 6\" o menos tiene 1 LPA más hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Psíquica. Otro Corsario visible a 6\" o menos tiene 1 LPA más hasta acabar su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     },
     {
      "nombre": "Curación de almas",
      "pa": 1,
-     "texto": "Psíquica. Un Corsario visible a 6\" o menos cura 2D3 heridas. No puede hacerlo con un enemigo encima."
+     "texto": "Psíquica. Un Corsario visible a 6\" o menos cura 2D3 heridas. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -798,7 +942,10 @@
    "habilidades": [
     {
      "nombre": "Gatillo rápido",
-     "texto": "Puede Disparar con enemigos encima, pero entonces solo a quien esté en su zona de control. Que ese blanco tenga encima a otros compañeros no se lo impide."
+     "texto": "Puede Disparar con enemigos encima, pero entonces solo a quien esté en su zona de control. Que ese blanco tenga encima a otros compañeros no se lo impide.",
+     "rasgos": [
+      "dispara-trabado"
+     ]
     }
    ],
    "acciones": [
@@ -807,7 +954,28 @@
      "pa": 1,
      "como": "disparar",
      "cercaDeEnemigo": true,
-     "texto": "Dispara dos veces gratis, una con la pistola fundidora y otra con la shuriken, en el orden que quieras. Tiene que estar Trabado, y no se combina con otro Disparar en la misma activación, ni antes ni después."
+     "texto": "Dispara dos veces gratis, una con la pistola fundidora y otra con la shuriken, en el orden que quieras. Tiene que estar Trabado, y no se combina con otro Disparar en la misma activación, ni antes ni después.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "trabado"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "disparar"
+         ],
+         "n": 2,
+         "arma": "pistola",
+         "rasgos": [
+          "dispara-trabado"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -898,12 +1066,51 @@
     {
      "nombre": "Doblar la disformidad",
      "pa": 1,
-     "texto": "Psíquica. Dos Corsarios visibles a 5\" o menos intercambian su sitio. Si uno de ellos ya ha Cargado, Retrocedido o se ha Reposicionado en este punto y el otro sigue listo, este último no podrá hacer ninguna de esas tres acciones cuando se active en él. No puede hacerlo con un enemigo encima."
+     "texto": "Psíquica. Dos Corsarios visibles a 5\" o menos intercambian su sitio. Si uno de ellos ya ha Cargado, Retrocedido o se ha Reposicionado en este punto y el otro sigue listo, este último no podrá hacer ninguna de esas tres acciones cuando se active en él. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 5,
+       "ve": true
+      },
+      "haz": [
+       {
+        "intercambia": true
+       }
+      ]
+     }
     },
     {
      "nombre": "Escudo protector",
      "pa": 1,
-     "texto": "Psíquica. Protege a un Corsario visible a 6\" o menos: el primer dado que vaya a hacerle daño normal no le hace nada. Dura hasta la próxima activación del Trazacaminos, hasta que este caiga o hasta que repita la acción. No puede hacerlo con un enemigo encima."
+     "texto": "Psíquica. Protege a un Corsario visible a 6\" o menos: el primer dado que vaya a hacerle daño normal no le hace nada. Dura hasta la próxima activación del Trazacaminos, hasta que este caiga o hasta que repita la acción. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "otro": false
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno"
+     },
+     "efectos": [
+      {
+       "en": "defender",
+       "anula": 1
+      },
+      {
+       "en": "combatir",
+       "anula": 1
+      }
+     ]
     }
    ],
    "max": 1
@@ -984,7 +1191,13 @@
    "habilidades": [
     {
      "nombre": "Incursores al acecho",
-     "texto": "Los ardides Huida veleidosa y Dedos largos te cuestan 0 PM cuando los usas sobre un Combatiente."
+     "texto": "Los ardides Huida veleidosa y Dedos largos te cuestan 0 PM cuando los usas sobre un Combatiente.",
+     "gratis": {
+      "ardid": [
+       "huida-veleidosa",
+       "dedos-largos"
+      ]
+     }
     }
    ],
    "acciones": [],

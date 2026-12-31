@@ -54,6 +54,29 @@ describe('partida online', () => {
     expect(a.fase).toBe('al-dia')
     a.s.parar()
   })
+  it('deshacer mientras un envío viaja llega igual al servidor', async () => {
+    const p = partida(), { s, t } = servidor(p), a = cliente(t, p)
+    a.hacer({ t: 'dano', unidad: '1-0', dano: 4, fuente: 'A' })
+    const envio = a.s.empujar()
+    a.p = { ...p, rev: a.p.rev + 1 }; a.s.forzar()
+    a.hacer({ t: 'ficha', unidad: '0-2', ficha: 'veneno', cambio: 1 })
+    await envio; await espera(60)
+    const q = JSON.parse(s.estado)
+    expect(q.unidades.find((u: M.Unidad) => u.id === '1-0').heridas).toBe(15)
+    expect(q.unidades.find((u: M.Unidad) => u.id === '0-2').fichas.veneno).toBe(1)
+    expect(a.s.pendientes).toBe(0)
+    a.s.parar()
+  })
+  it('lo que se juega mientras un envío falla no se pierde', async () => {
+    const p = partida(), { s, t } = servidor(p), a = cliente(t, p)
+    s.caido = true
+    a.hacer({ t: 'dano', unidad: '1-0', dano: 1, fuente: 'A' }); const envio = a.s.empujar()
+    a.hacer({ t: 'dano', unidad: '1-0', dano: 1, fuente: 'A' }); await envio
+    expect(a.s.pendientes).toBe(2)
+    s.caido = false; await a.s.tirar(); await espera(20)
+    expect(JSON.parse(s.estado).unidades.find((u: M.Unidad) => u.id === '1-0').heridas).toBe(13)
+    expect(a.fase).toBe('al-dia'); a.s.parar()
+  })
   it('los textos de un equipo importado no viajan', () => {
     const e = aligerar({ ...K, origen: 'importado' })
     expect(e.ardides.every((x) => x.texto === '')).toBe(true)

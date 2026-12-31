@@ -65,6 +65,13 @@
    }
   ]
  },
+ "marcas": [
+  {
+   "tipo": "mina-korps",
+   "nombre": "Mina",
+   "radio": 0.4
+  }
+ ],
  "agentes": [
   {
    "id": "vigia-de-los-korps",
@@ -203,7 +210,46 @@
     },
     {
      "nombre": "¡Abajo con él!",
-     "texto": "Gambito estratégico mientras el Vigía siga en la mesa: señala a un enemigo. Las armas de todos tus Korps tienen Castigadora al disparar, combatir o contraatacar contra él."
+     "texto": "Gambito estratégico mientras el Vigía siga en la mesa: señala a un enemigo. Las armas de todos tus Korps tienen Castigadora al disparar, combatir o contraatacar contra él.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "dura": "punto",
+      "todos": true,
+      "elige": {
+       "que": "enemigo"
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ]
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Castigadora"
+       ],
+       "si": [
+        "rival-efecto:a:vigia-de-los-korps/abajo-con-el"
+       ],
+       "condicion": "Es el enemigo señalado"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Castigadora"
+       ],
+       "si": [
+        "rival-efecto:a:vigia-de-los-korps/abajo-con-el"
+       ],
+       "condicion": "Es el enemigo señalado"
+      }
+     ]
     }
    ],
    "acciones": [],
@@ -372,7 +418,26 @@
     },
     {
      "nombre": "Directiva",
-     "texto": "Al activarlo, si no has usado Segundo al mando en la batalla, puedes elegir a otro Korps listo y visible a 6\" o menos: lo activas justo después del Sólido, antes que el rival. Si es un Soldado, esa vez no aplica su Activación en grupo."
+     "texto": "Al activarlo, si no has usado Segundo al mando en la batalla, puedes elegir a otro Korps listo y visible a 6\" o menos: lo activas justo después del Sólido, antes que el rival. Si es un Soldado, esa vez no aplica su Activación en grupo.",
+     "uso": {
+      "en": "activacion",
+      "si": [
+       "sin-actuar"
+      ],
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "si": [
+        "listo"
+       ]
+      },
+      "haz": [
+       {
+        "sigue": true
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -459,7 +524,35 @@
    "habilidades": [
     {
      "nombre": "Matón",
-     "texto": "Una vez por punto, al combatir o contraatacar, anula el daño de un éxito normal que lo haya golpeado. Además, si cae durante un Combatir, antes de retirarlo golpea al rival con uno de los éxitos que le quedaban."
+     "texto": "Una vez por punto, al combatir o contraatacar, anula el daño de un éxito normal que lo haya golpeado. Además, si cae durante un Combatir, antes de retirarlo golpea al rival con uno de los éxitos que le quedaban.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 1
+      }
+     },
+     "usos2": [
+      {
+       "en": "baja",
+       "fijo": true,
+       "haz": [
+        {
+         "a": "rival",
+         "dano": "golpe"
+        }
+       ]
+      }
+     ],
+     "efectos": [
+      {
+       "en": "defender",
+       "anula": 1
+      },
+      {
+       "en": "combatir",
+       "anula": 1
+      }
+     ]
     }
    ],
    "acciones": [],
@@ -674,14 +767,48 @@
    "habilidades": [
     {
      "nombre": "¡Sanitario!",
-     "texto": "Una vez por punto, si otro Korps visible a 3\" o menos fuera a caer y ninguno de los dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que quede de acción. Luego Corre gratis hasta la zona de control del Médico. Los dos pierden 1 LPA hasta acabar su próxima activación y, si era la activación del salvado, termina ahí. No vale si el Médico cae, ni en un disparo del que él fuera blanco primario o secundario."
+     "texto": "Una vez por punto, si otro Korps visible a 3\" o menos fuera a caer y ninguno de los dos tiene enemigos encima, se queda con 1 herida y no puede caer en lo que quede de acción. Luego Corre gratis hasta la zona de control del Médico. Los dos pierden 1 LPA hasta acabar su próxima activación y, si era la activación del salvado, termina ahí. No vale si el Médico cae, ni en un disparo del que él fuera blanco primario o secundario.",
+     "salva": {
+      "radio": 3,
+      "con": 1,
+      "cansa": true
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Botiquín",
      "pa": 1,
-     "texto": "Un Korps en su zona de control cura 2D3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No puede hacerlo con un enemigo encima."
+     "texto": "Un Korps en su zona de control cura 2D3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -749,7 +876,42 @@
    "habilidades": [
     {
      "nombre": "Plantar minas",
-     "texto": "Empieza con tu marcador de Mina encima. Puede volver a recogerlo, y siempre que lo coloca Corre gratis en el acto."
+     "texto": "Empieza con tu marcador de Mina encima. Puede volver a recogerlo, y siempre que lo coloca Corre gratis en el acto.",
+     "uso": {
+      "en": "activacion",
+      "si": [
+       "libre",
+       "!marcas:mina-korps"
+      ],
+      "veces": {
+       "batalla": 1
+      },
+      "elige": {
+       "que": "sitio",
+       "rango": 1.5
+      },
+      "haz": [
+       {
+        "gasta": 1
+       },
+       {
+        "marca": {
+         "tipo": "mina-korps",
+         "nombre": "Mina",
+         "radio": 0.4,
+         "dura": "partida"
+        }
+       },
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Detonar",
@@ -905,7 +1067,36 @@
     {
      "nombre": "Ojear",
      "pa": 1,
-     "texto": "Apoyo. Señala a un enemigo visible. Hasta acabar el punto, cuando le dispare un Korps que esté a 3\" o menos del Ojeador, ese enemigo no puede estar ofuscado y el arma gana Buscadora (ligero). No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Señala a un enemigo visible. Hasta acabar el punto, cuando le dispare un Korps que esté a 3\" o menos del Ojeador, ese enemigo no puede estar ofuscado y el arma gana Buscadora (ligero). No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Buscadora (ligero)"
+       ],
+       "aclara": true,
+       "si": [
+        "rival-efecto:a:ojeador-de-los-korps/ojear",
+        "clave:ojeador|amigo:ojeador:3"
+       ],
+       "condicion": "Es el enemigo avistado"
+      }
+     ]
     }
    ],
    "max": 1
@@ -955,14 +1146,46 @@
    "habilidades": [
     {
      "nombre": "Transmitir órdenes",
-     "texto": "Una vez por punto, al recibir una Orden de guardia sin enemigos encima, puede hacer que la reciba todo el comando, esté donde esté. Después pierde 1 LPA hasta acabar su próxima activación."
+     "texto": "Una vez por punto, al recibir una Orden de guardia sin enemigos encima, puede hacer que la reciba todo el comando, esté donde esté. Después pierde 1 LPA hasta acabar su próxima activación.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "punto": 1
+      },
+      "opciones": "gambitos",
+      "haz": [
+       {
+        "a": "amigos",
+        "radio": 99,
+        "da": "opcion"
+       },
+       {
+        "lpa": -1
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Señal",
      "pa": 1,
-     "texto": "Apoyo. Otro Korps visible a 6\" o menos tiene 1 LPA más hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro Korps visible a 6\" o menos tiene 1 LPA más hasta acabar su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ],
    "max": 1
@@ -1012,11 +1235,38 @@
    "habilidades": [
     {
      "nombre": "Guardia Veterano",
-     "texto": "Cada vez que lo activas puede recibir la Orden de guardia que quieras, sin que nadie se la dé."
+     "texto": "Cada vez que lo activas puede recibir la Orden de guardia que quieras, sin que nadie se la dé.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "activacion": 1
+      },
+      "si": [
+       "sin-actuar"
+      ],
+      "opciones": "gambitos",
+      "haz": [
+       {
+        "da": "opcion"
+       }
+      ]
+     }
     },
     {
      "nombre": "Biónico",
-     "texto": "Cada golpe de Daño normal de 3 o más le hace 1 menos."
+     "texto": "Cada golpe de Daño normal de 3 o más le hace 1 menos.",
+     "efectos": [
+      {
+       "en": "defender",
+       "aguante": 1,
+       "cada": true
+      },
+      {
+       "en": "combatir",
+       "aguante": 1,
+       "cada": true
+      }
+     ]
     }
    ],
    "acciones": [],
@@ -1075,7 +1325,27 @@
     },
     {
      "nombre": "Manual de campaña",
-     "texto": "Apoyo. Los Korps que estén a 3\" o menos de él tienen Severa en todas sus armas."
+     "texto": "Apoyo. Los Korps que estén a 3\" o menos de él tienen Severa en todas sus armas.",
+     "cerca": {
+      "radio": 3,
+      "yo": true,
+      "da": {
+       "efectos": [
+        {
+         "en": "disparar",
+         "reglas": [
+          "Severa"
+         ]
+        },
+        {
+         "en": "combatir",
+         "reglas": [
+          "Severa"
+         ]
+        }
+       ]
+      }
+     }
     }
    ],
    "acciones": [],
@@ -1126,7 +1396,10 @@
    "habilidades": [
     {
      "nombre": "Activación en grupo",
-     "texto": "Al acabar su activación estás obligado a activar enseguida a otro Soldado listo, si lo hay, sin esperar al rival. Después de ese segundo ya le toca al rival: nunca encadenas a más de dos."
+     "texto": "Al acabar su activación estás obligado a activar enseguida a otro Soldado listo, si lo hay, sin esperar al rival. Después de ese segundo ya le toca al rival: nunca encadenas a más de dos.",
+     "grupo": [
+      "#soldado-de-los-korps"
+     ]
     }
    ],
    "acciones": [],

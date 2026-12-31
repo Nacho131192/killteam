@@ -56,7 +56,66 @@
  "reglas": [
   {
    "nombre": "Saedath",
-   "texto": "Gambito estratégico del primer punto de inflexión: eliges para toda la batalla una Alegoría (Épica o Melodrama) y a quién le das el Papel central, que tiene su Galardón. En cada punto siguiente, el gambito concede ese Galardón a otro de los tuyos. Además, una vez por punto, cuando el Papel central complete la Interpretación de la Alegoría, se lo das a uno más para el resto de la batalla."
+   "texto": "Gambito estratégico del primer punto de inflexión: eliges para toda la batalla una Alegoría (Épica o Melodrama) y a quién le das el Papel central, que tiene su Galardón. En cada punto siguiente, el gambito concede ese Galardón a otro de los tuyos. Además, una vez por punto, cuando el Papel central complete la Interpretación de la Alegoría, se lo das a uno más para el resto de la batalla.",
+   "uso": {
+    "en": "revela",
+    "veces": {
+     "batalla": 1
+    },
+    "dura": "partida",
+    "opciones": [
+     {
+      "id": "epica",
+      "nombre": "Épica: combate"
+     },
+     {
+      "id": "melodrama",
+      "nombre": "Melodrama: disparo"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "gambito",
+     "veces": {
+      "punto": 1
+     },
+     "elige": {
+      "que": "amigo",
+      "otro": false,
+      "si": [
+       "!ficha:galardon"
+      ]
+     },
+     "haz": [
+      {
+       "a": "elegido",
+       "ficha": "galardon"
+      }
+     ]
+    },
+    {
+     "en": "mata",
+     "fijo": true,
+     "si": [
+      "combate-ultimo|opcion:equipo/saedath:melodrama",
+      "disparo-ultimo|opcion:equipo/saedath:epica",
+      "ficha:papel"
+     ],
+     "elige": {
+      "que": "amigo",
+      "si": [
+       "!ficha:galardon"
+      ]
+     },
+     "haz": [
+      {
+       "a": "elegido",
+       "ficha": "galardon"
+      }
+     ]
+    }
+   ]
   },
   {
    "nombre": "Épica",
@@ -66,7 +125,11 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "Alegoría Épica: Combate (no contraataca) y tiene el Galardón"
+    "si": [
+     "combate",
+     "ficha:galardon",
+     "opcion:equipo/saedath:epica"
+    ]
    }
   },
   {
@@ -77,16 +140,56 @@
     "reglas": [
      "Equilibrada"
     ],
-    "condicion": "Alegoría Melodrama: tiene el Galardón"
+    "si": [
+     "ficha:galardon",
+     "opcion:equipo/saedath:melodrama"
+    ]
    }
   },
   {
    "nombre": "Panoplia de Arlequín",
-   "texto": "Si quien dispara a uno de los tuyos no guarda ningún crítico, su Penetración baja en 1 (Penetración 1 desaparece). Al trepar puedes contar la subida como 2\", sea cual sea la altura. Además, los tuyos atraviesan zonas de control enemigas, pero tienen que empezar y acabar el movimiento donde ya estuviera permitido."
+   "texto": "Si quien dispara a uno de los tuyos no guarda ningún crítico, su Penetración baja en 1 (Penetración 1 desaparece). Al trepar puedes contar la subida como 2\", sea cual sea la altura. Además, los tuyos atraviesan zonas de control enemigas, pero tienen que empezar y acabar el movimiento donde ya estuviera permitido.",
+   "rasgos": [
+    "sube-2",
+    "atraviesa-enemigos"
+   ],
+   "efecto": {
+    "en": "defender",
+    "rival": {
+     "perfora": 1
+    }
+   }
   },
   {
    "nombre": "Crueldad humillante",
-   "texto": "Si el cañón aullador hiere al blanco sin derribarlo, le pone una ficha (como mucho una): sus armas impactan 1 peor y pierde 2\" de Movimiento. No se suma a estar lesionado, y se retira cuando acabe su próxima activación."
+   "texto": "Si el cañón aullador hiere al blanco sin derribarlo, le pone una ficha (como mucho una): sus armas impactan 1 peor y pierde 2\" de Movimiento. No se suma a estar lesionado, y se retira cuando acabe su próxima activación.",
+   "sufre": {
+    "mov": -2,
+    "efectos": [
+     {
+      "en": "disparar",
+      "impactar": -1
+     },
+     {
+      "en": "combatir",
+      "impactar": -1
+     }
+    ]
+   },
+   "uso": {
+    "en": "hiere",
+    "fijo": true,
+    "si": [
+     "arma-ultima:crueldad"
+    ],
+    "dura": "activacion",
+    "haz": [
+     {
+      "a": "rival",
+      "pone": true
+     }
+    ]
+   }
   }
  ],
  "fichas": [
@@ -523,12 +626,41 @@
      "nombre": "Niebla de sueños",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Psíquica. Elige un enemigo listo y visible y tira 1D6. En este punto de inflexión no puede activarse ni hacer acciones hasta que solo quede él por activar en su bando, o hasta que el rival complete después tantas activaciones de otros como marque el dado. No puede hacerlo con un enemigo encima."
+     "texto": "Psíquica. Elige un enemigo listo y visible y tira 1D6. En este punto de inflexión no puede activarse ni hacer acciones hasta que solo quede él por activar en su bando, o hasta que el rival complete después tantas activaciones de otros como marque el dado. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true,
+       "si": [
+        "listo"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "retiene": "1D6"
+       }
+      ]
+     }
     },
     {
      "nombre": "Espejo de mentes",
      "pa": 1,
-     "texto": "Psíquica. Contra un enemigo a 8\" o menos que sea blanco válido: cada jugador tira 5D6 y emparejas los dados tuyos y suyos que coincidan. Cada pareja le hace 1D3 de daño, con un máximo de 8 en total. No puede hacerlo con un enemigo encima."
+     "texto": "Psíquica. Contra un enemigo a 8\" o menos que sea blanco válido: cada jugador tira 5D6 y emparejas los dados tuyos y suyos que coincidan. Cada pareja le hace 1D3 de daño, con un máximo de 8 en total. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 8,
+       "ve": true
+      },
+      "haz": [
+       {
+        "especial": "espejo"
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -673,7 +805,19 @@
    "habilidades": [
     {
      "nombre": "Suerte del Dios que ríe",
-     "texto": "Una vez por punto de inflexión, entre todos los Intérpretes, un ardid de tiroteo te cuesta 0 PM si lo usas sobre uno de ellos; vale Repetición de mando con sus dados de ataque o defensa. Cada ardid distinto solo puede salirte gratis así una vez por batalla."
+     "texto": "Una vez por punto de inflexión, entre todos los Intérpretes, un ardid de tiroteo te cuesta 0 PM si lo usas sobre uno de ellos; vale Repetición de mando con sus dados de ataque o defensa. Cada ardid distinto solo puede salirte gratis así una vez por batalla.",
+     "gratis": {
+      "ardid": [
+       "*"
+      ],
+      "si": [
+       "clave:interprete"
+      ],
+      "veces": {
+       "punto": 1,
+       "cada": 1
+      }
+     }
     }
    ],
    "acciones": [],

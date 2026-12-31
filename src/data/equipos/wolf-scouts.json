@@ -21,7 +21,39 @@
  "reglas": [
   {
    "nombre": "Tormenta elemental",
-   "texto": "Gambito estratégico: pon tu marcador de Tormenta donde quieras (si ya estaba en la mesa, lo mueves). Está dentro de tu tormenta quien se encuentre por completo a 6\" o menos de él en horizontal, sin medir a través de Muros en combate cerrado. Los tuyos pueden Cargar estando Ocultos si acaban la carga completamente dentro."
+   "texto": "Gambito estratégico: pon tu marcador de Tormenta donde quieras (si ya estaba en la mesa, lo mueves). Está dentro de tu tormenta quien se encuentre por completo a 6\" o menos de él en horizontal, sin medir a través de Muros en combate cerrado. Los tuyos pueden Cargar estando Ocultos si acaban la carga completamente dentro.",
+   "base": {
+    "cerca": {
+     "radio": 6,
+     "marca": "tormenta",
+     "yo": true,
+     "entero": true,
+     "da": {
+      "rasgos": [
+       "cargar-oculto"
+      ]
+     }
+    }
+   },
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 1
+    },
+    "elige": {
+     "que": "sitio"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "tormenta",
+       "nombre": "Tormenta",
+       "radio": 6,
+       "dura": "partida"
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Astartes a la caza",
@@ -39,8 +71,8 @@
  "marcas": [
   {
    "tipo": "tormenta",
-   "nombre": "Marcador de Tormenta",
-   "radio": 0.4
+   "nombre": "Tormenta",
+   "radio": 6
   }
  ],
  "agentes": [
@@ -112,11 +144,26 @@
    "habilidades": [
     {
      "nombre": "Astucia lupina",
-     "texto": "Una vez por batalla, si está en la mesa cuando se tira la iniciativa, puedes repetir tu D6 después de ver el resultado."
+     "texto": "Una vez por batalla, si está en la mesa cuando se tira la iniciativa, puedes repetir tu D6 después de ver el resultado.",
+     "uso": {
+      "en": "iniciativa",
+      "veces": {
+       "batalla": 1
+      },
+      "haz": [
+       {
+        "iniciativa": "repite"
+       }
+      ]
+     }
     },
     {
      "nombre": "Rudo veterano",
-     "texto": "La primera vez en la batalla que fuera a caer, se queda con 1 herida y no puede caer en lo que resta de acción; los dados de ataque aún sin resolver se descartan, incluidos los suyos si pelea. Al acabar esa acción no puedes usar con él Devolver el ataque ni el daño de Luchadores salvajes."
+     "texto": "La primera vez en la batalla que fuera a caer, se queda con 1 herida y no puede caer en lo que resta de acción; los dados de ataque aún sin resolver se descartan, incluidos los suyos si pelea. Al acabar esa acción no puedes usar con él Devolver el ataque ni el daño de Luchadores salvajes.",
+     "salva": {
+      "propio": true,
+      "batalla": true
+     }
     }
    ],
    "acciones": [],
@@ -171,7 +218,21 @@
    "habilidades": [
     {
      "nombre": "Cirugía espiritual",
-     "texto": "Si lo incluyes en la batalla, y aunque luego caiga, los tuyos no sufren las penalizaciones de estar lesionados, ni en sus atributos ni en sus armas. El Lobo fenrisiano no se beneficia."
+     "texto": "Si lo incluyes en la batalla, y aunque luego caiga, los tuyos no sufren las penalizaciones de estar lesionados, ni en sus atributos ni en sus armas. El Lobo fenrisiano no se beneficia.",
+     "cerca": {
+      "radio": 99,
+      "yo": true,
+      "siempre": true,
+      "claves": [
+       "!lobo fenrisiano"
+      ],
+      "da": {
+       "rasgos": [
+        "ignora-movimiento",
+        "ignora-armas"
+       ]
+      }
+     }
     }
    ],
    "acciones": [
@@ -179,7 +240,23 @@
      "nombre": "Bálsamos curativos",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Un compañero dentro de su zona de control recupera hasta 1D3+3 heridas. Una vez por punto, y nunca con un enemigo encima."
+     "texto": "Un compañero dentro de su zona de control recupera hasta 1D3+3 heridas. Una vez por punto, y nunca con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "1D3+3"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -240,7 +317,44 @@
     {
      "nombre": "Sentidos de cazador",
      "pa": 1,
-     "texto": "Hasta que vuelva a activarse, su carabina gana lo que elijas: o Severa, o Saturación y que sus blancos no puedan estar ofuscados. No puede hacerla con un enemigo encima."
+     "texto": "Hasta que vuelva a activarse, su carabina gana lo que elijas: o Severa, o Saturación y que sus blancos no puedan estar ofuscados. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "propia",
+      "opciones": [
+       {
+        "id": "severa",
+        "nombre": "Severa"
+       },
+       {
+        "id": "saturacion",
+        "nombre": "Saturación y sin ofuscar"
+       }
+      ]
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "arma": "carabina",
+       "reglas": [
+        "Severa"
+       ],
+       "si": [
+        "opcion:ojogelido-explorador-lobo/sentidos-de-cazador:severa"
+       ]
+      },
+      {
+       "en": "disparar",
+       "arma": "carabina",
+       "reglas": [
+        "Saturación"
+       ],
+       "aclara": true,
+       "si": [
+        "opcion:ojogelido-explorador-lobo/sentidos-de-cazador:saturacion"
+       ]
+      }
+     ]
     }
    ],
    "max": 1
@@ -389,11 +503,62 @@
    "habilidades": [
     {
      "nombre": "Mina de disrupción",
-     "texto": "Empieza con tu marcador de Mina encima. Puede Colocarlo y volver a Recogerlo, pero nunca dejarlo en la zona de control de un enemigo. Si cae con la mina y no hay dónde ponerla, desaparece con él."
+     "texto": "Empieza con tu marcador de Mina encima. Puede Colocarlo y volver a Recogerlo, pero nunca dejarlo en la zona de control de un enemigo. Si cae con la mina y no hay dónde ponerla, desaparece con él.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "batalla": 1
+      },
+      "si": [
+       "libre"
+      ],
+      "elige": {
+       "que": "sitio",
+       "rango": 1.5
+      },
+      "haz": [
+       {
+        "gasta": 1
+       },
+       {
+        "marca": {
+         "tipo": "disrupcion",
+         "nombre": "Mina de disrupción",
+         "radio": 0.4,
+         "dura": "partida"
+        }
+       },
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Mina de proximidad",
-     "texto": "Estalla la primera vez que otro agente, amigo o enemigo, tenga la mina en su zona de control. Le quita 1 LPA hasta acabar su próxima activación y le hace 2D3+3 de daño, o 1D3+6 si la mina estaba completamente a 6\" o menos en horizontal del marcador de Tormenta. Si sobrevive, la acción que estuviera haciendo termina ahí. El Trampero ni la activa ni la sufre."
+     "texto": "Estalla la primera vez que otro agente, amigo o enemigo, tenga la mina en su zona de control. Le quita 1 LPA hasta acabar su próxima activación y le hace 2D3+3 de daño, o 1D3+6 si la mina estaba completamente a 6\" o menos en horizontal del marcador de Tormenta. Si sobrevive, la acción que estuviera haciendo termina ahí. El Trampero ni la activa ni la sufre.",
+     "uso": {
+      "en": "pisa",
+      "fijo": true,
+      "haz": [
+       {
+        "quita": "disrupcion"
+       },
+       {
+        "a": "rival",
+        "lpa": -1
+       },
+       {
+        "a": "rival",
+        "dano": "2D3+3"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -493,7 +658,23 @@
     {
      "nombre": "Llamar a la tormenta",
      "pa": 1,
-     "texto": "Psíquica. Elige una: lleva tu marcador de Tormenta a cualquier punto de la mesa; o escoge a un compañero, que estará ofuscado mientras siga completamente dentro de la tormenta y a más de 3\" de quien esté activo. Lo segundo dura hasta la próxima activación del Sacerdote, hasta que caiga o hasta que repita la acción. No puede hacerla con un enemigo encima."
+     "texto": "Psíquica. Elige una: lleva tu marcador de Tormenta a cualquier punto de la mesa; o escoge a un compañero, que estará ofuscado mientras siga completamente dentro de la tormenta y a más de 3\" de quien esté activo. Lo segundo dura hasta la próxima activación del Sacerdote, hasta que caiga o hasta que repita la acción. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "tormenta",
+         "nombre": "Tormenta",
+         "radio": 6,
+         "dura": "partida"
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -622,11 +803,46 @@
    "habilidades": [
     {
      "nombre": "Depredador instintivo",
-     "texto": "Solo puede Cargar, Correr, Reposicionarse, Retroceder, Combatir y Ponerse en guardia, y no usa más arma que sus colmillos. Puede Cargar aunque esté Oculto."
+     "texto": "Solo puede Cargar, Correr, Reposicionarse, Retroceder, Combatir y Ponerse en guardia, y no usa más arma que sus colmillos. Puede Cargar aunque esté Oculto.",
+     "rasgos": [
+      "cargar-oculto"
+     ],
+     "veta": [
+      "disparar",
+      "recoger",
+      "colocar",
+      "mision"
+     ]
     },
     {
      "nombre": "Sin parar",
-     "texto": "Gambito estratégico, una vez por batalla: si tiene 2 LPA o más, puede Cargar, Retroceder o Reposicionarse gratis. A cambio, hasta acabar su próxima activación tiene 1 LPA menos y no puede hacer ninguna de esas tres acciones."
+     "texto": "Gambito estratégico, una vez por batalla: si tiene 2 LPA o más, puede Cargar, Retroceder o Reposicionarse gratis. A cambio, hasta acabar su próxima activación tiene 1 LPA menos y no puede hacer ninguna de esas tres acciones.",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "batalla": 1
+      },
+      "haz": [
+       {
+        "lpa": -1
+       },
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "cargar",
+          "retroceder",
+          "reposicionarse"
+         ],
+         "veta": [
+          "cargar",
+          "retroceder",
+          "reposicionarse"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [],

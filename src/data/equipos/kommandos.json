@@ -22,7 +22,13 @@
  "reglas": [
   {
    "nombre": "Degolladorez",
-   "texto": "Tus Orkomandos pueden Cargar aunque estén Ocultos. El único que no puede es el Garrapato bomba."
+   "texto": "Tus Orkomandos pueden Cargar aunque estén Ocultos. El único que no puede es el Garrapato bomba.",
+   "claves": [
+    "!garrapato bomba"
+   ],
+   "rasgos": [
+    "cargar-oculto"
+   ]
   },
   {
    "nombre": "Explosiva",
@@ -106,7 +112,25 @@
     {
      "nombre": "¡Manoz a la obra!",
      "pa": 1,
-     "texto": "Otro Orkomando visible a 6\" o menos, que no sea el Garrapato bomba, gana +1 LPA hasta que acabe su próxima activación. Es una acción de Apoyo. No puede darla al reaccionar ni con un enemigo encima."
+     "texto": "Otro Orkomando visible a 6\" o menos, que no sea el Garrapato bomba, gana +1 LPA hasta que acabe su próxima activación. Es una acción de Apoyo. No puede darla al reaccionar ni con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "!garrapato bomba"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ],
    "max": 1,
@@ -178,11 +202,46 @@
    "habilidades": [
     {
      "nombre": "¡Bum!",
-     "texto": "Si cae sin haber gastado los explozivoz, tira 1D6, o 2D6 si prefieres. Con algún 4+ los hace estallar (Dispara gratis) antes de salir de la mesa. Si cae en un combate a través de una puerta o escotilla, su rival no cuenta como blanco secundario."
+     "texto": "Si cae sin haber gastado los explozivoz, tira 1D6, o 2D6 si prefieres. Con algún 4+ los hace estallar (Dispara gratis) antes de salir de la mesa. Si cae en un combate a través de una puerta o escotilla, su rival no cuenta como blanco secundario.",
+     "uso": {
+      "en": "baja",
+      "veces": {
+       "agente": 1
+      },
+      "si": [
+       "arma-nueva:explozivoz"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "2D6",
+         "con": 4,
+         "alguno": true
+        }
+       },
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "disparar"
+         ],
+         "arma": "explozivoz",
+         "trabarse": true
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Eztúpido",
-     "texto": "No puede elegir la orden de Ocultarse. Solo sabe Cargar, Combatir, Correr, Disparar y Reposicionarse, y solo usa las armas de su ficha."
+     "texto": "No puede elegir la orden de Ocultarse. Solo sabe Cargar, Combatir, Correr, Disparar y Reposicionarse, y solo usa las armas de su ficha.",
+     "veta": [
+      "recoger",
+      "colocar",
+      "mision",
+      "retroceder",
+      "guardia"
+     ]
     },
     {
      "nombre": "Prescindible",
@@ -191,7 +250,8 @@
    ],
    "acciones": [],
    "max": 1,
-   "plazas": 0.5
+   "plazas": 0.5,
+   "prescindible": true
   },
   {
    "id": "kanijo-komando",
@@ -225,7 +285,10 @@
    "habilidades": [
     {
      "nombre": "Ezkurridizo",
-     "texto": "Nunca puede estar Trabado. Si está a cubierto no puede ser blanco, ni con armas Buscadoras ni desde terreno Aventajado; la única excepción es que le disparen desde 2\" o menos."
+     "texto": "Nunca puede estar Trabado. Si está a cubierto no puede ser blanco, ni con armas Buscadoras ni desde terreno Aventajado; la única excepción es que le disparen desde 2\" o menos.",
+     "rasgos": [
+      "intocable"
+     ]
     }
    ],
    "acciones": [
@@ -233,7 +296,27 @@
      "nombre": "Gancho pa’ trepar",
      "pa": 1,
      "como": "reposicionarse",
-     "texto": "Elige un punto de un elemento de terreno que vea: sale de la mesa y reaparece a 1\" o menos en horizontal, viendo ese punto y fuera de zonas de control enemigas. Cuenta como Reposicionarse: no con un enemigo encima, ni si en la activación Carga o Retrocede. Mientras lo hace no puede Operar portillo."
+     "texto": "Elige un punto de un elemento de terreno que vea: sale de la mesa y reaparece a 1\" o menos en horizontal, viendo ese punto y fuera de zonas de control enemigas. Cuenta como Reposicionarse: no con un enemigo encima, ni si en la activación Carga o Retrocede. Mientras lo hace no puede Operar portillo.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "!hizo:cargar/retroceder/reposicionarse"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "reposicionarse"
+         ],
+         "salta": 99,
+         "acaba": [
+          "terreno"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -343,7 +426,24 @@
     {
      "nombre": "Abrir brecha",
      "pa": 1,
-     "texto": "Pone un marcador de Brecha en su zona de control, pegado a un elemento de terreno que también esté en ella. Quien esté a 1\" o menos del marcador trata como Accesibles las partes de ese terreno de hasta 1\" de grosor. Puede hacerlo a mitad de una Carga o un Reposicionarse por 1 PA menos y seguir moviéndose. No con un enemigo encima."
+     "texto": "Pone un marcador de Brecha en su zona de control, pegado a un elemento de terreno que también esté en ella. Quien esté a 1\" o menos del marcador trata como Accesibles las partes de ese terreno de hasta 1\" de grosor. Puede hacerlo a mitad de una Carga o un Reposicionarse por 1 PA menos y seguir moviéndose. No con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "brecha",
+         "nombre": "Brecha",
+         "radio": 1,
+         "dura": "partida",
+         "cuantos": 3
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -468,14 +568,40 @@
    "habilidades": [
     {
      "nombre": "Tengo un plan, chavalez",
-     "texto": "Una vez por activación suya, una de estas le cuesta 1 PA menos: Recoger marcador, Colocar marcador o una acción de misión."
+     "texto": "Una vez por activación suya, una de estas le cuesta 1 PA menos: Recoger marcador, Colocar marcador o una acción de misión.",
+     "rebaja": {
+      "recoger": 1,
+      "colocar": 1,
+      "mision": 1
+     },
+     "si": [
+      "!hizo:recoger/colocar/mision"
+     ]
     }
    ],
    "acciones": [
     {
      "nombre": "Ezkuchadme",
      "pa": 1,
-     "texto": "Otro Orkomando visible a 6\" o menos, que no sea el Garrapato bomba, gana +1 LPA hasta que acabe su próxima activación. Es una acción de Apoyo. No con un enemigo encima."
+     "texto": "Otro Orkomando visible a 6\" o menos, que no sea el Garrapato bomba, gana +1 LPA hasta que acabe su próxima activación. Es una acción de Apoyo. No con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "!garrapato bomba"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ],
    "max": 1
@@ -541,7 +667,27 @@
     {
      "nombre": "¡Dakka a toda mecha!",
      "pa": 1,
-     "texto": "Corre y Dispara gratis, en el orden que quieras; el disparo tiene que ser con la dakkatralladora. Exige estar Trabado y sin enemigos encima."
+     "texto": "Corre y Dispara gratis, en el orden que quieras; el disparo tiene que ser con la dakkatralladora. Exige estar Trabado y sin enemigos encima.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "trabado"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr",
+          "disparar"
+         ],
+         "n": 2,
+         "distintas": true,
+         "arma": "dakkatralladora"
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -659,7 +805,33 @@
    "habilidades": [
     {
      "nombre": "¿Ez lo mejor ke zabez hazer?",
-     "texto": "Si sigue en pie después de combatir o contraatacar, puedes hacerle 1D3 de daño al enemigo con el que ha luchado."
+     "texto": "Si sigue en pie después de combatir o contraatacar, puedes hacerle 1D3 de daño al enemigo con el que ha luchado.",
+     "uso": {
+      "en": "combatio",
+      "si": [
+       "ve"
+      ],
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "1D3"
+       }
+      ]
+     },
+     "usos2": [
+      {
+       "en": "combatio-rival",
+       "si": [
+        "ve"
+       ],
+       "haz": [
+        {
+         "a": "rival",
+         "dano": "1D3"
+        }
+       ]
+      }
+     ]
     }
    ],
    "acciones": [],

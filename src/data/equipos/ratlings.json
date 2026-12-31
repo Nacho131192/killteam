@@ -32,7 +32,36 @@
  "reglas": [
   {
    "nombre": "Escabullirse",
-   "texto": "Cada vez que un enemigo termine su activación, antes de la siguiente, uno de tus Rátidos puede Correr gratis. No puede acabar a 3\" o menos de un enemigo, salvo que ninguno lo vea. Cada agente, una vez por punto, y nunca tras la última activación del punto. No vale para Ogretes, Torogretes ni el Sigiloso."
+   "texto": "Cada vez que un enemigo termine su activación, antes de la siguiente, uno de tus Rátidos puede Correr gratis. No puede acabar a 3\" o menos de un enemigo, salvo que ninguno lo vea. Cada agente, una vez por punto, y nunca tras la última activación del punto. No vale para Ogretes, Torogretes ni el Sigiloso.",
+   "uso": {
+    "en": "fin-rival",
+    "actor": true,
+    "quien": [
+     "!ogrete",
+     "!torogrete",
+     "!sigiloso"
+    ],
+    "veces": {
+     "agentePunto": 1
+    },
+    "si": [
+     "libre",
+     "quedan-listos"
+    ],
+    "haz": [
+     {
+      "a": "yo",
+      "libre": {
+       "acciones": [
+        "correr"
+       ],
+       "acaba": [
+        "discreto"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Rifle",
@@ -250,7 +279,14 @@
     },
     {
      "nombre": "Bestia",
-     "texto": "Solo puede Reposicionarse, Correr, Cargar, Retroceder y Combatir, y no usa más armas que su mordisco."
+     "texto": "Solo puede Reposicionarse, Correr, Cargar, Retroceder y Combatir, y no usa más armas que su mordisco.",
+     "veta": [
+      "disparar",
+      "mision",
+      "recoger",
+      "colocar",
+      "guardia"
+     ]
     }
    ],
    "acciones": [],
@@ -335,7 +371,67 @@
    "habilidades": [
     {
      "nombre": "Cable trampa",
-     "texto": "Al colocar el equipo pon hasta dos marcadores de cable trampa completamente en tu territorio, a más de 2\" de otros marcadores, accesos y terreno Accesible. El primer enemigo que tenga uno en su zona de control lo hace saltar: se acaba la acción que estuviera haciendo, pierde 1 LPA hasta que termine su próxima activación y el marcador se retira."
+     "texto": "Al colocar el equipo pon hasta dos marcadores de cable trampa completamente en tu territorio, a más de 2\" de otros marcadores, accesos y terreno Accesible. El primer enemigo que tenga uno en su zona de control lo hace saltar: se acaba la acción que estuviera haciendo, pierde 1 LPA hasta que termine su próxima activación y el marcador se retira.",
+     "uso": {
+      "en": "revela",
+      "veces": {
+       "batalla": 2
+      },
+      "elige": {
+       "que": "sitio",
+       "zona": "territorio"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "cable-trampa",
+         "nombre": "Cable trampa",
+         "radio": 0.4,
+         "dura": "partida",
+         "cuantos": 2
+        }
+       }
+      ]
+     },
+     "usos2": [
+      {
+       "en": "revela",
+       "veces": {
+        "batalla": 2
+       },
+       "elige": {
+        "que": "sitio",
+        "zona": "territorio"
+       },
+       "haz": [
+        {
+         "marca": {
+          "tipo": "cable-trampa",
+          "nombre": "Cable trampa",
+          "radio": 0.4,
+          "dura": "partida",
+          "cuantos": 2
+         }
+        }
+       ]
+      },
+      {
+       "en": "pisa",
+       "fijo": true,
+       "si": [
+        "solo-rival"
+       ],
+       "haz": [
+        {
+         "quita": "cable-trampa"
+        },
+        {
+         "a": "rival",
+         "lpa": -1
+        }
+       ]
+      }
+     ]
     },
     {
      "nombre": "Mina",
@@ -401,11 +497,22 @@
        "Brutal"
       ],
       "condicion": "Ha Cargado estando Oculto en esta activación"
-     }
+     },
+     "rasgos": [
+      "cargar-oculto"
+     ]
     },
     {
      "nombre": "A la espera",
-     "texto": "Si contraataca teniendo en su zona de control terreno Pesado o Ligero, resuelves tú el primer dado, por delante del atacante."
+     "texto": "Si contraataca teniendo en su zona de control terreno Pesado o Ligero, resuelves tú el primer dado, por delante del atacante.",
+     "efecto": {
+      "en": "combatir",
+      "lucha": "primero",
+      "si": [
+       "contraataca",
+       "amparo"
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -541,7 +648,10 @@
    "habilidades": [
     {
      "nombre": "Gancho",
-     "texto": "Al trepar puede contar cualquier altura como 2\"."
+     "texto": "Al trepar puede contar cualquier altura como 2\".",
+     "rasgos": [
+      "sube-2"
+     ]
     }
    ],
    "acciones": [
@@ -549,7 +659,30 @@
      "nombre": "Hondazo",
      "pa": 1,
      "como": "reposicionarse",
-     "texto": "Elige un punto de un elemento de terreno que vea a 6\" o menos. Lo levantas y lo vuelves a poner completamente a 6\" o menos en horizontal de ese punto, sin perderlo de vista y fuera de zonas de control enemigas. Cuenta como Reposicionarse. No puede hacerlo con un enemigo encima ni combinarlo con Cargar, Retroceder o Disparar en la misma activación."
+     "texto": "Elige un punto de un elemento de terreno que vea a 6\" o menos. Lo levantas y lo vuelves a poner completamente a 6\" o menos en horizontal de ese punto, sin perderlo de vista y fuera de zonas de control enemigas. Cuenta como Reposicionarse. No puede hacerlo con un enemigo encima ni combinarlo con Cargar, Retroceder o Disparar en la misma activación.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "!hizo:cargar/retroceder/disparar/reposicionarse"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "reposicionarse"
+         ],
+         "salta": 10,
+         "acaba": [
+          "terreno"
+         ],
+         "veta": [
+          "disparar"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -617,14 +750,50 @@
    "habilidades": [
     {
      "nombre": "Escapar",
-     "texto": "Una vez por punto, cuando un enemigo acabe una acción, interrumpes su activación o reacción y el Sigiloso Corre gratis. Es su versión de Escabullirse, que no puede usar."
+     "texto": "Una vez por punto, cuando un enemigo acabe una acción, interrumpes su activación o reacción y el Sigiloso Corre gratis. Es su versión de Escabullirse, que no puede usar.",
+     "uso": {
+      "en": "fin-rival",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "libre"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Óptica",
      "pa": 1,
-     "texto": "Cuando dispare, nadie puede estar ofuscado para él y el perfil inmóvil de su rifle gana Letal 5+. No puede hacerlo con un enemigo encima."
+     "texto": "Cuando dispare, nadie puede estar ofuscado para él y el perfil inmóvil de su rifle gana Letal 5+. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "aclara": true
+      },
+      {
+       "en": "disparar",
+       "arma": "(oculto|inmovil)",
+       "reglas": [
+        "Letal 5+"
+       ]
+      }
+     ]
     }
    ],
    "max": 1
@@ -691,7 +860,35 @@
     {
      "nombre": "Avistar",
      "pa": 1,
-     "texto": "Apoyo. Elige a un enemigo visible: hasta que acabe el punto, cuando le dispare un Rátido situado a 3\" o menos del Ojeador, el arma puede ganar Buscadora (ligero) y el blanco no está ofuscado. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Elige a un enemigo visible: hasta que acabe el punto, cuando le dispare un Rátido situado a 3\" o menos del Ojeador, el arma puede ganar Buscadora (ligero) y el blanco no está ofuscado. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Buscadora (ligero)"
+       ],
+       "aclara": true,
+       "si": [
+        "rival-efecto:a:ojeador-ratido/avistar",
+        "clave:ojeador|amigo:ojeador:3"
+       ]
+      }
+     ]
     }
    ],
    "max": 1
@@ -756,7 +953,15 @@
    "habilidades": [
     {
      "nombre": "Dedos largos",
-     "texto": "Una vez en cada activación suya, una acción de misión, Recoger marcador o Colocar marcador le cuesta 1 PA menos."
+     "texto": "Una vez en cada activación suya, una acción de misión, Recoger marcador o Colocar marcador le cuesta 1 PA menos.",
+     "rebaja": {
+      "mision": 1,
+      "recoger": 1,
+      "colocar": 1
+     },
+     "si": [
+      "!hizo:mision/recoger/colocar"
+     ]
     },
     {
      "nombre": "Bien abastecido",
@@ -828,7 +1033,22 @@
     {
      "nombre": "Interceptar comunicaciones",
      "pa": 1,
-     "texto": "Apoyo. Otro Rátido visible a 6\" o menos gana 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro Rátido visible a 6\" o menos gana 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ],
    "max": 1
@@ -881,15 +1101,35 @@
    "habilidades": [
     {
      "nombre": "Carga de bayoneta",
-     "texto": "Al acabar el movimiento de una Carga puede hacer 1D3+1 de daño a un enemigo que tenga en su zona de control."
+     "texto": "Al acabar el movimiento de una Carga puede hacer 1D3+1 de daño a un enemigo que tenga en su zona de control.",
+     "uso": {
+      "en": "cargo",
+      "elige": {
+       "que": "enemigo",
+       "rango": 1
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "dano": "1D3+1"
+       }
+      ]
+     }
     },
     {
      "nombre": "Lento de entendederas",
-     "texto": "Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo."
+     "texto": "Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo.",
+     "rebaja": {
+      "mision": -1,
+      "recoger": -1
+     }
     },
     {
      "nombre": "Bruto",
-     "texto": "Estando Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. La salvación por cobertura que le dé ese terreno la conserva."
+     "texto": "Estando Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. La salvación por cobertura que le dé ese terreno la conserva.",
+     "rasgos": [
+      "sin-ligero"
+     ]
     }
    ],
    "acciones": [],
@@ -968,15 +1208,27 @@
    "habilidades": [
     {
      "nombre": "Escudo",
-     "texto": "Con pavés blindado, su Salvación es 3+. Con escudo burdo, al combatir y contraatacar cada bloqueo suyo puede anular dos éxitos sin resolver, en vez de uno."
+     "texto": "Con pavés blindado, su Salvación es 3+. Con escudo burdo, al combatir y contraatacar cada bloqueo suyo puede anular dos éxitos sin resolver, en vez de uno.",
+     "efecto": {
+      "en": "combatir",
+      "arma": "escudo|defensiva",
+      "lucha": "bloquea-dos"
+     }
     },
     {
      "nombre": "Lento de entendederas",
-     "texto": "Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo."
+     "texto": "Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo.",
+     "rebaja": {
+      "mision": -1,
+      "recoger": -1
+     }
     },
     {
      "nombre": "Bruto",
-     "texto": "Estando Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. La salvación por cobertura que le dé ese terreno la conserva."
+     "texto": "Estando Oculto, el terreno Ligero no evita que lo elijan como blanco si se le ve. La salvación por cobertura que le dé ese terreno la conserva.",
+     "rasgos": [
+      "sin-ligero"
+     ]
     }
    ],
    "acciones": [],

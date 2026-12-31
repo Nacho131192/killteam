@@ -58,12 +58,22 @@
     "reglas": [
      "Saturación"
     ],
-    "condicion": "Tiene el don Visión incorpórea"
+    "aclara": true,
+    "si": [
+     "ficha:vision"
+    ]
    }
   },
   {
    "nombre": "Caminante temporal",
-   "texto": "Don. El Hechicero mueve 1\" más: su Movimiento pasa a 7\"."
+   "texto": "Don. El Hechicero mueve 1\" más: su Movimiento pasa a 7\".",
+   "claves": [
+    "Hechicero"
+   ],
+   "mov": 1,
+   "si": [
+    "ficha:caminante"
+   ]
   },
   {
    "nombre": "Ecos de la Disformidad",
@@ -81,16 +91,42 @@
      1,
      0
     ],
-    "condicion": "Tiene el don Hinchazón disforme"
+    "si": [
+     "ficha:hinchazon"
+    ]
    }
   },
   {
    "nombre": "Apéndice mutante",
-   "texto": "Don. Puede Recoger marcadores y hacer acciones de misión aunque tenga enemigos encima. Además, una vez por activación, Recoger, Colocar o hacer una acción de misión le cuesta 1 PA menos."
+   "texto": "Don. Puede Recoger marcadores y hacer acciones de misión aunque tenga enemigos encima. Además, una vez por activación, Recoger, Colocar o hacer una acción de misión le cuesta 1 PA menos.",
+   "claves": [
+    "Hechicero"
+   ],
+   "rasgos": [
+    "mision-trabado"
+   ],
+   "rebaja": {
+    "mision": 1,
+    "recoger": 1,
+    "colocar": 1
+   },
+   "si": [
+    "ficha:apendice",
+    "!hizo:mision/recoger/colocar"
+   ]
   },
   {
    "nombre": "Vuelo inmaterial",
-   "texto": "Don. Una vez por punto, al Cargar o Reposicionarse en su activación, puede volar: lo levantas y lo dejas entero a una distancia horizontal de hasta su Movimiento, sin los 2\" extra de Cargar. Solo si Carga puede acabar con enemigos encima. En combate cerrado esa distancia no cruza Muros ni escotillas abiertas."
+   "texto": "Don. Una vez por punto, al Cargar o Reposicionarse en su activación, puede volar: lo levantas y lo dejas entero a una distancia horizontal de hasta su Movimiento, sin los 2\" extra de Cargar. Solo si Carga puede acabar con enemigos encima. En combate cerrado esa distancia no cruza Muros ni escotillas abiertas.",
+   "claves": [
+    "Hechicero"
+   ],
+   "rasgos": [
+    "vuela"
+   ],
+   "si": [
+    "ficha:vuelo"
+   ]
   },
   {
    "nombre": "Giro del destino",
@@ -153,11 +189,117 @@
   },
   {
    "nombre": "Quemar mente",
-   "texto": "Si alguno de sus críticos hace daño, el blanco recibe tu ficha de Quemar mente (una como mucho) y sus armas impactan 1 peor, sin sumarse a estar lesionado. Le dura hasta acabar su próxima activación, hasta que caiga o hasta que vuelvas a usar esta arma."
+   "texto": "Si alguno de sus críticos hace daño, el blanco recibe tu ficha de Quemar mente (una como mucho) y sus armas impactan 1 peor, sin sumarse a estar lesionado. Le dura hasta acabar su próxima activación, hasta que caiga o hasta que vuelvas a usar esta arma.",
+   "sufre": {
+    "efectos": [
+     {
+      "en": "disparar",
+      "impactar": -1
+     },
+     {
+      "en": "combatir",
+      "impactar": -1
+     }
+    ]
+   },
+   "uso": {
+    "en": "hiere",
+    "fijo": true,
+    "si": [
+     "arma-ultima:quemar mente",
+     "critico-ultimo"
+    ],
+    "dura": "activacion",
+    "haz": [
+     {
+      "a": "rival",
+      "pone": true
+     }
+    ]
+   }
   },
   {
    "nombre": "Escudo",
-   "texto": "El Combatiente que lo lleva tiene Salvación 4+. Cuando Combate o contraataca con él, cada dado con el que bloquees puede anular dos éxitos del rival en vez de uno."
+   "texto": "El Combatiente que lo lleva tiene Salvación 4+. Cuando Combate o contraataca con él, cada dado con el que bloquees puede anular dos éxitos del rival en vez de uno.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "escudo",
+    "lucha": "bloquea-dos"
+   }
+  }
+ ],
+ "fichas": [
+  {
+   "id": "vision",
+   "nombre": "Don: Visión incorpórea",
+   "grupo": "don",
+   "claves": [
+    "Hechicero"
+   ]
+  },
+  {
+   "id": "caminante",
+   "nombre": "Don: Caminante temporal",
+   "grupo": "don",
+   "claves": [
+    "Hechicero"
+   ]
+  },
+  {
+   "id": "ecos",
+   "nombre": "Don: Ecos de la disformidad",
+   "grupo": "don",
+   "claves": [
+    "Hechicero"
+   ]
+  },
+  {
+   "id": "hinchazon",
+   "nombre": "Don: Hinchazón disforme",
+   "grupo": "don",
+   "claves": [
+    "Hechicero"
+   ]
+  },
+  {
+   "id": "apendice",
+   "nombre": "Don: Apéndice mutante",
+   "grupo": "don",
+   "claves": [
+    "Hechicero"
+   ]
+  },
+  {
+   "id": "vuelo",
+   "nombre": "Don: Vuelo inmaterial",
+   "grupo": "don",
+   "claves": [
+    "Hechicero"
+   ]
+  },
+  {
+   "id": "giro",
+   "nombre": "Don: Giro del destino",
+   "grupo": "don",
+   "claves": [
+    "Hechicero"
+   ]
+  },
+  {
+   "id": "bombardeo",
+   "nombre": "Don: Bombardeo astral",
+   "grupo": "don",
+   "claves": [
+    "Hechicero"
+   ]
+  },
+  {
+   "id": "maestro",
+   "nombre": "Don: Maestro del Immaterium",
+   "grupo": "don",
+   "claves": [
+    "Hechicero"
+   ]
   }
  ],
  "agentes": [
@@ -262,12 +404,48 @@
     {
      "nombre": "Protección del destino",
      "pa": 1,
-     "texto": "Psíquica. Elige a un compañero visible: cada vez que le disparen, repites los dados de defensa que quieras. Dura hasta la próxima activación de este Hechicero, hasta que caiga o hasta que se repita la acción. No puede hacerla con un enemigo encima."
+     "texto": "Psíquica. Elige a un compañero visible: cada vez que le disparen, repites los dados de defensa que quieras. Dura hasta la próxima activación de este Hechicero, hasta que caiga o hasta que se repita la acción. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno"
+     },
+     "efecto": {
+      "en": "defender",
+      "repetirDefensa": 9
+     }
     },
     {
      "nombre": "Sabotear destino",
      "pa": 1,
-     "texto": "Psíquica. Un enemigo visible a 9\" o menos tiene que repetir todos sus 6 al Disparar, Combatir o contraatacar, y cuenta con 1 LPA menos al controlar marcadores (se suma a otros cambios). Dura hasta la próxima activación de este Hechicero, hasta que caiga o hasta que se repita la acción. No puede hacerla con un enemigo encima."
+     "texto": "Psíquica. Un enemigo visible a 9\" o menos tiene que repetir todos sus 6 al Disparar, Combatir o contraatacar, y cuenta con 1 LPA menos al controlar marcadores (se suma a otros cambios). Dura hasta la próxima activación de este Hechicero, hasta que caiga o hasta que se repita la acción. No puede hacerla con un enemigo encima.",
+     "sufre": {
+      "control": -1
+     },
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 9,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno"
+     }
     }
    ],
    "max": 1,
@@ -409,7 +587,24 @@
      "nombre": "Ritual de reconstitución",
      "pa": 1,
      "vecesPorPunto": 1,
-     "texto": "Psíquica. Un compañero visible a 6\" o menos recupera hasta 2D3 heridas. Solo una vez por punto entre todo el comando, y no con un enemigo encima."
+     "texto": "Psíquica. Un compañero visible a 6\" o menos recupera hasta 2D3 heridas. Solo una vez por punto entre todo el comando, y no con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -564,7 +759,42 @@
     {
      "nombre": "Prender",
      "pa": 1,
-     "texto": "Psíquica. Pon tu ficha de Prender a un enemigo visible: contra él, las armas de todo tu comando ganan Incesante al Disparar, Combatir y contraatacar. Dura hasta la próxima activación de este Hechicero, hasta que caiga o hasta que se repita la acción. No puede hacerla con un enemigo encima."
+     "texto": "Psíquica. Pon tu ficha de Prender a un enemigo visible: contra él, las armas de todo tu comando ganan Incesante al Disparar, Combatir y contraatacar. Dura hasta la próxima activación de este Hechicero, hasta que caiga o hasta que se repita la acción. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Incesante"
+       ],
+       "si": [
+        "rival-efecto:a:hechicero-del-fuego-disforme/prender"
+       ]
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Incesante"
+       ],
+       "si": [
+        "rival-efecto:a:hechicero-del-fuego-disforme/prender"
+       ]
+      }
+     ]
     }
    ],
    "max": 1,
@@ -682,7 +912,12 @@
    "habilidades": [
     {
      "nombre": "Autómata hechizado",
-     "texto": "Cada vez que lo actives, pierde 1 LPA durante esa activación, salvo que tenga a uno de tus Hechiceros a 9\" o menos."
+     "texto": "Cada vez que lo actives, pierde 1 LPA durante esa activación, salvo que tenga a uno de tus Hechiceros a 9\" o menos.",
+     "lpa": -1,
+     "si": [
+      "activo",
+      "!amigo:hechicero:9"
+     ]
     }
    ],
    "acciones": [],
@@ -756,11 +991,17 @@
    "habilidades": [
     {
      "nombre": "Autómata hechizado",
-     "texto": "Cada vez que lo actives, pierde 1 LPA durante esa activación, salvo que tenga a uno de tus Hechiceros a 9\" o menos."
+     "texto": "Cada vez que lo actives, pierde 1 LPA durante esa activación, salvo que tenga a uno de tus Hechiceros a 9\" o menos.",
+     "lpa": -1,
+     "si": [
+      "activo",
+      "!amigo:hechicero:9"
+     ]
     },
     {
      "nombre": "Portador del icono",
-     "texto": "Cuenta con 1 LPA más al decidir quién controla un marcador, y se suma a cualquier otro cambio de su LPA."
+     "texto": "Cuenta con 1 LPA más al decidir quién controla un marcador, y se suma a cualquier otro cambio de su LPA.",
+     "control": 1
     }
    ],
    "acciones": [],
@@ -814,7 +1055,12 @@
    "habilidades": [
     {
      "nombre": "Autómata hechizado",
-     "texto": "Cada vez que lo actives, pierde 1 LPA durante esa activación, salvo que tenga a uno de tus Hechiceros a 9\" o menos."
+     "texto": "Cada vez que lo actives, pierde 1 LPA durante esa activación, salvo que tenga a uno de tus Hechiceros a 9\" o menos.",
+     "lpa": -1,
+     "si": [
+      "activo",
+      "!amigo:hechicero:9"
+     ]
     },
     {
      "nombre": "Lento y decidido",
@@ -944,7 +1190,25 @@
     {
      "nombre": "Cuerno de la manada",
      "pa": 0,
-     "texto": "Todos tus Tzaangors ganan 1\" de Movimiento hasta la preparación de la próxima fase de estrategia. No puede hacerla con un enemigo encima."
+     "texto": "Todos tus Tzaangors ganan 1\" de Movimiento hasta la preparación de la próxima fase de estrategia. No puede hacerla con un enemigo encima.",
+     "mov": 1,
+     "uso": {
+      "en": "accion",
+      "dura": "punto",
+      "veces": {
+       "punto": 1
+      },
+      "haz": [
+       {
+        "a": "amigos",
+        "radio": 99,
+        "claves": [
+         "tzaangor"
+        ],
+        "pone": true
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -983,11 +1247,34 @@
    "habilidades": [
     {
      "nombre": "Estandarte del rebaño",
-     "texto": "Los Tzaangors que tenga visibles a 3\" o menos sufren 1 menos por cada dado que les haga 3 o más de daño normal. Los críticos no se reducen."
+     "texto": "Los Tzaangors que tenga visibles a 3\" o menos sufren 1 menos por cada dado que les haga 3 o más de daño normal. Los críticos no se reducen.",
+     "cerca": {
+      "radio": 3,
+      "ve": true,
+      "yo": true,
+      "claves": [
+       "tzaangor"
+      ],
+      "da": {
+       "efectos": [
+        {
+         "en": "defender",
+         "aguante": 1,
+         "cada": true
+        },
+        {
+         "en": "combatir",
+         "aguante": 1,
+         "cada": true
+        }
+       ]
+      }
+     }
     },
     {
      "nombre": "Portador del icono",
-     "texto": "Cuenta con 1 LPA más al decidir quién controla un marcador, y se suma a cualquier otro cambio de su LPA."
+     "texto": "Cuenta con 1 LPA más al decidir quién controla un marcador, y se suma a cualquier otro cambio de su LPA.",
+     "control": 1
     }
    ],
    "acciones": [],
@@ -1069,7 +1356,21 @@
    "habilidades": [
     {
      "nombre": "Cazadores de reliquias",
-     "texto": "Una sola vez por batalla entre todos los Combatientes Tzaangor: si está en territorio rival, uno puede Recoger o Colocar un marcador, o hacer una acción de misión, por 1 PA menos."
+     "texto": "Una sola vez por batalla entre todos los Combatientes Tzaangor: si está en territorio rival, uno puede Recoger o Colocar un marcador, o hacer una acción de misión, por 1 PA menos.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "batalla": 1
+      },
+      "si": [
+       "territorio-rival"
+      ]
+     },
+     "rebaja": {
+      "mision": 1,
+      "recoger": 1,
+      "colocar": 1
+     }
     }
    ],
    "acciones": [],

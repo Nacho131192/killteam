@@ -11,11 +11,42 @@
  "reglas": [
   {
    "nombre": "Embestida demoledora",
-   "texto": "Cuando uno de los tuyos Dispara, Combate o contraataca, cada 6 que guardes en su ataque te da 1 punto de Demolizión. En ese mismo paso puedes gastar hasta 2 puntos: cada uno convierte un fallo en éxito normal. Los Garrapatos bomba los ganan, pero no los gastan. Si empiezas la acción con 6 puntos, en ella solo puedes gastar."
+   "texto": "Cuando uno de los tuyos Dispara, Combate o contraataca, cada 6 que guardes en su ataque te da 1 punto de Demolizión. En ese mismo paso puedes gastar hasta 2 puntos: cada uno convierte un fallo en éxito normal. Los Garrapatos bomba los ganan, pero no los gastan. Si empiezas la acción con 6 puntos, en ella solo puedes gastar.",
+   "claves": [
+    "!garrapato bomba"
+   ],
+   "uso": {
+    "en": "tirada",
+    "cuesta": {
+     "id": "demolizion",
+     "n": 1
+    },
+    "si": [
+     "dispara|combate|contraataca"
+    ]
+   },
+   "efectos": [
+    {
+     "en": "disparar",
+     "mejora": "fallo"
+    },
+    {
+     "en": "combatir",
+     "mejora": "fallo"
+    }
+   ]
   },
   {
    "nombre": "Hazta laz cejaz",
-   "texto": "En cada activación o reacción de un agente Trabado, su primera acción de Cargar, Disparar o Combatir le da 1 LPA desde que la empieza y hasta el inicio de su próxima activación. No cuenta Ponerse en guardia, y los Garrapatos bomba no se benefician."
+   "texto": "En cada activación o reacción de un agente Trabado, su primera acción de Cargar, Disparar o Combatir le da 1 LPA desde que la empieza y hasta el inicio de su próxima activación. No cuenta Ponerse en guardia, y los Garrapatos bomba no se benefician.",
+   "claves": [
+    "!garrapato bomba"
+   ],
+   "lpa": 1,
+   "si": [
+    "trabado",
+    "hizo-hoy:cargar/disparar/combatir"
+   ]
   },
   {
    "nombre": "Salva",
@@ -66,7 +97,19 @@
    "habilidades": [
     {
      "nombre": "Jefe Demoledorez",
-     "texto": "Cada vez que Combate o Dispara ganas 1 punto de Demolizión. No cuenta lo que haga estando en guardia."
+     "texto": "Cada vez que Combate o Dispara ganas 1 punto de Demolizión. No cuenta lo que haga estando en guardia.",
+     "uso": {
+      "en": "ataco",
+      "fijo": true,
+      "haz": [
+       {
+        "puntos": {
+         "id": "demolizion",
+         "n": "1"
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -79,17 +122,53 @@
    "habilidades": [
     {
      "nombre": "Eztúpido",
-     "texto": "En la fase de tiroteo no puede llevar la orden Oculto. Solo puede Cargar, Correr, Reposicionarse, Combatir y Disparar, y siempre con las armas de su ficha."
+     "texto": "En la fase de tiroteo no puede llevar la orden Oculto. Solo puede Cargar, Correr, Reposicionarse, Combatir y Disparar, y siempre con las armas de su ficha.",
+     "veta": [
+      "recoger",
+      "colocar",
+      "mision",
+      "retroceder",
+      "guardia"
+     ]
     },
     {
      "nombre": "¡Bum!",
-     "texto": "Si cae sin haber gastado sus explozivoz, tira un D6 o, si lo prefieres, dos. Con algún 4+ los dispara gratis antes de que lo retires."
+     "texto": "Si cae sin haber gastado sus explozivoz, tira un D6 o, si lo prefieres, dos. Con algún 4+ los dispara gratis antes de que lo retires.",
+     "uso": {
+      "en": "baja",
+      "veces": {
+       "agente": 1
+      },
+      "si": [
+       "arma-nueva:explozivoz"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "2D6",
+         "con": 4,
+         "alguno": true
+        }
+       },
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "disparar"
+         ],
+         "arma": "explozivoz",
+         "trabarse": true
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Prescindible",
      "texto": "Para las operaciones de bajas del rival no existe: ni suma al caer ni cuenta en tu tamaño inicial. Tampoco cuenta para ganar ni para PV que dependan de quién escape, sobreviva o caiga a manos enemigas."
     }
-   ]
+   ],
+   "prescindible": true
   },
   "tronchademoledor": {
    "nombre": "Tronchademoledor",
@@ -128,7 +207,47 @@
    "habilidades": [
     {
      "nombre": "Temperamento temerario",
-     "texto": "Cada dado que le haga 4 o más de daño normal hace 1 menos. Si está Trabado, lo mismo con cada crítico de 4 o más."
+     "texto": "Cada dado que le haga 4 o más de daño normal hace 1 menos. Si está Trabado, lo mismo con cada crítico de 4 o más.",
+     "efectos": [
+      {
+       "en": "defender",
+       "aguante": 1,
+       "cada": true,
+       "umbral": 4,
+       "si": [
+        "!trabado"
+       ]
+      },
+      {
+       "en": "combatir",
+       "aguante": 1,
+       "cada": true,
+       "umbral": 4,
+       "si": [
+        "!trabado"
+       ]
+      },
+      {
+       "en": "defender",
+       "aguante": 1,
+       "cada": true,
+       "umbral": 4,
+       "aguanteCrit": true,
+       "si": [
+        "trabado"
+       ]
+      },
+      {
+       "en": "combatir",
+       "aguante": 1,
+       "cada": true,
+       "umbral": 4,
+       "aguanteCrit": true,
+       "si": [
+        "trabado"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -141,7 +260,24 @@
     {
      "nombre": "Romper kozaz",
      "pa": 1,
-     "texto": "Sobre un elemento de terreno dentro de su zona de control. Si es de equipo, lo retiras. Si no, deja en su zona de control una ficha de Brecha, pegada a ese terreno: para quien esté a 1\" o menos de ella, las partes de ese elemento de hasta 1\" de grosor son terreno Accesible. No puede hacerla con un enemigo encima."
+     "texto": "Sobre un elemento de terreno dentro de su zona de control. Si es de equipo, lo retiras. Si no, deja en su zona de control una ficha de Brecha, pegada a ese terreno: para quien esté a 1\" o menos de ella, las partes de ese elemento de hasta 1\" de grosor son terreno Accesible. No puede hacerla con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "brecha",
+         "nombre": "Brecha",
+         "radio": 1,
+         "dura": "partida",
+         "cuantos": 3
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -152,7 +288,29 @@
    "habilidades": [
     {
      "nombre": "Blindado",
-     "texto": "Cuando un enemigo le dispara, o cuando Combate o contraataca, el rival solo puede guardar como críticos los dados que saquen 6: Letal, Desgarradora, Severa y similares no le dan más."
+     "texto": "Cuando un enemigo le dispara, o cuando Combate o contraataca, el rival solo puede guardar como críticos los dados que saquen 6: Letal, Desgarradora, Severa y similares no le dan más.",
+     "efectos": [
+      {
+       "en": "defender",
+       "rival": {
+        "quita": [
+         "Letal",
+         "Severa",
+         "Desgarradora"
+        ]
+       }
+      },
+      {
+       "en": "combatir",
+       "rival": {
+        "quita": [
+         "Letal",
+         "Severa",
+         "Desgarradora"
+        ]
+       }
+      }
+     ]
     }
    ]
   },
@@ -534,18 +692,19 @@
  "dudas": [
   "Trabajo de demolizión: la carta dice «zona de combate» del blanco, término que no existe; se entiende zona de control («junto al blanco»)."
  ],
- "fichas": [
-  {
-   "id": "demolizion",
-   "nombre": "Punto de Demolizión",
-   "max": 6
-  }
- ],
  "marcas": [
   {
    "tipo": "demolizion",
    "nombre": "Demolizión",
    "radio": 0.4
+  }
+ ],
+ "contadores": [
+  {
+   "id": "demolizion",
+   "nombre": "Demolizión",
+   "max": 6,
+   "porSeis": true
   }
  ]
 }

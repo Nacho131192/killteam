@@ -33,37 +33,140 @@
  "reglas": [
   {
    "nombre": "Poder del dolor",
-   "texto": "Cuando uno de tus agentes acaba una acción en la que un enemigo ha quedado lesionado sin caer, o ha caído, gana 1 ficha de Dolor; 2 si el caído tenía 12 Heridas o más. Las gasta en potenciaciones cuando se cumple el momento de cada una: una sola por activación o reacción, a la que puede sumar una vez Sentidos estimulados."
+   "texto": "Cuando uno de tus agentes acaba una acción en la que un enemigo ha quedado lesionado sin caer, o ha caído, gana 1 ficha de Dolor; 2 si el caído tenía 12 Heridas o más. Las gasta en potenciaciones cuando se cumple el momento de cada una: una sola por activación o reacción, a la que puede sumar una vez Sentidos estimulados.",
+   "uso": {
+    "en": "mata",
+    "fijo": true,
+    "haz": [
+     {
+      "ficha": "dolor",
+      "apila": true
+     },
+     {
+      "si": [
+       "rival-heridas:12"
+      ],
+      "ficha": "dolor",
+      "apila": true
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "hiere",
+     "fijo": true,
+     "si": [
+      "rival-recien-lesionado"
+     ],
+     "haz": [
+      {
+       "ficha": "dolor",
+       "apila": true
+      }
+     ]
+    }
+   ]
   },
   {
    "nombre": "Ánima oscura",
-   "texto": "Potenciación. En la activación del agente, antes o después de una acción: +1 LPA hasta que empiece su próxima activación."
+   "texto": "Potenciación. En la activación del agente, antes o después de una acción: +1 LPA hasta que empiece su próxima activación.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "ficha:dolor",
+     "!reaccion",
+     "usos-menos:rejuvenecimiento-acelerado/incremento-de-vitalidad/anima-oscura:1"
+    ],
+    "dura": "propia",
+    "haz": [
+     {
+      "ficha": "dolor",
+      "cambio": -1
+     },
+     {
+      "lpa": 1
+     }
+    ]
+   }
   },
   {
    "nombre": "Rejuvenecimiento acelerado",
-   "texto": "Potenciación. En la activación o reacción del agente, antes o después de una acción: se cura hasta 1D3+1 heridas."
+   "texto": "Potenciación. En la activación o reacción del agente, antes o después de una acción: se cura hasta 1D3+1 heridas.",
+   "uso": {
+    "en": "activacion",
+    "si": [
+     "ficha:dolor",
+     "herido",
+     "usos-menos:rejuvenecimiento-acelerado/incremento-de-vitalidad/anima-oscura:1"
+    ],
+    "haz": [
+     {
+      "ficha": "dolor",
+      "cambio": -1
+     },
+     {
+      "cura": "1D3+1"
+     }
+    ]
+   }
   },
   {
    "nombre": "Incremento de vitalidad",
-   "texto": "Potenciación. Cuando el agente deja fuera de combate a un enemigo y ya se ha retirado: Corre gratis en ese momento, aunque lo que haya hecho antes se lo prohibiera."
+   "texto": "Potenciación. Cuando el agente deja fuera de combate a un enemigo y ya se ha retirado: Corre gratis en ese momento, aunque lo que haya hecho antes se lo prohibiera.",
+   "uso": {
+    "en": "mata",
+    "si": [
+     "ficha:dolor",
+     "libre",
+     "usos-menos:rejuvenecimiento-acelerado/incremento-de-vitalidad/anima-oscura:1"
+    ],
+    "haz": [
+     {
+      "ficha": "dolor",
+      "cambio": -1
+     },
+     {
+      "a": "yo",
+      "libre": {
+       "acciones": [
+        "correr"
+       ]
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Sentidos estimulados",
    "texto": "Potenciación. Con el ataque o la defensa del agente ya en la mesa: elige un resultado y repite los que quieras de los que lo muestren. Es compatible con otra potenciación en la misma activación o reacción.",
+   "uso": {
+    "en": "guarda",
+    "si": [
+     "ficha:dolor"
+    ],
+    "haz": [
+     {
+      "ficha": "dolor",
+      "cambio": -1
+     }
+    ]
+   },
    "efectos": [
     {
      "en": "disparar",
      "reglas": [
       "Incesante"
-     ],
-     "condicion": "Gasta 1 ficha de Dolor"
+     ]
     },
     {
      "en": "combatir",
      "reglas": [
       "Incesante"
-     ],
-     "condicion": "Gasta 1 ficha de Dolor"
+     ]
+    },
+    {
+     "en": "defender",
+     "repiteIguales": true
     }
    ]
   },
@@ -86,11 +189,47 @@
   },
   {
    "nombre": "Enredar",
-   "texto": "Cada bloqueo hecho con el enredador cuchilla puede anular dos éxitos rivales sin resolver, no solo uno."
+   "texto": "Cada bloqueo hecho con el enredador cuchilla puede anular dos éxitos rivales sin resolver, no solo uno.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "enredador",
+    "lucha": "bloquea-dos"
+   }
   },
   {
    "nombre": "Desollar",
-   "texto": "El primer golpe crítico de cada secuencia con los escultores de dolor permite dar 1 ficha de Dolor a un agente tuyo a 6\" o menos."
+   "texto": "El primer golpe crítico de cada secuencia con los escultores de dolor permite dar 1 ficha de Dolor a un agente tuyo a 6\" o menos.",
+   "uso": {
+    "en": "critico",
+    "si": [
+     "lleva:escultores"
+    ],
+    "elige": {
+     "que": "amigo",
+     "rango": 6,
+     "otro": false
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "ficha": "dolor",
+      "apila": true
+     }
+    ]
+   }
+  }
+ ],
+ "fichas": [
+  {
+   "id": "dolor",
+   "nombre": "Dolor",
+   "max": 9
+  },
+  {
+   "id": "tormento",
+   "nombre": "Veneno del tormento",
+   "rival": true,
+   "quema": "1D3"
   }
  ],
  "agentes": [
@@ -263,7 +402,22 @@
     },
     {
      "nombre": "Ojo para la tortura",
-     "texto": "Una vez en cada una de sus activaciones, al elegir a quién Dispara o contra quién Combate, gana una ficha de Dolor si no llevaba ninguna."
+     "texto": "Una vez en cada una de sus activaciones, al elegir a quién Dispara o contra quién Combate, gana una ficha de Dolor si no llevaba ninguna.",
+     "uso": {
+      "en": "ataco",
+      "fijo": true,
+      "si": [
+       "!ficha:dolor"
+      ],
+      "veces": {
+       "activacion": 1
+      },
+      "haz": [
+       {
+        "ficha": "dolor"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -320,7 +474,38 @@
    "habilidades": [
     {
      "nombre": "Exhibición brutal",
-     "texto": "Una vez por punto, al dejar fuera de combate a un enemigo en su zona de control, elige a otro a 6\" o menos de cualquiera de los dos y a la vista de ese mismo. Hasta el próximo punto no controla marcadores, no puede Recoger y no hace acciones de misión."
+     "texto": "Una vez por punto, al dejar fuera de combate a un enemigo en su zona de control, elige a otro a 6\" o menos de cualquiera de los dos y a la vista de ese mismo. Hasta el próximo punto no controla marcadores, no puede Recoger y no hace acciones de misión.",
+     "sufre": {
+      "rasgos": [
+       "no-recoge"
+      ],
+      "veta": [
+       "mision",
+       "recoger"
+      ],
+      "control": -9
+     },
+     "uso": {
+      "en": "mata",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "d:1"
+      ],
+      "elige": {
+       "que": "enemigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto"
+     }
     },
     {
      "nombre": "Duelista Carmesí",
@@ -384,7 +569,44 @@
     {
      "nombre": "Granada tormento",
      "pa": 1,
-     "texto": "Elige un enemigo visible a 6\" o menos. Él y todos los agentes a 1\" o menos de él, también los tuyos, tiran 1D6, con +1 si su Salvación es 4+ o peor: a 3+ sufren 1D3 y se llevan una ficha de Veneno, si no tenían. Con ella encima, cada activación les cuesta otro 1D3. No puede hacerlo con un enemigo encima."
+     "texto": "Elige un enemigo visible a 6\" o menos. Él y todos los agentes a 1\" o menos de él, también los tuyos, tiran 1D6, con +1 si su Salvación es 4+ o peor: a 3+ sufren 1D3 y se llevan una ficha de Veneno, si no tenían. Con ella encima, cada activación les cuesta otro 1D3. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cadaUno": {
+         "dado": "1D6",
+         "con": 3,
+         "mas": [
+          "!salv-mejor:4"
+         ]
+        },
+        "dano": "1D3",
+        "ficha": "tormento"
+       },
+       {
+        "a": "cerca",
+        "desde": "elegido",
+        "radio": 1,
+        "de": "todos",
+        "cadaUno": {
+         "dado": "1D6",
+         "con": 3,
+         "mas": [
+          "!salv-mejor:4"
+         ]
+        },
+        "dano": "1D3",
+        "ficha": "tormento"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -452,26 +674,114 @@
    "habilidades": [
     {
      "nombre": "Drogas de combate",
-     "texto": "Si forma parte del despliegue, al terminar de elegir agentes escoge una droga (Dolorosa, Adrenaluz o Velocet): todo tu comando la lleva durante la batalla."
+     "texto": "Si forma parte del despliegue, al terminar de elegir agentes escoge una droga (Dolorosa, Adrenaluz o Velocet): todo tu comando la lleva durante la batalla.",
+     "uso": {
+      "en": "revela",
+      "veces": {
+       "batalla": 1
+      },
+      "dura": "partida",
+      "opciones": [
+       {
+        "id": "dolorosa",
+        "nombre": "Dolorosa"
+       },
+       {
+        "id": "adrenaluz",
+        "nombre": "Adrenaluz"
+       },
+       {
+        "id": "velocet",
+        "nombre": "Velocet"
+       }
+      ]
+     }
     },
     {
      "nombre": "Dolorosa",
-     "texto": "Droga de combate. Por cada dado que haga 3 o más de daño a quien la lleva, tira 1D6: con un 6 sufre 1 menos."
+     "texto": "Droga de combate. Por cada dado que haga 3 o más de daño a quien la lleva, tira 1D6: con un 6 sufre 1 menos.",
+     "si": [
+      "opcion:elixicante-kabalista/drogas-de-combate:dolorosa"
+     ],
+     "cerca": {
+      "radio": 99,
+      "yo": true,
+      "siempre": true,
+      "da": {
+       "efectos": [
+        {
+         "en": "defender",
+         "resiste": "seis"
+        },
+        {
+         "en": "combatir",
+         "resiste": "seis"
+        }
+       ]
+      }
+     }
     },
     {
      "nombre": "Adrenaluz",
-     "texto": "Droga de combate. En la preparación de cada fase de estrategia, das 1 ficha de Dolor a un agente que la lleve."
+     "texto": "Droga de combate. En la preparación de cada fase de estrategia, das 1 ficha de Dolor a un agente que la lleve.",
+     "uso": {
+      "en": "preparacion",
+      "si": [
+       "opcion:elixicante-kabalista/drogas-de-combate:adrenaluz"
+      ],
+      "elige": {
+       "que": "amigo",
+       "otro": false
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "ficha": "dolor",
+        "apila": true
+       }
+      ]
+     }
     },
     {
      "nombre": "Velocet",
-     "texto": "Droga de combate. A quien la lleva puedes no aplicarle los cambios de Movimiento que cause estar lesionado."
+     "texto": "Droga de combate. A quien la lleva puedes no aplicarle los cambios de Movimiento que cause estar lesionado.",
+     "si": [
+      "opcion:elixicante-kabalista/drogas-de-combate:velocet"
+     ],
+     "cerca": {
+      "radio": 99,
+      "yo": true,
+      "siempre": true,
+      "da": {
+       "rasgos": [
+        "ignora-movimiento"
+       ]
+      }
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Administrar droga",
      "pa": 1,
-     "texto": "Sobre un agente tuyo visible a 3\" o menos: o se cura hasta 2D3 heridas, o cambia su droga por otra distinta hasta el final de la batalla. No puede hacerlo con un enemigo encima."
+     "texto": "Sobre un agente tuyo visible a 3\" o menos: o se cura hasta 2D3 heridas, o cambia su droga por otra distinta hasta el final de la batalla. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 3,
+       "ve": true,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -736,7 +1046,31 @@
     {
      "nombre": "Marcar",
      "pa": 1,
-     "texto": "Señala a un enemigo visible. Durante el resto del punto, cuando este agente le dispare, sus armas a distancia pueden tener Buscadora (ligero) y el blanco no cuenta como ofuscado. Renuncia a Cazador implacable en esta activación. No puede hacerlo con un enemigo encima."
+     "texto": "Señala a un enemigo visible. Durante el resto del punto, cuando este agente le dispare, sus armas a distancia pueden tener Buscadora (ligero) y el blanco no cuenta como ofuscado. Renuncia a Cazador implacable en esta activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto"
+     },
+     "efecto": {
+      "en": "disparar",
+      "reglas": [
+       "Buscadora (ligero)"
+      ],
+      "aclara": true,
+      "si": [
+       "rival-efecto:a:asesino-partecielos-kabalista/marcar"
+      ]
+     }
     }
    ],
    "max": 1
@@ -777,7 +1111,21 @@
    "habilidades": [
     {
      "nombre": "Insensible al dolor",
-     "texto": "Todo golpe, normal o crítico, que le haga 3 o más de daño le hace 1 menos."
+     "texto": "Todo golpe, normal o crítico, que le haga 3 o más de daño le hace 1 menos.",
+     "efectos": [
+      {
+       "en": "defender",
+       "aguante": 1,
+       "cada": true,
+       "aguanteCrit": true
+      },
+      {
+       "en": "combatir",
+       "aguante": 1,
+       "cada": true,
+       "aguanteCrit": true
+      }
+     ]
     }
    ],
    "acciones": [],

@@ -44,11 +44,101 @@
  "reglas": [
   {
    "nombre": "Sermón del Ministorum",
-   "texto": "Gambito estratégico: nombras Orador a uno de los tuyos hasta que repitas el gambito. Mientras el Confesor siga en pie, tiene que ser él. Quien esté a 3\" o menos del Orador (6\" si es el Confesor) recibe el Sermón, y si se activa ahí lo conserva toda la activación aunque se aleje. Con Sermón, cada dado que fuera a hacerle 4 o más de daño, normal o crítico, le hace 1 menos."
+   "texto": "Gambito estratégico: nombras Orador a uno de los tuyos hasta que repitas el gambito. Mientras el Confesor siga en pie, tiene que ser él. Quien esté a 3\" o menos del Orador (6\" si es el Confesor) recibe el Sermón, y si se activa ahí lo conserva toda la activación aunque se aleje. Con Sermón, cada dado que fuera a hacerle 4 o más de daño, normal o crítico, le hace 1 menos.",
+   "base": {
+    "efectos": [
+     {
+      "en": "defender",
+      "aguante": 1,
+      "cada": true,
+      "umbral": 4,
+      "aguanteCrit": true,
+      "si": [
+       "sermon"
+      ]
+     },
+     {
+      "en": "combatir",
+      "aguante": 1,
+      "cada": true,
+      "umbral": 4,
+      "aguanteCrit": true,
+      "si": [
+       "sermon"
+      ]
+     }
+    ]
+   },
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "punto": 1
+    },
+    "elige": {
+     "que": "amigo",
+     "otro": false,
+     "si": [
+      "clave:confesor|!vive:confesor",
+      "!ficha:orador"
+     ]
+    },
+    "haz": [
+     {
+      "a": "amigos",
+      "radio": 99,
+      "siFicha": "orador",
+      "ficha": "orador",
+      "cambio": -1
+     },
+     {
+      "a": "elegido",
+      "ficha": "orador"
+     }
+    ]
+   }
   },
   {
    "nombre": "Llamarada",
-   "texto": "Si un arma con esta regla hiere al blanco con algún crítico, le deja una ficha de Llamarada (como mucho una). Cada vez que ese agente se activa sufre 1D3 de daño; después, quien lo controla elige entre tirar 1D6 y quitarla con 3+, o perder 1 LPA hasta acabar la activación y quitarla seguro."
+   "texto": "Si un arma con esta regla hiere al blanco con algún crítico, le deja una ficha de Llamarada (como mucho una). Cada vez que ese agente se activa sufre 1D3 de daño; después, quien lo controla elige entre tirar 1D6 y quitarla con 3+, o perder 1 LPA hasta acabar la activación y quitarla seguro.",
+   "base": {
+    "efectos": [
+     {
+      "en": "disparar",
+      "arma": "\\[.*llamarada",
+      "reglas": [
+       "Buscadora"
+      ],
+      "si": [
+       "rival-ficha:empapado"
+      ]
+     },
+     {
+      "en": "combatir",
+      "arma": "\\[.*llamarada",
+      "reglas": [
+       "Buscadora"
+      ],
+      "si": [
+       "rival-ficha:empapado"
+      ]
+     }
+    ]
+   },
+   "uso": {
+    "en": "hiere",
+    "fijo": true,
+    "si": [
+     "arma-ultima:llamarada",
+     "critico-ultimo",
+     "!rival-ficha:llamarada"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "ficha": "llamarada"
+     }
+    ]
+   }
   },
   {
    "nombre": "Ráfaga doble",
@@ -92,14 +182,37 @@
     },
     {
      "nombre": "Volar",
-     "texto": "Al Cargar, Retroceder o Reposicionarse puedes levantarlo y posarlo donde quepa, completamente a tantas pulgadas en horizontal como su Movimiento (Cargar no le da más). Solo puede caer en zona de control enemiga si Carga. En combate cerrado no se mide por encima ni a través de los muros."
+     "texto": "Al Cargar, Retroceder o Reposicionarse puedes levantarlo y posarlo donde quepa, completamente a tantas pulgadas en horizontal como su Movimiento (Cargar no le da más). Solo puede caer en zona de control enemiga si Carga. En combate cerrado no se mide por encima ni a través de los muros.",
+     "rasgos": [
+      "vuela"
+     ]
     }
    ],
    "acciones": [
     {
      "nombre": "Incentivar",
      "pa": 1,
-     "texto": "Apoyo. Otro compañero visible a 2\" o menos gana +1 LPA hasta acabar su próxima activación. No vale para el Confesor, el Asesino del culto de la muerte, el Milagrero ni el Orador. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro compañero visible a 2\" o menos gana +1 LPA hasta acabar su próxima activación. No vale para el Confesor, el Asesino del culto de la muerte, el Milagrero ni el Orador. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 2,
+       "ve": true,
+       "quien": [
+        "!confesor",
+        "!asesino del culto de la muerte",
+        "!milagrero"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ]
   },
@@ -166,7 +279,35 @@
     {
      "nombre": "Orbe de santificación",
      "pa": 1,
-     "texto": "Un enemigo visible a 6\" o menos y cada enemigo a 1\" o menos de él tiran 1D6: con 3+ quedan Empapados. Las armas con Llamarada ganan Buscadora contra un Empapado, y la ficha se retira tras usar una contra él. No puede hacerlo con un enemigo encima."
+     "texto": "Un enemigo visible a 6\" o menos y cada enemigo a 1\" o menos de él tiran 1D6: con 3+ quedan Empapados. Las armas con Llamarada ganan Buscadora contra un Empapado, y la ficha se retira tras usar una contra él. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cadaUno": {
+         "dado": "1D6",
+         "con": 3
+        },
+        "ficha": "empapado"
+       },
+       {
+        "a": "cerca",
+        "desde": "elegido",
+        "radio": 1,
+        "cadaUno": {
+         "dado": "1D6",
+         "con": 3
+        },
+        "ficha": "empapado"
+       }
+      ]
+     }
     }
    ]
   },
@@ -177,14 +318,37 @@
    "habilidades": [
     {
      "nombre": "Postura de esgrima",
-     "texto": "Al Combatir o contraatacar, puede resolver uno de sus éxitos antes de que empiece el orden normal, pero solo para bloquear."
+     "texto": "Al Combatir o contraatacar, puede resolver uno de sus éxitos antes de que empiece el orden normal, pero solo para bloquear.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 9
+      },
+      "si": [
+       "combate|contraataca",
+       "tiene-exito"
+      ],
+      "haz": [
+       {
+        "especial": "esgrima"
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Asesino entrenado",
      "pa": 1,
-     "texto": "Pasa de Trabado a Oculto, o al revés. No puede hacerlo con un enemigo encima."
+     "texto": "Pasa de Trabado a Oculto, o al revés. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "haz": [
+       {
+        "orden": "otra"
+       }
+      ]
+     }
     }
    ]
   },
@@ -195,11 +359,25 @@
    "habilidades": [
     {
      "nombre": "Disciplina de la Schola Progenium",
-     "texto": "Los compañeros a 6\" o menos de él pueden ignorar todo lo que les quita estar lesionados, también en sus armas."
+     "texto": "Los compañeros a 6\" o menos de él pueden ignorar todo lo que les quita estar lesionados, también en sus armas.",
+     "cerca": {
+      "radio": 6,
+      "yo": true,
+      "da": {
+       "rasgos": [
+        "ignora-movimiento",
+        "ignora-armas"
+       ]
+      }
+     }
     },
     {
      "nombre": "Cráneo nulificador",
-     "texto": "Un enemigo a 4\" o menos no puede tener LPA de más: pierde las subidas mientras siga ahí. Si entra en ese radio gastando su último PA, se le permite aunque así haya gastado más de los que le quedan."
+     "texto": "Un enemigo a 4\" o menos no puede tener LPA de más: pierde las subidas mientras siga ahí. Si entra en ese radio gastando su último PA, se le permite aunque así haya gastado más de los que le quedan.",
+     "aura": {
+      "radio": 4,
+      "sinLpa": true
+     }
     }
    ]
   },
@@ -210,7 +388,11 @@
    "habilidades": [
     {
      "nombre": "Milagro",
-     "texto": "La primera vez en la batalla que fuera a caer, se queda con 1 herida y nada puede derribarlo en lo que queda de acción. Se descartan todos los dados de ataque pendientes, también los suyos si combatía. Después puede Correr gratis, o Retroceder gratis hasta 3\", aunque otra acción se lo impidiera."
+     "texto": "La primera vez en la batalla que fuera a caer, se queda con 1 herida y nada puede derribarlo en lo que queda de acción. Se descartan todos los dados de ataque pendientes, también los suyos si combatía. Después puede Correr gratis, o Retroceder gratis hasta 3\", aunque otra acción se lo impidiera.",
+     "salva": {
+      "propio": true,
+      "batalla": true
+     }
     }
    ]
   },
@@ -381,7 +563,31 @@
    "habilidades": [
     {
      "nombre": "Reliquia sagrada",
-     "texto": "Si lleva una de las opciones con reliquia, recibe siempre el Sermón, esté donde esté el Orador."
+     "texto": "Si lleva una de las opciones con reliquia, recibe siempre el Sermón, esté donde esté el Orador.",
+     "efectos": [
+      {
+       "en": "defender",
+       "aguante": 1,
+       "cada": true,
+       "umbral": 4,
+       "aguanteCrit": true,
+       "si": [
+        "!sermon",
+        "opcion-arma:reliquia"
+       ]
+      },
+      {
+       "en": "combatir",
+       "aguante": 1,
+       "cada": true,
+       "umbral": 4,
+       "aguanteCrit": true,
+       "si": [
+        "!sermon",
+        "opcion-arma:reliquia"
+       ]
+      }
+     ]
     },
     {
      "nombre": "Extender la palabra del Dios Emperador",
@@ -412,11 +618,42 @@
    "habilidades": [
     {
      "nombre": "Castigo inmisericorde",
-     "texto": "En cada activación, tras Combatir por primera vez, si no ha caído ninguno de los dos puede Combatir gratis otra vez contra ese mismo enemigo, siempre que aún sea posible. Se salta la prohibición de repetir acción."
+     "texto": "En cada activación, tras Combatir por primera vez, si no ha caído ninguno de los dos puede Combatir gratis otra vez contra ese mismo enemigo, siempre que aún sea posible. Se salta la prohibición de repetir acción.",
+     "uso": {
+      "en": "combatio",
+      "veces": {
+       "activacion": 1
+      },
+      "si": [
+       "encima",
+       "d:1"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "combatir"
+         ],
+         "contra": "rival"
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Represalia fanática",
-     "texto": "Si cae mientras Combate o contraataca, antes de retirarlo le da al rival un último golpe con uno de sus éxitos pendientes."
+     "texto": "Si cae mientras Combate o contraataca, antes de retirarlo le da al rival un último golpe con uno de sus éxitos pendientes.",
+     "uso": {
+      "en": "baja",
+      "fijo": true,
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "golpe"
+       }
+      ]
+     }
     }
    ]
   },
@@ -427,11 +664,44 @@
    "habilidades": [
     {
      "nombre": "Icono del culto",
-     "texto": "En los marcadores a 4\" o menos de él, si al menos uno de los tuyos lo disputa, la suma de LPA de tu bando cuenta como 1 más. Se acumula con otros cambios."
+     "texto": "En los marcadores a 4\" o menos de él, si al menos uno de los tuyos lo disputa, la suma de LPA de tu bando cuenta como 1 más. Se acumula con otros cambios.",
+     "cerca": {
+      "radio": 4,
+      "yo": true,
+      "da": {
+       "control": 1
+      }
+     }
     },
     {
      "nombre": "Devoción del Culto Imperial",
-     "texto": "Una vez por punto de inflexión, si cae un compañero listo y visible a 6\" o menos, antes de retirarlo puede hacer gratis cualquier acción menos Combatir, y cambiar de orden para ello."
+     "texto": "Una vez por punto de inflexión, si cae un compañero listo y visible a 6\" o menos, antes de retirarlo puede hacer gratis cualquier acción menos Combatir, y cambiar de orden para ello.",
+     "uso": {
+      "en": "baja-amigo",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "ve",
+       "d:6",
+       "rival-cayo-listo"
+      ],
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "disparar",
+          "correr",
+          "reposicionarse",
+          "cargar",
+          "mision"
+         ],
+         "trabarse": true
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -442,14 +712,43 @@
    "habilidades": [
     {
      "nombre": "Campo de conversión",
-     "texto": "Los compañeros a 6\" o menos de él mejoran su Salvación en 1 contra los disparos de quien esté a más de 6\" del Salvacionista."
+     "texto": "Los compañeros a 6\" o menos de él mejoran su Salvación en 1 contra los disparos de quien esté a más de 6\" del Salvacionista.",
+     "cerca": {
+      "radio": 6,
+      "yo": true,
+      "da": {
+       "efecto": {
+        "en": "defender",
+        "salvMas": 1,
+        "si": [
+         "lejano:6"
+        ]
+       }
+      }
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Botiquín",
      "pa": 1,
-     "texto": "Un compañero en su zona de control recupera 2D3 heridas. No puede hacerlo con un enemigo encima."
+     "texto": "Un compañero en su zona de control recupera 2D3 heridas. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "2D3"
+       }
+      ]
+     }
     }
    ]
   },
@@ -461,7 +760,31 @@
    "habilidades": [
     {
      "nombre": "Defender la fe",
-     "texto": "Mientras controle un marcador de objetivo recibe el Sermón, aunque el Orador esté lejos."
+     "texto": "Mientras controle un marcador de objetivo recibe el Sermón, aunque el Orador esté lejos.",
+     "efectos": [
+      {
+       "en": "defender",
+       "aguante": 1,
+       "cada": true,
+       "umbral": 4,
+       "aguanteCrit": true,
+       "si": [
+        "!sermon",
+        "controla"
+       ]
+      },
+      {
+       "en": "combatir",
+       "aguante": 1,
+       "cada": true,
+       "umbral": 4,
+       "aguanteCrit": true,
+       "si": [
+        "!sermon",
+        "controla"
+       ]
+      }
+     ]
     }
    ]
   }

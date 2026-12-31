@@ -21,11 +21,48 @@
  "reglas": [
   {
    "nombre": "Metal viviente",
-   "texto": "Al empezar la preparación de cada fase de estrategia, antes que los Protocolos de reanimación, cada uno de los tuyos se cura hasta 1D3+1 heridas. Tira por separado para cada uno."
+   "texto": "Al empezar la preparación de cada fase de estrategia, antes que los Protocolos de reanimación, cada uno de los tuyos se cura hasta 1D3+1 heridas. Tira por separado para cada uno.",
+   "uso": {
+    "en": "preparacion",
+    "fijo": true,
+    "haz": [
+     {
+      "a": "amigos",
+      "radio": 99,
+      "cura": "1D3+1"
+     }
+    ]
+   }
   },
   {
    "nombre": "Protocolos de reanimación",
-   "texto": "La primera vez que cae cada uno de los tuyos deja en su zona de control un marcador de Reanimación, y pierde sus fichas y efectos. En cada preparación elige un marcador y tira 1D6: con 3+ ese agente vuelve y no se prueba más; con 1-2 se queda y pruebas con otro. Cada marcador, una vez por punto."
+   "texto": "La primera vez que cae cada uno de los tuyos deja en su zona de control un marcador de Reanimación, y pierde sus fichas y efectos. En cada preparación elige un marcador y tira 1D6: con 3+ ese agente vuelve y no se prueba más; con 1-2 se queda y pruebas con otro. Cada marcador, una vez por punto.",
+   "uso": {
+    "en": "baja",
+    "fijo": true,
+    "veces": {
+     "agente": 1
+    },
+    "haz": [
+     {
+      "especial": "cadaver"
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "preparacion",
+     "fijo": true,
+     "si": [
+      "marcas:reanimacion"
+     ],
+     "haz": [
+      {
+       "especial": "reanima"
+      }
+     ]
+    }
+   ]
   },
   {
    "nombre": "Reanimado",
@@ -42,6 +79,13 @@
     ],
     "condicion": "Disparas a través de otro tecnólogo"
    }
+  }
+ ],
+ "marcas": [
+  {
+   "tipo": "reanimacion",
+   "nombre": "Reanimación",
+   "radio": 0.4
   }
  ],
  "agentes": [
@@ -129,23 +173,127 @@
     {
      "nombre": "Orden interpuesta",
      "pa": 1,
-     "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima."
+     "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "!aprentecnologo",
+        "!criptecnologo"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "reposicionarse",
+          "correr",
+          "cargar",
+          "disparar",
+          "combatir",
+          "mision",
+          "recoger",
+          "colocar"
+         ],
+         "max": 2,
+         "nueva": true
+        }
+       }
+      ],
+      "si": [
+       "!reaccion"
+      ]
+     }
     },
     {
      "nombre": "Astilla temporal",
      "pa": 1,
      "texto": "Recoge a otro agente tuyo ya usado, visible y a 5\" o menos, y lo vuelve a colocar a la vista y a 5\" o menos en horizontal. Una vez por punto entre todo el comando y nunca en el primero. El Aparato de comunicaciones solo alarga la primera distancia. No puede hacerlo con un enemigo encima.",
-     "vecesPorPunto": 1
+     "vecesPorPunto": 1,
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 5,
+       "ve": true,
+       "si": [
+        "usado"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "reposicionarse"
+         ],
+         "salta": 5
+        }
+       }
+      ],
+      "si": [
+       "desde:2"
+      ]
+     }
     },
     {
      "nombre": "Nanomina contratemporal",
      "pa": 1,
-     "texto": "Coloca su marcador a 8\" o menos, a la vista o en terreno Aventajado visible: los enemigos a 4\" o menos de él pierden 2\" de Movimiento. Dura hasta que el Cronomante se active de nuevo, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima."
+     "texto": "Coloca su marcador a 8\" o menos, a la vista o en terreno Aventajado visible: los enemigos a 4\" o menos de él pierden 2\" de Movimiento. Dura hasta que el Cronomante se active de nuevo, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima.",
+     "aura": {
+      "radio": 4,
+      "marca": "nanomina",
+      "sufre": {
+       "mov": -2
+      }
+     },
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio",
+       "rango": 8
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "nanomina",
+         "nombre": "Nanomina",
+         "radio": 4,
+         "dura": "dueno"
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Cronometrón",
      "pa": 1,
-     "texto": "Apoyo. Protege a un agente tuyo visible a 6\" o menos: quien le Dispare lo hace con 1 Ataque menos. Dura hasta que el Cronomante empiece su próxima activación, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Protege a un agente tuyo visible a 6\" o menos: quien le Dispare lo hace con 1 Ataque menos. Dura hasta que el Cronomante empiece su próxima activación, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno"
+     },
+     "efecto": {
+      "en": "defender",
+      "rival": {
+       "ataques": -1
+      }
+     }
     }
    ],
    "max": 1,
@@ -224,22 +372,144 @@
     {
      "nombre": "Orden interpuesta",
      "pa": 1,
-     "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima."
+     "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "!aprentecnologo",
+        "!criptecnologo"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "reposicionarse",
+          "correr",
+          "cargar",
+          "disparar",
+          "combatir",
+          "mision",
+          "recoger",
+          "colocar"
+         ],
+         "max": 2,
+         "nueva": true
+        }
+       }
+      ],
+      "si": [
+       "!reaccion"
+      ]
+     }
     },
     {
      "nombre": "Heraldo de la desesperación",
      "pa": 1,
-     "texto": "Coloca su marcador a la vista o en terreno Aventajado visible. A 2\" o menos de él, Recoger y las acciones de misión cuestan 1 PA más a los enemigos, y si alguno de los que disputan un marcador está ahí, su LPA total cuenta 1 menos. Dura hasta que el Psicomante se active de nuevo, caiga o alguien repita la acción. No con un enemigo encima."
+     "texto": "Coloca su marcador a la vista o en terreno Aventajado visible. A 2\" o menos de él, Recoger y las acciones de misión cuestan 1 PA más a los enemigos, y si alguno de los que disputan un marcador está ahí, su LPA total cuenta 1 menos. Dura hasta que el Psicomante se active de nuevo, caiga o alguien repita la acción. No con un enemigo encima.",
+     "aura": {
+      "radio": 2,
+      "marca": "heraldo",
+      "control": 1,
+      "sufre": {
+       "rebaja": {
+        "mision": -1,
+        "recoger": -1
+       }
+      }
+     },
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "heraldo",
+         "nombre": "Heraldo",
+         "radio": 2,
+         "dura": "dueno"
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Mortaja de pesadillas",
      "pa": 1,
-     "texto": "Los enemigos a 4\" o menos de él no pueden repetir dados de ataque al Disparar, Combatir o contraatacar, y solo sus 6 son críticos, tengan Letal, Severa o lo que tengan. Dura hasta que el Psicomante empiece su próxima activación, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima."
+     "texto": "Los enemigos a 4\" o menos de él no pueden repetir dados de ataque al Disparar, Combatir o contraatacar, y solo sus 6 son críticos, tengan Letal, Severa o lo que tengan. Dura hasta que el Psicomante empiece su próxima activación, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima.",
+     "aura": {
+      "radio": 4,
+      "sinRepetir": "todo",
+      "sufre": {
+       "efectos": [
+        {
+         "en": "disparar",
+         "pierde": [
+          "Letal",
+          "Severa",
+          "Desgarradora"
+         ]
+        },
+        {
+         "en": "combatir",
+         "pierde": [
+          "Letal",
+          "Severa",
+          "Desgarradora"
+         ]
+        }
+       ]
+      }
+     },
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     }
     },
     {
      "nombre": "Visión de locura",
      "pa": 1,
-     "texto": "Pone una ficha de Locura a un enemigo visible. Cuando el rival vaya a activarlo, puedes tirar 1D6: si iguala o supera su LPA, tendrá que activar a otro. La pierde al lograr activarse, si no queda otro a quien activar, o cuando el Psicomante empiece su próxima activación, caiga o alguien repita la acción. No con un enemigo encima."
+     "texto": "Pone una ficha de Locura a un enemigo visible. Cuando el rival vaya a activarlo, puedes tirar 1D6: si iguala o supera su LPA, tendrá que activar a otro. La pierde al lograr activarse, si no queda otro a quien activar, o cuando el Psicomante empiece su próxima activación, caiga o alguien repita la acción. No con un enemigo encima.",
+     "usos2": [
+      {
+       "en": "activa-rival",
+       "si": [
+        "rival-efecto:a:psicomante/vision-de-locura"
+       ],
+       "haz": [
+        {
+         "tira": {
+          "dado": "1D6",
+          "con": "lpa-igual"
+         }
+        },
+        {
+         "impide": true
+        }
+       ]
+      }
+     ],
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno"
+     }
     }
    ],
    "max": 1,
@@ -298,23 +568,151 @@
     {
      "nombre": "Orden interpuesta",
      "pa": 1,
-     "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima."
+     "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "!aprentecnologo",
+        "!criptecnologo"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "reposicionarse",
+          "correr",
+          "cargar",
+          "disparar",
+          "combatir",
+          "mision",
+          "recoger",
+          "colocar"
+         ],
+         "max": 2,
+         "nueva": true
+        }
+       }
+      ],
+      "si": [
+       "!reaccion"
+      ]
+     }
     },
     {
      "nombre": "Reparación canóptica",
      "pa": 1,
      "texto": "Apoyo. Un agente tuyo visible a 6\" o menos se cura hasta 1D3+3 heridas. Una vez por punto entre todo el comando. No puede hacerlo con un enemigo encima.",
-     "vecesPorPunto": 1
+     "vecesPorPunto": 1,
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "1D3+3"
+       }
+      ]
+     }
     },
     {
      "nombre": "Potenciar arma",
      "pa": 1,
-     "texto": "Apoyo. Un arma de la ficha de un agente tuyo visible a 6\" o menos gana dos de estas reglas: Desgarradora, Letal 5+, Saturación o Severa. Si el arma tiene perfil de disparo y de combate, solo en uno. Dura hasta que el Tecnomante empiece su próxima activación, caiga o alguien repita la acción. No con un enemigo encima."
+     "texto": "Apoyo. Un arma de la ficha de un agente tuyo visible a 6\" o menos gana dos de estas reglas: Desgarradora, Letal 5+, Saturación o Severa. Si el arma tiene perfil de disparo y de combate, solo en uno. Dura hasta que el Tecnomante empiece su próxima activación, caiga o alguien repita la acción. No con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno",
+      "opciones": [
+       {
+        "id": "tiro",
+        "nombre": "Arma a distancia: Letal 5+ y Severa"
+       },
+       {
+        "id": "combate",
+        "nombre": "Arma de combate: Letal 5+ y Severa"
+       }
+      ]
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "tipo": "distancia",
+       "reglas": [
+        "Letal 5+",
+        "Severa"
+       ],
+       "si": [
+        "opcion:tecnomante/potenciar-arma:tiro"
+       ]
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Letal 5+",
+        "Severa"
+       ],
+       "si": [
+        "opcion:tecnomante/potenciar-arma:combate"
+       ]
+      }
+     ]
     },
     {
      "nombre": "Reforzar metal",
      "pa": 1,
-     "texto": "Apoyo. Un agente tuyo visible a 6\" o menos sufre 1 menos de cada dado que le haga 3 o más. Dura hasta que el Tecnomante empiece su próxima activación, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Un agente tuyo visible a 6\" o menos sufre 1 menos de cada dado que le haga 3 o más. Dura hasta que el Tecnomante empiece su próxima activación, caiga o alguien repita la acción. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "dueno"
+     },
+     "efectos": [
+      {
+       "en": "defender",
+       "aguante": 1,
+       "cada": true,
+       "aguanteCrit": true
+      },
+      {
+       "en": "combatir",
+       "aguante": 1,
+       "cada": true,
+       "aguanteCrit": true
+      }
+     ]
     }
    ],
    "max": 1,
@@ -371,14 +769,36 @@
      "texto": "Oculto y a cubierto no puede ser blanco válido, diga lo que diga cualquier otra regla, salvo para quien esté a 2\" o menos. Retroceder le cuesta 1 PA menos. No usa armas de fuera de su ficha ni más acción única que Acelerar.",
      "cuesta": {
       "retroceder": 1
-     }
+     },
+     "rasgos": [
+      "intocable"
+     ]
     }
    ],
    "acciones": [
     {
      "nombre": "Acelerar",
      "pa": 1,
-     "texto": "Un Omnicida o un Inmortal tuyo visible a 6\" o menos suma 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Un Omnicida o un Inmortal tuyo visible a 6\" o menos suma 1 LPA hasta que acabe su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "inmortal",
+        "omnicida"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ],
    "max": 1,
@@ -436,14 +856,28 @@
      "texto": "Oculto y a cubierto no puede ser blanco válido, diga lo que diga cualquier otra regla, salvo para quien esté a 2\" o menos. Retroceder le cuesta 1 PA menos. No usa armas de fuera de su ficha ni más acción única que Reanimar.",
      "cuesta": {
       "retroceder": 1
-     }
+     },
+     "rasgos": [
+      "intocable"
+     ]
     }
    ],
    "acciones": [
     {
      "nombre": "Reanimar",
      "pa": 1,
-     "texto": "Elige un marcador de Reanimación visible a 6\" o menos y tira 1D6: con 3+ su agente vuelve. Gastando 1 PA más vuelve sin tirar. Si ya se había activado en este punto, vuelve usado en vez de listo. No puede hacerlo con un enemigo encima."
+     "texto": "Elige un marcador de Reanimación visible a 6\" o menos y tira 1D6: con 3+ su agente vuelve. Gastando 1 PA más vuelve sin tirar. Si ya se había activado en este punto, vuelve usado en vez de listo. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "marcas:reanimacion"
+      ],
+      "haz": [
+       {
+        "especial": "reanima"
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -504,7 +938,41 @@
      "nombre": "Orden interpuesta",
      "pa": 1,
      "texto": "Apoyo. Otro agente tuyo que no sea Aprentecnólogo ni Criptecnólogo, a 6\" o menos y a la vista de este o de un Despotecnólogo que él vea, hace gratis una acción de 1 PA. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima.",
-     "vecesPorPunto": 1
+     "vecesPorPunto": 1,
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "!aprentecnologo",
+        "!criptecnologo"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "reposicionarse",
+          "correr",
+          "cargar",
+          "disparar",
+          "combatir",
+          "mision",
+          "recoger",
+          "colocar"
+         ],
+         "max": 2,
+         "nueva": true
+        }
+       }
+      ],
+      "si": [
+       "!reaccion"
+      ]
+     }
     }
    ],
    "max": 1
@@ -570,14 +1038,51 @@
    "habilidades": [
     {
      "nombre": "Firmeza",
-     "texto": "Al decidir quién controla un marcador puedes contar su LPA como 3, sin tener en cuenta ningún cambio que haya sufrido."
+     "texto": "Al decidir quién controla un marcador puedes contar su LPA como 3, sin tener en cuenta ningún cambio que haya sufrido.",
+     "rasgos": [
+      "firme"
+     ]
     }
    ],
    "acciones": [
     {
      "nombre": "Orden interpuesta",
      "pa": 1,
-     "texto": "Apoyo. Otro agente tuyo visible a 6\" o menos, que no sea Aprentecnólogo ni Criptecnólogo, hace gratis una acción de 1 PA que no sea Acelerar. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima."
+     "texto": "Apoyo. Otro agente tuyo visible a 6\" o menos, que no sea Aprentecnólogo ni Criptecnólogo, hace gratis una acción de 1 PA que no sea Acelerar. Tiene que ser una que no haya hecho en este punto, y ya no podrá repetirla; no puede desplazarse más de 2\" con ella. No vale al reaccionar ni con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true,
+       "quien": [
+        "!aprentecnologo",
+        "!criptecnologo"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "reposicionarse",
+          "correr",
+          "cargar",
+          "disparar",
+          "combatir",
+          "mision",
+          "recoger",
+          "colocar"
+         ],
+         "max": 2,
+         "nueva": true
+        }
+       }
+      ],
+      "si": [
+       "!reaccion"
+      ]
+     }
     }
    ],
    "max": 1,
@@ -663,7 +1168,15 @@
     {
      "nombre": "Visión multidimensional",
      "pa": 1,
-     "texto": "Hasta que empiece su próxima activación, ningún enemigo cuenta como ofuscado cuando él dispara. No puede hacerlo con un enemigo encima."
+     "texto": "Hasta que empiece su próxima activación, ningún enemigo cuenta como ofuscado cuando él dispara. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     },
+     "efecto": {
+      "en": "disparar",
+      "aclara": true
+     }
     }
    ],
    "max": 5
@@ -729,7 +1242,10 @@
    "habilidades": [
     {
      "nombre": "Firmeza",
-     "texto": "Al decidir quién controla un marcador puedes contar su LPA como 3, sin tener en cuenta ningún cambio que haya sufrido."
+     "texto": "Al decidir quién controla un marcador puedes contar su LPA como 3, sin tener en cuenta ningún cambio que haya sufrido.",
+     "rasgos": [
+      "firme"
+     ]
     }
    ],
    "acciones": [],

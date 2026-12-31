@@ -130,6 +130,76 @@
         "radio": 3,
         "veneno": true
       }
+    },
+    "luchador/mayal-giratorio": {
+      "cercaDeEnemigo": true,
+      "uso": {
+        "en": "accion",
+        "si": [
+          "trabado",
+          "cerca:2"
+        ],
+        "haz": [
+          {
+            "especial": "mayal"
+          }
+        ]
+      }
+    },
+    "portaicono/portador-del-icono": {
+      "control": 1
+    },
+    "portaicono/icono-del-contagio": {
+      "gratis": {
+        "ardid": [
+          "contagio"
+        ]
+      }
+    },
+    "conjuraplagas-maligno/miasma-venenoso": {
+      "uso": {
+        "en": "accion",
+        "elige": {
+          "que": "enemigo",
+          "rango": 7,
+          "ve": true
+        },
+        "haz": [
+          {
+            "a": "elegido",
+            "siEl": [
+              "ficha:veneno"
+            ],
+            "dano": "3"
+          },
+          {
+            "a": "elegido",
+            "siEl": [
+              "!ficha:veneno"
+            ],
+            "ficha": "veneno"
+          }
+        ]
+      }
+    },
+    "conjuraplagas-maligno/vitalidad-putrida": {
+      "uso": {
+        "en": "accion",
+        "elige": {
+          "que": "amigo",
+          "rango": 3,
+          "ve": true,
+          "otro": false,
+          "si": [
+            "herido"
+          ]
+        },
+        "haz": [
+          {
+            "especial": "putrida"
+          }
+        ]
+      }
     }
   },
   "kasrkin": {
@@ -263,6 +333,147 @@
           "mejora": "dos-fallos"
         }
       ]
+    },
+    "sargento/orden-tactica": {
+      "uso": {
+        "en": "accion",
+        "elige": {
+          "que": "amigo",
+          "otro": false
+        },
+        "haz": [
+          {
+            "a": "elegido",
+            "da": "opcion"
+          }
+        ],
+        "opciones": "gambitos"
+      }
+    },
+    "medico-de-combate/sanitario": {
+      "salva": {
+        "radio": 3,
+        "con": 1,
+        "cansa": true
+      },
+      "uso": {
+        "en": "salvado",
+        "haz": [
+          {
+            "a": "rival",
+            "libre": {
+              "acciones": [
+                "correr"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "medico-de-combate/botiquin": {
+      "uso": {
+        "en": "accion",
+        "elige": {
+          "que": "amigo",
+          "rango": 1,
+          "si": [
+            "herido"
+          ]
+        },
+        "haz": [
+          {
+            "a": "elegido",
+            "cura": "2D3"
+          }
+        ]
+      }
+    },
+    "soldado-de-demoliciones/mina-de-fusion": {
+      "uso": {
+        "en": "activacion",
+        "veces": {
+          "batalla": 1
+        },
+        "si": [
+          "libre"
+        ],
+        "elige": {
+          "que": "sitio",
+          "rango": 1.5
+        },
+        "haz": [
+          {
+            "gasta": 1
+          },
+          {
+            "marca": {
+              "tipo": "mina-fusion",
+              "nombre": "Mina de fusión",
+              "radio": 0.4,
+              "dura": "partida"
+            }
+          },
+          {
+            "a": "yo",
+            "libre": {
+              "acciones": [
+                "correr"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "soldado-de-demoliciones/mina-de-proximidad": {
+      "uso": {
+        "en": "pisa",
+        "fijo": true,
+        "haz": [
+          {
+            "quita": "mina-fusion"
+          },
+          {
+            "a": "rival",
+            "dano": "2D6+3"
+          }
+        ]
+      }
+    },
+    "soldado-de-reconocimiento/reconocer-zona": {
+      "gratis": {
+        "ardid": [
+          "reubicarse"
+        ],
+        "si": [
+          "clave:#soldado-de-reconocimiento"
+        ]
+      }
+    },
+    "soldado-de-reconocimiento/escaneo-auspex": {
+      "uso": {
+        "en": "accion",
+        "dura": "propia",
+        "haz": [
+          {
+            "efecto": "auspex"
+          }
+        ]
+      }
+    },
+    "vocosoldado/comunicaciones-de-batalla": {
+      "uso": {
+        "en": "accion",
+        "elige": {
+          "que": "amigo"
+        },
+        "haz": [
+          {
+            "a": "elegido",
+            "lpa": 1
+          }
+        ],
+        "dura": "activacion"
+      }
     }
   }
 }

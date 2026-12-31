@@ -21,11 +21,49 @@
  "reglas": [
   {
    "nombre": "Comunión",
-   "texto": "En cada preparación ganas 1D3 puntos de comunión, que se suman a los que te sobraran, más 1 si tu Dron está en la mesa. Pagan lo que explica la regla siguiente, de la que el Dron se libra."
+   "texto": "En cada preparación ganas 1D3 puntos de comunión, que se suman a los que te sobraran, más 1 si tu Dron está en la mesa. Pagan lo que explica la regla siguiente, de la que el Dron se libra.",
+   "uso": {
+    "en": "preparacion",
+    "fijo": true,
+    "haz": [
+     {
+      "puntos": {
+       "id": "comunion",
+       "n": "1D3"
+      }
+     },
+     {
+      "si": [
+       "vive:dron"
+      ],
+      "puntos": {
+       "id": "comunion",
+       "n": "1"
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Comunión (cuándo se gasta)",
-   "texto": "Cuesta 1 punto: Disparar a alguien que no sea el enemigo más cercano a 8\" o menos (sin contar a los que tengan encima a un compañero; con Área o Ráfaga solo cuenta el primer blanco), también si no hay nadie a 8\"; Cargar sin acabar junto al enemigo más cercano al que llegue; y hacer una acción de misión (menos Abrir brecha y Operar portillo) o Recoger marcador. Además, 1 punto como mucho por disparo repite un dado de ataque."
+   "texto": "Cuesta 1 punto: Disparar a alguien que no sea el enemigo más cercano a 8\" o menos (sin contar a los que tengan encima a un compañero; con Área o Ráfaga solo cuenta el primer blanco), también si no hay nadie a 8\"; Cargar sin acabar junto al enemigo más cercano al que llegue; y hacer una acción de misión (menos Abrir brecha y Operar portillo) o Recoger marcador. Además, 1 punto como mucho por disparo repite un dado de ataque.",
+   "claves": [
+    "!dron"
+   ],
+   "uso": {
+    "en": "tirada",
+    "cuesta": {
+     "id": "comunion",
+     "n": 1
+    },
+    "si": [
+     "dispara"
+    ]
+   },
+   "efecto": {
+    "en": "disparar",
+    "repite": 1
+   }
   },
   {
    "nombre": "Carga de neutrones",
@@ -41,11 +79,29 @@
   },
   {
    "nombre": "Volar",
-   "texto": "En cualquier acción que mueva a uno de los tuyos, puedes levantarlo y posarlo donde quepa, completamente a tantas pulgadas en horizontal como su Movimiento (3\" si Corre; Cargar no le da más). Solo cae en zona de control enemiga si Carga. En combate cerrado no se mide a través de los muros ni puede cruzar un punto de acceso."
+   "texto": "En cualquier acción que mueva a uno de los tuyos, puedes levantarlo y posarlo donde quepa, completamente a tantas pulgadas en horizontal como su Movimiento (3\" si Corre; Cargar no le da más). Solo cae en zona de control enemiga si Carga. En combate cerrado no se mide a través de los muros ni puede cruzar un punto de acceso.",
+   "rasgos": [
+    "vuela"
+   ]
   },
   {
    "nombre": "Fragmento de neutrones",
-   "texto": "Si el Aguijónlargo resuelve algún dado de ataque y el blanco sobrevive, le deja una ficha de Fragmento. Cada vez que ese agente se active sufre 1D3 por cada ficha que tenga, con una tirada para cada una."
+   "texto": "Si el Aguijónlargo resuelve algún dado de ataque y el blanco sobrevive, le deja una ficha de Fragmento. Cada vez que ese agente se active sufre 1D3 por cada ficha que tenga, con una tirada para cada una.",
+   "uso": {
+    "en": "hiere",
+    "fijo": true,
+    "si": [
+     "disparo-ultimo",
+     "arma-ultima:fragmento"
+    ],
+    "haz": [
+     {
+      "a": "rival",
+      "ficha": "fragmento",
+      "apila": true
+     }
+    ]
+   }
   },
   {
    "nombre": "Bombardeo de neutrones",
@@ -54,6 +110,21 @@
   {
    "nombre": "Antorcha celeste",
    "texto": "Solo se dispara con la acción Asalto con antorcha celeste y no se elige blanco: ataca por separado a todos los agentes, también a los tuyos, que queden en la franja entre su posición de salida y la de llegada, del más lejano al más cercano. Nadie cuenta como a cubierto ni ofuscado; solo se libra quien esté completamente bajo terreno Aventajado. Es un arma con Ráfaga para el resto de reglas, pero sin blancos secundarios."
+  }
+ ],
+ "fichas": [
+  {
+   "id": "fragmento",
+   "nombre": "Fragmento de neutrones",
+   "rival": true,
+   "max": 9,
+   "quema": "1D3"
+  }
+ ],
+ "contadores": [
+  {
+   "id": "comunion",
+   "nombre": "Comunión"
   }
  ],
  "agentes": [
@@ -149,14 +220,52 @@
    "habilidades": [
     {
      "nombre": "Dron evasivo",
-     "texto": "Solo puede Cargar, Combatir, Correr, Reposicionarse, Retroceder y usar Guía aérea. Al controlar marcadores de objetivo cuenta con 1 LPA menos. Los disparos contra él pierden Penetración. Oculto y a cubierto, nadie a más de 2\" puede tomarlo como blanco, ni con Buscadora ni desde terreno Aventajado. Lo que ve se mide desde el disco de arriba."
+     "texto": "Solo puede Cargar, Combatir, Correr, Reposicionarse, Retroceder y usar Guía aérea. Al controlar marcadores de objetivo cuenta con 1 LPA menos. Los disparos contra él pierden Penetración. Oculto y a cubierto, nadie a más de 2\" puede tomarlo como blanco, ni con Buscadora ni desde terreno Aventajado. Lo que ve se mide desde el disco de arriba.",
+     "control": -1,
+     "rasgos": [
+      "intocable"
+     ],
+     "veta": [
+      "disparar",
+      "recoger",
+      "colocar",
+      "mision",
+      "guardia"
+     ],
+     "efecto": {
+      "en": "defender",
+      "rival": {
+       "quita": [
+        "Penetración"
+       ]
+      }
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Guía aérea",
      "pa": 1,
-     "texto": "Apoyo. Hasta su próxima activación, los compañeros a 6\" o menos del Dron ganan Saturación y Letal 5+ al disparar a enemigos que él también vea. Deja de valer mientras tenga un enemigo encima, y así tampoco puede hacer la acción."
+     "texto": "Apoyo. Hasta su próxima activación, los compañeros a 6\" o menos del Dron ganan Saturación y Letal 5+ al disparar a enemigos que él también vea. Deja de valer mientras tenga un enemigo encima, y así tampoco puede hacer la acción.",
+     "cerca": {
+      "radio": 6,
+      "da": {
+       "efecto": {
+        "en": "disparar",
+        "reglas": [
+         "Saturación",
+         "Letal 5+"
+        ],
+        "si": [
+         "visto-por:dron de vigilancia"
+        ]
+       }
+      }
+     },
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     }
     }
    ],
    "max": 1,
@@ -292,11 +401,22 @@
    "habilidades": [
     {
      "nombre": "Ingenio espectral",
-     "texto": "Mientras esté Oculto, solo puede elegirlo como blanco quien esté a 6\" o menos. No lo protege si le alcanzan como blanco secundario, por ejemplo con Área."
+     "texto": "Mientras esté Oculto, solo puede elegirlo como blanco quien esté a 6\" o menos. No lo protege si le alcanzan como blanco secundario, por ejemplo con Área.",
+     "rasgos": [
+      "sigilo-6"
+     ]
     },
     {
      "nombre": "Camuflado",
-     "texto": "Los disparos contra él pierden Penetración, y todas sus salvaciones por cobertura se guardan como críticas. Tampoco funciona si es un blanco secundario."
+     "texto": "Los disparos contra él pierden Penetración, y todas sus salvaciones por cobertura se guardan como críticas. Tampoco funciona si es un blanco secundario.",
+     "efecto": {
+      "en": "defender",
+      "rival": {
+       "quita": [
+        "Penetración"
+       ]
+      }
+     }
     }
    ],
    "acciones": [],

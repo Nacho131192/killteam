@@ -103,7 +103,39 @@
    "habilidades": [
     {
      "nombre": "Ordenar la muerte",
-     "texto": "Gambito estratégico mientras siga en la mesa: señala a un enemigo como presa de este punto. Todos tus agentes ganan Equilibrada al disparar, combatir o contraatacar contra ella. Si cae, puedes señalar otra, cuantas veces haga falta (tras un ataque a varios blancos, al acabar la acción)."
+     "texto": "Gambito estratégico mientras siga en la mesa: señala a un enemigo como presa de este punto. Todos tus agentes ganan Equilibrada al disparar, combatir o contraatacar contra ella. Si cae, puedes señalar otra, cuantas veces haga falta (tras un ataque a varios blancos, al acabar la acción).",
+     "uso": {
+      "en": "gambito",
+      "veces": {
+       "punto": 1
+      },
+      "elige": {
+       "que": "enemigo"
+      },
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Equilibrada"
+       ],
+       "si": [
+        "rival-elegido:negociamuertes-kroot/ordenar-la-muerte"
+       ],
+       "condicion": "Es tu presa"
+      },
+      {
+       "en": "combatir",
+       "reglas": [
+        "Equilibrada"
+       ],
+       "si": [
+        "rival-elegido:negociamuertes-kroot/ordenar-la-muerte"
+       ],
+       "condicion": "Es tu presa"
+      }
+     ]
     },
     {
      "nombre": "Chillido de victoria",
@@ -209,7 +241,18 @@
     {
      "nombre": "Energizar",
      "pa": 1,
-     "texto": "Su arco acelerador gana Letal 5+ en todos los perfiles hasta que dispare con él o acabe el punto. No puede hacerlo con un enemigo encima."
+     "texto": "Su arco acelerador gana Letal 5+ en todos los perfiles hasta que dispare con él o acabe el punto. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "punto"
+     },
+     "efecto": {
+      "en": "disparar",
+      "arma": "arco",
+      "reglas": [
+       "Letal 5+"
+      ]
+     }
     }
    ],
    "max": 1
@@ -259,7 +302,17 @@
    "habilidades": [
     {
      "nombre": "Robusto",
-     "texto": "Cuando un dado de ataque vaya a hacerle daño crítico, puedes dejarlo en daño normal."
+     "texto": "Cuando un dado de ataque vaya a hacerle daño crítico, puedes dejarlo en daño normal.",
+     "efectos": [
+      {
+       "en": "defender",
+       "rebajaCritico": 9
+      },
+      {
+       "en": "combatir",
+       "rebajaCritico": 9
+      }
+     ]
     },
     {
      "nombre": "Sangre fría",
@@ -335,7 +388,11 @@
    "habilidades": [
     {
      "nombre": "Duelista feroz",
-     "texto": "Cuando combate o contraataca, el enemigo sufre 1 de daño por cada dado de ataque que descarte por fallo."
+     "texto": "Cuando combate o contraataca, el enemigo sufre 1 de daño por cada dado de ataque que descarte por fallo.",
+     "efecto": {
+      "en": "combatir",
+      "lucha": "castiga-fallos"
+     }
     },
     {
      "nombre": "Asalto salvaje",
@@ -432,7 +489,24 @@
     {
      "nombre": "Larga vista",
      "pa": 1,
-     "texto": "Hasta su próxima activación, el rifle de caza gana Letal 5+ en los perfiles oculto e inmóvil, y ningún enemigo al que dispare con él cuenta como ofuscado. No puede hacerlo con un enemigo encima."
+     "texto": "Hasta su próxima activación, el rifle de caza gana Letal 5+ en los perfiles oculto e inmóvil, y ningún enemigo al que dispare con él cuenta como ofuscado. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "aclara": true
+      },
+      {
+       "en": "disparar",
+       "arma": "(oculto|inmovil)",
+       "reglas": [
+        "Letal 5+"
+       ]
+      }
+     ]
     }
    ],
    "max": 1
@@ -501,7 +575,24 @@
    "habilidades": [
     {
      "nombre": "Desenfundado rápido",
-     "texto": "Una vez por punto, si está listo y un enemigo que Dispara lo elige como blanco (o iba a alcanzarlo con Área), se adelanta: antes Dispara él gratis a ese enemigo con las pistolas dobles (concentradas), si es un blanco válido. Puede pasar a Trabado para hacerlo."
+     "texto": "Una vez por punto, si está listo y un enemigo que Dispara lo elige como blanco (o iba a alcanzarlo con Área), se adelanta: antes Dispara él gratis a ese enemigo con las pistolas dobles (concentradas), si es un blanco válido. Puede pasar a Trabado para hacerlo.",
+     "uso": {
+      "en": "antes",
+      "veces": {
+       "punto": 1
+      },
+      "si": [
+       "recibe",
+       "listo",
+       "libre"
+      ],
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "1D3"
+       }
+      ]
+     }
     },
     {
      "nombre": "Salva",
@@ -561,14 +652,40 @@
    "habilidades": [
     {
      "nombre": "Acechador",
-     "texto": "Puede Cargar estando Oculto."
+     "texto": "Puede Cargar estando Oculto.",
+     "rasgos": [
+      "cargar-oculto"
+     ]
     }
    ],
    "acciones": [
     {
      "nombre": "Ataque furtivo",
      "pa": 2,
-     "texto": "Solo Oculto, sin enemigos encima y con terreno Ligero o Pesado a 1\" o menos. Carga gratis sin pasar de su Movimiento (no suma los 2\") y después Combate gratis. Con su primer golpe de esa pelea puede resolver en el acto otro éxito como golpe, antes que el rival."
+     "texto": "Solo Oculto, sin enemigos encima y con terreno Ligero o Pesado a 1\" o menos. Carga gratis sin pasar de su Movimiento (no suma los 2\") y después Combate gratis. Con su primer golpe de esa pelea puede resolver en el acto otro éxito como golpe, antes que el rival.",
+     "uso": {
+      "en": "accion",
+      "si": [
+       "oculto",
+       "amparo"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "cargar",
+          "combatir"
+         ],
+         "n": 2,
+         "distintas": true,
+         "rasgos": [
+          "cargar-oculto"
+         ]
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1
@@ -620,12 +737,55 @@
     {
      "nombre": "Marcado para la caza",
      "pa": 1,
-     "texto": "Pon tu marcador de Pech’ra (retirando el anterior) donde lo vea o sobre terreno Aventajado visible. Tus armas a distancia ganan Buscadora (ligera) contra enemigos que lo tengan en su zona de control. Se quita al empezar su próxima activación o si cae. No puede hacerlo con un enemigo encima."
+     "texto": "Pon tu marcador de Pech’ra (retirando el anterior) donde lo vea o sobre terreno Aventajado visible. Tus armas a distancia ganan Buscadora (ligera) contra enemigos que lo tengan en su zona de control. Se quita al empezar su próxima activación o si cae. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "todos": true,
+      "elige": {
+       "que": "sitio",
+       "sobre": "enemigo"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "pechra",
+         "nombre": "Pech’ra",
+         "radio": 1,
+         "dura": "dueno"
+        }
+       }
+      ]
+     },
+     "efecto": {
+      "en": "disparar",
+      "reglas": [
+       "Buscadora (ligero)"
+      ],
+      "si": [
+       "marca-rival:pechra:1"
+      ],
+      "condicion": "Junto al Pech’ra"
+     }
     },
     {
      "nombre": "Ojos en las alturas",
      "pa": 1,
-     "texto": "Otro compañero visible a 6\" o menos gana 1 LPA hasta que termine su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Otro compañero visible a 6\" o menos gana 1 LPA hasta que termine su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     }
    ],
    "max": 1
@@ -750,18 +910,59 @@
    "habilidades": [
     {
      "nombre": "Bestia",
-     "texto": "Puede moverse de cualquier forma, Combatir, Traer, ponerse en guardia y recoger o colocar marcadores, pero nada más: ni acciones de misión ni armas ajenas a su ficha."
+     "texto": "Puede moverse de cualquier forma, Combatir, Traer, ponerse en guardia y recoger o colocar marcadores, pero nada más: ni acciones de misión ni armas ajenas a su ficha.",
+     "veta": [
+      "disparar",
+      "mision"
+     ]
     },
     {
      "nombre": "Malhumorado",
-     "texto": "Si un enemigo va a Combatir y el mastín es una opción válida, puedes obligarlo a elegirlo. Si un enemigo Carga contra otro compañero a 3\" o menos del mastín y este no tiene a nadie encima, puede Cargar gratis contra ese enemigo, pasando a Trabado si hace falta."
+     "texto": "Si un enemigo va a Combatir y el mastín es una opción válida, puedes obligarlo a elegirlo. Si un enemigo Carga contra otro compañero a 3\" o menos del mastín y este no tiene a nadie encima, puede Cargar gratis contra ese enemigo, pasando a Trabado si hace falta.",
+     "uso": {
+      "en": "carga-amigo",
+      "si": [
+       "libre",
+       "d:9"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "cargar"
+         ],
+         "contra": "rival",
+         "trabarse": true
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Traer",
      "pa": 1,
-     "texto": "Corre o se Reposiciona gratis y, a mitad de camino, puede Recoger o Colocar un marcador también gratis (mira ahí si lo controla) y seguir con el movimiento que le quede."
+     "texto": "Corre o se Reposiciona gratis y, a mitad de camino, puede Recoger o Colocar un marcador también gratis (mira ahí si lo controla) y seguir con el movimiento que le quede.",
+     "uso": {
+      "en": "accion",
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr",
+          "reposicionarse",
+          "recoger",
+          "colocar"
+         ],
+         "n": 2,
+         "distintas": true
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 2

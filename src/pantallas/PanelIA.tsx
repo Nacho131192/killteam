@@ -4,6 +4,7 @@ import { NIVELES } from '../ia/niveles'
 import { ladoHumano, pausarIA, reiniciarIA, useIA } from '../ia/piloto'
 import type { Motivo, PasoPlan } from '../ia/planes'
 import { agenteDe, basicas, otro, unidad, type Partida } from '../motor/partida'
+import { usable } from '../motor/usos'
 import { estiloTema } from '../ui/emblemas'
 import { Icono, type NombreIcono } from '../ui/iconos'
 import { Boton, Interruptor } from '../ui/piezas'
@@ -14,7 +15,7 @@ function pasoEnPalabras(p: Partida, quien: string, x: PasoPlan) {
   const nombre = (id: string | null) => p.unidades.find((u) => u.id === id)?.nombre ?? 'su blanco'
   if (x.t === 'mover') return `${basicas.find((b) => b.id === x.accion)!.nombre}, ${x.coste}"`
   if (x.t === 'disparar') { const w = agenteDe(p, unidad(p, quien)).armas.find((y) => y.id === x.arma); return `Disparar a ${nombre(x.blanco)}${w ? ` con ${w.nombre.toLowerCase()}` : ''}` }
-  return x.t === 'combatir' ? `Combatir contra ${nombre(x.blanco)}` : x.t === 'mision' ? 'Acción de misión' : x.t === 'estallar' ? 'Hacer estallar sus explosivos' : x.t === 'indukzion' ? 'Lanzar el induktor' : x.nombre
+  return x.t === 'combatir' ? `Combatir contra ${nombre(x.blanco)}` : x.t === 'mision' ? 'Acción de misión' : x.t === 'estallar' ? 'Hacer estallar sus explosivos' : x.t === 'indukzion' ? 'Lanzar el induktor' : x.t === 'granada' ? (x.tipo === 'humo' ? 'Lanzar una granada de humo' : 'Lanzar una granada aturdidora') : `${usable(p, unidad(p, quien).lado, x.id, x.k)?.nombre ?? 'Usar una regla'}${x.elegido ? ` sobre ${nombre(x.elegido)}` : ''}`
 }
 /** Qué pretende la IA, con los pasos que le quedan y a qué ritmo juega. Nunca revela su operación secreta. */
 export function PanelIA({ p, children }: { p: Partida; children?: ReactNode }) {

@@ -41,7 +41,20 @@
   },
   {
    "nombre": "Marcas del Caos: Nurgle",
-   "texto": "Vigor repugnante: por cada golpe de Daño normal de 3 o más, tira 1D6; con 5+ le hace 1 menos."
+   "texto": "Vigor repugnante: por cada golpe de Daño normal de 3 o más, tira 1D6; con 5+ le hace 1 menos.",
+   "si": [
+    "ficha:nurgle"
+   ],
+   "efectos": [
+    {
+     "en": "defender",
+     "resiste": "cinco"
+    },
+    {
+     "en": "combatir",
+     "resiste": "cinco"
+    }
+   ]
   },
   {
    "nombre": "Marcas del Caos: Slaanesh",
@@ -106,7 +119,31 @@
   },
   {
    "nombre": "Drenar vida",
-   "texto": "Al usar el drenaje vital o la daga impía puedes señalar a un compañero Legionario visible a 6\" o menos del Acólito. Recupera 1 herida por cada dado tuyo que haga daño, o 1D3 si ese dado es crítico. Una vez por punto entre las dos armas."
+   "texto": "Al usar el drenaje vital o la daga impía puedes señalar a un compañero Legionario visible a 6\" o menos del Acólito. Recupera 1 herida por cada dado tuyo que haga daño, o 1D3 si ese dado es crítico. Una vez por punto entre las dos armas.",
+   "uso": {
+    "en": "hiere",
+    "veces": {
+     "punto": 1
+    },
+    "si": [
+     "arma-ultima:drenaje/daga impia"
+    ],
+    "elige": {
+     "que": "amigo",
+     "rango": 6,
+     "ve": true,
+     "otro": false,
+     "si": [
+      "herido"
+     ]
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "cura": "golpe"
+     }
+    ]
+   }
   }
  ],
  "fichas": [
@@ -262,7 +299,22 @@
    "habilidades": [
     {
      "nombre": "A ojos de los dioses",
-     "texto": "Una vez en cada activación suya, si deja fuera de combate a un enemigo gana +1 LPA hasta que la termine."
+     "texto": "Una vez en cada activación suya, si deja fuera de combate a un enemigo gana +1 LPA hasta que la termine.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "si": [
+       "activo"
+      ],
+      "veces": {
+       "activacion": 1
+      },
+      "haz": [
+       {
+        "lpa": 1
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -422,11 +474,40 @@
    "habilidades": [
     {
      "nombre": "Aura daemónica",
-     "texto": "Cuando un enemigo vaya a Retroceder desde su zona de control, puedes tirar 1D6: con 3+ no puede hacerlo en esta activación o reacción, aunque recupera los PA."
+     "texto": "Cuando un enemigo vaya a Retroceder desde su zona de control, puedes tirar 1D6: con 3+ no puede hacerlo en esta activación o reacción, aunque recupera los PA.",
+     "uso": {
+      "en": "retrocede-rival",
+      "si": [
+       "d:1"
+      ],
+      "haz": [
+       {
+        "tira": {
+         "dado": "1D6",
+         "con": 3
+        }
+       },
+       {
+        "impide": true
+       }
+      ]
+     }
     },
     {
      "nombre": "Engullir alma",
-     "texto": "Si sigue en pie después de combatir o contraatacar, recupera 1D3+1 heridas siempre que en esa secuencia haya tumbado a su rival."
+     "texto": "Si sigue en pie después de combatir o contraatacar, recupera 1D3+1 heridas siempre que en esa secuencia haya tumbado a su rival.",
+     "uso": {
+      "en": "mata",
+      "fijo": true,
+      "si": [
+       "combate-ultimo"
+      ],
+      "haz": [
+       {
+        "cura": "1D3+1"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -651,7 +732,26 @@
    "habilidades": [
     {
      "nombre": "Acometida devastadora",
-     "texto": "En sus combates, ataque o contraataque, los enemigos no pueden apoyar. Además, cuando acabe la activación o reacción de cualquier enemigo, puede Cargar gratis hasta 2\" contra uno que esté a 2\" o menos, y tiene que acabar en su zona de control. Si estaba Oculto, puede pasar a Trabado para hacerlo."
+     "texto": "En sus combates, ataque o contraataque, los enemigos no pueden apoyar. Además, cuando acabe la activación o reacción de cualquier enemigo, puede Cargar gratis hasta 2\" contra uno que esté a 2\" o menos, y tiene que acabar en su zona de control. Si estaba Oculto, puede pasar a Trabado para hacerlo.",
+     "uso": {
+      "en": "fin-rival",
+      "si": [
+       "libre",
+       "cerca:2"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "cargar"
+         ],
+         "max": 2,
+         "trabarse": true
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -1042,11 +1142,24 @@
    "habilidades": [
     {
      "nombre": "Portador del icono",
-     "texto": "Al decidir quién controla un marcador cuenta con 1 LPA más. No es un cambio de LPA, así que se suma a cualquier otro."
+     "texto": "Al decidir quién controla un marcador cuenta con 1 LPA más. No es un cambio de LPA, así que se suma a cualquier otro.",
+     "control": 1
     },
     {
      "nombre": "Favor de los Dioses Oscuros",
-     "texto": "En cada preparación, si controla un marcador de objetivo que nadie haya mancillado aún, lo mancilla para el resto de la batalla y ganas 1 PM. Un marcador solo se mancilla una vez, lo haga quien lo haga."
+     "texto": "En cada preparación, si controla un marcador de objetivo que nadie haya mancillado aún, lo mancilla para el resto de la batalla y ganas 1 PM. Un marcador solo se mancilla una vez, lo haga quien lo haga.",
+     "uso": {
+      "en": "preparacion",
+      "fijo": true,
+      "si": [
+       "controla"
+      ],
+      "haz": [
+       {
+        "especial": "mancilla"
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -1119,18 +1232,71 @@
    "habilidades": [
     {
      "nombre": "Reflejos feroces",
-     "texto": "Cuando contraataca, el primer dado lo resuelves tú y no el atacante."
+     "texto": "Cuando contraataca, el primer dado lo resuelves tú y no el atacante.",
+     "efecto": {
+      "en": "combatir",
+      "lucha": "primero",
+      "si": [
+       "contraataca"
+      ]
+     }
     },
     {
      "nombre": "Desmembramiento horripilante",
-     "texto": "Cuando deje fuera de combate a un enemigo combatiendo o contraatacando, elige a otro que esté a 3\" o menos del Lacerador y a su vista, o a 3\" o menos del caído: pierde 1 LPA hasta que acabe su próxima activación."
+     "texto": "Cuando deje fuera de combate a un enemigo combatiendo o contraatacando, elige a otro que esté a 3\" o menos del Lacerador y a su vista, o a 3\" o menos del caído: pierde 1 LPA hasta que acabe su próxima activación.",
+     "uso": {
+      "en": "mata",
+      "si": [
+       "combate-ultimo"
+      ],
+      "elige": {
+       "que": "enemigo",
+       "rango": 3,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": -1
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Marca macabra",
      "pa": 2,
-     "texto": "Una vez por batalla y sin enemigos encima, deja su marcador en su zona de control. Los enemigos a 3\" o menos del marcador pagan 1 PA más por Recoger marcadores y por las acciones de misión. Y si alguno de ellos disputa un marcador, su bando cuenta 1 LPA menos en total para controlarlo."
+     "texto": "Una vez por batalla y sin enemigos encima, deja su marcador en su zona de control. Los enemigos a 3\" o menos del marcador pagan 1 PA más por Recoger marcadores y por las acciones de misión. Y si alguno de ellos disputa un marcador, su bando cuenta 1 LPA menos en total para controlarlo.",
+     "aura": {
+      "radio": 3,
+      "marca": "macabra",
+      "control": 1,
+      "sufre": {
+       "rebaja": {
+        "mision": -1,
+        "recoger": -1
+       }
+      }
+     },
+     "uso": {
+      "en": "accion",
+      "veces": {
+       "batalla": 1
+      },
+      "haz": [
+       {
+        "a": "yo",
+        "especial": "marca-junto",
+        "marca": {
+         "tipo": "macabra",
+         "nombre": "Marca macabra",
+         "radio": 3,
+         "dura": "partida"
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1

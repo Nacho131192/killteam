@@ -22,11 +22,35 @@
   },
   {
    "nombre": "Abrir y despejar",
-   "texto": "Una vez por punto, al activar a uno de los tuyos, elige a otro listo que él vea a 3\" o menos: cuando el primero acabe, puedes activar al segundo antes de que le toque al rival."
+   "texto": "Una vez por punto, al activar a uno de los tuyos, elige a otro listo que él vea a 3\" o menos: cuando el primero acabe, puedes activar al segundo antes de que le toque al rival.",
+   "uso": {
+    "en": "activacion",
+    "veces": {
+     "punto": 1
+    },
+    "elige": {
+     "que": "amigo",
+     "rango": 3,
+     "ve": true,
+     "si": [
+      "listo"
+     ]
+    },
+    "haz": [
+     {
+      "sigue": true
+     }
+    ]
+   }
   },
   {
    "nombre": "Escudo",
-   "texto": "Cada bloqueo hecho con el golpe con escudo puede anular dos éxitos rivales sin resolver, no solo uno."
+   "texto": "Cada bloqueo hecho con el golpe con escudo puede anular dos éxitos rivales sin resolver, no solo uno.",
+   "efecto": {
+    "en": "combatir",
+    "arma": "escudo",
+    "lucha": "bloquea-dos"
+   }
   },
   {
    "nombre": "Detonar",
@@ -85,7 +109,13 @@
    "habilidades": [
     {
      "nombre": "Liderar abordaje",
-     "texto": "Si está en la mesa, Orden de ataque y Orden de defensa te cuestan 0 PM. Además, una vez en cada activación suya, antes o después de una acción, puede mover el marcador de esa orden a otro sitio o cambiar la orden por la otra sin pagar PM; las dos cosas a la vez, no."
+     "texto": "Si está en la mesa, Orden de ataque y Orden de defensa te cuestan 0 PM. Además, una vez en cada activación suya, antes o después de una acción, puede mover el marcador de esa orden a otro sitio o cambiar la orden por la otra sin pagar PM; las dos cosas a la vez, no.",
+     "gratis": {
+      "ardid": [
+       "orden-de-ataque",
+       "orden-de-defensa"
+      ]
+     }
     }
    ]
   },
@@ -97,12 +127,55 @@
     {
      "nombre": "Orientar",
      "pa": 1,
-     "texto": "Apoyo. Otro agente tuyo, que no sea la unidad G.A.T.O. ni el Espectrocráneo, a 6\" o menos y a la vista del Prospector o de la unidad G.A.T.O.: suma 1 LPA hasta que acabe su próxima activación. El Aparato de comunicaciones solo ayuda si lo controla aquel desde quien mides. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro agente tuyo, que no sea la unidad G.A.T.O. ni el Espectrocráneo, a 6\" o menos y a la vista del Prospector o de la unidad G.A.T.O.: suma 1 LPA hasta que acabe su próxima activación. El Aparato de comunicaciones solo ayuda si lo controla aquel desde quien mides. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 6,
+       "quien": [
+        "!unidad g.a.t.o.",
+        "!espectrocraneo"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ],
+      "dura": "activacion"
+     }
     },
     {
      "nombre": "Control remoto",
      "pa": 1,
-     "texto": "Tu unidad G.A.T.O., si está en la mesa, hace en el acto una acción gratis en la que no puede mover más de 3\". No puede hacerlo con un enemigo encima."
+     "texto": "Tu unidad G.A.T.O., si está en la mesa, hace en el acto una acción gratis en la que no puede mover más de 3\". No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "quien": [
+        "unidad g.a.t.o."
+       ],
+       "si": [
+        "libre"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "reposicionarse",
+          "correr",
+          "cargar"
+         ],
+         "max": 3
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -114,7 +187,31 @@
     {
      "nombre": "Pulso de interferencia",
      "pa": 1,
-     "texto": "Elige a un enemigo a 8\" o menos de tu Espectrocráneo y a la vista de este. Tira 1D6, con +1 si para él es blanco válido: a 3+ pierde 1 LPA hasta acabar su próxima activación. Necesita al Espectrocráneo en la mesa y no puede hacerlo con un enemigo encima."
+     "texto": "Elige a un enemigo a 8\" o menos de tu Espectrocráneo y a la vista de este. Tira 1D6, con +1 si para él es blanco válido: a 3+ pierde 1 LPA hasta acabar su próxima activación. Necesita al Espectrocráneo en la mesa y no puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "si": [
+        "cerca-de:espectrocraneo:8"
+       ]
+      },
+      "haz": [
+       {
+        "tira": {
+         "dado": "1D6",
+         "con": 3
+        }
+       },
+       {
+        "a": "elegido",
+        "lpa": -1
+       }
+      ],
+      "si": [
+       "vive:espectrocraneo"
+      ]
+     }
     }
    ]
   },
@@ -143,7 +240,23 @@
    "habilidades": [
     {
      "nombre": "Envalentonado",
-     "texto": "Durante el punto en el que haya Cargado, tira 1D6 por cada dado que le haga 3 o más de daño: con 5+ le hace 1 menos."
+     "texto": "Durante el punto en el que haya Cargado, tira 1D6 por cada dado que le haga 3 o más de daño: con 5+ le hace 1 menos.",
+     "efectos": [
+      {
+       "en": "defender",
+       "resiste": "cinco",
+       "si": [
+        "hizo-hoy:cargar"
+       ]
+      },
+      {
+       "en": "combatir",
+       "resiste": "cinco",
+       "si": [
+        "hizo-hoy:cargar"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -208,7 +321,24 @@
     {
      "nombre": "Punto de brecha",
      "pa": 1,
-     "texto": "Coloca un marcador de Brecha pegado, o casi, a un elemento de terreno que tenga en su zona de control. Para quien esté a 1\" o menos del marcador, las partes de ese elemento de hasta 1\" de grosor cuentan como terreno Accesible. No puede hacerlo con un enemigo encima."
+     "texto": "Coloca un marcador de Brecha pegado, o casi, a un elemento de terreno que tenga en su zona de control. Para quien esté a 1\" o menos del marcador, las partes de ese elemento de hasta 1\" de grosor cuentan como terreno Accesible. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "brecha",
+         "nombre": "Brecha",
+         "radio": 1,
+         "dura": "partida",
+         "cuantos": 3
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -222,7 +352,19 @@
    "habilidades": [
     {
      "nombre": "Máquina",
-     "texto": "Solo hace Reposicionarse, Correr, Cargar, Retroceder y Avistar. No actúa con un enemigo encima ni si ha caído el Prospector, y el punto puede acabar con ella lista. No contraataca, apoya, trepa ni salta. Ve desde cualquier parte de la miniatura. Para controlar marcadores cuenta 1 LPA menos. Oculta y a cubierto no es blanco válido salvo a 2\" o menos, digan lo que digan otras reglas."
+     "texto": "Solo hace Reposicionarse, Correr, Cargar, Retroceder y Avistar. No actúa con un enemigo encima ni si ha caído el Prospector, y el punto puede acabar con ella lista. No contraataca, apoya, trepa ni salta. Ve desde cualquier parte de la miniatura. Para controlar marcadores cuenta 1 LPA menos. Oculta y a cubierto no es blanco válido salvo a 2\" o menos, digan lo que digan otras reglas.",
+     "control": -1,
+     "rasgos": [
+      "intocable"
+     ],
+     "veta": [
+      "disparar",
+      "combatir",
+      "recoger",
+      "colocar",
+      "mision",
+      "guardia"
+     ]
     },
     {
      "nombre": "Prescindible",
@@ -233,9 +375,37 @@
     {
      "nombre": "Avistar",
      "pa": 1,
-     "texto": "Señala a un enemigo visible. Cuando cualquiera de los tuyos le dispare, sus armas pueden ganar Buscadora (ligero) y el blanco no cuenta como ofuscado. Dura hasta acabar el punto, hasta que ella deje de verlo o hasta que repita la acción. No puede hacerlo con un enemigo encima."
+     "texto": "Señala a un enemigo visible. Cuando cualquiera de los tuyos le dispare, sus armas pueden ganar Buscadora (ligero) y el blanco no cuenta como ofuscado. Dura hasta acabar el punto, hasta que ella deje de verlo o hasta que repita la acción. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Buscadora (ligero)"
+       ],
+       "aclara": true,
+       "si": [
+        "rival-efecto:a:unidad-g-a-t-o-de-la-armada/avistar"
+       ]
+      }
+     ]
     }
-   ]
+   ],
+   "prescindible": true
   },
   "espectrocraneo-de-la-armada": {
    "nombre": "Espectrocráneo de la Armada",
@@ -247,7 +417,19 @@
    "habilidades": [
     {
      "nombre": "Máquina",
-     "texto": "Solo hace Acelerón, Reposicionarse, Correr, Cargar y Retroceder. No contraataca ni apoya. Para controlar marcadores cuenta 1 LPA menos. Oculto y a cubierto no es blanco válido, digan lo que digan otras reglas, salvo para quien esté a 2\" o menos."
+     "texto": "Solo hace Acelerón, Reposicionarse, Correr, Cargar y Retroceder. No contraataca ni apoya. Para controlar marcadores cuenta 1 LPA menos. Oculto y a cubierto no es blanco válido, digan lo que digan otras reglas, salvo para quien esté a 2\" o menos.",
+     "control": -1,
+     "rasgos": [
+      "intocable"
+     ],
+     "veta": [
+      "disparar",
+      "combatir",
+      "recoger",
+      "colocar",
+      "mision",
+      "guardia"
+     ]
     },
     {
      "nombre": "Prescindible",
@@ -258,9 +440,26 @@
     {
      "nombre": "Acelerón",
      "pa": 1,
-     "texto": "Su próxima acción de Cargar en esta activación suma 4\" a lo que mueve, en vez de 2\". Una vez por batalla y nunca en el primer punto."
+     "texto": "Su próxima acción de Cargar en esta activación suma 4\" a lo que mueve, en vez de 2\". Una vez por batalla y nunca en el primer punto.",
+     "mueve": {
+      "mas": 2,
+      "en": [
+       "cargar"
+      ]
+     },
+     "uso": {
+      "en": "accion",
+      "veces": {
+       "batalla": 1
+      },
+      "si": [
+       "desde:2",
+       "!movio"
+      ]
+     }
     }
-   ]
+   ],
+   "prescindible": true
   },
   "infante-de-la-armada": {
    "nombre": "Infante de la Armada",
@@ -270,7 +469,10 @@
    "habilidades": [
     {
      "nombre": "Activación de grupo",
-     "texto": "Cuando acaba de activarse tienes que activar a otro Infante listo, si lo hay, antes que el rival; después le toca a él. Nunca encadena más de dos. Si estás usando Abrir y despejar, esta regla no se aplica."
+     "texto": "Cuando acaba de activarse tienes que activar a otro Infante listo, si lo hay, antes que el rival; después le toca a él. Nunca encadena más de dos. Si estás usando Abrir y despejar, esta regla no se aplica.",
+     "grupo": [
+      "#infante-de-la-armada"
+     ]
     }
    ]
   }

@@ -23,7 +23,19 @@
   },
   {
    "nombre": "Coordinar",
-   "texto": "Patente comercial, una vez por batalla. Al acabar el paso de elegir agentes, ganas 1 PM."
+   "texto": "Patente comercial, una vez por batalla. Al acabar el paso de elegir agentes, ganas 1 PM.",
+   "uso": {
+    "en": "revela",
+    "fijo": true,
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "pm": 1
+     }
+    ]
+   }
   },
   {
    "nombre": "Coaccionar",
@@ -31,15 +43,60 @@
   },
   {
    "nombre": "Explorar",
-   "texto": "Patente comercial, una vez por batalla. Gambito estratégico del primer punto: 1D3 agentes que estén por completo en tu zona de descenso se Reposicionan gratis; cada uno debe quedar del todo a 4\" o menos de ella."
+   "texto": "Patente comercial, una vez por batalla. Gambito estratégico del primer punto: 1D3 agentes que estén por completo en tu zona de descenso se Reposicionan gratis; cada uno debe quedar del todo a 4\" o menos de ella.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1
+    },
+    "si": [
+     "hasta:1"
+    ],
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "reposicionarse"
+      ],
+      "acaba": [
+       "zona"
+      ]
+     },
+     "cuantos": "1D3",
+     "si": [
+      "zona"
+     ]
+    }
+   }
   },
   {
    "nombre": "Reclamar",
-   "texto": "Patente comercial, una vez por batalla. En la fase de iniciativa, después de tirar por ella, repites tu tirada."
+   "texto": "Patente comercial, una vez por batalla. En la fase de iniciativa, después de tirar por ella, repites tu tirada.",
+   "uso": {
+    "en": "iniciativa",
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "iniciativa": "repite"
+     }
+    ]
+   }
   },
   {
    "nombre": "Sobornar",
-   "texto": "Patente comercial, una vez por batalla. Cuando te toque activar, dejas pasar el turno sin activar a nadie."
+   "texto": "Patente comercial, una vez por batalla. Cuando te toque activar, dejas pasar el turno sin activar a nadie.",
+   "uso": {
+    "en": "turno",
+    "veces": {
+     "batalla": 1
+    },
+    "haz": [
+     {
+      "pasa": true
+     }
+    ]
+   }
   },
   {
    "nombre": "Términos adaptables",
@@ -219,11 +276,31 @@
    "habilidades": [
     {
      "nombre": "Campo disruptor",
-     "texto": "Las armas que le disparan pierden Penetración."
+     "texto": "Las armas que le disparan pierden Penetración.",
+     "efecto": {
+      "en": "defender",
+      "rival": {
+       "quita": [
+        "Penetración"
+       ]
+      }
+     }
     },
     {
      "nombre": "Láseres digitales",
-     "texto": "Cuando hace la acción de Combatir, justo antes de tirar los dados puede causar 1 de daño a su rival."
+     "texto": "Cuando hace la acción de Combatir, justo antes de tirar los dados puede causar 1 de daño a su rival.",
+     "uso": {
+      "en": "antes",
+      "si": [
+       "combate"
+      ],
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "1"
+       }
+      ]
+     }
     },
     {
      "nombre": "Despiadada",
@@ -238,7 +315,19 @@
     },
     {
      "nombre": "Reputación que mantener",
-     "texto": "La primera vez en la batalla que deja fuera de combate a un enemigo eliges: ganas 1 PM, o puedes usar una regla más de Patente comercial (cinco en total en vez de cuatro, sin repetir ninguna)."
+     "texto": "La primera vez en la batalla que deja fuera de combate a un enemigo eliges: ganas 1 PM, o puedes usar una regla más de Patente comercial (cinco en total en vez de cuatro, sin repetir ninguna).",
+     "uso": {
+      "en": "mata",
+      "veces": {
+       "batalla": 1
+      },
+      "fijo": true,
+      "haz": [
+       {
+        "pm": 1
+       }
+      ]
+     }
     }
    ]
   },
@@ -250,18 +339,59 @@
    "habilidades": [
     {
      "nombre": "Bestia",
-     "texto": "Solo puede Reposicionarse, Correr, Cargar, Retroceder, Combatir, Ponerse en guardia, Traer, y Colocar o Recoger marcador. Nunca usa armas que no sean la de su ficha."
+     "texto": "Solo puede Reposicionarse, Correr, Cargar, Retroceder, Combatir, Ponerse en guardia, Traer, y Colocar o Recoger marcador. Nunca usa armas que no sean la de su ficha.",
+     "veta": [
+      "disparar",
+      "mision"
+     ]
     },
     {
      "nombre": "Compañero leal",
-     "texto": "Si un enemigo Combate y el Cánido era un rival posible, puedes obligarlo a luchar contra él. Y cuando un enemigo acaba de Cargar contra otro de los tuyos a 3\" o menos del Cánido, este, si no tiene enemigos encima, puede Cargar gratis para acabar trabando a ese enemigo, cambiando a orden de Trabarse si hace falta."
+     "texto": "Si un enemigo Combate y el Cánido era un rival posible, puedes obligarlo a luchar contra él. Y cuando un enemigo acaba de Cargar contra otro de los tuyos a 3\" o menos del Cánido, este, si no tiene enemigos encima, puede Cargar gratis para acabar trabando a ese enemigo, cambiando a orden de Trabarse si hace falta.",
+     "uso": {
+      "en": "carga-amigo",
+      "si": [
+       "libre",
+       "d:9"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "cargar"
+         ],
+         "contra": "rival",
+         "trabarse": true
+        }
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Traer",
      "pa": 1,
-     "texto": "Corre o se Reposiciona gratis. A mitad de ese movimiento puede Recoger o Colocar un marcador gratis, comprobando el control en ese instante, y seguir con las pulgadas que le queden."
+     "texto": "Corre o se Reposiciona gratis. A mitad de ese movimiento puede Recoger o Colocar un marcador gratis, comprobando el control en ese instante, y seguir con las pulgadas que le queden.",
+     "uso": {
+      "en": "accion",
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "correr",
+          "reposicionarse",
+          "recoger",
+          "colocar"
+         ],
+         "n": 2,
+         "distintas": true
+        }
+       }
+      ]
+     }
     }
    ]
   },
@@ -274,22 +404,63 @@
    "habilidades": [
     {
      "nombre": "Reflejos rápidos",
-     "texto": "Las armas que le disparan pierden Penetración."
+     "texto": "Las armas que le disparan pierden Penetración.",
+     "efecto": {
+      "en": "defender",
+      "rival": {
+       "quita": [
+        "Penetración"
+       ]
+      }
+     }
     },
     {
      "nombre": "Postura de esgrima",
-     "texto": "Al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear."
+     "texto": "Al combatir o contraatacar puede gastar uno de sus éxitos fuera de turno, siempre que sea para bloquear.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "punto": 9
+      },
+      "si": [
+       "combate|contraataca",
+       "tiene-exito"
+      ],
+      "haz": [
+       {
+        "especial": "esgrima"
+       }
+      ]
+     }
     },
     {
      "nombre": "Fanática",
-     "texto": "Si cae durante un Combatir, antes de retirarla golpea al rival con uno de los éxitos que le quedaban."
+     "texto": "Si cae durante un Combatir, antes de retirarla golpea al rival con uno de los éxitos que le quedaban.",
+     "uso": {
+      "en": "baja",
+      "fijo": true,
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "golpe"
+       }
+      ]
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Asesina entrenada",
      "pa": 1,
-     "texto": "Pasa de Oculta a Trabada, o al revés. No puede hacerlo con un enemigo encima."
+     "texto": "Pasa de Oculta a Trabada, o al revés. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "haz": [
+       {
+        "orden": "otra"
+       }
+      ]
+     }
     }
    ]
   },
@@ -301,7 +472,12 @@
    "habilidades": [
     {
      "nombre": "Misionero del Credo de Marte",
-     "texto": "Una vez en su activación, una acción de misión, Recoger marcador o Colocar marcador le cuesta 1 PA menos."
+     "texto": "Una vez en su activación, una acción de misión, Recoger marcador o Colocar marcador le cuesta 1 PA menos.",
+     "rebaja": {
+      "mision": 1,
+      "recoger": 1,
+      "colocar": 1
+     }
     },
     {
      "nombre": "Sistema Voltagheist",
@@ -316,7 +492,49 @@
     {
      "nombre": "Calibrar voltagheist",
      "pa": 0,
-     "texto": "Activa un efecto hasta su próxima activación, hasta que caiga o hasta que repita la acción. Carga: su pistola electrizante tiene Letal 4+. Campo: sufre 1D6 cada enemigo visible que acabe a 4\" o menos de él una acción de Reposicionarse, Correr, Cargar o Retroceder. No puede hacerlo con un enemigo encima."
+     "texto": "Activa un efecto hasta su próxima activación, hasta que caiga o hasta que repita la acción. Carga: su pistola electrizante tiene Letal 4+. Campo: sufre 1D6 cada enemigo visible que acabe a 4\" o menos de él una acción de Reposicionarse, Correr, Cargar o Retroceder. No puede hacerlo con un enemigo encima.",
+     "usos2": [
+      {
+       "en": "mueve-rival",
+       "fijo": true,
+       "si": [
+        "efecto:a:lectro-maestre/calibrar-voltagheist",
+        "opcion:lectro-maestre/calibrar-voltagheist:campo",
+        "d:4",
+        "ve"
+       ],
+       "haz": [
+        {
+         "a": "rival",
+         "dano": "1D6"
+        }
+       ]
+      }
+     ],
+     "uso": {
+      "en": "accion",
+      "dura": "propia",
+      "opciones": [
+       {
+        "id": "carga",
+        "nombre": "Carga: Letal 4+"
+       },
+       {
+        "id": "campo",
+        "nombre": "Campo: hiere a quien se acerque"
+       }
+      ]
+     },
+     "efecto": {
+      "en": "disparar",
+      "arma": "electrizante",
+      "reglas": [
+       "Letal 4+"
+      ],
+      "si": [
+       "opcion:lectro-maestre/calibrar-voltagheist:carga"
+      ]
+     }
     }
    ]
   },
@@ -328,18 +546,62 @@
    "habilidades": [
     {
      "nombre": "¡Sanitario!",
-     "texto": "Una vez por punto, si otro Recorrestrellas visible a 3\" o menos fuera a caer y ninguno de los dos tiene enemigos encima, se queda con 3 heridas y no puede caer en lo que quede de acción. Luego Corre gratis hasta la zona de control del Adepto; si era su propia activación, termina ahí. No vale si el Adepto cae, ni en un disparo del que él fuera blanco primario o secundario."
+     "texto": "Una vez por punto, si otro Recorrestrellas visible a 3\" o menos fuera a caer y ninguno de los dos tiene enemigos encima, se queda con 3 heridas y no puede caer en lo que quede de acción. Luego Corre gratis hasta la zona de control del Adepto; si era su propia activación, termina ahí. No vale si el Adepto cae, ni en un disparo del que él fuera blanco primario o secundario.",
+     "salva": {
+      "radio": 3,
+      "con": 3,
+      "cansa": false
+     },
+     "uso": {
+      "en": "salvado",
+      "haz": [
+       {
+        "a": "rival",
+        "libre": {
+         "acciones": [
+          "correr"
+         ]
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "Yelmo normalizador",
-     "texto": "Los tuyos que estén a 6\" o menos de él pueden ignorar las penalizaciones por estar lesionados, también las de sus armas."
+     "texto": "Los tuyos que estén a 6\" o menos de él pueden ignorar las penalizaciones por estar lesionados, también las de sus armas.",
+     "cerca": {
+      "radio": 6,
+      "yo": true,
+      "da": {
+       "rasgos": [
+        "ignora-movimiento",
+        "ignora-armas"
+       ]
+      }
+     }
     }
    ],
    "acciones": [
     {
      "nombre": "Suero curativo",
      "pa": 1,
-     "texto": "Un Recorrestrellas en su zona de control cura hasta 1D3+3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No puede hacerlo con un enemigo encima."
+     "texto": "Un Recorrestrellas en su zona de control cura hasta 1D3+3 heridas, salvo que ¡Sanitario! ya lo haya salvado en este punto. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 1,
+       "si": [
+        "herido"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "cura": "1D3+3"
+       }
+      ]
+     }
     }
    ]
   },
@@ -406,11 +668,41 @@
    "habilidades": [
     {
      "nombre": "Imponer disciplina",
-     "texto": "Apoyo. Otro agente de la Armada a 3\" o menos de él tiene Equilibrada en sus armas a distancia, menos en los activos de apoyo. Si el arma ya la tenía, pasa a Incesante."
+     "texto": "Apoyo. Otro agente de la Armada a 3\" o menos de él tiene Equilibrada en sus armas a distancia, menos en los activos de apoyo. Si el arma ya la tenía, pasa a Incesante.",
+     "cerca": {
+      "radio": 3,
+      "claves": [
+       "armada"
+      ],
+      "da": {
+       "efecto": {
+        "en": "disparar",
+        "reglas": [
+         "Equilibrada"
+        ]
+       }
+      }
+     }
     },
     {
      "nombre": "Robusto",
-     "texto": "Una vez por batalla, anula el Daño normal que un dado vaya a hacerle."
+     "texto": "Una vez por batalla, anula el Daño normal que un dado vaya a hacerle.",
+     "uso": {
+      "en": "dano",
+      "veces": {
+       "batalla": 1
+      }
+     },
+     "efectos": [
+      {
+       "en": "defender",
+       "anula": 1
+      },
+      {
+       "en": "combatir",
+       "anula": 1
+      }
+     ]
     }
    ],
    "acciones": [
@@ -419,7 +711,28 @@
      "pa": 1,
      "como": "disparar",
      "texto": "Dispara dos veces gratis: una con la pistola láser reliquia y otra con la escopeta a corto alcance, en el orden que quieras. Tiene que estar Trabado, y no se combina con otro Disparar en la misma activación, ni antes ni después.",
-     "cercaDeEnemigo": true
+     "cercaDeEnemigo": true,
+     "uso": {
+      "en": "accion",
+      "si": [
+       "trabado"
+      ],
+      "haz": [
+       {
+        "a": "yo",
+        "libre": {
+         "acciones": [
+          "disparar"
+         ],
+         "n": 2,
+         "arma": "reliquia|escopeta",
+         "rasgos": [
+          "dispara-trabado"
+         ]
+        }
+       }
+      ]
+     }
     }
    ]
   },

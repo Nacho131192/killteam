@@ -25,31 +25,175 @@
   },
   {
    "nombre": "Mutar",
-   "texto": "Al mutar eliges una: un Devoto pasa a Mutante; un Mutante pasa a Tormento (dos veces por punto como tope); o el agente, sea cual sea, cura hasta 1D3+1 heridas. A la vez puedes tener 5 Mutantes y 3 Tormentos como máximo. La ficha nueva ocupa el sitio de la anterior, aunque así toque a un enemigo, y conserva las heridas perdidas y los efectos que tuviera. Si no cabe, aparta a los tuyos lo mínimo; si ni con esas, muta a otro."
+   "texto": "Al mutar eliges una: un Devoto pasa a Mutante; un Mutante pasa a Tormento (dos veces por punto como tope); o el agente, sea cual sea, cura hasta 1D3+1 heridas. A la vez puedes tener 5 Mutantes y 3 Tormentos como máximo. La ficha nueva ocupa el sitio de la anterior, aunque así toque a un enemigo, y conserva las heridas perdidas y los efectos que tuviera. Si no cabe, aparta a los tuyos lo mínimo; si ni con esas, muta a otro.",
+   "uso": {
+    "en": "revela",
+    "veces": {
+     "batalla": 1
+    },
+    "dura": "partida",
+    "opciones": [
+     {
+      "id": "alas-deformes",
+      "nombre": "Don secundario: Alas deformes"
+     },
+     {
+      "id": "veloz",
+      "nombre": "Don secundario: Veloz"
+     },
+     {
+      "id": "quitinoso",
+      "nombre": "Don secundario: Quitinoso"
+     },
+     {
+      "id": "cornudo",
+      "nombre": "Don secundario: Cornudo"
+     },
+     {
+      "id": "nervudo",
+      "nombre": "Don secundario: Nervudo"
+     },
+     {
+      "id": "espinoso",
+      "nombre": "Don secundario: Espinoso"
+     }
+    ]
+   }
   },
   {
    "nombre": "Dones malditos",
-   "texto": "Al aparecer tu primer Mutante eliges el don primario; al aparecer tu primer Tormento, el secundario. Todos los Mutantes tienen el primario y todos los Tormentos, los dos. En toda la batalla no puedes elegir dos veces el mismo."
+   "texto": "Al aparecer tu primer Mutante eliges el don primario; al aparecer tu primer Tormento, el secundario. Todos los Mutantes tienen el primario y todos los Tormentos, los dos. En toda la batalla no puedes elegir dos veces el mismo.",
+   "uso": {
+    "en": "revela",
+    "veces": {
+     "batalla": 1
+    },
+    "dura": "partida",
+    "opciones": [
+     {
+      "id": "alas-deformes",
+      "nombre": "Don primario: Alas deformes"
+     },
+     {
+      "id": "veloz",
+      "nombre": "Don primario: Veloz"
+     },
+     {
+      "id": "quitinoso",
+      "nombre": "Don primario: Quitinoso"
+     },
+     {
+      "id": "cornudo",
+      "nombre": "Don primario: Cornudo"
+     },
+     {
+      "id": "nervudo",
+      "nombre": "Don primario: Nervudo"
+     },
+     {
+      "id": "espinoso",
+      "nombre": "Don primario: Espinoso"
+     }
+    ]
+   }
   },
   {
    "nombre": "Alas deformes",
-   "texto": "Don 1. Al trepar, la distancia vertical le cuenta siempre como 2\", sea la que sea; al dejarse caer, no le cuenta nada."
+   "texto": "Don 1. Al trepar, la distancia vertical le cuenta siempre como 2\", sea la que sea; al dejarse caer, no le cuenta nada.",
+   "claves": [
+    "mutante",
+    "tormento"
+   ],
+   "rasgos": [
+    "sube-2",
+    "baja-libre"
+   ],
+   "si": [
+    "opcion:equipo/dones-malditos:alas-deformes|opcion:equipo/mutar:alas-deformes",
+    "clave:tormento|opcion:equipo/dones-malditos:alas-deformes"
+   ]
   },
   {
    "nombre": "Veloz",
-   "texto": "Don 2. Tiene 1\" más de Movimiento."
+   "texto": "Don 2. Tiene 1\" más de Movimiento.",
+   "claves": [
+    "mutante",
+    "tormento"
+   ],
+   "mov": 1,
+   "si": [
+    "opcion:equipo/dones-malditos:veloz|opcion:equipo/mutar:veloz",
+    "clave:tormento|opcion:equipo/dones-malditos:veloz"
+   ]
   },
   {
    "nombre": "Quitinoso",
-   "texto": "Don 3. Su Salvación mejora en 1: pasa de 5+ a 4+."
+   "texto": "Don 3. Su Salvación mejora en 1: pasa de 5+ a 4+.",
+   "claves": [
+    "mutante",
+    "tormento"
+   ],
+   "si": [
+    "opcion:equipo/dones-malditos:quitinoso|opcion:equipo/mutar:quitinoso",
+    "clave:tormento|opcion:equipo/dones-malditos:quitinoso"
+   ],
+   "efecto": {
+    "en": "defender",
+    "salvMas": 1
+   }
   },
   {
    "nombre": "Cornudo",
-   "texto": "Don 4. Al acabar el movimiento de una Carga puede herir a un enemigo de su zona de control: 1 de daño, o 1D3 si quien Carga es un Tormento."
+   "texto": "Don 4. Al acabar el movimiento de una Carga puede herir a un enemigo de su zona de control: 1 de daño, o 1D3 si quien Carga es un Tormento.",
+   "uso": {
+    "en": "cargo",
+    "quien": [
+     "mutante",
+     "tormento"
+    ],
+    "si": [
+     "opcion:equipo/dones-malditos:cornudo|opcion:equipo/mutar:cornudo",
+     "clave:tormento|opcion:equipo/dones-malditos:cornudo"
+    ],
+    "elige": {
+     "que": "enemigo",
+     "rango": 1
+    },
+    "haz": [
+     {
+      "si": [
+       "!clave:tormento"
+      ],
+      "a": "elegido",
+      "dano": "1"
+     },
+     {
+      "si": [
+       "clave:tormento"
+      ],
+      "a": "elegido",
+      "dano": "1D3"
+     }
+    ]
+   }
   },
   {
    "nombre": "Nervudo",
-   "texto": "Don 5. Sus armas de combate tienen Brutal, y estar lesionado no tiene por qué empeorar su Impactar con ellas."
+   "texto": "Don 5. Sus armas de combate tienen Brutal, y estar lesionado no tiene por qué empeorar su Impactar con ellas.",
+   "claves": [
+    "mutante",
+    "tormento"
+   ],
+   "si": [
+    "opcion:equipo/dones-malditos:nervudo|opcion:equipo/mutar:nervudo",
+    "clave:tormento|opcion:equipo/dones-malditos:nervudo"
+   ],
+   "efecto": {
+    "en": "combatir",
+    "reglas": [
+     "Brutal"
+    ]
+   }
   },
   {
    "nombre": "Espinoso",
@@ -125,12 +269,53 @@
     {
      "nombre": "¡Matad, mis leales!",
      "pa": 1,
-     "texto": "Apoyo. Otro agente visible a 9\" o menos hace un Combatir gratis en el acto. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro agente visible a 9\" o menos hace un Combatir gratis en el acto. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 9,
+       "ve": true,
+       "si": [
+        "encima"
+       ]
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "combatir"
+         ]
+        }
+       }
+      ]
+     }
     },
     {
      "nombre": "¡Corred, mis leales!",
      "pa": 1,
-     "texto": "Apoyo. Otro agente visible a 9\" o menos Corre o Carga gratis en el acto; si Carga, avanza 3\" como mucho. No puede hacerlo con un enemigo encima."
+     "texto": "Apoyo. Otro agente visible a 9\" o menos Corre o Carga gratis en el acto; si Carga, avanza 3\" como mucho. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "amigo",
+       "rango": 9,
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "libre": {
+         "acciones": [
+          "correr",
+          "cargar"
+         ],
+         "max": 3
+        }
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -209,7 +394,74 @@
     {
      "nombre": "Icono ruinoso",
      "pa": 1,
-     "texto": "Psíquica. Activa un efecto hasta su próxima activación, hasta que caiga o hasta que repita la acción. Potenciación: los tuyos a 4\" o menos sufren 1 menos por cada dado de 4 o más de daño, normal o crítico. Deterioro: los enemigos a 4\" o menos sufren 1 más por cada dado, normal o crítico. No puede hacerlo con un enemigo encima."
+     "texto": "Psíquica. Activa un efecto hasta su próxima activación, hasta que caiga o hasta que repita la acción. Potenciación: los tuyos a 4\" o menos sufren 1 menos por cada dado de 4 o más de daño, normal o crítico. Deterioro: los enemigos a 4\" o menos sufren 1 más por cada dado, normal o crítico. No puede hacerlo con un enemigo encima.",
+     "cerca": {
+      "radio": 4,
+      "yo": true,
+      "da": {
+       "efectos": [
+        {
+         "en": "defender",
+         "aguante": 1,
+         "cada": true,
+         "umbral": 4,
+         "aguanteCrit": true,
+         "si": [
+          "opcion:iconarca/icono-ruinoso:potenciacion"
+         ],
+         "condicion": "Potenciación"
+        },
+        {
+         "en": "combatir",
+         "aguante": 1,
+         "cada": true,
+         "umbral": 4,
+         "aguanteCrit": true,
+         "si": [
+          "opcion:iconarca/icono-ruinoso:potenciacion"
+         ],
+         "condicion": "Potenciación"
+        }
+       ]
+      }
+     },
+     "aura": {
+      "radio": 4,
+      "sufre": {
+       "efectos": [
+        {
+         "en": "defender",
+         "sufreMas": 1,
+         "si": [
+          "opcion-rival:iconarca/icono-ruinoso:deterioro"
+         ],
+         "condicion": "Deterioro"
+        },
+        {
+         "en": "combatir",
+         "sufreMas": 1,
+         "si": [
+          "opcion-rival:iconarca/icono-ruinoso:deterioro"
+         ],
+         "condicion": "Deterioro"
+        }
+       ]
+      }
+     },
+     "uso": {
+      "en": "accion",
+      "dura": "propia",
+      "opciones": [
+       {
+        "id": "potenciacion",
+        "nombre": "Potenciación: los tuyos sufren menos"
+       },
+       {
+        "id": "deterioro",
+        "nombre": "Deterioro: los enemigos sufren más"
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -268,12 +520,47 @@
     {
      "nombre": "Asalto mental atroz",
      "pa": 1,
-     "texto": "Psíquica. Un enemigo que sea blanco válido para él pierde 1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima."
+     "texto": "Psíquica. Un enemigo que sea blanco válido para él pierde 1 LPA hasta acabar su próxima activación. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "ve": true
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": -1
+       }
+      ]
+     }
     },
     {
      "nombre": "Vórtice maléfico",
      "pa": 1,
-     "texto": "Psíquica. Coloca su marcador de Vórtice (o lo cambia de sitio) donde lo vea, o sobre terreno Aventajado de un elemento visible. En ese momento, y de nuevo en la preparación de cada fase de estrategia, sufre 1 de daño cada enemigo que tenga el marcador en su zona de control. No puede hacerlo con un enemigo encima."
+     "texto": "Psíquica. Coloca su marcador de Vórtice (o lo cambia de sitio) donde lo vea, o sobre terreno Aventajado de un elemento visible. En ese momento, y de nuevo en la preparación de cada fase de estrategia, sufre 1 de daño cada enemigo que tenga el marcador en su zona de control. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "sitio",
+       "sobre": "enemigo"
+      },
+      "haz": [
+       {
+        "marca": {
+         "tipo": "vortice",
+         "nombre": "Vórtice",
+         "radio": 1,
+         "dura": "partida"
+        }
+       },
+       {
+        "a": "cerca",
+        "radio": 1,
+        "dano": "1"
+       }
+      ]
+     }
     }
    ],
    "max": 1,
@@ -314,11 +601,44 @@
    "habilidades": [
     {
      "nombre": "Cobrarse una parte",
-     "texto": "Si un enemigo Retrocede desde su zona de control, antes de que se mueva puedes hacerle 1D3+1 de daño, o 2D3+2 en total si lo trababan los dos Filos."
+     "texto": "Si un enemigo Retrocede desde su zona de control, antes de que se mueva puedes hacerle 1D3+1 de daño, o 2D3+2 en total si lo trababan los dos Filos.",
+     "uso": {
+      "en": "retrocede-rival",
+      "si": [
+       "d:1"
+      ],
+      "haz": [
+       {
+        "a": "rival",
+        "dano": "1D3+1"
+       }
+      ]
+     }
     },
     {
      "nombre": "Unidos en la misión",
-     "texto": "Al activarlo puedes activar con él al otro Filo, si está listo y a 6\" o menos. Juegas las dos activaciones a la vez, acción a acción y en el orden que prefieras."
+     "texto": "Al activarlo puedes activar con él al otro Filo, si está listo y a 6\" o menos. Juegas las dos activaciones a la vez, acción a acción y en el orden que prefieras.",
+     "uso": {
+      "en": "activacion",
+      "si": [
+       "sin-actuar"
+      ],
+      "elige": {
+       "que": "amigo",
+       "quien": [
+        "filo bendecido"
+       ],
+       "si": [
+        "listo"
+       ],
+       "rango": 6
+      },
+      "haz": [
+       {
+        "sigue": true
+       }
+      ]
+     }
     }
    ],
    "acciones": [],
@@ -371,7 +691,10 @@
    "habilidades": [
     {
      "nombre": "Activación en grupo",
-     "texto": "Al acabar su activación estás obligado a activar enseguida a otro Devoto listo, si lo hay, sin esperar al rival. Después de ese segundo ya le toca al rival: nunca encadenas a más de dos."
+     "texto": "Al acabar su activación estás obligado a activar enseguida a otro Devoto listo, si lo hay, sin esperar al rival. Después de ese segundo ya le toca al rival: nunca encadenas a más de dos.",
+     "grupo": [
+      "#devoto-del-caos"
+     ]
     }
    ],
    "acciones": [],
@@ -414,11 +737,25 @@
    "habilidades": [
     {
      "nombre": "Mutante maldito",
-     "texto": "No puede hacer acciones únicas. Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo."
+     "texto": "No puede hacer acciones únicas. Recoger marcador y las acciones de misión le cuestan 1 PA más, salvo Abrir brecha y Operar portillo.",
+     "rebaja": {
+      "mision": -1,
+      "recoger": -1
+     }
     },
     {
      "nombre": "Regeneración antinatural",
-     "texto": "Cada vez que un dado de ataque le haga 3 o más de daño, tira 1D6: con 5+ sufre 1 menos."
+     "texto": "Cada vez que un dado de ataque le haga 3 o más de daño, tira 1D6: con 5+ sufre 1 menos.",
+     "efectos": [
+      {
+       "en": "defender",
+       "resiste": "cinco"
+      },
+      {
+       "en": "combatir",
+       "resiste": "cinco"
+      }
+     ]
     }
    ],
    "acciones": [],
@@ -460,15 +797,32 @@
    "habilidades": [
     {
      "nombre": "Tormento maldito",
-     "texto": "Solo puede usar las armas de su ficha, así que nada de granadas ni otras armas de equipo. Tampoco puede Recoger marcador ni hacer acciones únicas o de misión, excepto Abrir brecha y Operar portillo."
+     "texto": "Solo puede usar las armas de su ficha, así que nada de granadas ni otras armas de equipo. Tampoco puede Recoger marcador ni hacer acciones únicas o de misión, excepto Abrir brecha y Operar portillo.",
+     "veta": [
+      "recoger",
+      "mision"
+     ]
     },
     {
      "nombre": "Grandote",
-     "texto": "Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si lo ven. Sí conserva la salvación por cobertura que tenga."
+     "texto": "Aunque esté Oculto, el terreno Ligero no evita que lo elijan como blanco si lo ven. Sí conserva la salvación por cobertura que tenga.",
+     "rasgos": [
+      "sin-ligero"
+     ]
     },
     {
      "nombre": "Regeneración antinatural",
-     "texto": "Cada vez que un dado de ataque le haga 3 o más de daño, tira 1D6: con 5+ sufre 1 menos."
+     "texto": "Cada vez que un dado de ataque le haga 3 o más de daño, tira 1D6: con 5+ sufre 1 menos.",
+     "efectos": [
+      {
+       "en": "defender",
+       "resiste": "cinco"
+      },
+      {
+       "en": "combatir",
+       "resiste": "cinco"
+      }
+     ]
     }
    ],
    "acciones": [],

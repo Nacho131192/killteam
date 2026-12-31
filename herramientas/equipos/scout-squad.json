@@ -19,27 +19,181 @@
   },
   {
    "nombre": "Reposicionar (2)",
-   "texto": "Un compañero que esté completamente en tu zona de descenso se Reposiciona gratis, pero tiene que acabar completamente a 3\" o menos de ella."
+   "texto": "Un compañero que esté completamente en tu zona de descenso se Reposiciona gratis, pero tiene que acabar completamente a 3\" o menos de ella.",
+   "uso": {
+    "en": "revela",
+    "veces": {
+     "batalla": 1
+    },
+    "cuesta": {
+     "id": "exploracion",
+     "n": 2
+    },
+    "tanda": {
+     "libre": {
+      "acciones": [
+       "reposicionarse"
+      ],
+      "acaba": [
+       "zona"
+      ]
+     },
+     "cuantos": "2",
+     "si": [
+      "zona"
+     ]
+    }
+   }
   },
   {
    "nombre": "Cable alarma (2)",
-   "texto": "Coloca el marcador lejos de la zona de descenso rival, a más de 6\". Durante los puntos de inflexión 1 y 2, los disparos de tus exploradores contra enemigos a 2\" o menos de él ganan Buscadora. Se retira en la preparación del tercero."
+   "texto": "Coloca el marcador lejos de la zona de descenso rival, a más de 6\". Durante los puntos de inflexión 1 y 2, los disparos de tus exploradores contra enemigos a 2\" o menos de él ganan Buscadora. Se retira en la preparación del tercero.",
+   "base": {
+    "efecto": {
+     "en": "disparar",
+     "reglas": [
+      "Buscadora"
+     ],
+     "si": [
+      "hasta:2",
+      "marca-rival:cable-alarma:2"
+     ]
+    }
+   },
+   "uso": {
+    "en": "revela",
+    "veces": {
+     "batalla": 2
+    },
+    "cuesta": {
+     "id": "exploracion",
+     "n": 1
+    },
+    "elige": {
+     "que": "sitio",
+     "zona": "lejos"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "cable-alarma",
+       "nombre": "Cable alarma",
+       "radio": 2,
+       "dura": "partida",
+       "cuantos": 2
+      }
+     }
+    ]
+   }
   },
   {
    "nombre": "Bomba de proximidad (1)",
-   "texto": "Coloca el marcador lejos de la zona de descenso rival (más de 6\") y a más de 2\" de otros marcadores, puntos de acceso y terreno Accesible. El primer enemigo que lo tenga en su zona de control sufre 2D3 y, si sobrevive, termina ahí su acción; el marcador se retira. Si no cabe donde toca, muévelo lo mínimo."
+   "texto": "Coloca el marcador lejos de la zona de descenso rival (más de 6\") y a más de 2\" de otros marcadores, puntos de acceso y terreno Accesible. El primer enemigo que lo tenga en su zona de control sufre 2D3 y, si sobrevive, termina ahí su acción; el marcador se retira. Si no cabe donde toca, muévelo lo mínimo.",
+   "uso": {
+    "en": "revela",
+    "veces": {
+     "batalla": 1
+    },
+    "cuesta": {
+     "id": "exploracion",
+     "n": 1
+    },
+    "elige": {
+     "que": "sitio",
+     "zona": "lejos"
+    },
+    "haz": [
+     {
+      "marca": {
+       "tipo": "bomba",
+       "nombre": "Bomba de proximidad",
+       "radio": 0.4,
+       "dura": "partida"
+      }
+     }
+    ]
+   },
+   "usos2": [
+    {
+     "en": "pisa",
+     "fijo": true,
+     "si": [
+      "solo-rival"
+     ],
+     "haz": [
+      {
+       "quita": "bomba"
+      },
+      {
+       "a": "rival",
+       "dano": "2D3"
+      }
+     ]
+    }
+   ]
   },
   {
    "nombre": "Maniobra táctica (1)",
-   "texto": "Gambito estratégico, dos veces por batalla: un compañero gana +1 LPA hasta acabar su próxima activación."
+   "texto": "Gambito estratégico, dos veces por batalla: un compañero gana +1 LPA hasta acabar su próxima activación.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 2,
+     "punto": 1
+    },
+    "elige": {
+     "que": "amigo"
+    },
+    "dura": "activacion",
+    "haz": [
+     {
+      "a": "elegido",
+      "lpa": 1
+     }
+    ]
+   }
   },
   {
    "nombre": "Crear distracción (1)",
-   "texto": "Gambito estratégico, una vez por batalla: un enemigo a 6\" o menos de un borde del tablero pierde 1 LPA hasta acabar su próxima activación."
+   "texto": "Gambito estratégico, una vez por batalla: un enemigo a 6\" o menos de un borde del tablero pierde 1 LPA hasta acabar su próxima activación.",
+   "uso": {
+    "en": "gambito",
+    "veces": {
+     "batalla": 1
+    },
+    "elige": {
+     "que": "enemigo",
+     "si": [
+      "borde:6"
+     ]
+    },
+    "haz": [
+     {
+      "a": "elegido",
+      "lpa": -1
+     }
+    ]
+   }
   },
   {
    "nombre": "Trazar plan (1)",
-   "texto": "Te llevas 1 PM en ese momento."
+   "texto": "Te llevas 1 PM en ese momento.",
+   "uso": {
+    "en": "revela",
+    "fijo": true,
+    "veces": {
+     "batalla": 1
+    },
+    "cuesta": {
+     "id": "exploracion",
+     "n": 1
+    },
+    "haz": [
+     {
+      "pm": 1
+     }
+    ]
+   }
   },
   {
    "nombre": "Designar blanco (1)",
@@ -113,7 +267,23 @@
     },
     {
      "nombre": "Guía y experiencia",
-     "texto": "Una vez en cada una de sus activaciones, elige a un compañero que esté en la mesa: gana +1 LPA hasta acabar su próxima activación."
+     "texto": "Una vez en cada una de sus activaciones, elige a un compañero que esté en la mesa: gana +1 LPA hasta acabar su próxima activación.",
+     "uso": {
+      "en": "activacion",
+      "veces": {
+       "activacion": 1
+      },
+      "elige": {
+       "que": "amigo"
+      },
+      "dura": "activacion",
+      "haz": [
+       {
+        "a": "elegido",
+        "lpa": 1
+       }
+      ]
+     }
     }
    ]
   },
@@ -173,7 +343,17 @@
     {
      "nombre": "Óptica",
      "pa": 1,
-     "texto": "Hasta que empiece su próxima activación, ningún enemigo cuenta como ofuscado cuando él dispara. No puede hacerlo con un enemigo encima."
+     "texto": "Hasta que empiece su próxima activación, ningún enemigo cuenta como ofuscado cuando él dispara. No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "propia"
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "aclara": true
+      }
+     ]
     }
    ]
   },
@@ -183,7 +363,10 @@
    "habilidades": [
     {
      "nombre": "Lanzagarfios",
-     "texto": "Al trepar puede contar la subida como 2\", sea cual sea la altura real."
+     "texto": "Al trepar puede contar la subida como 2\", sea cual sea la altura real.",
+     "rasgos": [
+      "sube-2"
+     ]
     },
     {
      "nombre": "Asalto con lanzagarfios",
@@ -205,12 +388,47 @@
     {
      "nombre": "Rastrear enemigo",
      "pa": 1,
-     "texto": "Elige un enemigo a 8\" o menos: hasta que acabe el punto de inflexión, los disparos de tus exploradores contra él ganan Buscadora (Ligero). No puede hacerlo con un enemigo encima."
+     "texto": "Elige un enemigo a 8\" o menos: hasta que acabe el punto de inflexión, los disparos de tus exploradores contra él ganan Buscadora (Ligero). No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "elige": {
+       "que": "enemigo",
+       "rango": 8
+      },
+      "haz": [
+       {
+        "a": "elegido",
+        "pone": true
+       }
+      ],
+      "dura": "punto",
+      "todos": true
+     },
+     "efectos": [
+      {
+       "en": "disparar",
+       "reglas": [
+        "Buscadora (ligero)"
+       ],
+       "si": [
+        "rival-efecto:a:rastreador-explorador/rastrear-enemigo"
+       ]
+      }
+     ]
     },
     {
      "nombre": "Escaneo auspex",
      "pa": 1,
-     "texto": "Hasta su próxima activación, o hasta que caiga, los enemigos a 8\" o menos de él no cuentan como ofuscados cuando les disparan tus exploradores. Si dispara el Francotirador con la Óptica activa, además gana Buscadora (Ligero). No puede hacerlo con un enemigo encima."
+     "texto": "Hasta su próxima activación, o hasta que caiga, los enemigos a 8\" o menos de él no cuentan como ofuscados cuando les disparan tus exploradores. Si dispara el Francotirador con la Óptica activa, además gana Buscadora (Ligero). No puede hacerlo con un enemigo encima.",
+     "uso": {
+      "en": "accion",
+      "dura": "propia",
+      "haz": [
+       {
+        "efecto": "auspex"
+       }
+      ]
+     }
     }
    ]
   },
@@ -494,5 +712,12 @@
  ],
  "correcciones": [
   "Las erratas traen texto tachado que ya no vale; se ha retirado de los resúmenes."
+ ],
+ "contadores": [
+  {
+   "id": "exploracion",
+   "nombre": "Exploración",
+   "empieza": 6
+  }
  ]
 }
