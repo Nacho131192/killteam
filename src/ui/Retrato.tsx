@@ -7,7 +7,7 @@ import { temaDe } from './emblemas'
  * Busto grabado original para cada agente: una cabeza, unos hombros y el atributo de su oficio.
  * Si cargas una imagen propia, esa sustituye al busto en toda la app.
  */
-const cabezas: Record<Cabeza, { sombra: string; luz: string; ojos: string }> = {
+export const cabezas: Record<Cabeza, { sombra: string; luz: string; ojos: string }> = {
   casco: { sombra: 'M33 48C32 28 40 17 50 17s18 11 17 31l3 5-4 3-1 12-8 9H43l-8-9-1-12-4-3Z', luz: 'M37 46c0-15 5-24 13-25-4 6-6 14-6 25Zm-1 5h28v3H36Zm8 17h12v2H44Zm1 4h10v2H45Z', ojos: 'M38 57h10l-2 5h-6Zm14 0h10l-2 5h-6Z' },
   mascara: { sombra: 'M32 46c0-18 8-28 18-28s18 10 18 28l2 10-6 7 1 8-7 9-8 3-8-3-7-9 1-8-6-7Z', luz: 'M36 44c1-12 6-20 13-21-4 6-6 13-6 21Zm9 24h10v9l-5 3-5-3Zm-9-2 5 3-1 6-4-4Zm28 0-5 3 1 6 4-4Z', ojos: 'M36 51a6 6 0 0 1 12 0v2a6 6 0 0 1-12 0Zm16 0a6 6 0 0 1 12 0v2a6 6 0 0 1-12 0Z' },
   yelmo: { sombra: 'M50 12l5 7c9 3 14 11 14 24v22l-9 15H40l-9-15V43c0-13 5-21 14-24Z', luz: 'M48 20h4v26h-4ZM36 42c0-9 3-15 9-18-3 6-4 12-4 18Zm6 26h2v7h-2Zm5 0h2v9h-2Zm5 0h2v9h-2Zm5 0h2v7h-2Z', ojos: 'M35 50l13 4v5l-13-4Zm30 0-13 4v5l13-4Z' },

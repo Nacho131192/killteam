@@ -28,6 +28,7 @@ button:disabled { cursor: not-allowed; }
 svg { display: block; flex: none; }
 .cifra { font-family: var(--cifra); font-variant-numeric: tabular-nums lining-nums; }
 .oculto-visual { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+small { font-size: max(.9em, 15px); }
 .apagado { color: var(--hueso-2); }
 .fila { display: flex; align-items: center; gap: .6rem; } .fila.envuelve { flex-wrap: wrap; } .entre { justify-content: space-between; }
 .pila { display: grid; gap: .75rem; align-content: start; } .crece { flex: 1; min-width: 0; }
@@ -104,3 +105,4 @@ dialog { color: inherit; padding: 0; border: 0; background: none; max-width: non
 
 @media (max-width: 640px) { h1 { font-size: 2.1rem; } h2 { font-size: 1.6rem; } .plancha { border-width: 13px; border-image-width: 34px; padding: .2rem; } .plancha::before { inset: -9px; } .vitela { padding: .95rem .9rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+.guia { max-height: calc(100dvh - 16px); overflow-y: auto; }

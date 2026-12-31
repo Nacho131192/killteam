@@ -13,11 +13,37 @@ Cómo se decide el aspecto de cada pantalla y por qué. Sirve para que lo nuevo 
 
 ## Medidas
 
-- Texto de 17 px como mínimo en párrafos y de 14 px en etiquetas; «Leer desde lejos» amplía marcador, heridas y botones.
+- Texto de 17 px como mínimo en párrafos y de 15 px en etiquetas; «Leer desde lejos» amplía marcador, heridas y botones.
 - Contraste de 4,5:1 en texto normal y 3:1 en títulos. Sobre los fondos, la placa lleva degradado y sombra.
 - Líneas de 62 a 75 caracteres. Botones de 44 px de alto en los controles principales.
 - La gótica es para títulos y nombres. Siglas, códigos y cifras van en la tipografía de cifras: en gótica «IA» no se lee.
-- Todo funciona con teclado, a 375 px de ancho y con movimiento reducido.
+- Todo funciona con teclado, a 360 px de ancho y con movimiento reducido.
+
+## La mesa en cada pantalla
+
+El corte está en 1200 px (`src/estado/pantalla.ts` y `partida.css` usan el mismo).
+
+| Pantalla | Reparto |
+| --- | --- |
+| 1200 px o más | Comandos a los lados, tablero en el centro, acciones debajo |
+| Tableta y móvil en vertical | Tablero arriba, acciones en un cajón y pestañas abajo. El cajón se pliega solo al señalar en el tablero |
+| Apaisado | Tablero a la izquierda y acciones a la derecha; en móvil, las pestañas pasan a un raíl |
+
+## El tablero 3D
+
+Es solo aspecto: el motor no sabe que existe. Cada nivel tiene su presupuesto en `src/tablero/perfiles.ts`, y cada capa (standees, atmósfera, revelado y cámara de cine) se apaga por separado sin rehacer la escena.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `materiales3d.ts` | Materiales PBR y el envejecido común: cantos, óxido, polvo y hollín |
+| `taller3d.ts` | Piezas achaflanadas que se funden en una malla por material |
+| `terreno3d.ts` | Escenografía. La huella de cada pieza es la de las reglas |
+| `standee3d.ts` | Troquelado del retrato, relieve, acrílico y peana |
+| `entorno3d.ts` | Entorno HDR por escenario, nave, mesa, haces, niebla y llamas |
+| `revelado.ts` | Oclusión, resplandor, enfoque y etalonaje |
+| `src/ui/Figura.tsx` | Figura propia de cuerpo entero para quien no tiene foto |
+
+Reglas de lectura: la orden se distingue por forma y color, nada tapa el número de un objetivo, los bordes de área son nítidos y, visto desde arriba, el standee cede el sitio al medallón.
 
 ## De dónde sale
 

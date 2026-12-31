@@ -1,10 +1,5 @@
 import * as T from 'three'
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import type { Animacion } from '../motor/animaciones'
 import { dentro, radioPeana, type Punto } from '../motor/geometria'
 import { agenteDe, controlDe, type Partida, type Unidad } from '../motor/partida'
@@ -12,7 +7,13 @@ import type { Mascara, Primitiva } from '../motor/proyecciones'
 import { temaDe } from '../ui/emblemas'
 import { Capas3D, V3 } from './capas3d'
 import { Efectos3D, ESTILO } from './efectos3d'
-import { ALTURA, construirPieza, crearMateriales, uvMundo, type Materiales } from './terreno3d'
+import { ambienteDe, BRASEROS, crearHDRI, crearLlamas, crearMesa, crearNave, RUMBO_SOL, type Nave } from './entorno3d'
+import { crearMateriales, texturaRuido, type Materiales } from './materiales3d'
+import { PERFILES, type CapasVisuales, type Nivel3D, type Perfil } from './perfiles'
+import { Revelado } from './revelado'
+import { ANCHO_STANDEE, lamina, peana, recortar, type Recorte } from './standee3d'
+import { en, Taller } from './taller3d'
+import { ALTURA, construirPieza } from './terreno3d'
 
 export interface Toque { punto: Punto; unidad: string | null; pieza: string | null; objetivo: string | null }
 export interface Oyentes {
@@ -24,26 +25,38 @@ export interface Oyentes {
   onPerdido(): void
 }
 interface Ficha3D {
-  id: string; g: T.Group; cuerpo: T.Group; cara: T.MeshStandardMaterial; aro: T.MeshStandardMaterial; gema: T.Mesh; gemaMat: T.MeshStandardMaterial; vida: T.Mesh; vidaMat: T.MeshBasicMaterial; halo: T.Mesh; veneno: T.Mesh
-  r: number; heridas: number; destino: T.Vector3; ruta: { pts: T.Vector3[]; t: number; dura: number } | null; golpe: number; destello: number; caida: number; alza: number; alzaMeta: number; giro: number; activa: boolean
+  id: string; clave: string; familia: string; g: T.Group; cuerpo: T.Group; /** Bisagra del standee: se inclina hacia la cámara y se balancea */ pie: T.Group; cara: T.MeshStandardMaterial; impreso: T.MeshStandardMaterial; aro: T.MeshStandardMaterial; disco: T.Mesh; tapa: T.Mesh; mordaza: T.Mesh; gema: T.Mesh; capucha: T.Mesh; gemaMat: T.MeshStandardMaterial; vida: T.Mesh; vidaMat: T.MeshBasicMaterial; halo: T.ShaderMaterial; veneno: T.Mesh; toques: T.Object3D[]
+  r: number; alto: number; heridas: number; destino: T.Vector3; ruta: { pts: T.Vector3[]; t: number; dura: number } | null; golpe: number; destello: number; caida: number; alza: number; alzaMeta: number; giro: number; activa: boolean
+  /** Muelle del balanceo: ángulo y velocidad en dos ejes */ osc: { x: number; z: number; vx: number; vz: number }; antes: T.Vector3
 }
+const ACERO = { acento: '#6f9cc4', vivo: '#cfe6fb' }
+const tema = (f: string): { acento: string; vivo: string } => (f === 'acero' ? ACERO : temaDe(f))
 const suave = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const GROSOR = 0.3
+/** Luz propia del retrato impreso, para que se lea también en sombra */
+const BRILLO = 0.42
 
 export class Escena3D {
   private r: T.WebGLRenderer
   readonly escena = new T.Scene()
   private camara = new T.PerspectiveCamera(32, 1, 1, 160)
   private mando: MapControls
-  private compositor: EffectComposer | null = null
+  private revelado: Revelado | null = null
+  private perfil: Perfil
+  private ruido = texturaRuido()
+  private nave: Nave; private llamas: T.InstancedMesh
+  private tiempoGpu = { value: 0 }
   private capas = new Capas3D()
-  private fx: Efectos3D
+  private fx: Efectos3D; private humo: Efectos3D
   private mats: Materiales
   private cargador = new T.TextureLoader()
   private fichas = new Map<string, Ficha3D>()
   private terreno = new T.Group(); private objetivos = new T.Group(); private marcadores = new T.Group()
   private firmaTerreno = ''; private firmaObjetivos = ''; private firmaMarcadores = ''
-  private suelo: T.Mesh; private sueloId = ''
+  private suelo: T.Mesh<T.PlaneGeometry, T.MeshStandardMaterial>; private sueloId = ''
+  private huella: { lienzo: HTMLCanvasElement; mapa: T.CanvasTexture }
+  private cielo = new T.HemisphereLight(0xffffff, 0x222222, 1); private contra = new T.DirectionalLight(0xffffff, 0)
+  private entorno: T.WebGLRenderTarget | null = null
   private sol: T.DirectionalLight; private destelloLuz = new T.PointLight(0xffb060, 0, 14, 1.6); private braseros: T.PointLight[] = []
   private reloj = new T.Clock(); private id = 0; private sucio = true; private ultimo = 0; private tiempo = 0
   private rayo = new T.Raycaster(); private plano = new T.Plane(new T.Vector3(0, 1, 0), 0)
@@ -51,58 +64,68 @@ export class Escena3D {
   private escala = { value: 600 }
   private pendientes: { cuando: number; haz: () => void }[] = []
   private trazos: { m: T.Mesh; de: T.Vector3; a: T.Vector3; t: number; dura: number; arco: number; fin: () => void }[] = []
-  private anillos: { m: T.Mesh; t: number; dura: number; r: number }[] = []
-  private vuelo: { desde: T.Vector3; hasta: T.Vector3; camDe: T.Vector3; camA: T.Vector3; t: number } | null = null
+  private anillos: { m: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>; t: number; dura: number; r: number }[] = []
+  private quemas: { m: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial>; t: number }[] = []
+  private vuelo: { desde: T.Vector3; hasta: T.Vector3; camDe: T.Vector3; camA: T.Vector3; t: number; dura: number } | null = null
+  /** Plano corto de una baja: guarda desde dónde hay que volver */
+  private corto: { hasta: number; objetivo: T.Vector3; camara: T.Vector3; encuadre: 'inclinada' | 'cenital' | null } | null = null
   private cuadro = performance.now()
   /** Nadie la está viendo: pestaña oculta, ventana tapada o panel cerrado */
   private get dormida() { return document.hidden || performance.now() - this.cuadro > 900 }
   private etiquetas: { el: HTMLElement; p: T.Vector3; /** Tamaño en pulgadas del tablero, para los números que acompañan a cada ficha */ mide?: number }[] = []
-  private caras = new Map<string, T.Texture>()
+  private caras = new Map<string, T.Texture>(); private recortes = new Map<string, Recorte>(); private cantos = new Map<string, T.MeshPhysicalMaterial>()
+  private placas = new Map<string, HTMLElement>()
+  private azimut = 9; private polar = 9
   private geos = new Map<string, T.BufferGeometry>()
-  private vertical = false
+  private vertical = false; private ancho = 0
   /** Vista de conjunto en uso; null cuando la persona ha movido la cámara a su gusto */
   private encuadre: 'inclinada' | 'cenital' | null = 'inclinada'
   private alta: boolean
+  private sinOclusion = false
   /** Parte de la resolución que se conserva, y fotogramas medidos en movimiento */
   private rebaja = 1; private medidos = 0; private suma = 0
   private temblor = 0
   private ro: ResizeObserver
 
-  constructor(private lienzo: HTMLCanvasElement, private rotulos: HTMLElement, private oye: Oyentes, private nivel: 'alta' | 'media' | 'baja', /** Baja la resolución sola si los fotogramas tardan */ private adapta: boolean, /** Bando que se ve en el lado cercano cuando el tablero va en vertical */ private frente: 0 | 1 = 0) {
-    const alta = (this.alta = nivel === 'alta')
-    this.r = new T.WebGLRenderer({ canvas: lienzo, antialias: nivel !== 'baja', powerPreference: nivel === 'baja' ? 'default' : 'high-performance' })
+  constructor(private lienzo: HTMLCanvasElement, private rotulos: HTMLElement, private oye: Oyentes, private nivel: Nivel3D, /** Baja la resolución sola si los fotogramas tardan */ private adapta: boolean, /** Bando que se ve en el lado cercano cuando el tablero va en vertical */ private frente: 0 | 1 = 0, private visual: CapasVisuales = { standees: true, atmosfera: true, post: true, cine: false }) {
+    const f = (this.perfil = PERFILES[nivel])
+    this.alta = f.post
+    this.r = new T.WebGLRenderer({ canvas: lienzo, antialias: nivel !== 'baja' && !f.post, powerPreference: nivel === 'baja' ? 'default' : 'high-performance' })
     this.r.toneMapping = T.ACESFilmicToneMapping
-    this.r.toneMappingExposure = 1.05
-    this.r.shadowMap.enabled = nivel !== 'baja'
+    this.r.transmissionResolutionScale = 0.5
+    this.r.shadowMap.enabled = f.sombra > 0
     // PCFSoft deja objetos sin dibujar en esta versión de three (desajuste de muestreador): PCF normal no.
     this.r.shadowMap.type = T.PCFShadowMap
     this.r.shadowMap.autoUpdate = false
-    const pm = new T.PMREMGenerator(this.r)
-    this.escena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture
-    this.escena.environmentIntensity = 0.85
-    pm.dispose()
     this.escena.background = new T.Color(0x0b0c0e)
-    this.escena.fog = new T.Fog(0x0b0c0e, 48, 110)
-    this.mats = crearMateriales(this.cargador, Math.min(nivel === 'baja' ? 1 : 8, this.r.capabilities.getMaxAnisotropy()))
-    // Luz de ventanal: cálida y rasante; el relleno frío evita sombras ilegibles.
-    this.escena.add(new T.HemisphereLight(0xa9bccd, 0x4a3828, 0.8))
+    this.escena.fog = new T.Fog(0x0b0c0e, 52, 128)
+    this.ruido.anisotropy = Math.min(4, f.aniso)
+    this.mats = crearMateriales(this.cargador, { ...f, aniso: Math.min(f.aniso, this.r.capabilities.getMaxAnisotropy()) }, this.ruido)
     this.sol = new T.DirectionalLight(0xffdfae, 2.4)
-    this.sol.position.set(-13, 21, -11)
-    this.sol.castShadow = nivel !== 'baja'
-    this.sol.shadow.mapSize.setScalar(alta ? 2048 : 1024)
-    Object.assign(this.sol.shadow.camera, { left: -19, right: 19, top: 17, bottom: -17, near: 2, far: 60 })
-    this.sol.shadow.bias = -0.0006; this.sol.shadow.normalBias = 0.03; this.sol.shadow.radius = 4
-    this.escena.add(this.sol, this.destelloLuz)
-    this.suelo = new T.Mesh(new T.PlaneGeometry(30, 22).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0xc4bbad, roughness: 0.92, metalness: 0 }))
-    this.suelo.receiveShadow = true
-    this.escena.add(this.suelo, this.terreno, this.objetivos, this.marcadores, this.capas.grupo)
-    this.mesa()
-    this.fx = new Efectos3D(this.escala)
-    this.escena.add(this.fx.puntos)
+    this.sol.position.copy(RUMBO_SOL).multiplyScalar(1.3)
+    this.sol.castShadow = f.sombra > 0
+    this.sol.shadow.mapSize.setScalar(f.sombra || 512)
+    Object.assign(this.sol.shadow.camera, { left: -20, right: 20, top: 18, bottom: -18, near: 2, far: 70 })
+    this.sol.shadow.bias = -0.0004; this.sol.shadow.normalBias = 0.022; this.sol.shadow.radius = f.sombra > 2048 ? 5 : 3
+    this.escena.add(this.cielo, this.sol, this.contra, this.contra.target, this.destelloLuz)
+    const c = document.createElement('canvas'); c.width = 960; c.height = 704
+    this.huella = { lienzo: c, mapa: new T.CanvasTexture(c) }
+    this.suelo = new T.Mesh(new T.PlaneGeometry(30, 22).rotateX(-Math.PI / 2), this.pavimento())
+    // Hasta que se sabe qué escenario toca no hay textura que dibujar.
+    this.suelo.receiveShadow = true; this.suelo.visible = false
+    this.escena.add(this.suelo, this.terreno, this.objetivos, this.marcadores, this.capas.grupo, crearMesa(f, this.mats))
+    this.nave = crearNave(f, this.mats, this.ruido, this.tiempoGpu)
+    this.nave.atmosfera.visible = visual.atmosfera
+    this.llamas = crearLlamas(BRASEROS.map(([a, b]) => new T.Vector3(a * 16.05, 0.92, b * 12.05)), 1.9, this.ruido, this.tiempoGpu)
+    this.escena.add(this.nave.grupo, this.llamas)
+    if (f.luces) for (const [a, b] of BRASEROS) { const l = new T.PointLight(0xff8a3c, 14, 13, 1.7); l.position.set(a * 15.4, 2.3, b * 11.4); this.escena.add(l); this.braseros.push(l) }
+    this.fx = new Efectos3D(this.escala); this.humo = new Efectos3D(this.escala, { ruido: this.ruido })
+    this.fx.puntos.renderOrder = 12; this.humo.puntos.renderOrder = 11
+    this.escena.add(this.humo.puntos, this.fx.puntos)
     this.mando = new MapControls(this.camara, lienzo)
-    Object.assign(this.mando, { enableDamping: true, dampingFactor: 0.12, minDistance: 11, maxDistance: 74, maxPolarAngle: 1.22, screenSpacePanning: false, zoomToCursor: true })
+    Object.assign(this.mando, { enableDamping: true, dampingFactor: 0.12, minDistance: 9, maxDistance: 74, maxPolarAngle: 1.24, screenSpacePanning: false, zoomToCursor: true })
     this.mando.addEventListener('change', () => { const t = this.mando.target; t.x = T.MathUtils.clamp(t.x, -15, 15); t.z = T.MathUtils.clamp(t.z, -11, 11); t.y = 0; this.sucio = true })
-    this.mando.addEventListener('start', () => { this.vuelo = null; this.encuadre = null })
+    this.mando.addEventListener('start', () => { this.vuelo = null; this.encuadre = null; this.corto = null })
     this.ro = new ResizeObserver(() => this.medir())
     this.ro.observe(lienzo.parentElement!)
     this.medir()
@@ -113,37 +136,66 @@ export class Escena3D {
     gira()
   }
 
-  /** Marco de hierro, zócalo y braseros: la mesa donde descansa el campo de batalla. */
-  private mesa() {
-    const pon = (g: T.BufferGeometry, m: T.Material, x: number, y: number, z: number) => { const k = new T.Mesh(g.type === 'BoxGeometry' ? uvMundo(g) : g, m); k.position.set(x, y, z); k.castShadow = k.receiveShadow = true; this.escena.add(k); return k }
-    pon(new T.BoxGeometry(30, 1, 22), this.mats.oscuro, 0, -0.52, 0)
-    for (const s of [-1, 1]) { pon(new T.BoxGeometry(32, 0.8, 1), this.mats.metal, 0, -0.18, s * 11.5); pon(new T.BoxGeometry(1, 0.8, 22), this.mats.metal, s * 15.5, -0.18, 0); pon(new T.BoxGeometry(30.2, 0.1, 0.16), this.mats.laton, 0, 0.24, s * 11.12); pon(new T.BoxGeometry(0.16, 0.1, 22.2), this.mats.laton, s * 15.12, 0.24, 0) }
-    for (let i = 0; i < 15; i++) for (const s of [-1, 1]) pon(new T.SphereGeometry(0.13, 10, 6), this.mats.laton, -14 + i * 2, 0.22, s * 11.6)
-    for (const a of [-1, 1]) for (const b of [-1, 1]) {
-      pon(new T.CylinderGeometry(1.05, 1.3, 1.1, 8), this.mats.oscuro, a * 15.5, 0, b * 11.5)
-      pon(new T.CylinderGeometry(0.8, 0.5, 0.55, 8, 1, true), this.mats.laton, a * 15.5, 0.8, b * 11.5)
-      for (let i = 0; i < 9; i++) { const g = i * 2.4, q = Math.sqrt(i / 9) * 0.55, brasa = pon(new T.DodecahedronGeometry(0.2, 0), new T.MeshBasicMaterial({ color: i % 3 ? 0xd9480f : 0xffa040 }), a * 15.5 + Math.cos(g) * q, 0.98, b * 11.5 + Math.sin(g) * q); brasa.castShadow = false; brasa.rotation.set(g, g * 2, 0) }
-      if (this.alta) { const l = new T.PointLight(0xff8a3c, 6, 11, 1.7); l.position.set(a * 15.2, 1.9, b * 11.2); this.escena.add(l); this.braseros.push(l) }
+  /** Suelo con relieve, humedad y la sombra de contacto de cada pieza. */
+  private pavimento() {
+    const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: this.perfil.envejece ? 1 : 0.9, metalness: this.perfil.envejece ? 1 : 0 }), u = { uHuella: { value: this.huella.mapa }, uRuido: { value: this.ruido } }
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, u)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uHuella; uniform sampler2D uRuido; float eHue, eGra;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n { vec2 q=vMapUv*vec2(30.,22.); eHue=texture2D(uHuella,vMapUv).r; vec4 a=texture2D(uRuido,q*.61), b=texture2D(uRuido,q*.047); eGra=a.g; diffuseColor.rgb*=(.72+a.g*.36+a.a*.2)*(.78+b.r*.44)*mix(.2,1.,eHue); }')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor+(eGra-.5)*.16,.15,1.);')
+        .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n reflectedLight.indirectDiffuse*=eHue; reflectedLight.indirectSpecular*=eHue*eHue;')
     }
-    const fondo = new T.Mesh(new T.CircleGeometry(80, 48).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x15171a, roughness: 0.95 }))
-    fondo.position.y = -1.04; fondo.receiveShadow = true
-    this.escena.add(fondo)
+    return m
+  }
+  /** Hornea la oclusión de la escenografía sobre el suelo: una mancha difusa bajo cada pieza. */
+  private hornear(ps: Partida['terreno']) {
+    const c = this.huella.lienzo, x = c.getContext('2d')!, k = c.width / 30
+    x.setTransform(1, 0, 0, 1, 0, 0); x.shadowColor = 'transparent'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height)
+    // La silueta se dibuja fuera del lienzo y solo entra su sombra: así hay desenfoque en todos los navegadores.
+    const mancha = (px: number, py: number, an: number, al: number, g: number, blur: number, a: number) => { x.save(); x.shadowColor = `rgba(0,0,0,${a})`; x.shadowBlur = blur * k; x.shadowOffsetX = c.width * 2; x.translate(px * k - c.width * 2, py * k); x.rotate((g * Math.PI) / 180); x.fillStyle = '#000'; x.fillRect((-an / 2) * k, (-al / 2) * k, an * k, al * k); x.restore() }
+    for (const z of ps) { const bajo = z.tipo === 'alambre', hueco = z.tipo === 'plataforma'; mancha(z.x, z.y, z.an + 0.3, z.al + 0.3, z.g, 1.5, bajo ? 0.2 : 0.5); mancha(z.x, z.y, z.an, z.al, z.g, 0.35, bajo ? 0.12 : hueco ? 0.6 : 0.85) }
+    for (const [a, b, w, h] of [[15, -0.3, 32, 0.6], [15, 22.3, 32, 0.6], [-0.3, 11, 0.6, 24], [30.3, 11, 0.6, 24]]) mancha(a, b, w, h, 0, 0.9, 0.7)
+    this.huella.mapa.needsUpdate = true
+  }
+  /** Cambia luz, cielo, bruma y reflejos según el escenario. */
+  private vestir(suelo: string) {
+    const a = ambienteDe(suelo), f = this.perfil, m = this.suelo.material, hd = f.hd ? '-hd' : ''
+    this.entorno?.dispose()
+    this.entorno = crearHDRI(this.r, a)
+    this.escena.environment = this.entorno.texture; this.escena.environmentIntensity = f.envejece ? 0.62 : 0.8
+    this.cielo.color.set(a.cielo); this.cielo.groundColor.set(a.tierra); this.cielo.intensity = a.relleno
+    this.sol.color.set(a.sol); this.sol.intensity = a.fuerza
+    ;(this.escena.background as T.Color).set(a.bruma); (this.escena.fog as T.Fog).color.set(a.bruma)
+    this.r.toneMappingExposure = a.exposicion
+    this.nave.vestir(a); this.suelo.visible = true
+    const cargar = (n: string, color: boolean) => { const t = this.cargador.load(`./arte/${n}-${suelo}${hd}.webp`, () => { this.sucio = true }); if (color) t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(f.aniso, this.r.capabilities.getMaxAnisotropy()); return t }
+    m.map?.dispose(); m.normalMap?.dispose(); m.roughnessMap?.dispose()
+    m.map = cargar('t', true); m.normalMap = cargar('n', false); m.normalScale.setScalar(0.85)
+    if (f.envejece) { const o = cargar('o', false); m.roughnessMap = m.metalnessMap = m.aoMap = o }
+    m.needsUpdate = true
+  }
+  /** Enciende o apaga capas del acabado sin reconstruir la escena. */
+  capasVisuales(v: CapasVisuales) {
+    const post = v.post !== this.visual.post
+    this.visual = v
+    this.nave.atmosfera.visible = v.atmosfera
+    this.azimut = 9
+    if (!v.cine) this.corto = null
+    if (post) this.medir()
+    this.sombras()
   }
   private medir() {
-    const c = this.lienzo.parentElement!, w = Math.max(1, c.clientWidth), h = Math.max(1, c.clientHeight), k = Math.min({ alta: 2, media: 1.5, baja: 1 }[this.nivel], devicePixelRatio) * this.rebaja, v = w / h < 0.9
+    const c = this.lienzo.parentElement!, w = Math.max(1, c.clientWidth), h = Math.max(1, c.clientHeight), k = Math.min(this.perfil.densidad, devicePixelRatio) * this.rebaja, v = w === this.ancho ? this.vertical : w / h < 0.9
+    // Plegar un panel cambia el alto, no el ancho: el tablero no se da la vuelta por eso.
+    this.ancho = w
     this.r.setPixelRatio(k)
     this.r.setSize(w, h, false)
     this.camara.aspect = w / h
     this.camara.updateProjectionMatrix()
     this.escala.value = (h * k) / (2 * Math.tan((this.camara.fov * Math.PI) / 360))
-    if (this.alta) {
-      this.compositor?.dispose()
-      const rt = new T.WebGLRenderTarget(w * k, h * k, { type: T.HalfFloatType, samples: 4 })
-      this.compositor = new EffectComposer(this.r, rt)
-      this.compositor.addPass(new RenderPass(this.escena, this.camara))
-      this.compositor.addPass(new UnrealBloomPass(new T.Vector2(w, h), 0.2, 0.5, 0.92))
-      this.compositor.addPass(new OutputPass())
-    }
+    this.revelado?.dispose()
+    this.revelado = this.perfil.post && this.visual.post ? new Revelado(this.r, Math.round(w * k), Math.round(h * k), this.perfil.oclusion && !this.sinOclusion) : null
     if (v !== this.vertical) { this.vertical = v; this.encuadre = 'inclinada' }
     // El hueco del tablero cambia con el panel de acciones: la vista de conjunto se vuelve a ajustar.
     if (this.mando && this.encuadre) this.vista(this.encuadre, true)
@@ -153,14 +205,14 @@ export class Escena3D {
   /** Coloca la cámara para que quepa el tablero entero. */
   vista(modo: 'inclinada' | 'cenital' | 'girar', ya = false) {
     this.encuadre = modo === 'girar' ? null : modo
-    const az = modo === 'girar' ? this.mando.getAzimuthalAngle() + Math.PI / 2 : this.vertical ? (this.frente ? Math.PI / 2 : -Math.PI / 2) : 0, polar = modo === 'cenital' ? 0.02 : modo === 'girar' ? this.mando.getPolarAngle() : 0.66
+    const az = modo === 'girar' ? this.mando.getAzimuthalAngle() + Math.PI / 2 : this.vertical ? (this.frente ? Math.PI / 2 : -Math.PI / 2) : 0, polar = modo === 'cenital' ? 0.02 : modo === 'girar' ? this.mando.getPolarAngle() : 0.74
     const tumbada = Math.abs(Math.sin(az)) > 0.7, an = (tumbada ? 24 : 32) / 2, al = ((tumbada ? 32 : 24) * Math.cos(polar)) / 2, f = Math.tan((this.camara.fov * Math.PI) / 360)
-    const d = Math.max(al / f, an / (f * this.camara.aspect)) * 1.02 + (modo === 'cenital' ? 0 : 5.5)
+    const d = Math.max(al / f, an / (f * this.camara.aspect)) * 1.0 + (modo === 'cenital' ? 0 : 4.6)
     this.volar(new T.Vector3(0, 0, 0), new T.Vector3(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)).multiplyScalar(d), ya)
   }
-  private volar(hasta: T.Vector3, camA: T.Vector3, ya = false) {
+  private volar(hasta: T.Vector3, camA: T.Vector3, ya = false, dura = 0.6) {
     if (ya || this.dormida) { this.mando.target.copy(hasta); this.camara.position.copy(camA); this.mando.update(); this.vuelo = null; this.sucio = true; return }
-    this.vuelo = { desde: this.mando.target.clone(), hasta, camDe: this.camara.position.clone(), camA, t: 0 }
+    this.vuelo = { desde: this.mando.target.clone(), hasta, camDe: this.camara.position.clone(), camA, t: 0, dura }
   }
   acercar(k: number) { this.encuadre = null; const t = this.mando.target; this.volar(t.clone(), t.clone().add(this.camara.position.clone().sub(t).multiplyScalar(1 / k).clampLength(12, 72))) }
   desplazar(dx: number, dz: number) { this.encuadre = null; const az = this.mando.getAzimuthalAngle(), v = new T.Vector3(dx * Math.cos(az) + dz * Math.sin(az), 0, dz * Math.cos(az) - dx * Math.sin(az)); this.mando.target.add(v); this.camara.position.add(v); this.mando.update(); this.sucio = true }
@@ -171,6 +223,14 @@ export class Escena3D {
     const t = f.destino.clone().setY(0), v = this.camara.position.clone().sub(this.mando.target)
     if (cerca) v.setLength(Math.min(v.length(), cerca))
     this.volar(t, t.clone().add(v))
+  }
+  /** Se acerca a una baja y luego devuelve la cámara a donde estaba, salvo que alguien la toque. */
+  private planoCorto(f: Ficha3D) {
+    if (!this.visual.cine || this.dormida || this.corto) return
+    const o = this.vuelo?.hasta ?? this.mando.target, c = this.vuelo?.camA ?? this.camara.position
+    this.corto = { hasta: this.tiempo + 1.9, objetivo: o.clone(), camara: c.clone(), encuadre: this.encuadre }
+    const t = f.g.position.clone().setY(0), v = c.clone().sub(o)
+    this.volar(t, t.clone().add(v.setLength(Math.min(v.length(), 19))), false, 0.75)
   }
 
   /* ───────── fichas ───────── */
@@ -187,57 +247,105 @@ export class Escena3D {
     if (this.p) for (const u of this.p.unidades) if (`${this.p.equipos[u.lado].id}/${u.agente}` === clave) { const f = this.fichas.get(u.id); if (f) { f.cara.map = t; f.cara.needsUpdate = true } }
     this.sucio = true
   }
+  /** Troquela el retrato de cada agente y lo monta en su acrílico. */
+  ponerStandee(clave: string, img: HTMLImageElement, foto: boolean, color: string) {
+    let k: Recorte
+    try { k = recortar(img, foto, color, this.perfil.envejece) } catch { return }
+    const v = this.recortes.get(clave)
+    this.recortes.set(clave, k)
+    for (const f of this.fichas.values()) if (f.clave === clave) this.montar(f)
+    if (v) { v.mapa.dispose(); v.relieve?.dispose(); v.placa.dispose() }
+    this.sombras()
+  }
+  private montar(f: Ficha3D) {
+    const k = this.recortes.get(f.clave)
+    f.pie.children.filter((x) => x.userData.placa).forEach((x) => f.pie.remove(x))
+    if (!k) return
+    f.impreso.map = f.impreso.emissiveMap = k.mapa; if (k.relieve) f.impreso.normalMap = k.relieve
+    f.impreso.needsUpdate = true
+    const l = new T.Mesh(this.geo('lamina', lamina), f.impreso); l.castShadow = true; l.receiveShadow = true; l.userData.placa = true
+    f.pie.add(l)
+    if (this.perfil.detalle) { const p = new T.Mesh(k.placa, [this.mats.cristal, this.canto(f.familia)]); p.castShadow = false; p.userData.placa = true; f.pie.add(p) }
+    f.pie.userData.lista = true
+    this.azimut = 9
+  }
+  /** Canto del acrílico: recoge la luz del bando, como el metacrilato teñido. */
+  private canto(familia: string) {
+    let m = this.cantos.get(familia)
+    if (!m) { const t = tema(familia); m = new T.MeshPhysicalMaterial({ color: t.vivo, emissive: t.acento, emissiveIntensity: 0.55, roughness: 0.12, metalness: 0, clearcoat: this.alta ? 1 : 0, transparent: true, opacity: 0.88 }); this.cantos.set(familia, m) }
+    return m
+  }
   private geo(k: string, f: () => T.BufferGeometry) { let g = this.geos.get(k); if (!g) this.geos.set(k, (g = f())); return g }
   private altura(x: number, y: number) { const z = this.p?.terreno.find((q) => ['plataforma', 'contenedor'].includes(q.tipo) && dentro({ x, y }, q)); return z ? ALTURA[z.tipo] : 0 }
   private nueva(p: Partida, u: Unidad): Ficha3D {
-    const a = agenteDe(p, u), r = radioPeana(a.peana), t = temaDe(p.equipos[u.lado].familia), g = new T.Group(), cuerpo = new T.Group(), k = r.toFixed(3)
-    // Medallón: canto torneado, aro metálico con el tono del bando y el retrato hundido en su centro.
-    const aro = new T.MeshStandardMaterial({ color: t.acento, roughness: 0.32, metalness: 0.55, emissive: t.acento, emissiveIntensity: 0.12 }), cara = new T.MeshStandardMaterial({ color: 0xffffff, map: this.caras.get(`${p.equipos[u.lado].id}/${u.agente}`) ?? null, roughness: 0.55, metalness: 0.05, emissive: 0xffffff, emissiveIntensity: 0 })
-    const canto = new T.Mesh(this.geo(`c${k}`, () => new T.LatheGeometry([[0, 0], [r * 0.96, 0], [r, 0.05], [r, GROSOR * 0.55], [r * 0.95, GROSOR * 0.62]].map(([x, y]) => new T.Vector2(x, y)), 40)), this.mats.oscuro)
-    const anillo = new T.Mesh(this.geo(`a${k}`, () => new T.LatheGeometry([[r * 0.95, GROSOR * 0.6], [r * 0.99, GROSOR * 0.82], [r * 0.93, GROSOR * 1.08], [r * 0.83, GROSOR * 1.08], [r * 0.79, GROSOR * 0.9]].map(([x, y]) => new T.Vector2(x, y)), 40)), aro)
-    const disco = new T.Mesh(this.geo(`d${k}`, () => new T.CircleGeometry(r * 0.82, 40).rotateX(-Math.PI / 2)), cara)
-    disco.position.y = GROSOR * 0.93
-    const gemaMat = new T.MeshStandardMaterial({ color: 0x223, roughness: 0.25, metalness: 0.2, emissiveIntensity: 1.3 }), gema = new T.Mesh(this.geo('g', () => new T.OctahedronGeometry(0.17)), gemaMat)
-    gema.position.set(-r * 0.78, GROSOR + 0.2, -r * 0.78)
+    const a = agenteDe(p, u), r = radioPeana(a.peana), familia = this.tono(p, u.lado), t = tema(familia), clave = `${p.equipos[u.lado].id}/${u.agente}`, g = new T.Group(), cuerpo = new T.Group(), pie = new T.Group(), k = r.toFixed(3), alto = 0.8 + r * 1.9
+    if (!this.geos.has(`canto${k}`)) for (const [n, x] of Object.entries(peana(r, this.perfil.detalle, GROSOR))) this.geos.set(`${n}${k}`, x)
+    const malla = (n: string, m: T.Material) => { const x = new T.Mesh(this.geos.get(`${n}${k}`)!, m); x.castShadow = x.receiveShadow = true; return x }
+    // Peana de cuatro piezas: canto remachado, aro con el tono del bando, escena en relieve y mordaza.
+    const aro = new T.MeshStandardMaterial({ color: t.acento, roughness: 0.3, metalness: 0.7, emissive: t.acento, emissiveIntensity: 0.22 }), cara = new T.MeshStandardMaterial({ color: 0xffffff, map: this.caras.get(clave) ?? null, roughness: 0.5, metalness: 0.05, emissive: 0xffffff, emissiveIntensity: 0 })
+    const impreso = this.alta ? new T.MeshPhysicalMaterial({ clearcoat: 0.55, clearcoatRoughness: 0.25 }) : new T.MeshStandardMaterial()
+    Object.assign(impreso, { roughness: 0.5, metalness: 0.08, alphaTest: 0.5, alphaToCoverage: this.nivel !== 'baja', emissiveIntensity: BRILLO }); impreso.emissive.set(0xffffff); impreso.normalScale.setScalar(0.85)
+    const canto = malla('canto', this.mats.oscuro), anillo = malla('aro', aro), tapa = malla('tapa', this.mats.talla), mordaza = malla('mordaza', this.mats.laton)
+    const disco = new T.Mesh(this.geo(`d${k}`, () => new T.CircleGeometry(r * 0.855, 48).rotateX(-Math.PI / 2)), cara)
+    disco.position.y = GROSOR * 0.95; disco.receiveShadow = true
+    // La orden se distingue por forma y por color: punta naranja si está trabado, escudo azul si se oculta.
+    const gemaMat = new T.MeshStandardMaterial({ color: 0x223, roughness: 0.2, metalness: 0.2, emissiveIntensity: 1.7 }), gema = new T.Mesh(this.geo('g', () => new T.OctahedronGeometry(0.17).scale(0.8, 1.25, 0.8)), gemaMat), capucha = new T.Mesh(this.geo('gc', () => new T.CylinderGeometry(0.17, 0.1, 0.13, 6)), gemaMat)
+    for (const m of [gema, capucha]) { m.position.set(-r * 0.8, GROSOR + 0.17, r * 0.72); m.castShadow = true }
     const vidaMat = new T.MeshBasicMaterial({ color: 0x9ccc72, transparent: true }), vida = new T.Mesh(new T.BufferGeometry(), vidaMat)
-    const vacia = new T.Mesh(this.geo(`v${k}`, () => new T.RingGeometry(r * 1.04, r * 1.22, 48).rotateX(-Math.PI / 2)), new T.MeshBasicMaterial({ color: 0x0a0a0a, transparent: true, opacity: 0.75 }))
-    vacia.position.y = vida.position.y = 0.05; vida.position.y = 0.06
-    const halo = new T.Mesh(this.geo(`h${k}`, () => new T.RingGeometry(r * 1.28, r * 1.5, 48).rotateX(-Math.PI / 2)), new T.MeshBasicMaterial({ color: 0xffe9b0, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending }))
-    halo.position.y = 0.07
-    const veneno = new T.Mesh(this.geo('p', () => new T.IcosahedronGeometry(0.15, 0)), new T.MeshStandardMaterial({ color: 0x9fc23a, emissive: 0x6f9a12, emissiveIntensity: 0.8, roughness: 0.4 }))
-    veneno.position.set(r * 0.78, GROSOR + 0.16, -r * 0.78)
-    const tacto = new T.Mesh(this.geo(`t${k}`, () => new T.CylinderGeometry(Math.max(0.85, r + 0.15), Math.max(0.85, r + 0.15), 0.7, 12)), new T.MeshBasicMaterial({ visible: false }))
-    tacto.userData.unidad = u.id
-    for (const m of [canto, anillo, gema]) m.castShadow = true
-    for (const m of [canto, anillo, disco]) m.receiveShadow = true
-    cuerpo.add(canto, anillo, disco, gema, veneno)
-    g.add(cuerpo, vacia, vida, halo, tacto)
+    const sombra = new T.Mesh(this.geo(`s${k}`, () => new T.PlaneGeometry(r * 3.7, r * 3.7).rotateX(-Math.PI / 2)), this.mats.sombra), vacia = new T.Mesh(this.geo(`v${k}`, () => new T.RingGeometry(r * 1.04, r * 1.24, 56).rotateX(-Math.PI / 2)), this.negro)
+    sombra.position.y = 0.012; vacia.position.y = 0.05; vida.position.y = 0.06
+    const halo = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { color: { value: new T.Color(0xffe9b0) }, op: { value: 0 }, activa: { value: 0 }, t: this.tiempoGpu }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 color; uniform float op; uniform float activa; uniform float t; varying vec2 q; void main(){ float r=length(q), a=atan(q.y,q.x)/6.2832; float an=smoothstep(.76,.79,r)*(1.-smoothstep(.86,.89,r)); float m=smoothstep(.12,.16,abs(fract(a*4.+t*.12)-.5)); float ext=smoothstep(.9,.92,r)*(1.-smoothstep(.97,1.,r))*step(.62,fract(a*24.-t*.3)); float gl=(1.-smoothstep(.0,.22,abs(r-.82)))*.25; float k=(mix(an,an*m+ext,activa)+gl)*op; gl_FragColor=vec4(color*k*1.35,1.); }' })
+    const aureola = new T.Mesh(this.geo(`h${k}`, () => new T.PlaneGeometry(r * 3.5, r * 3.5).rotateX(-Math.PI / 2)), halo)
+    aureola.position.y = 0.07
+    const veneno = new T.Mesh(this.geo('p', () => new T.IcosahedronGeometry(0.15, 0)), new T.MeshStandardMaterial({ color: 0x9fc23a, emissive: 0x6f9a12, emissiveIntensity: 1.1, roughness: 0.3 }))
+    veneno.position.set(r * 0.8, GROSOR + 0.16, r * 0.72)
+    const invisible = new T.MeshBasicMaterial({ visible: false }), tacto = new T.Mesh(this.geo(`t${k}`, () => new T.CylinderGeometry(Math.max(0.85, r + 0.15), Math.max(0.85, r + 0.15), 0.7, 12)), invisible), tactoPie = new T.Mesh(this.geo('tp', () => new T.PlaneGeometry(ANCHO_STANDEE * 0.8, 0.94).translate(0, 0.5, 0.03)), invisible)
+    tacto.userData.unidad = tactoPie.userData.unidad = u.id
+    pie.position.y = GROSOR * 0.86; pie.scale.setScalar(alto); pie.add(tactoPie)
+    cuerpo.add(canto, anillo, disco, tapa, mordaza, gema, capucha, veneno, pie)
+    g.add(sombra, cuerpo, vacia, vida, aureola, tacto)
     this.escena.add(g)
-    const f: Ficha3D = { id: u.id, g, cuerpo, cara, aro, gema, gemaMat, vida, vidaMat, halo, veneno, r, heridas: -1, destino: new T.Vector3(), ruta: null, golpe: 0, destello: 0, caida: u.caida ? 1 : 0, alza: 0, alzaMeta: 0, giro: 0, activa: false }
+    const f: Ficha3D = { id: u.id, clave, familia, g, cuerpo, pie, cara, impreso, aro, disco, tapa, mordaza, gema, capucha, gemaMat, vida, vidaMat, halo, veneno, toques: [tacto, tactoPie], r, alto, heridas: -1, destino: new T.Vector3(), ruta: null, golpe: 0, destello: 0, caida: u.caida ? 1 : 0, alza: 0, alzaMeta: 0, giro: 0, activa: false, osc: { x: 0, z: 0, vx: 0, vz: 0 }, antes: new T.Vector3() }
     this.fichas.set(u.id, f)
+    this.montar(f)
     return f
+  }
+  /** Si los dos bandos comparten colores, el segundo se tiñe de acero para no confundirlos. */
+  private tono(p: Partida, l: 0 | 1) { const f = p.equipos[l].familia; return l && p.equipos[0].familia === f ? 'acero' : f }
+  private negro = new T.MeshBasicMaterial({ color: 0x0a0a0a, transparent: true, opacity: 0.78 })
+  private soltarFicha(f: Ficha3D) { this.escena.remove(f.g); f.vida.geometry.dispose(); for (const m of [f.cara, f.impreso, f.aro, f.gemaMat, f.vidaMat, f.halo, f.veneno.material as T.Material]) m.dispose() }
+  /** Orienta los standees: miran a la cámara, se reclinan con ella y desde arriba ceden el sitio al medallón. */
+  private orientar() {
+    const az = this.mando.getAzimuthalAngle(), po = this.mando.getPolarAngle()
+    if (Math.abs(az - this.azimut) < 0.002 && Math.abs(po - this.polar) < 0.002) return
+    this.azimut = az; this.polar = po
+    this.r.shadowMap.needsUpdate = true
+  }
+  private posar(f: Ficha3D) {
+    const v = this.visual.standees && f.pie.userData.lista ? T.MathUtils.smoothstep(this.polar, 0.2, 0.42) : 0, reclina = (Math.PI / 2 - this.polar) * 0.52, cae = f.caida ? suave(Math.min(1, f.caida / 0.5)) : 0
+    f.pie.visible = v > 0.02; f.pie.scale.setScalar(f.alto * Math.max(0.02, v))
+    f.disco.visible = v < 0.5; f.tapa.visible = f.mordaza.visible = !f.disco.visible
+    f.cuerpo.rotation.y = this.azimut + (f.giro ? suave(1 - f.giro) * Math.PI * 2 : 0)
+    f.pie.rotation.set(-reclina + f.osc.x - cae * (Math.PI / 2 - reclina - 0.06), 0, f.osc.z + cae * 0.22)
   }
   private pintarVida(f: Ficha3D, n: number, max: number) {
     if (f.heridas === n) return
     f.heridas = n
     f.vida.geometry.dispose()
-    f.vida.geometry = new T.RingGeometry(f.r * 1.06, f.r * 1.2, 48, 1, Math.PI / 2, Math.max(0.001, (n / max) * Math.PI * 2)).rotateX(-Math.PI / 2)
-    f.vidaMat.color.set(n < max / 2 ? 0xef6a4d : n < max ? 0xe9c25a : 0x9ccc72)
+    f.vida.geometry = new T.RingGeometry(f.r * 1.06, f.r * 1.22, 56, 1, Math.PI / 2, Math.max(0.001, (n / max) * Math.PI * 2)).rotateX(-Math.PI / 2)
+    f.vidaMat.color.set(n < max / 2 ? 0xff5a3a : n < max ? 0xf2c14e : 0x9edb68)
   }
   sincronizar(p: Partida, o: { elegida: string | null; arrastre: { tipo: string; id: string; pos: Punto } | null; pieza: string | null }) {
     const antes = this.p
     this.p = p
-    if (antes && antes.id !== p.id) { for (const f of this.fichas.values()) { this.escena.remove(f.g); f.vida.geometry.dispose(); for (const m of [f.cara, f.aro, f.gemaMat, f.vidaMat]) m.dispose() } this.fichas.clear(); this.pendientes = [] }
-    if (this.sueloId !== p.suelo) {
-      this.sueloId = p.suelo
-      const m = this.suelo.material as T.MeshStandardMaterial, cargar = (n: string, color: boolean) => { const t = this.cargador.load(`./arte/${n}-${p.suelo}.webp`, () => { this.sucio = true }); if (color) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t }
-      m.map = cargar('t', true); m.normalMap = cargar('n', false); m.normalScale.set(1.1, 1.1); m.needsUpdate = true
-    }
+    if (antes && antes.id !== p.id) { this.fichas.forEach((f) => this.soltarFicha(f)); this.fichas.clear(); this.quemas.forEach((q) => { this.escena.remove(q.m); q.m.geometry.dispose(); q.m.material.dispose() }); this.quemas = []; this.pendientes = [] }
+    if (this.sueloId !== p.suelo) { this.sueloId = p.suelo; this.vestir(p.suelo) }
     const piezas = p.terreno.map((z) => (o.arrastre?.tipo === 'z' && o.arrastre.id === z.id ? { ...z, ...o.arrastre.pos } : z)), ft = JSON.stringify([piezas, o.pieza])
     if (ft !== this.firmaTerreno) {
       this.firmaTerreno = ft
       this.vaciar(this.terreno)
-      for (const z of piezas) { const g = construirPieza(z, this.mats); g.position.copy(V3(z)); g.rotation.y = (-z.g * Math.PI) / 180; g.userData.pieza = z.id; if (z.id === o.pieza) { const k = new T.Mesh(new T.BoxGeometry(z.an + 0.5, 0.06, z.al + 0.5), new T.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.5 })); k.position.y = 0.05; g.add(k) } this.terreno.add(g) }
+      this.hornear(piezas)
+      for (const z of piezas) { const g = construirPieza(z, this.mats, this.perfil.detalle); g.position.copy(V3(z)); g.rotation.y = (-z.g * Math.PI) / 180; g.userData.pieza = z.id; if (z.id === o.pieza) { const k = new T.Mesh(new T.BoxGeometry(z.an + 0.5, 0.06, z.al + 0.5), new T.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.5 })); k.position.y = 0.05; g.add(k) } this.terreno.add(g) }
     }
     const objs = p.objetivos.map((x) => ({ ...x, ...(o.arrastre?.tipo === 'o' && o.arrastre.id === x.id ? o.arrastre.pos : {}), c: controlDe(p, x) })), fo = JSON.stringify(objs)
     if (fo !== this.firmaObjetivos) { this.firmaObjetivos = fo; this.vaciar(this.objetivos); objs.forEach((x, i) => this.objetivos.add(this.objetivo(p, x, i))) }
@@ -251,26 +359,40 @@ export class Escena3D {
       this.pintarVida(f, u.heridas, a.heridas)
       f.activa = p.activa?.unidad === u.id
       const usada = p.fase === 'tiroteo' && !u.lista && !f.activa
-      f.cara.color.set(usada ? 0x6b6b6b : 0xffffff)
-      f.aro.color.set(temaDe(p.equipos[u.lado].familia).acento).multiplyScalar(usada ? 0.4 : 1)
+      f.cara.color.set(usada ? 0x6b6b6b : 0xffffff); f.impreso.color.set(usada ? 0x5a5a5e : 0xffffff); f.impreso.emissiveIntensity = usada ? 0.08 : BRILLO; f.impreso.userData.brillo = f.impreso.emissiveIntensity
+      f.aro.color.set(tema(f.familia).acento).multiplyScalar(usada ? 0.4 : 1)
       f.gemaMat.color.set(u.orden === 'trabar' ? 0xff8a34 : 0x6f8aa0); f.gemaMat.emissive.set(u.orden === 'trabar' ? 0xd9530c : 0x22384c)
       f.veneno.visible = !!u.fichas.veneno
-      const hm = f.halo.material as T.MeshBasicMaterial
-      hm.color.set(f.activa ? 0xffe9b0 : temaDe(p.equipos[u.lado].familia).vivo)
-      hm.opacity = f.activa ? 0.9 : o.elegida === u.id ? 0.55 : p.fase === 'tiroteo' && !p.activa && u.lista && u.lado === p.turno ? 0.2 : 0
-      f.alzaMeta = f.activa ? 0.34 : o.elegida === u.id ? 0.2 : 0
-      if (!u.caida && f.caida) { f.caida = 0; f.cuerpo.rotation.set(0, 0, 0); this.opacidad(f, 1) }
+      f.gema.visible = u.orden === 'trabar'; f.capucha.visible = !f.gema.visible
+      f.halo.uniforms.color.value.set(f.activa ? 0xffe2a0 : tema(f.familia).vivo); f.halo.uniforms.activa.value = f.activa ? 1 : 0
+      f.halo.uniforms.op.value = f.activa ? 1 : o.elegida === u.id ? 0.85 : p.fase === 'tiroteo' && !p.activa && u.lista && u.lado === p.turno ? 0.32 : 0
+      f.alzaMeta = f.activa ? 0.24 : o.elegida === u.id ? 0.14 : 0
+      if (!u.caida && f.caida) { f.caida = 0; f.cuerpo.scale.setScalar(1) }
     }
+    this.rotular(p, o.elegida)
+    const turno = p.activa ? p.unidades.find((u) => u.id === p.activa!.unidad)?.lado : p.turno
+    this.contra.color.set(temaDe(p.equipos[turno ?? 0].familia).acento); this.contra.intensity = this.perfil.envejece ? 1.5 : 0.6
     if (this.dormida) this.asentar()
     this.sombras()
   }
-  private opacidad(f: Ficha3D, a: number) { for (const m of [f.cara, f.aro, f.gemaMat]) { m.transparent = a < 1; m.opacity = a } }
+  /** Placa con nombre y heridas sobre el agente activo y el elegido. */
+  private rotular(p: Partida, elegida: string | null) {
+    const ver = new Set([p.activa?.unidad, elegida].filter(Boolean) as string[])
+    for (const [id, el] of this.placas) if (!ver.has(id)) { el.remove(); this.placas.delete(id) }
+    for (const id of ver) {
+      const u = p.unidades.find((x) => x.id === id)
+      if (!u || u.caida || !u.pos) { this.placas.get(id)?.remove(); this.placas.delete(id); continue }
+      let el = this.placas.get(id)
+      if (!el) { el = document.createElement('span'); el.className = 'placa-agente'; el.append(document.createElement('strong'), document.createElement('small')); this.rotulos.append(el); this.placas.set(id, el) }
+      el.style.setProperty('--t', temaDe(p.equipos[u.lado].familia).vivo); el.children[0].textContent = u.nombre; el.children[1].textContent = `${u.heridas}/${agenteDe(p, u).heridas}`
+    }
+  }
   /** Libera geometrías, materiales y texturas propias; los materiales compartidos del terreno se conservan. */
   private vaciar(g: T.Object3D) {
     const comunes = new Set<T.Material>(Object.values(this.mats))
     g.traverse((x) => {
-      if (!(x instanceof T.Mesh || x instanceof T.Sprite)) return
-      if (x instanceof T.Mesh) x.geometry.dispose()
+      if (!(x instanceof T.Mesh || x instanceof T.Points)) return
+      x.geometry.dispose()
       for (const m of [x.material].flat() as T.Material[]) { if (comunes.has(m)) continue; (m as T.MeshBasicMaterial).map?.dispose(); m.dispose() }
     })
     g.clear()
@@ -281,29 +403,43 @@ export class Escena3D {
     g.position.copy(V3(x, x.portador ? 0.9 : this.altura(x.x, x.y)))
     g.userData.objetivo = x.id
     if (x.portador) g.scale.setScalar(0.45)
-    const base = new T.Mesh(new T.CylinderGeometry(0.72, 0.8, 0.16, 6), this.mats.oscuro), borde = new T.Mesh(new T.TorusGeometry(0.66, 0.05, 6, 6).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.7, metalness: 0.6, roughness: 0.3 }))
-    base.position.y = 0.08; borde.position.y = 0.18; base.castShadow = base.receiveShadow = true
+    const t0 = new Taller(), borde = new T.Mesh(new T.TorusGeometry(0.64, 0.045, 6, 6).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.3, metalness: 0.4, roughness: 0.3 }))
+    // Relicario: zócalo hexagonal, garras de latón y un cristal que guarda la luz de quien lo controla.
+    t0.mas('oscuro', new T.CylinderGeometry(0.74, 0.86, 0.1, 6).toNonIndexed(), en(0, 0.05)).mas('metal', new T.CylinderGeometry(0.66, 0.72, 0.1, 6).toNonIndexed(), en(0, 0.13))
+    if (this.perfil.detalle) for (let n = 0; n < 6; n++) { const a = (n * Math.PI) / 3; t0.caja('laton', 0.12, 0.2, 0.12, en(Math.sin(a) * 0.74, 0.13, Math.cos(a) * 0.74, 0, a), 0.025); }
+    // Las garras nacen por detrás del número para no taparlo nunca.
+    const frente = this.vertical ? (this.frente ? Math.PI / 2 : -Math.PI / 2) : 0
+    if (this.perfil.detalle) for (const d of [-0.95, 0.95]) { const a = frente + Math.PI + d, q = (r: number, y: number) => [Math.sin(a) * r, y, Math.cos(a) * r]; t0.tubo('laton', [q(0.72, 0.2), q(0.66, 0.66), q(0.2, 0.98)], 0.032, 6, 10, 0.5) }
+    t0.terminar(this.mats, g)
+    borde.position.y = 0.19
+    const nucleo = new T.Mesh(new T.OctahedronGeometry(0.1).scale(1, 2, 1), new T.MeshBasicMaterial({ color: color.clone().multiplyScalar(this.alta ? 2.6 : 1) })), cristal = new T.Mesh(new T.OctahedronGeometry(0.22).scale(1, 1.7, 1), this.mats.cristal)
+    nucleo.position.y = cristal.position.y = 1.12
     const c = document.createElement('canvas'); c.width = c.height = 128
     const k = c.getContext('2d')!; k.fillStyle = `#${(x.marca === null ? new T.Color(0xefe3c4) : new T.Color(temaDe(p.equipos[x.marca].familia).vivo)).getHexString()}`; k.font = '700 92px "Saira Semi Condensed", sans-serif'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(String(i + 1), 64, 70)
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace
     const n = new T.Mesh(new T.PlaneGeometry(0.95, 0.95).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: t, transparent: true }))
-    n.position.y = 0.19; n.rotation.y = this.vertical ? (this.frente ? Math.PI / 2 : -Math.PI / 2) : 0
+    n.position.y = 0.195; n.rotation.y = frente
     // Haz de luz: se ve desde lejos quién domina cada objetivo.
-    const haz = new T.Mesh(new T.CylinderGeometry(0.5, 0.62, 3.2, 20, 1, true).translate(0, 1.6, 0), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { color: { value: color } }, vertexShader: 'varying float h; void main(){ h=uv.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying float h; uniform vec3 color; void main(){ gl_FragColor=vec4(color, pow(max(0.,1.-h),2.2)*.3); }' }))
-    g.add(base, borde, n, haz)
+    const haz = new T.Mesh(new T.CylinderGeometry(0.42, 0.6, 3.6, 24, 1, true).translate(0, 1.8, 0), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { color: { value: color } }, vertexShader: 'varying float h; varying vec3 vN; varying vec3 vV; void main(){ h=uv.y; vN=normalMatrix*normal; vec4 p=modelViewMatrix*vec4(position,1.); vV=-p.xyz; gl_Position=projectionMatrix*p; }', fragmentShader: 'varying float h; varying vec3 vN; varying vec3 vV; uniform vec3 color; void main(){ float f=pow(abs(dot(normalize(vN),normalize(vV))),1.5); gl_FragColor=vec4(color*pow(max(0.,1.-h),2.2)*f*.42,1.); }' }))
+    for (const k of [haz, nucleo, cristal]) k.userData.alto = true
+    g.add(borde, n, haz, nucleo, cristal)
     return g
   }
   private marca(p: Partida, m: Partida['marcadores'][number]) {
     const g = new T.Group(), color = temaDe(p.equipos[m.lado].familia).acento
     g.position.copy(V3(m, this.altura(m.x, m.y)))
     if (m.tipo === 'humo' || m.tipo === 'moscas') {
-      const c = document.createElement('canvas'); c.width = c.height = 64
-      const k = c.getContext('2d')!, d = k.createRadialGradient(32, 32, 2, 32, 32, 32); d.addColorStop(0, '#ffffffcc'); d.addColorStop(1, '#ffffff00'); k.fillStyle = d; k.fillRect(0, 0, 64, 64)
-      const t = new T.CanvasTexture(c)
-      for (let i = 0; i < 11; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: t, color: m.tipo === 'humo' ? 0xb9bfc4 : 0x59641f, transparent: true, opacity: 0.42, depthWrite: false })), a = i * 2.4; s.position.set(Math.cos(a) * 0.55, 0.4 + (i % 4) * 0.42, Math.sin(a) * 0.55); s.scale.setScalar(1.2 + (i % 3) * 0.35); g.add(s) }
+      // Nube de volumen aparente: jirones de ruido que giran despacio, con el radio de la regla.
+      const n = this.perfil.detalle > 1 ? 34 : 16, pos = new Float32Array(n * 3), s = new Float32Array(n)
+      for (let i = 0; i < n; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / n) * 0.72; pos.set([Math.cos(a) * q, 0.25 + ((i * 7) % n) / n * 1.55, Math.sin(a) * q], i * 3); s[i] = (i * 0.618) % 1 }
+      const gg = new T.BufferGeometry(); gg.setAttribute('position', new T.BufferAttribute(pos, 3)); gg.setAttribute('s', new T.BufferAttribute(s, 1))
+      const nube = new T.Points(gg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ruido: { value: this.ruido }, t: this.tiempoGpu, escala: this.escala, color: { value: new T.Color(m.tipo === 'humo' ? 0x9aa1a8 : 0x5b661e) } }, vertexShader: 'attribute float s; uniform float t; uniform float escala; varying float vS; varying float vH; void main(){ vS=s; vec3 p=position; float a=t*.12*(s-.3); p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz; vH=p.y; vec4 q=modelViewMatrix*vec4(p,1.); gl_PointSize=(1.05+s*.55)*escala/-q.z; gl_Position=projectionMatrix*q; }', fragmentShader: 'uniform sampler2D ruido; uniform vec3 color; uniform float t; varying float vS; varying float vH; void main(){ vec2 q=gl_PointCoord-.5; float n=texture2D(ruido,q*.6+vS*7.+t*.012).r; float d=length(q)*2.+(n-.5)*1.1; float a=(1.-smoothstep(.1,.95,d))*.34; if(a<.01) discard; gl_FragColor=vec4(color*(.35+n*.6+vH*.22),a);\n#include <colorspace_fragment>\n}' }))
+      nube.renderOrder = 9; nube.frustumCulled = false
+      g.add(nube)
     } else {
-      const k = new T.Mesh(new T.CylinderGeometry(0.36, 0.42, 0.22, 4), new T.MeshStandardMaterial({ color, metalness: 0.7, roughness: 0.35 })), l = new T.Mesh(new T.SphereGeometry(0.12, 10, 8), new T.MeshBasicMaterial({ color: m.tipo.startsWith('mina') ? 0xff4a30 : 0xffe2a0 }))
-      k.position.y = 0.11; l.position.y = 0.27; k.castShadow = true
+      const tt = new Taller(); tt.mas('oscuro', new T.CylinderGeometry(0.4, 0.46, 0.09, 8).toNonIndexed(), en(0, 0.045)); if (this.perfil.detalle) for (let n = 0; n < 4; n++) tt.caja('laton', 0.07, 0.15, 0.16, en(Math.sin(n * 1.571) * 0.4, 0.1, Math.cos(n * 1.571) * 0.4, 0, n * 1.571), 0.015); tt.terminar(this.mats, g)
+      const k = new T.Mesh(new T.CylinderGeometry(0.24, 0.33, 0.16, 8), new T.MeshStandardMaterial({ color, metalness: 0.6, roughness: 0.35 })), l = new T.Mesh(new T.SphereGeometry(0.12, 10, 8), new T.MeshBasicMaterial({ color: new T.Color(m.tipo.startsWith('mina') ? 0xff4a30 : 0xffe2a0).multiplyScalar(this.alta ? 2.4 : 1) }))
+      k.position.y = 0.16; l.position.y = 0.27; k.castShadow = true
       g.add(k, l)
     }
     return g
@@ -321,41 +457,70 @@ export class Escena3D {
     let espera = 0
     for (const x of xs) {
       if (x.t === 'disparo') { espera = this.disparar(x); continue }
-      if (x.t === 'golpe') { const a = this.fichas.get(x.de), b = this.fichas.get(x.a); if (a && b) { const m = a.g.position.clone().lerp(b.g.position, 0.5).setY(0.6); this.fx.rafaga(m, this.alta ? 26 : 14, 4.5, 0xffd27a, 0.13, 0.4); this.fogonazo(m, 0xffc070, 30) } continue }
+      if (x.t === 'golpe') { const a = this.fichas.get(x.de), b = this.fichas.get(x.a); if (a && b) { const m = a.g.position.clone().lerp(b.g.position, 0.5).setY(0.6); m.y = 1; this.chispas(m, 26, 5, 0xffd27a, 0.12, 0.45); this.fx.rafaga(m, 3, 0.4, 0xffffff, 0.7, 0.12, 0); this.fogonazo(m, 0xffc070, 34); const d = b.g.position.clone().sub(a.g.position).normalize(); this.empujar(b, d, 7); this.empujar(a, d, 3) } continue }
       const f = this.fichas.get(x.id)
       if (!f) continue
       if (x.t === 'mover') {
         const pts = x.ruta.map((q) => V3(q, this.altura(q.x, q.y))), l = pts.slice(1).reduce((s, q, i) => s + q.distanceTo(pts[i]), 0)
         if (!this.dormida && pts.length > 1 && l > 0.05) { f.ruta = { pts, t: 0, dura: Math.min(1.5, 0.28 + l * 0.11) }; f.g.position.copy(pts[0]) }
-      } else if (x.t === 'dano') this.luego(espera, () => { f.golpe = 1; f.destello = 1; const q = f.g.position.clone().setY(0.6); this.fx.rafaga(q, this.alta ? 22 : 10, 3.4, 0xff6a3a, 0.12, 0.5); this.flotar(`−${x.n}`, q, 'dano'); if (x.n >= 5) this.temblor = Math.min(0.5, x.n * 0.05) })
+      } else if (x.t === 'dano') this.luego(espera, () => { f.golpe = 1; f.destello = 1; const q = f.g.position.clone(); q.y += 0.9; this.chispas(q, 22, 3.6, 0xff6a3a, 0.11, 0.55); this.humear(q, 3, 0x2a2624, 0.5, 0.9); this.empujar(f, new T.Vector3((Math.random() - 0.5), 0, -0.6), 3 + x.n); this.flotar(`−${x.n}`, q, 'dano'); if (x.n >= 5) this.temblor = Math.min(0.5, x.n * 0.05) })
       else if (x.t === 'curar') { this.flotar(`+${x.n}`, f.g.position.clone().setY(0.6), 'curar'); this.fx.rafaga(f.g.position.clone().setY(0.4), 14, 1.6, 0x9be07a, 0.12, 0.8, 1.5) }
-      else if (x.t === 'caer') this.luego(espera + 0.12, () => { f.g.visible = true; f.caida = 0.001; this.fx.rafaga(f.g.position.clone().setY(0.3), 26, 2.6, 0xc8b89a, 0.2, 0.9, -3) })
+      else if (x.t === 'caer') this.luego(espera + 0.12, () => { f.g.visible = true; f.caida = 0.001; this.planoCorto(f); this.luego(0.42, () => { const q = f.g.position.clone(); q.y += 0.15; this.humear(q, 9, 0x6a6052, 0.8, 1.5); this.chispas(q, 10, 2.4, 0xffb060, 0.09, 0.7); this.temblor = Math.max(this.temblor, 0.12) }) })
       else if (x.t === 'orden') f.giro = 1
-      else if (x.t === 'activar') { this.anillo(f.g.position, 0xffe2a0, 1.9, 0.6); this.fx.rafaga(f.g.position.clone().setY(0.3), 10, 1.4, 0xffd98a, 0.1, 0.7, 1) }
+      else if (x.t === 'activar') { this.anillo(f.g.position, 0xffe2a0, 1.9, 0.7); this.fx.rafaga(f.g.position.clone().setY(0.3), 10, 1.4, 0xffd98a, 0.1, 0.7, 1) }
     }
     this.sucio = true
   }
   private luego(s: number, haz: () => void) { if (this.dormida || s <= 0) haz(); else this.pendientes.push({ cuando: this.tiempo + s, haz }) }
   private fogonazo(p: T.Vector3, color: number, fuerza: number) { this.destelloLuz.position.copy(p).setY(1.4); this.destelloLuz.color.set(color); this.destelloLuz.intensity = fuerza }
-  private anillo(p: T.Vector3, color: number, r: number, dura: number) { const m = new T.Mesh(new T.RingGeometry(0.82, 1, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.position.copy(p).setY(p.y + 0.09); this.escena.add(m); this.anillos.push({ m, t: 0, dura, r }) }
+  /** Onda expansiva: frente fino y brillante con estela, siempre con el borde nítido en su radio real. */
+  private anillo(p: T.Vector3, color: number, r: number, dura: number) {
+    const m = new T.Mesh(new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { color: { value: new T.Color(color) }, k: { value: 0 }, ruido: { value: this.ruido } }, vertexShader: 'varying vec2 q; void main(){ q=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform vec3 color; uniform float k; uniform sampler2D ruido; varying vec2 q; void main(){ float r=length(q), f=1.-pow(1.-k,3.); float n=texture2D(ruido,vec2(atan(q.y,q.x)*.6,k*.3)).g; float frente=smoothstep(f-.09,f-.012,r)*(1.-smoothstep(f-.012,f,r)); float estela=smoothstep(f-.55,f,r)*(1.-step(f,r))*n*.5; float a=(frente*1.6+estela)*(1.-smoothstep(.55,1.,k)); if(a<.004) discard; gl_FragColor=vec4(color*a*1.5,1.); }' }))
+    m.position.copy(p).setY(p.y + 0.09); m.scale.setScalar(r); m.renderOrder = 7; this.escena.add(m); this.anillos.push({ m, t: 0, dura, r })
+  }
+  private chispas(p: T.Vector3, n: number, v: number, color: number, tam: number, dura: number, grav = -9) { this.fx.rafaga(p, Math.max(3, Math.round(n * this.perfil.chispas)), v, color, tam, dura, grav) }
+  private humear(p: T.Vector3, n: number, color: number, tam: number, dura: number, sube = 0.5) { if (!this.perfil.detalle) return; for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, q = Math.random() * 0.7; this.humo.soltar(p.clone().add(new T.Vector3(Math.cos(a) * q * 0.3, Math.random() * 0.2, Math.sin(a) * q * 0.3)), new T.Vector3(Math.cos(a) * q, 0.25 + Math.random() * 0.5, Math.sin(a) * q), color, tam * (0.7 + Math.random() * 0.7), dura * (0.7 + Math.random() * 0.6), sube) } }
+  /** Impulso al muelle del standee, en la dirección del golpe vista desde la cámara. */
+  private empujar(f: Ficha3D, d: T.Vector3, k: number) { const c = Math.cos(this.azimut), s = Math.sin(this.azimut); f.osc.vz -= (d.x * c - d.z * s) * k * 0.55; f.osc.vx += (d.x * s + d.z * c) * k * 0.4 }
+  /** Quemadura que se enfría despacio en el suelo. */
+  private quemar(p: T.Vector3, r: number) {
+    if (!this.perfil.detalle) return
+    const m = new T.Mesh(new T.PlaneGeometry(r * 2.2, r * 2.2).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: this.mats.sombra.map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }))
+    m.position.set(p.x, this.altura(p.x + 15, p.z + 11) + 0.02, p.z); m.rotation.y = Math.random() * 6; this.escena.add(m); this.quemas.push({ m, t: 0 })
+    if (this.quemas.length > 6) { const v = this.quemas.shift()!; this.escena.remove(v.m); v.m.geometry.dispose(); v.m.material.dispose() }
+  }
   /** Lanza el proyectil y devuelve cuánto tarda en llegar, para sincronizar el daño. */
   private disparar(x: Extract<Animacion, { t: 'disparo' }>): number {
     const a = this.fichas.get(x.de), b = this.fichas.get(x.a), e = ESTILO[x.estilo]
     if (!a || !b || this.dormida) return 0
-    const de = a.g.position.clone().setY(a.g.position.y + 0.62), hasta = b.g.position.clone().setY(b.g.position.y + 0.45), dir = hasta.clone().sub(de).normalize()
+    const de = a.g.position.clone().setY(a.g.position.y + 0.3 + a.alto * 0.52), hasta = b.g.position.clone().setY(b.g.position.y + 0.3 + b.alto * 0.45), dir = hasta.clone().sub(de).normalize()
+    this.empujar(a, dir, -2.5)
     if (x.estilo === 'fuego') {
-      const l = de.distanceTo(hasta)
-      for (let k = 0; k < 14; k++) this.luego(k * 0.035, () => { for (let q = 0; q < (this.alta ? 7 : 4); q++) this.fx.soltar(de.clone(), dir.clone().multiplyScalar(l / 0.42).add(new T.Vector3((Math.random() - 0.5) * 3.4, Math.random() * 1.6, (Math.random() - 0.5) * 3.4)), q % 3 ? 0xff7a1f : 0xffd27a, 0.34 + Math.random() * 0.5, 0.36 + Math.random() * 0.22, 0); this.fogonazo(hasta, 0xff7a26, 34) })
+      // Cono térmico: blanco en la boquilla, naranja en el vuelo y humo negro al enfriarse.
+      const l = de.distanceTo(hasta), por = Math.max(3, Math.round(8 * this.perfil.chispas)), lado = new T.Vector3(-dir.z, 0, dir.x)
+      for (let k = 0; k < 20; k++) this.luego(k * 0.032, () => {
+        for (let q = 0; q < por; q++) { const ab = (Math.random() - 0.5) * 2, v = dir.clone().multiplyScalar((l / 0.4) * (0.75 + Math.random() * 0.4)).addScaledVector(lado, ab * l * 0.42).add(new T.Vector3(0, Math.random() * 1.1 - 0.5, 0)), e2 = Math.abs(ab); this.fx.soltar(de.clone().addScaledVector(dir, 0.3), v, e2 < 0.25 ? 0xfff0c0 : e2 < 0.6 ? 0xffa030 : 0xff5a14, 0.26 + e2 * 0.4 + Math.random() * 0.2, 0.34 + Math.random() * 0.22, 1.5) }
+        if (k % 2) this.humear(de.clone().lerp(hasta, 0.6 + Math.random() * 0.5), 2, 0x1b1715, 0.8, 1.4, 1.4)
+        this.fogonazo(de.clone().lerp(hasta, 0.7), 0xff7a26, 42)
+      })
+      this.luego(0.5, () => { this.quemar(b.g.position, 1.1); this.chispas(hasta, 18, 2.6, 0xff8a30, 0.1, 1, 2) })
       return 0.55
     }
     for (let k = 0; k < e.tiros; k++) this.luego(k * 0.085, () => {
-      const m = new T.Mesh(new T.CapsuleGeometry(e.grueso, x.estilo === 'explosion' ? 0.05 : x.estilo === 'laser' ? 1.6 : 0.5, 4, 8).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: e.trazo, transparent: true, blending: T.AdditiveBlending }))
-      const jit = new T.Vector3((Math.random() - 0.5) * 0.35, 0, (Math.random() - 0.5) * 0.35), fin = hasta.clone().add(jit)
+      const largo = x.estilo === 'explosion' ? 0.05 : x.estilo === 'laser' ? 2.2 : x.estilo === 'bala' ? 1.1 : 0.4
+      const m = new T.Mesh(new T.CapsuleGeometry(e.grueso, largo, 4, 8).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(e.trazo).multiplyScalar(this.alta ? 3.2 : 1.2), transparent: true, blending: T.AdditiveBlending }))
+      const jit = new T.Vector3((Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.35), fin = hasta.clone().add(jit), boca = de.clone().addScaledVector(dir, 0.45)
       m.position.copy(de); m.lookAt(fin); this.escena.add(m)
-      this.fx.rafaga(de.clone().addScaledVector(dir, 0.4), 5, 2, e.trazo, 0.2, 0.14, 0)
-      this.fogonazo(de, e.trazo, 26)
+      this.fx.soltar(boca, new T.Vector3(), e.trazo, x.estilo === 'plasma' ? 1.1 : 0.75, 0.1); this.chispas(boca, 6, 2.6, e.trazo, 0.1, 0.18, 0)
+      if (x.estilo === 'bala') { this.humear(boca, 1, 0x5a5650, 0.35, 0.8); this.fx.soltar(de, new T.Vector3(-dir.z * 1.6, 2.2, dir.x * 1.6), 0xc79a4b, 0.07, 0.6, -9) }
+      this.fogonazo(de, e.trazo, 30)
       this.trazos.push({ m, de: de.clone(), a: fin, t: 0, dura: e.vuelo * (0.6 + de.distanceTo(fin) / 14), arco: x.estilo === 'explosion' ? 2.6 : 0, fin: () => {
-        if (x.estilo === 'explosion') { this.fx.rafaga(fin, this.alta ? 70 : 34, 7, 0xff9a3c, 0.4, 0.7, -6); this.fx.rafaga(fin, 20, 2.4, 0xffe2a8, 0.7, 0.35, 0); this.anillo(b.g.position, 0xffa040, b.r + Math.max(1, x.radio), 0.5); this.fogonazo(fin, 0xffa040, 90); this.temblor = 0.45 } else { this.fx.rafaga(fin, this.alta ? 12 : 6, 3, e.impacto, 0.14, 0.32); this.fogonazo(fin, e.impacto, 22) }
+        if (x.estilo === 'explosion') {
+          const s = b.g.position.clone(); s.y += 0.25; const radio = b.r + Math.max(1, x.radio)
+          this.fx.soltar(s, new T.Vector3(), 0xfff2cc, 3.2, 0.16); this.chispas(s, 60, 8, 0xff9a3c, 0.13, 0.9, -11); this.fx.rafaga(s, 16, 2.6, 0xff7a20, 0.9, 0.42, 1); this.fx.rafaga(s, 8, 1.4, 0xffe2a8, 0.7, 0.22, 0)
+          this.humear(s, this.alta ? 16 : 7, 0x2b2623, 1.3, 2.1, 0.9); this.anillo(b.g.position, 0xffa040, radio, 0.75); this.quemar(b.g.position, radio * 0.85); this.fogonazo(s, 0xffa040, 120); this.temblor = 0.42
+          for (const o of this.fichas.values()) { const d = o.g.position.clone().sub(b.g.position), l = d.length(); if (o.g.visible && l < radio + 2) this.empujar(o, l > 0.1 ? d.normalize() : dir, 9 / (1 + l)) }
+        } else { this.chispas(fin, x.estilo === 'plasma' ? 22 : 11, x.estilo === 'plasma' ? 2.6 : 3.6, e.impacto, 0.1, 0.4); this.fx.soltar(fin, new T.Vector3(), e.impacto, x.estilo === 'plasma' ? 1.5 : 0.6, 0.12); if (x.estilo === 'plasma' || x.estilo === 'psi') this.anillo(b.g.position, e.impacto, 1.3, 0.5); else this.humear(fin, 1, 0x4a4540, 0.45, 0.8); this.fogonazo(fin, e.impacto, 26); this.empujar(b, dir, 2.4) }
       } })
     })
     return (e.tiros - 1) * 0.085 + e.vuelo * (0.6 + de.distanceTo(hasta) / 14)
@@ -369,13 +534,13 @@ export class Escena3D {
     setTimeout(() => { el.remove(); this.etiquetas = this.etiquetas.filter((x) => x !== e) }, 1500)
   }
   /** Lleva todo a su estado final sin animar (pestaña oculta o movimiento reducido). */
-  private asentar() { for (const f of this.fichas.values()) { f.ruta = null; f.g.position.copy(f.destino); f.alza = f.alzaMeta; f.golpe = f.destello = f.giro = 0; const caido = this.p?.unidades.find((u) => u.id === f.id)?.caida; if (caido) { f.caida = 1; f.g.visible = false } } }
+  private asentar() { for (const f of this.fichas.values()) { f.ruta = null; f.g.position.copy(f.destino); f.alza = f.alzaMeta; f.golpe = f.destello = f.giro = 0; f.osc = { x: 0, z: 0, vx: 0, vz: 0 }; f.antes.copy(f.g.position); const caido = this.p?.unidades.find((u) => u.id === f.id)?.caida; if (caido) { f.caida = 1; f.g.visible = false } } }
 
   /** Quita de golpe proyectiles, ondas y destellos a medias. */
   private apagarEfectos() {
     this.pendientes = []
     for (const x of [...this.trazos, ...this.anillos]) { this.escena.remove(x.m); x.m.geometry.dispose(); (x.m.material as T.Material).dispose() }
-    this.trazos = []; this.anillos = []; this.destelloLuz.intensity = 0; this.temblor = 0
+    this.trazos = []; this.anillos = []; this.destelloLuz.intensity = 0; this.temblor = 0; this.corto = null
   }
   private paso() {
     // Tras una pausa larga (pestaña tapada) no se arrastran animaciones viejas: se salta al estado final.
@@ -395,28 +560,37 @@ export class Escena3D {
         f.g.position.lerpVectors(pts[i], pts[i + 1], Math.min(1, d / (ls[i] || 1)))
         // Al cambiar de altura, un pequeño salto en vez de atravesar el borde.
         f.g.position.y += Math.sin(f.ruta.t * Math.PI) * (0.16 + Math.abs(pts[0].y - pts[pts.length - 1].y) * 0.5)
-        if (f.ruta.t >= 1) { f.ruta = null; f.g.position.copy(f.destino); this.fx.rafaga(f.destino.clone().setY(f.destino.y + 0.05), 6, 1, 0x8a7a60, 0.16, 0.45, -2) }
+        if (f.ruta.t >= 1) { f.ruta = null; f.g.position.copy(f.destino); this.humear(f.destino.clone().setY(f.destino.y + 0.05), 4, 0x6e6455, 0.5, 0.8, 0.1) }
         mueve = true
       }
       if (Math.abs(f.alza - f.alzaMeta) > 0.002) { f.alza += (f.alzaMeta - f.alza) * Math.min(1, dt * 11); mueve = true }
-      f.cuerpo.position.set(f.golpe ? Math.sin(this.tiempo * 70) * 0.13 * f.golpe : 0, f.alza + (f.activa && this.alta ? Math.sin(this.tiempo * 2.4) * 0.035 : 0), 0)
+      f.cuerpo.position.set(f.golpe ? Math.sin(this.tiempo * 70) * 0.06 * f.golpe : 0, f.alza + (f.activa && this.alta ? Math.sin(this.tiempo * 2.4) * 0.025 : 0), 0)
+      // El acrílico cede con la inercia del movimiento y con cada impacto, y vuelve a su sitio.
+      const o = f.osc
+      if (dt > 0) {
+        const dx = (f.g.position.x - f.antes.x) / dt, dz = (f.g.position.z - f.antes.z) / dt, co = Math.cos(this.azimut), se = Math.sin(this.azimut); f.antes.copy(f.g.position)
+        const mx = f.ruta ? T.MathUtils.clamp((dx * se + dz * co) * -0.035, -0.32, 0.32) : 0, mz = f.ruta ? T.MathUtils.clamp((dx * co - dz * se) * 0.035, -0.32, 0.32) : 0, n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n
+        if (Math.abs(o.x - mx) + Math.abs(o.z - mz) + Math.abs(o.vx) + Math.abs(o.vz) > 0.004) { for (let i = 0; i < n; i++) { o.vx += (-(o.x - mx) * 130 - o.vx * 7) * h; o.vz += (-(o.z - mz) * 130 - o.vz * 7) * h; o.x = T.MathUtils.clamp(o.x + o.vx * h, -0.6, 0.6); o.z = T.MathUtils.clamp(o.z + o.vz * h, -0.6, 0.6) } mueve = true } else if (!f.ruta) o.x = o.z = o.vx = o.vz = 0
+      }
       if (f.golpe) { f.golpe = Math.max(0, f.golpe - dt * 3.2); mueve = true }
-      if (f.destello || f.cara.emissiveIntensity) { f.destello = Math.max(0, f.destello - dt * 3); f.cara.emissive.set(0xff3a1a); f.cara.emissiveIntensity = f.destello * 0.9; mueve = true }
-      if (f.giro) { f.giro = Math.max(0, f.giro - dt * 2.4); f.cuerpo.rotation.y = suave(1 - f.giro) * Math.PI * 2; if (!f.giro) f.cuerpo.rotation.y = 0; mueve = true }
-      if (f.caida > 0 && f.caida < 1) { f.caida = Math.min(1, f.caida + dt * 1.15); const k = suave(f.caida); f.cuerpo.rotation.z = -k * 1.35; f.cuerpo.position.y = Math.sin(k * Math.PI) * 0.5; this.opacidad(f, 1 - Math.max(0, k - 0.55) / 0.45); if (f.caida >= 1) f.g.visible = false; mueve = true }
-      if (f.activa) { (f.halo.material as T.MeshBasicMaterial).opacity = 0.62 + Math.sin(this.tiempo * 4) * 0.3; if (this.alta) vivo = true }
+      if (f.destello) { f.destello = Math.max(0, f.destello - dt * 2.6); const b = (f.impreso.userData.brillo as number | undefined) ?? BRILLO, k = f.destello; f.cara.emissive.set(0xff3a1a); f.cara.emissiveIntensity = k * 0.9; f.impreso.emissive.setRGB(1, 1 - k * 0.75, 1 - k * 0.88); f.impreso.emissiveIntensity = b + k * 2.4; mueve = true }
+      if (f.giro) { f.giro = Math.max(0, f.giro - dt * 2.1); mueve = true }
+      // La figura se desploma, levanta polvo y la peana se retira.
+      if (f.caida > 0 && f.caida < 1) { f.caida = Math.min(1, f.caida + dt * 0.62); const k = suave(Math.max(0, (f.caida - 0.72) / 0.28)); f.cuerpo.scale.setScalar(1 - k * 0.98); if (f.caida >= 1) f.g.visible = false; mueve = true }
       if (mueve) { vivo = true; this.r.shadowMap.needsUpdate = true }
     }
     for (const x of this.trazos) { x.t = Math.min(1, x.t + dt / x.dura); x.m.position.lerpVectors(x.de, x.a, x.t); x.m.position.y += Math.sin(x.t * Math.PI) * x.arco; if (x.t >= 1) { this.escena.remove(x.m); x.m.geometry.dispose(); (x.m.material as T.Material).dispose(); x.fin() } vivo = true }
     this.trazos = this.trazos.filter((x) => x.t < 1)
-    for (const x of this.anillos) { x.t += dt / x.dura; const k = 1 - Math.pow(1 - Math.min(1, x.t), 3); x.m.scale.setScalar(0.3 + k * x.r); (x.m.material as T.MeshBasicMaterial).opacity = 1 - k; if (x.t >= 1) { this.escena.remove(x.m); x.m.geometry.dispose(); (x.m.material as T.Material).dispose() } vivo = true }
+    for (const x of this.anillos) { x.t += dt / x.dura; x.m.material.uniforms.k.value = Math.min(1, x.t); if (x.t >= 1) { this.escena.remove(x.m); x.m.geometry.dispose(); x.m.material.dispose() } vivo = true }
     this.anillos = this.anillos.filter((x) => x.t < 1)
     if (this.destelloLuz.intensity > 0.1) { this.destelloLuz.intensity *= Math.pow(0.0006, dt); vivo = true } else this.destelloLuz.intensity = 0
-    if (this.fx.vivas) { this.fx.avanzar(dt); vivo = true }
-    if (this.vuelo) { const v = this.vuelo; v.t = Math.min(1, v.t + dt / 0.55); const k = suave(v.t); this.mando.target.lerpVectors(v.desde, v.hasta, k); this.camara.position.lerpVectors(v.camDe, v.camA, k); if (v.t >= 1) this.vuelo = null; vivo = true }
+    for (const e of [this.fx, this.humo]) if (e.vivas) { e.avanzar(dt); vivo = true }
+    for (const q of this.quemas) { q.t += dt; q.m.material.opacity = 0.8 * (1 - T.MathUtils.smoothstep(q.t, 9, 16)) }
+    if (this.corto && this.tiempo > this.corto.hasta) { const c = this.corto; this.corto = null; this.volar(c.objetivo, c.camara, false, 0.9); this.encuadre = c.encuadre }
+    if (this.vuelo) { const v = this.vuelo; v.t = Math.min(1, v.t + dt / v.dura); const k = suave(v.t); this.mando.target.lerpVectors(v.desde, v.hasta, k); this.camara.position.lerpVectors(v.camDe, v.camA, k); if (v.t >= 1) this.vuelo = null; vivo = true }
     if (this.mando.update(dt)) vivo = true
     // En reposo se dibuja a ritmo bajo; sin nada que mover, no se dibuja.
-    const ambiente = (this.alta || this.capas.anima) && this.tiempo - this.ultimo > (this.capas.anima ? 0.022 : 0.045)
+    const quieto = !(this.alta && (this.visual.atmosfera || this.p?.activa)), ambiente = (!quieto || this.capas.anima) && this.tiempo - this.ultimo > (this.capas.anima ? 0.022 : 0.04)
     if (vivo || this.sucio || ambiente) this.pintar()
     if (this.adapta && vivo && real < 0.5) this.vigilar(real)
   }
@@ -426,18 +600,39 @@ export class Escena3D {
     if (++this.medidos < 45) return
     const media = this.suma / this.medidos
     this.medidos = this.suma = 0
-    if (media > 0.036 && this.rebaja > 0.5) { this.rebaja = Math.max(0.5, this.rebaja * 0.8); this.medir() }
+    // Primero se renuncia a la oclusión, que es lo más caro; después, a resolución.
+    if (media > 0.036 && this.perfil.oclusion && !this.sinOclusion) { this.sinOclusion = true; this.medir() }
+    else if (media > 0.036 && this.rebaja > 0.5) { this.rebaja = Math.max(0.5, this.rebaja * 0.8); this.medir() }
   }
   pintar() {
     this.sucio = false; this.ultimo = this.tiempo
-    this.capas.tiempo.value = this.tiempo
-    this.braseros.forEach((l, i) => { l.intensity = 5.6 + Math.sin(this.tiempo * 7 + i * 2) * 0.8 + Math.sin(this.tiempo * 17 + i) * 0.6 })
+    this.capas.tiempo.value = this.tiempoGpu.value = this.tiempo
+    this.braseros.forEach((l, i) => { l.intensity = 13 + Math.sin(this.tiempo * 7 + i * 2) * 1.8 + Math.sin(this.tiempo * 17 + i) * 1.4 })
+    this.orientar()
+    for (const f of this.fichas.values()) if (f.g.visible) this.posar(f)
+    // Desde arriba, el cristal y su haz se apartan para leer el número.
+    for (const g of this.objetivos.children) for (const c of g.children) if (c.userData.alto) c.visible = this.polar > 0.3
+    // Luz de contra: siempre desde el lado opuesto a la cámara, para recortar las siluetas.
+    const cp = this.camara.position, o = this.mando.target
+    this.contra.position.set(o.x - Math.sin(this.azimut) * 20, 3.6, o.z - Math.cos(this.azimut) * 20); this.contra.target.position.copy(o)
+    for (const l of this.nave.lados) l.g.visible = (l.eje === 'x' ? cp.x : cp.z) * l.s < 26
+    if (this.revelado) { const d = cp.distanceTo(o); this.revelado.foco = d; this.revelado.campo = this.perfil.oclusion ? T.MathUtils.lerp(1, 0.3, T.MathUtils.smoothstep(d, 16, 44)) * T.MathUtils.smoothstep(this.polar, 0.25, 0.6) : 0 }
     const t = this.temblor, off = t > 0.01 ? new T.Vector3((Math.random() - 0.5) * t, (Math.random() - 0.5) * t, (Math.random() - 0.5) * t) : null
     if (off) { this.camara.position.add(off); this.temblor *= 0.86; this.sucio = true }
-    if (this.compositor) this.compositor.render(); else this.r.render(this.escena, this.camara)
+    if (this.revelado) this.revelado.pintar(this.escena, this.camara, this.tiempo); else this.r.render(this.escena, this.camara)
     if (off) this.camara.position.sub(off)
     const w = this.lienzo.clientWidth, h = this.lienzo.clientHeight, v = new T.Vector3()
     for (const e of this.etiquetas) { if (e.mide) e.el.style.fontSize = `${Math.max(12, Math.min(44, (e.mide * h) / (2 * Math.tan((this.camara.fov * Math.PI) / 360) * this.camara.position.distanceTo(e.p)))).toFixed(1)}px`; v.copy(e.p).project(this.camara); e.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -50%)`; e.el.hidden = v.z > 1 }
+    for (const [id, el] of this.placas) {
+      const f = this.fichas.get(id)
+      if (!f) continue
+      // De lejos solo se escriben las heridas: el nombre taparía a los vecinos.
+      el.toggleAttribute('data-mini', this.escala.value / this.r.getPixelRatio() / this.camara.position.distanceTo(f.g.position) < 25)
+      v.set(0, f.pie.visible ? 1.04 : 0, 0); if (f.pie.visible) f.pie.localToWorld(v); else v.copy(f.g.position).setY(f.g.position.y + 0.5); v.project(this.camara)
+      // La placa nunca sale del tablero ni tapa su borde.
+      const an = el.offsetWidth / 2 + 4, al = el.offsetHeight + 4
+      el.style.transform = `translate(${T.MathUtils.clamp(((v.x + 1) / 2) * w, an, Math.max(an, w - an))}px, ${T.MathUtils.clamp(((1 - v.y) / 2) * h, al, h - 4)}px) translate(-50%, -100%)`
+    }
   }
 
   /* ───────── entrada ───────── */
@@ -450,7 +645,7 @@ export class Escena3D {
     const q = new T.Vector3()
     if (!this.rayo.ray.intersectPlane(this.plano, q)) return null
     const sube = (o: T.Object3D | null, k: string): string | null => { for (; o; o = o.parent) if (o.userData[k]) return o.userData[k] as string; return null }
-    const u = this.rayo.intersectObjects([...this.fichas.values()].filter((f) => f.g.visible).map((f) => f.g.children[f.g.children.length - 1]), false)[0]
+    const u = this.rayo.intersectObjects([...this.fichas.values()].filter((f) => f.g.visible).flatMap((f) => (f.pie.visible ? f.toques : [f.toques[0]])), false)[0]
     const z = this.rayo.intersectObjects(this.terreno.children, true)[0], o = this.rayo.intersectObjects(this.objetivos.children, true).find((i) => i.object.type === 'Mesh' && (i.object as T.Mesh).geometry.type !== 'BufferGeometry')
     // Sobre una plataforma, el punto se toma en su superficie.
     const pieza = z ? sube(z.object, 'pieza') : null, alta = pieza && this.p?.terreno.find((t) => t.id === pieza && ['plataforma', 'contenedor'].includes(t.tipo))
@@ -463,12 +658,12 @@ export class Escena3D {
   private quitarEscuchas = () => {}
   private escuchar() {
     const c = this.lienzo
-    let inicio: { x: number; y: number; t: Toque; agarra: ReturnType<Oyentes['agarrable']>; movido: boolean } | null = null, dedos = 0
-    const baja = (e: PointerEvent) => { dedos++; const t = this.apuntar(e); if (e.button || !t || dedos > 1) { inicio = null; return } const agarra = this.oye.agarrable(t); if (agarra) { this.mando.enabled = false; c.setPointerCapture(e.pointerId) } inicio = { x: e.clientX, y: e.clientY, t, agarra, movido: false } }
+    let inicio: { x: number; y: number; t: Toque; agarra: ReturnType<Oyentes['agarrable']>; movido: boolean; /** Del punto tocado al centro de la ficha */ dx: number; dy: number } | null = null, dedos = 0
+    const baja = (e: PointerEvent) => { dedos++; const t = this.apuntar(e); if (e.button || !t || dedos > 1) { inicio = null; return } const agarra = this.oye.agarrable(t); if (agarra) { this.mando.enabled = false; c.setPointerCapture(e.pointerId) } const f = agarra?.tipo === 'u' ? this.fichas.get(agarra.id) : null; inicio = { x: e.clientX, y: e.clientY, t, agarra, movido: false, dx: f ? f.destino.x + 15 - t.punto.x : 0, dy: f ? f.destino.z + 11 - t.punto.y : 0 } }
     const mueve = (e: PointerEvent) => {
       if (inicio && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 7) inicio.movido = true
       const t = this.apuntar(e)
-      if (inicio?.agarra) { if (inicio.movido && t) this.oye.onArrastre(inicio.agarra, t.punto); return }
+      if (inicio?.agarra) { if (inicio.movido && t) this.oye.onArrastre(inicio.agarra, { x: Math.round((t.punto.x + inicio.dx) * 20) / 20, y: Math.round((t.punto.y + inicio.dy) * 20) / 20 }); return }
       if (e.pointerType === 'mouse' && !e.buttons) { this.oye.onCursor(t?.punto ?? null, t?.unidad ?? null); c.style.cursor = t?.unidad ? 'pointer' : '' }
     }
     const sube = () => { dedos = Math.max(0, dedos - 1); const i = inicio; inicio = null; this.mando.enabled = true; if (!i) return; if (i.agarra && i.movido) this.oye.onArrastre(i.agarra, { x: NaN, y: NaN }); else if (!i.movido) this.oye.onToque(i.t) }
@@ -483,9 +678,10 @@ export class Escena3D {
     this.lienzo.removeEventListener('webglcontextlost', this.perdido)
     cancelAnimationFrame(this.id)
     this.quitarEscuchas()
-    this.ro.disconnect(); this.mando.dispose(); this.capas.limpiar(); this.fx.dispose(); this.compositor?.dispose()
-    this.escena.traverse((o) => { if (o instanceof T.Mesh) { o.geometry.dispose(); for (const m of [o.material].flat()) { const s = m as T.MeshStandardMaterial; s.map?.dispose(); s.normalMap?.dispose(); m.dispose() } } })
-    this.escena.environment?.dispose(); this.sol.shadow.dispose()
+    this.ro.disconnect(); this.mando.dispose(); this.capas.limpiar(); this.fx.dispose(); this.humo.dispose(); this.revelado?.dispose(); this.nave.dispose()
+    this.escena.traverse((o) => { if (o instanceof T.Mesh || o instanceof T.Points) { o.geometry.dispose(); for (const m of [o.material].flat()) { const s = m as T.MeshStandardMaterial; for (const t of [s.map, s.normalMap, s.roughnessMap]) t?.dispose(); m.dispose() } } })
+    this.entorno?.dispose(); this.ruido.dispose(); this.huella.mapa.dispose(); this.sol.shadow.dispose(); Object.values(this.mats).forEach((m) => (m as T.Material).dispose()); this.cantos.forEach((m) => m.dispose())
+    this.recortes.forEach((k) => { k.mapa.dispose(); k.relieve?.dispose(); k.placa.dispose() })
     this.caras.forEach((t) => t.dispose()); this.geos.forEach((g) => g.dispose()); this.rotulos.replaceChildren()
     this.r.dispose()
     // Libera la memoria gráfica en el acto. En desarrollo no: el recambio en caliente reutiliza el lienzo.

@@ -13,7 +13,7 @@ import { PruebaIA } from './PruebaIA'
 import { Boton } from '../ui/piezas'
 
 const NOMBRE: Record<Gravedad, [string, string]> = { grave: ['por corregir', 'por corregir'], aviso: ['aviso', 'avisos'], nota: ['detalle', 'detalles'] }
-const ARTE = [...['estrategia', 'armeria', 'vox', 'archivo', 'ceniza'].map((x) => `lugar-${x}`), 'aro', 'hierro', 'lingote', 'marco', 'porton-izq', 'porton-der', 'vitela', ...['lodo', 'losa', 'placa'].flatMap((s) => [`suelo-${s}`, `t-${s}`, `n-${s}`]), ...['metal', 'piedra'].flatMap((s) => [`t-${s}`, `n-${s}`])]
+const ARTE = [...['estrategia', 'armeria', 'vox', 'archivo', 'ceniza'].map((x) => `lugar-${x}`), 'aro', 'hierro', 'lingote', 'marco', 'porton-izq', 'porton-der', 'vitela', ...['lodo', 'losa', 'placa'].flatMap((s) => [`suelo-${s}`, ...['t', 'n', 'o'].flatMap((k) => [`${k}-${s}`, `${k}-${s}-hd`])]), ...['sillar', 'chapa'].flatMap((s) => ['t', 'n', 'o'].map((k) => `${k}-${s}`))]
 interface Prueba { nombre: string; ok: boolean; detalle: string }
 /** Lo que la app necesita del navegador y del servidor. */
 async function revisarRecursos(): Promise<Prueba[]> {
@@ -28,7 +28,7 @@ async function revisarRecursos(): Promise<Prueba[]> {
     { nombre: 'Efectos de sonido', ok: !sonidos.mal.length, detalle: sonidos.mal.length ? `Sin sonido: ${sonidos.mal.join(', ')}.` : `${sonidos.total} efectos con su receta o archivo.` },
     { nombre: 'Guardado de batallas', ok: guarda, detalle: guarda ? 'El navegador deja guardar.' : 'El navegador no deja guardar. Exporta tus batallas.' },
     { nombre: 'Equipos y retratos importados', ok: base, detalle: base ? 'La base de datos local responde.' : 'No se podrán conservar entre visitas.' },
-    { nombre: 'Tablero 3D', ok: !!grafico, detalle: grafico ? `Disponible. Ahora se usa el modo ${{ alta: 'Triple A', media: 'equilibrado', baja: 'de rendimiento', plano: 'plano' }[nivel]}.` : 'Este dispositivo no lo admite: se usa la vista plana.' },
+    { nombre: 'Tablero 3D', ok: !!grafico, detalle: grafico ? `Disponible. Ahora se usa el modo ${{ ultra: 'Ultra', alta: 'Alto', media: 'Equilibrado', baja: 'Rendimiento', plano: 'Plano' }[nivel]}.` : 'Este dispositivo no lo admite: se usa la vista plana.' },
     { nombre: 'IA en segundo plano', ok: 'Worker' in window, detalle: 'Worker' in window ? 'Piensa en un hilo aparte.' : 'Piensa en el hilo principal: puede dar tirones.' },
   ]
 }

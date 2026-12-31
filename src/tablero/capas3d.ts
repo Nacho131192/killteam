@@ -75,7 +75,7 @@ export class Capas3D {
     for (const x of ps) {
       if (x.t === 'circulo') {
         if (x.relleno) this.disco(x, x.r, x.e, RELLENO[x.e] ?? 0.3)
-        const n = Math.max(24, Math.ceil(x.r * 14))
+        const n = Math.max(48, Math.ceil(x.r * 22))
         this.cinta(Array.from({ length: n + 1 }, (_, i) => ({ x: x.x + Math.cos((i / n) * 2 * Math.PI) * x.r, y: x.y + Math.sin((i / n) * 2 * Math.PI) * x.r })), x.e === 'control' ? 0.025 : 0.05, x.e, { trazos: x.trazos, opaco: x.e === 'control' ? 0.34 : 0.9 })
       } else if (x.t === 'linea' && x.pts.length > 1) {
         const an = x.ancho ?? 0.09, fin = x.pts[x.pts.length - 1], a = x.pts[x.pts.length - 2], d = Math.hypot(fin.x - a.x, fin.y - a.y) || 1, ux = (fin.x - a.x) / d, uy = (fin.y - a.y) / d

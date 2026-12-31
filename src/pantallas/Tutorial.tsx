@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { cambiarAjustes, ajustes } from '../estado/ajustes'
 import { equipos } from '../estado/equipos'
 import { empezar, terminarInstruccion, usePartida } from '../estado/partida'
+import { compacto } from '../estado/pantalla'
 import { ir, useRuta } from '../estado/ruta'
 import { crearPartida, type Partida } from '../motor/partida'
 import { sonar } from '../audio/sonido'
@@ -33,23 +34,25 @@ const pasos: Paso[] = [
   { titulo: 'Elige equipo y arma el comando', texto: 'Escribe quién lo dirige y toca un emblema. Más abajo puedes reclutar, renombrar y cambiar armas; el recuadro avisa si algo no es legal.', ruta: 'crear', ancla: 'equipo' },
   { titulo: 'Listas rápidas', texto: 'Tres repartos listos para jugar: equilibrado, línea de fuego y asalto. Si montas uno a tu gusto, guárdalo con nombre y lo tendrás aquí la próxima vez.', ruta: 'crear', ancla: 'listas' },
   { titulo: 'El marcador', texto: 'Arriba tienes siempre la fase, el punto de inflexión, los puntos de victoria (PV) y los de mando (PM) de cada bando.', ruta: 'partida', ancla: 'marcador', antes: () => empezar(instruccion()) },
-  { titulo: 'El campo de batalla', texto: 'Arrastra para desplazarte, usa la rueda o dos dedos para acercarte y el botón derecho para girar. Los anillos claros son la zona de control de cada agente: 1" alrededor.', ruta: 'partida', ancla: 'tablero' },
+  { titulo: 'El campo de batalla', texto: 'Arrastra para desplazarte. Con ratón, la rueda acerca y el botón derecho gira; en pantalla táctil, pellizca para acercar y gira con dos dedos. Los círculos claros son la zona de control de cada agente: 1" alrededor.', ruta: 'partida', ancla: 'tablero' },
+  { titulo: 'Tus agentes, en pie', texto: 'Cada agente es un standee con su retrato, que mira siempre hacia ti. El anillo verde de la base son sus heridas, y la pieza de delante, su orden: punta naranja si está trabado, escudo azul si está oculto. Quien ya ha actuado se apaga. Si miras desde arriba, el standee deja paso al medallón.', ruta: 'partida', ancla: 'tablero' },
   { titulo: 'Tira la iniciativa', texto: 'Cada punto empieza así. Tira los dados y elige quién va primero. Si ganas la tirada, elige empezar tú. Si la gana el Instructor, te cederá la salida.', ruta: 'partida', ancla: 'muelle', haz: 'Tira los dados y decide si te toca', hecho: (p) => !!p && p.fase !== 'iniciativa' },
   { titulo: 'Gambitos y mando', texto: 'Aquí se gastan PM en ardides de estrategia. Prueba uno si quieres. Cuando los dos bandos paséis seguidos, empieza el tiroteo.', ruta: 'partida', ancla: 'muelle', haz: 'Pasa tu turno; la IA hará el suyo', hecho: (p) => !!p && !['iniciativa', 'gambitos'].includes(p.fase) },
-  { titulo: 'Activa a un agente', texto: 'Cuando sea tu turno, toca un medallón listo y dale una orden. Trabarse permite disparar y cargar; ocultarse protege, pero limita. La gema del medallón lo recuerda: naranja o azul.', ruta: 'partida', ancla: 'muelle', haz: 'Elige a un agente y pulsa Trabarse', hecho: (p) => !!p?.activa || paso(p, 'accion') },
+  { titulo: 'Activa a un agente', texto: 'Cuando sea tu turno, toca un medallón listo y dale una orden. Trabarse permite disparar y cargar; ocultarse protege, pero limita. La pieza de su peana lo recuerda: punta naranja o escudo azul.', ruta: 'partida', ancla: 'muelle', haz: 'Elige a un agente y pulsa Trabarse', hecho: (p) => !!p?.activa || paso(p, 'accion') },
   { titulo: 'El vector de movimiento', texto: 'Pulsa Reposicionarse. La mancha verde es hasta dónde llega según su Movimiento, sus heridas y el terreno. Toca el destino: la flecha muestra las pulgadas y se pone roja si algo lo impide. Después, confirma.', ruta: 'partida', ancla: 'acciones', haz: 'Mueve a tu agente', hecho: (p) => !!p?.rastro },
   { titulo: 'Apunta antes de disparar', texto: 'Pulsa Disparar y elige arma. Verás su campo de tiro, y al tocar a un rival, la línea, la distancia y qué la corta. Las armas de Área y Ráfaga dibujan su radio alrededor del blanco. Abajo, el daño medio esperado.', ruta: 'partida', ancla: 'muelle', haz: 'Dispara a un enemigo, o termina y prueba con otro agente', hecho: (p) => p?.asalto?.tipo === 'disparo' || paso(p, 'dados') },
   { titulo: 'Dados y daño', texto: 'La app calcula críticos, defensas y daño. Puedes repetir los dados que permita una regla y corregir el daño antes de aplicarlo. Cuando te disparen a ti, tú tiras la defensa. Al apuntar puedes elegir usar tus dados físicos y anotarlos.', ruta: 'partida' },
   { titulo: 'Lee las intenciones de la IA', texto: 'Pulsa Terminar y le tocará al Instructor. El panel dirá qué pretende y con qué pasos, y en el tablero el vector violeta marcará su ruta, a quién apunta y el objetivo que busca. Si te ataca, tú tiras tu defensa. Puedes cambiar su ritmo, pausarla u ocultar sus planes para jugar a ciegas.', ruta: 'partida', ancla: 'muelle', haz: 'Termina tu activación y observa a la IA', hecho: (p) => !!p && p.registro.some((r) => r.tipo === 'activar' && r.lado === 1) },
   { titulo: 'Capas y cámara', texto: 'Desde aquí enciendes o apagas las zonas de control, la amenaza de carga, el campo de tiro y el último movimiento. También puedes ver el tablero desde arriba o girarlo. Los objetivos quedan siempre a la vista: ninguna zona los tapa.', ruta: 'partida', ancla: 'capas' },
-  { titulo: 'Heridas a mano', texto: 'El ojo abre la ficha de cualquier agente: ahí puedes herir, curar, poner fichas y cambiar su orden o su retrato.', ruta: 'partida', ancla: 'plantel0' },
+  { titulo: 'Heridas a mano', texto: 'El ojo abre la ficha de cualquier agente: ahí puedes herir, curar, poner fichas y cambiar su orden o su retrato. Si subes una foto, su standee la mostrará: con fondo liso o transparente se recorta por la silueta; si no, se monta en un arco.', ruta: 'partida', ancla: 'plantel0' },
   { titulo: '¿Te has equivocado?', texto: 'Deshacer retrocede paso a paso, incluso un disparo entero, y contra la IA vuelve a tu última decisión. Rehacer lo recupera. Con teclado, Ctrl+Z y Ctrl+Y; pulsa H para ver todos los atajos.', ruta: 'partida', ancla: 'deshacer' },
   { titulo: 'Guarda y comparte', texto: 'La batalla se guarda sola, incluso a mitad de un ataque. En este menú puedes archivarla, exportarla o llevarte el resumen con el registro, como página, como texto o copiado.', ruta: 'partida', ancla: 'menu' },
   { titulo: 'Jugad cada uno en su pantalla', texto: 'Abre una sala, pasa el código de seis letras a tu rival y cada uno manejará solo a su bando. Si se corta la conexión, vuelves a la sala al recargar. Sin servidor, podéis enviaros paquetes de turno por chat.', ruta: 'sala', ancla: 'unirse' },
   { titulo: 'Tu cuenta', texto: 'Con una cuenta, tus batallas, listas y ajustes te siguen a cualquier dispositivo. Si te quedas sin conexión, todo se guarda aquí y se envía solo al volver. Sin cuenta puedes jugar igual.', ruta: 'cuenta', ancla: 'cuenta' },
   { titulo: 'Historial y revancha', texto: 'Cada batalla queda apuntada con su resultado, objetivos y bajas, y puedes continuar las que dejaste a medias. Al terminar, «Revancha» repite el duelo con los mismos comandos.', ruta: 'batallas' },
   { titulo: 'Datos en orden', texto: 'Esta revisión avisa de agentes sin retrato, armas sin alcance o plantilla y campos incompletos. También compara cada cifra con el PDF oficial que tengas. Nada de eso impide jugar.', ruta: 'diagnostico' },
-  { titulo: 'A tu medida', texto: 'En los ajustes eliges entre gráficos Triple A y modo Rendimiento, y puedes activar «Leer desde lejos» si la pantalla está en el centro de la mesa.', ruta: '' },
+  { titulo: 'Gráficos a tu medida', texto: 'En los ajustes hay cinco niveles: Ultra, Alto, Equilibrado, Rendimiento y Plano. En automático se elige uno seguro para tu dispositivo. Además puedes apagar por separado los standees, la atmósfera, el revelado de cámara y la cámara de cine, que se acerca a cada baja.', ruta: '' },
+  { titulo: 'En móvil y tableta', texto: 'El tablero queda siempre a la vista. Las acciones van en un cajón que se pliega solo cuando toca señalar un punto, y las pestañas llevan a cada comando y al registro. Con el móvil en horizontal, las acciones pasan a un lado. «Leer desde lejos» agranda cifras y botones.', ruta: '' },
   { titulo: 'Listo para la guerra', texto: 'Puedes repetir este tutorial cuando quieras desde la portada, los ajustes o el menú de la partida.', ruta: '' },
 ]
 
@@ -73,12 +76,15 @@ export function Tutorial({ n, setN }: { n: number | null; setN: (n: number | nul
     let id = 0, veces = 0
     const medir = () => {
       const el = document.querySelector(`[data-guia="${pasoActual.ancla}"]`)
-      if (el) { if (veces++ === 0) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = el.getBoundingClientRect(); setCaja((v) => (v && Math.abs(v.top - b.top) + Math.abs(v.left - b.left) + Math.abs(v.width - b.width) + Math.abs(v.height - b.height) < 1 ? v : b)) } else setCaja(null)
+      // Un ancla escondida en otra vista no tiene tamaño: la tarjeta se centra.
+      if (el && el.getBoundingClientRect().width) { if (veces++ === 0) el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = el.getBoundingClientRect(); setCaja((v) => (v && Math.abs(v.top - b.top) + Math.abs(v.left - b.left) + Math.abs(v.width - b.width) + Math.abs(v.height - b.height) < 1 ? v : b)) } else setCaja(null)
       id = window.setTimeout(medir, 220)
     }
     medir()
     return () => clearTimeout(id)
   }, [pasoActual])
+  const [mide, setMide] = useState(250)
+  useLayoutEffect(() => { const h = r.current?.offsetHeight; if (h && h !== mide) setMide(h) })
   useEffect(() => { if (cumplido) sonar('victoria') }, [cumplido])
   if (n === null || !pasoActual) return null
   const cerrar = () => { cambiarAjustes({ tutorialVisto: true }); setN(null); if (partida?.instruccion) { ir(''); setTimeout(terminarInstruccion, 50) } }
@@ -87,11 +93,12 @@ export function Tutorial({ n, setN }: { n: number | null; setN: (n: number | nul
   const alto = innerHeight, abajo = caja ? caja.top + caja.height / 2 < alto / 2 : true, ancho = Math.min(430, innerWidth - 24)
   const est: React.CSSProperties = { width: ancho }
   // En los pasos prácticos la mesa tiene que quedar libre: la tarjeta va a la esquina.
-  if (pasoActual.hecho && innerWidth >= 1000) { est.left = 14; est.bottom = 14; est.width = 300 }
+  if (pasoActual.hecho && !compacto()) { est.left = 14; est.bottom = 14; est.width = 300 }
   else if (!caja) { est.left = '50%'; est.top = '50%'; est.transform = 'translate(-50%, -50%)' }
   else {
     est.left = Math.max(12, Math.min(innerWidth - ancho - 12, caja.left + caja.width / 2 - ancho / 2))
-    if (abajo) est.top = Math.min(alto - 250, caja.bottom + 16); else est.bottom = Math.min(alto - 250, alto - caja.top + 16)
+    const tope = Math.max(8, alto - mide - 8)
+    if (abajo) est.top = Math.max(8, Math.min(tope, caja.bottom + 16)); else est.bottom = Math.max(8, Math.min(tope, alto - caja.top + 16))
   }
   return (
     <div className="tutorial" data-libre={pasoActual.hecho ? true : undefined}>

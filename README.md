@@ -111,7 +111,7 @@ npm run dev
 | `npm run probar-pdf` | Contrasta el importador con los PDF que tengas en `pdf-oficiales/equipos/` |
 | `npm run nube` y `npm run dev:nube` | Supabase simulado y la app conectada a él, para probar cuentas sin crear usuarios. Con `node herramientas/nube-simulada.mjs --confirmar` exige confirmar el correo y escribe el enlace en la consola |
 | `npm run build` | Comprueba tipos y compila en `dist/` |
-| `node herramientas/forjar-escenas.mjs` | Regenera los fondos; `forjar-texturas.mjs`, las texturas |
+| `node herramientas/forjar-escenas.mjs` | Regenera los fondos; `forjar-texturas.mjs`, las texturas de la interfaz; `forjar-tablero.mjs`, los suelos y materiales PBR del tablero |
 
 Las pruebas no pueden salir a internet: `pruebas/sin-red.ts` bloquea cualquier llamada que no sea local. Dentro de la app, *Equipos → Revisar datos → Batallas de prueba* repite una versión corta del arnés.
 

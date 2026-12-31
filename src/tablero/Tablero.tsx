@@ -10,6 +10,7 @@ import { esDeIA, useIA } from '../ia/piloto'
 import { sonar } from '../audio/sonido'
 import { Boton } from '../ui/piezas'
 import type { Camara, Intencion } from './intencion'
+import type { Nivel3D } from './perfiles'
 import Plano from './Plano'
 
 const Tablero3D = lazy(() => import('./Tablero3D'))
@@ -25,7 +26,7 @@ class Red3D extends Component<{ children: ReactNode; alFallar: () => void; plan:
   render() { return this.state.mal ? this.props.plan : this.props.children }
 }
 
-export function Tablero({ p, elegida, onElegir, intencion, setIntencion, capas, calidad, onCamara, enfoque }: { p: Partida; elegida: string | null; onElegir: (id: string | null) => void; intencion: Intencion; setIntencion: (i: Intencion) => void; capas: Capas; calidad: 'alta' | 'media' | 'baja' | 'plano'; onCamara: (c: Camara | null) => void; enfoque: string | null }) {
+export function Tablero({ p, elegida, onElegir, intencion, setIntencion, capas, calidad, onCamara, enfoque }: { p: Partida; elegida: string | null; onElegir: (id: string | null) => void; intencion: Intencion; setIntencion: (i: Intencion) => void; capas: Capas; calidad: Nivel3D | 'plano'; onCamara: (c: Camara | null) => void; enfoque: string | null }) {
   const [cursor, setCursor] = useState<Punto | null>(null), [sobre, setSobre] = useState<string | null>(null), [arrastre, setArrastre] = useState<Arrastre>(null), [fallo, setFallo] = useState(false)
   const a = useAjustes(), ia = useIA(), i = intencion, activa = p.activa ? unidad(p, p.activa.unidad) : null
   useEffect(() => { setCursor(null) }, [i?.t])

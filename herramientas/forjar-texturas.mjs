@@ -176,42 +176,6 @@ const piezas = {
     }
   },
 }
-/** Mapa de normales a partir de alturas, para que la luz del tablero 3D dibuje el relieve. */
-function normales(w, h, H, fuerza, enrolla = true) {
-  const out = Buffer.alloc(w * h * 3), lee = (x, y) => H[(enrolla ? (y + h) % h : tope(y, 0, h - 1)) * w + (enrolla ? (x + w) % w : tope(x, 0, w - 1))]
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const nx = (lee(x - 1, y) - lee(x + 1, y)) * fuerza, ny = (lee(x, y - 1) - lee(x, y + 1)) * fuerza, n = Math.hypot(nx, ny, 1), i = (y * w + x) * 3
-    out[i] = (nx / n) * 127 + 128; out[i + 1] = (-ny / n) * 127 + 128; out[i + 2] = (1 / n) * 127 + 128
-  }
-  return out
-}
-const plano = (w, h, color) => { const o = Buffer.alloc(w * h * 3); for (let i = 0; i < w * h; i++) { const c = color(i); for (let k = 0; k < 3; k++) o[i * 3 + k] = tope(c[k] * 255, 0, 255) } return o }
-piezas.relieves = async () => {
-  // Suelos sin luz horneada + su relieve
-  const w = 1200, h = 880, r = azar(5)
-  let losas = '', placas = ''
-  for (let y = 0; y < h; y += 80) for (let x = -((y / 80) % 2) * 40; x < w; x += 80) { const g = 120 + r() * 80; losas += `<rect x="${x + 3}" y="${y + 3}" width="74" height="74" rx="4" fill="rgb(${g},${g},${g})"/>`; if (r() < 0.2) losas += `<path d="M${x + r() * 80} ${y + 4}l${r() * 26 - 13} 36l${r() * 34 - 17} 36" stroke="#222" stroke-width="3" fill="none"/>` }
-  for (let y = 0; y < h; y += 146.7) for (let x = 0; x < w; x += 200) { const k = (Math.round(x / 200) + Math.round(y / 146)) % 3; placas += `<rect x="${x + 4}" y="${y + 4}" width="192" height="138.700" fill="#999"/><rect x="${x + 18}" y="${y + 18}" width="164" height="111" fill="${k ? '#7a7a7a' : '#3c3c3c'}"/>${[[11, 11], [189, 11], [11, 135], [189, 135]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="4.500" fill="#fff"/>`).join('')}`; if (!k) for (let q = 0; q < 8; q++) placas += `<rect x="${x + 27 + q * 20}" y="${y + 25}" width="9" height="97" fill="#b5b5b5"/>` }
-  const defs = {
-    losa: [losas, 1.2, 0.35, (a, b, H) => { const v = 0.24 + a * 0.16 + b * 0.08 - (H < 0.2 ? 0.14 : 0); return [v, v * 0.95, v * 0.86] }],
-    placa: [placas, 0.9, 0.12, (a, b, H) => { const o = tope((a - 0.5) * 4), v = 0.22 + b * 0.1 + H * 0.1; return [mezcla(v * 0.94, 0.36, o), mezcla(v, 0.19, o), mezcla(v * 1.07, 0.1, o)] }],
-    lodo: ['', 0, 1, (a, b) => [mezcla(0.13, 0.36, a) + b * 0.06, mezcla(0.12, 0.3, a) + b * 0.05, mezcla(0.095, 0.2, a) + b * 0.04]],
-  }
-  for (const [n, [dibujo, blur, k, color]] of Object.entries(defs)) {
-    const base = await alturas(w, h, dibujo, blur), a = ruido(w, h, 200, n.length * 17, 6), b = ruido(w, h, 20, 91, 4), H = base.map((v, i) => v * 0.7 + (a[i] - 0.5) * k + (b[i] - 0.5) * (k * 0.5 + 0.08)), ao = await oclusion(w, h, H.map((v) => tope(v + 0.25)), 5, 1.1)
-    await guardar(`t-${n}`, w, h, plano(w, h, (i) => color(a[i], b[i], base[i]).map((c) => c * ao[i])), { calidad: 70 })
-    await guardar(`n-${n}`, w, h, normales(w, h, H, n === 'lodo' ? 9 : 5), { calidad: 72 })
-  }
-  // Piedra y metal repetibles para el terreno
-  const s = 512, a = ruido(s, s, 128, 61, 6), b = ruido(s, s, 16, 67, 4)
-  let sillares = ''
-  for (let y = 0; y < s; y += 64) for (let x = -((y / 64) % 2) * 64; x < s; x += 128) { const g = 130 + azar(x * 7 + y * 13 + 999)() * 70; sillares += `<rect x="${x + 2}" y="${y + 2}" width="124" height="60" rx="5" fill="rgb(${g},${g},${g})"/>${x < 0 ? `<rect x="${x + 2 + s}" y="${y + 2}" width="124" height="60" rx="5" fill="rgb(${g},${g},${g})"/>` : ''}` }
-  const p = await alturas(s, s, sillares, 1.4), Hp = p.map((v, i) => v * 0.8 + (a[i] - 0.5) * 0.3 + (b[i] - 0.5) * 0.3)
-  await guardar('t-piedra', s, s, plano(s, s, (i) => { const v = 0.34 + a[i] * 0.2 + b[i] * 0.14 - (p[i] < 0.25 ? 0.2 : 0); return [v, v * 0.94, v * 0.84] }), { calidad: 70 })
-  await guardar('n-piedra', s, s, normales(s, s, Hp, 4.5), { calidad: 74 })
-  const Hm = a.map((v, i) => v * 0.5 + b[i] * 0.35)
-  await guardar('t-metal', s, s, plano(s, s, (i) => { const o = tope((a[i] - 0.52) * 5), v = 0.34 + b[i] * 0.16; return [mezcla(v * 0.96, 0.4, o), mezcla(v, 0.2, o), mezcla(v * 1.05, 0.1, o)] }), { calidad: 70 })
-  await guardar('n-metal', s, s, normales(s, s, Hm, 4), { calidad: 72 })
-}
+// Los suelos y materiales del tablero 3D salen de forjar-tablero.mjs.
 const pedidas = process.argv.slice(2)
 await Promise.all(Object.entries(piezas).filter(([n]) => !pedidas.length || pedidas.includes(n)).map(([, f]) => f()))

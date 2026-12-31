@@ -34,7 +34,7 @@ function aplicar(pref: Record<string, unknown>) {
   // Solo se acepta lo que tiene la forma esperada: un dato raro no puede estropear los ajustes.
   for (const k of VIAJAN) if (typeof pref[k] === typeof a[k] && pref[k] !== null) Object.assign(c, { [k]: pref[k] })
   const q = (pref.calidad as Record<string, unknown> | undefined)?.[clase()]
-  if (typeof q === 'string' && ['auto', 'alta', 'media', 'baja', 'plano'].includes(q)) c.calidad = q as Ajustes['calidad']
+  if (typeof q === 'string' && ['auto', 'ultra', 'alta', 'media', 'baja', 'plano'].includes(q)) c.calidad = q as Ajustes['calidad']
   aplicando = true
   cambiarAjustes(c)
   aplicando = false

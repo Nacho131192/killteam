@@ -13,4 +13,4 @@ export type Intencion =
   | { t: 'medir'; pts: Punto[] }
   | { t: 'editar'; pieza: string | null }
   | null
-export interface Camara { acercar(k: number): void; vista(v: 'inclinada' | 'cenital' | 'girar'): void; desplazar(x: number, z: number): void; enfocar(id: string): void; enPantalla(p: Punto): { x: number; y: number } }
+export interface Camara { acercar(k: number): void; vista(v: 'inclinada' | 'cenital' | 'girar'): void; desplazar(x: number, z: number): void; enfocar(id: string, /** Distancia máxima de la cámara, en pulgadas */ cerca?: number): void; enPantalla(p: Punto): { x: number; y: number } }

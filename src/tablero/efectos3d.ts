@@ -1,20 +1,24 @@
 import * as T from 'three'
 import type { Proyectil } from '../motor/animaciones'
 
-const N = 700
-/** Reserva fija de partículas luminosas: chispas, fogonazos, llamas y brasas. */
+const N = 900
+/** Reserva fija de partículas: chispas, llamas y brasas suman luz; el humo la tapa. */
 export class Efectos3D {
   puntos: T.Points
   vivas = 0
   private pos = new Float32Array(N * 3); private vel = new Float32Array(N * 3); private vida = new Float32Array(N); private dura = new Float32Array(N); private col = new Float32Array(N * 3); private tam = new Float32Array(N); private grav = new Float32Array(N)
   private i = 0
   private g = new T.BufferGeometry()
-  constructor(escala: { value: number }) {
+  constructor(escala: { value: number }, humo?: { ruido: T.Texture }) {
     this.g.setAttribute('position', new T.BufferAttribute(this.pos, 3)); this.g.setAttribute('color', new T.BufferAttribute(this.col, 3)); this.g.setAttribute('tam', new T.BufferAttribute(this.tam, 1)); this.g.setAttribute('vida', new T.BufferAttribute(this.vida, 1))
-    this.puntos = new T.Points(this.g, new T.ShaderMaterial({
+    this.puntos = new T.Points(this.g, humo ? new T.ShaderMaterial({
+      uniforms: { escala, ruido: { value: humo.ruido } }, transparent: true, depthWrite: false,
+      vertexShader: 'attribute vec3 color; attribute float tam; attribute float vida; uniform float escala; varying vec3 vC; varying float vV; varying vec2 vS; void main(){ vC=color; vV=vida; vS=position.xz*.13; vec4 p=modelViewMatrix*vec4(position,1.); gl_PointSize=vida>0.?tam*(1.5-vida*.95)*escala/-p.z:0.; gl_Position=projectionMatrix*p; }',
+      fragmentShader: 'uniform sampler2D ruido; varying vec3 vC; varying float vV; varying vec2 vS; void main(){ vec2 q=gl_PointCoord-.5; float n=texture2D(ruido,q*.55+vS).r; float d=length(q)*2.+(n-.5)*.9; float a=(1.-smoothstep(.15,1.,d))*smoothstep(0.,.35,vV)*(1.-smoothstep(.9,1.,vV))*.55; if(a<.01) discard; gl_FragColor=vec4(vC*(.55+n*.75),a);\n#include <colorspace_fragment>\n}',
+    }) : new T.ShaderMaterial({
       uniforms: { escala }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
       vertexShader: 'attribute vec3 color; attribute float tam; attribute float vida; uniform float escala; varying vec3 vC; varying float vV; void main(){ vC=color; vV=vida; vec4 p=modelViewMatrix*vec4(position,1.); gl_PointSize=vida>0.?tam*(.4+.6*vida)*escala/-p.z:0.; gl_Position=projectionMatrix*p; }',
-      fragmentShader: 'varying vec3 vC; varying float vV; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=pow(max(0.,1.-d),1.7)*vV; if(a<.01) discard; gl_FragColor=vec4(vC*1.6,a); }',
+      fragmentShader: 'varying vec3 vC; varying float vV; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=pow(max(0.,1.-d),1.7)*vV; if(a<.01) discard; gl_FragColor=vec4(vC*(1.1+1.7*vV),a); }',
     }))
     this.puntos.frustumCulled = false
   }

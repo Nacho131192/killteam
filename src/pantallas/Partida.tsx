@@ -21,6 +21,7 @@ import { DialogoCombate } from './Combate'
 import { ReglasEquipo } from './DetalleEquipo'
 import { DialogoDisparo } from './Disparo'
 import { Final } from './Final'
+import { compacto, useCompacto } from '../estado/pantalla'
 import { Muelle, usarAccion } from './Muelle'
 import { Compendio } from './Reglas'
 import { BotonesResumen } from './Resumen'
@@ -37,13 +38,17 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
   const camara = useRef<Camara | null>(null), sel = elegida ? p.unidades.find((u) => u.id === elegida) ?? null : null
   // Cualquier cambio de turno, de fase o de agente deja sin sentido lo que se estaba preparando.
   useEffect(() => { setIntencion((i) => (i?.t === 'medir' || i?.t === 'editar' ? i : null)) }, [p.activa?.unidad, p.fase, p.turno, !!p.asalto, p.id])
-  // En móvil las acciones están debajo del tablero: al pedir un destino, sube la vista hasta él.
+  // En pantallas compactas las acciones van en un cajón: se pliega solo cuando toca señalar en el tablero.
+  const estrecha = useCompacto(), [cajon, setCajon] = useState(true), senala = !!intencion && ['mover', 'colocar', 'medir', 'editar'].includes(intencion.t)
+  useEffect(() => { if (senala) setPest('mesa'); setCajon(!senala) }, [senala])
+  useEffect(() => { setCajon(true) }, [p.fase, p.activa?.unidad])
+  // Al mover en una pantalla pequeña, la cámara se acerca al agente para que el dedo acierte, y luego vuelve.
+  const mueve = intencion?.t === 'mover', cerca = useRef(false)
   useEffect(() => {
-    if (!intencion || intencion.t === 'medir' || intencion.t === 'editar' || innerWidth >= 1000) return
-    setPest('mesa')
-    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
-    requestAnimationFrame(() => document.querySelector('.tablero-zona')?.scrollIntoView({ block: 'start', behavior: quieto ? 'auto' : 'smooth' }))
-  }, [intencion])
+    if (!estrecha) return
+    if (mueve && p.activa) { const id = p.activa.unidad, t = setTimeout(() => { cerca.current = true; camara.current?.enfocar(id, 27) }, 120); return () => clearTimeout(t) }
+    if (cerca.current) { cerca.current = false; const t = setTimeout(() => camara.current?.vista('inclinada'), 900); return () => clearTimeout(t) }
+  }, [mueve, estrecha])
   const elegir = (id: string | null) => { setElegida(id) }
   const enfoque = a.seguir && p.activa ? p.activa.unidad : null
   const capasRef = useRef(a.capas)
@@ -113,13 +118,15 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
           <div className="fila envuelve"><Boton chico onClick={() => camara.current?.vista('inclinada')}>Inclinada</Boton><Boton chico onClick={() => camara.current?.vista('cenital')}>Desde arriba</Boton><Boton chico icono="girar" onClick={() => camara.current?.vista('girar')}>Girar</Boton></div>
         </div>}
       </div>
-      {([0, 1] as Lado[]).map((l) => <Plantel key={l} p={p} l={l} plegado={plegados[l]} onPlegar={() => setPlegados((v) => v.map((x, i) => (i === l ? !x : x)))} elegida={elegida} onElegir={(id) => { elegir(id); if (innerWidth < 1000) setPest('mesa') }} onFicha={setFicha} onEquipo={() => setAbierto(l ? 'equipo1' : 'equipo0')} />)}
+      {([0, 1] as Lado[]).map((l) => <Plantel key={l} p={p} l={l} plegado={plegados[l]} onPlegar={() => setPlegados((v) => v.map((x, i) => (i === l ? !x : x)))} elegida={elegida} onElegir={(id) => { elegir(id); if (compacto()) setPest('mesa') }} onFicha={setFicha} onEquipo={() => setAbierto(l ? 'equipo1' : 'equipo0')} />)}
       <div className="centro-mesa">
         {p.modo === 'tablero' ? <div className="tablero-zona" data-guia="tablero"><Tablero p={p} elegida={elegida} onElegir={elegir} intencion={intencion} setIntencion={setIntencion} capas={a.capas} calidad={calidad} enfoque={enfoque} onCamara={(c) => { camara.current = c; if (import.meta.env.DEV) (window as unknown as { camara: Camara | null }).camara = c }} />
           <div className="tablero-zoom"><Boton chico icono="mas" aria-label="Acercar" onClick={() => camara.current?.acercar(1.35)} /><Boton chico icono="menos" aria-label="Alejar" onClick={() => camara.current?.acercar(0.74)} /><Boton chico icono="mapa" aria-label="Ver todo el tablero" onClick={() => camara.current?.vista('inclinada')} /></div>
           <AvisoTablero p={p} intencion={intencion} setIntencion={setIntencion} /></div> : <Fisica p={p} />}
       </div>
-      <section className="muelle" aria-label="Acciones" data-guia="muelle">{p.fase === 'fin' ? <div className="fila entre envuelve"><h2>Así quedó el campo</h2><Boton tono="fuerte" onClick={() => setEnMesa(false)}>Volver al resultado</Boton></div> : <Muelle p={p} sel={sel} elegida={elegida} intencion={intencion} setIntencion={setIntencion} onFicha={setFicha} onElegir={elegir} />}</section>
+      <section className="muelle" aria-label="Acciones" data-guia="muelle" data-plegado={(estrecha && !cajon) || undefined}>
+        {estrecha && p.modo === 'tablero' && <button type="button" className="tirador" aria-expanded={cajon} onClick={() => { sonar('pulsar'); setCajon(!cajon) }}><i aria-hidden="true" /><span>{cajon ? 'Plegar acciones' : 'Ver acciones'}</span></button>}
+        <div className="muelle-cuerpo">{p.fase === 'fin' ? <div className="fila entre envuelve"><h2>Así quedó el campo</h2><Boton tono="fuerte" onClick={() => setEnMesa(false)}>Volver al resultado</Boton></div> : <Muelle p={p} sel={sel} elegida={elegida} intencion={intencion} setIntencion={setIntencion} onFicha={setFicha} onElegir={elegir} />}</div></section>
       <Registro p={p} abierto={registro} />
       <nav className="pestanas-mesa" aria-label="Vistas">{([['mesa', 'Mesa', 'mapa'], ['0', p.bandos[0].nombre, 'escudo'], ['1', p.bandos[1].nombre, 'escudo'], ['registro', 'Registro', 'registro']] as [typeof pest, string, NombreIcono][]).map(([id, t, i]) => <button key={id} type="button" aria-current={pest === id || undefined} onClick={() => { sonar('pulsar'); setPest(id) }}><Icono n={i} tam={20} /><span>{t}</span></button>)}</nav>
       {p.asalto?.tipo === 'disparo' && <DialogoDisparo p={p} a={p.asalto} />}
