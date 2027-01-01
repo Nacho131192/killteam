@@ -82,7 +82,7 @@ export class Taller {
       gs.forEach((x) => x.dispose())
       if (!g) continue
       const m = new T.Mesh(g, mats[k]), luz = ['brasa', 'lumen', 'frio', 'sombra'].includes(k)
-      m.castShadow = !luz && k !== 'cristal'; m.receiveShadow = !luz
+      m.castShadow = !luz && k !== 'cristal' && k !== 'charco'; m.receiveShadow = !luz
       destino.add(m)
     }
     this.partes.clear()

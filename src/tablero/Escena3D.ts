@@ -7,14 +7,17 @@ import type { Mascara, Primitiva } from '../motor/proyecciones'
 import { libreaDe, temaDe } from '../ui/emblemas'
 import { Capas3D, V3 } from './capas3d'
 import { Efectos3D, ESTILO } from './efectos3d'
-import { ambienteDe, BRASEROS, crearHDRI, crearLlamas, crearMesa, crearNave, RUMBO_SOL, type Nave } from './entorno3d'
+import { ambienteDe, BRASEROS, crearHDRI, crearLlamas, crearMesa, crearNave, crearTelon, RUMBO_SOL, type Nave } from './entorno3d'
 import { crearMateriales, texturaRuido, type Materiales } from './materiales3d'
+import { Focales } from './focales3d'
+import { ESCALA_MESA, Forja, nivelDe, pintarMini, type MatMini, type Molde } from './miniaturas'
+import { ALTO_REAL, Pov, type Marca } from './pov3d'
 import { PERFILES, type CapasVisuales, type Nivel3D, type Perfil } from './perfiles'
 import { Revelado } from './revelado'
 import { crearVida, type Vida } from './vida3d'
-import { ANCHO_STANDEE, lamina, peana, recortar, type Recorte } from './standee3d'
+import { ANCHO_STANDEE, lamina, peana, peanaEscena, recortar, type Recorte } from './standee3d'
 import { cascote, en, Taller } from './taller3d'
-import { ALTURA, construirPieza } from './terreno3d'
+import { ALTURA, construirPieza, construirRestos } from './terreno3d'
 
 export interface Toque { punto: Punto; unidad: string | null; pieza: string | null; objetivo: string | null }
 export interface Oyentes {
@@ -30,19 +33,20 @@ export interface Oyentes {
 interface Ficha3D {
   id: string; clave: string; familia: string; g: T.Group; cuerpo: T.Group; /** Bisagra del standee: se inclina hacia la cámara y se balancea */ pie: T.Group; cara: T.MeshStandardMaterial; impreso: T.MeshStandardMaterial; aro: T.MeshStandardMaterial; disco: T.Mesh; tapa: T.Mesh; mordaza: T.Mesh; gema: T.Mesh; capucha: T.Mesh; gemaMat: T.MeshStandardMaterial; vida: T.Mesh; vidaMat: T.MeshBasicMaterial; halo: T.ShaderMaterial; veneno: T.Mesh; toques: T.Object3D[]
   r: number; alto: number; heridas: number; destino: T.Vector3; ruta: { pts: T.Vector3[]; t: number; dura: number } | null; golpe: number; destello: number; caida: number; alza: number; alzaMeta: number; giro: number; activa: boolean
+  /** Miniatura esculpida: no gira con la cámara, mira a donde actúa */ fijo: T.Group; molde: Molde | null; mini: T.Mesh<T.BufferGeometry, MatMini> | null; nivel: number; escena: T.Group | null; rumbo: number; rumboMeta: number; usada: boolean
   /** Muelle del balanceo: ángulo y velocidad en dos ejes */ osc: { x: number; z: number; vx: number; vz: number }; antes: T.Vector3
 }
 /** Cada retrato se monta una vez por equipo, agente y librea. */
 export const claveCara = (p: Partida, u: { lado: 0 | 1; agente: string }) => `${p.equipos[u.lado].id}/${u.agente}/${libreaDe(p.equipos, u.lado)}`
 const suave = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
-const GROSOR = 0.3
+const GROSOR = 0.3, FOV_MESA = 32, VACIA = new T.BufferGeometry()
 /** Luz propia del retrato impreso, para que se lea también en sombra */
 const BRILLO = 0.42
 
 export class Escena3D {
   private r: T.WebGLRenderer
   readonly escena = new T.Scene()
-  private camara = new T.PerspectiveCamera(32, 1, 1, 160)
+  private camara = new T.PerspectiveCamera(FOV_MESA, 1, 1, 160)
   private mando: MapControls
   private revelado: Revelado | null = null
   private perfil: Perfil
@@ -89,6 +93,7 @@ export class Escena3D {
   /** Parte de la resolución que se conserva, y fotogramas medidos en movimiento */
   private rebaja = 1; private medidos = 0; private suma = 0
   private temblor = 0
+  private forja: Forja; private focales: Focales; private restos = new T.Group(); private firmaRestos = ''; private pov: Pov | null = null; private marcas: Marca[] = []; private crece = 0; private telon: T.Mesh<T.CylinderGeometry, T.ShaderMaterial> | null = null
   private ro: ResizeObserver
 
   constructor(private lienzo: HTMLCanvasElement, private rotulos: HTMLElement, private oye: Oyentes, private nivel: Nivel3D, /** Baja la resolución sola si los fotogramas tardan */ private adapta: boolean, /** Bando que se ve en el lado cercano cuando el tablero va en vertical */ private frente: 0 | 1 = 0, private visual: CapasVisuales = { standees: true, atmosfera: true, post: true, cine: false }) {
@@ -120,11 +125,15 @@ export class Escena3D {
     this.escena.add(this.suelo, this.terreno, this.objetivos, this.marcadores, this.capas.grupo, crearMesa(f, this.mats))
     this.nave = crearNave(f, this.mats, this.ruido, this.tiempoGpu)
     this.nave.atmosfera.visible = visual.atmosfera
+    if (!f.nave) this.escena.add((this.telon = crearTelon(this.ruido)))
     this.llamas = crearLlamas(BRASEROS.map(([a, b]) => new T.Vector3(a * 16.05, 0.92, b * 12.05)), 1.9, this.ruido, this.tiempoGpu)
     this.vida = crearVida(f, this.mats, this.ruido, this.tiempoGpu)
     this.vida.grupo.visible = visual.atmosfera
     this.escena.add(this.nave.grupo, this.vida.grupo, this.llamas)
     if (f.luces) for (const [a, b] of BRASEROS) { const l = new T.PointLight(0xff8a3c, 14, 13, 1.7); l.position.set(a * 15.4, 2.3, b * 11.4); this.escena.add(l); this.braseros.push(l) }
+    this.forja = new Forja(this.r, nivel)
+    this.focales = new Focales(f, this.forja, this.ruido, this.tiempoGpu, () => this.sombras())
+    this.escena.add(this.focales.grupo, this.restos)
     this.fx = new Efectos3D(this.escala); this.humo = new Efectos3D(this.escala, { ruido: this.ruido })
     this.fx.puntos.renderOrder = 12; this.humo.puntos.renderOrder = 11
     this.escena.add(this.humo.puntos, this.fx.puntos)
@@ -174,7 +183,7 @@ export class Escena3D {
     this.sol.color.set(a.sol); this.sol.intensity = a.fuerza
     ;(this.escena.background as T.Color).set(a.bruma); (this.escena.fog as T.Fog).color.set(a.bruma)
     this.r.toneMappingExposure = a.exposicion
-    this.nave.vestir(a); this.vida.vestir(suelo === 'lodo' ? 0x3d4a2c : suelo === 'placa' ? 0x7a2415 : 0x5c1c22, a.haz); this.suelo.visible = true
+    this.telon?.material.uniforms.bruma.value.set(a.bruma).multiplyScalar(1.6); this.telon?.material.uniforms.luz.value.set(a.ventana); this.nave.vestir(a); this.vida.vestir(suelo === 'lodo' ? 0x3d4a2c : suelo === 'placa' ? 0x7a2415 : 0x5c1c22, a.haz); this.suelo.visible = true
     const cargar = (n: string, color: boolean) => { const t = this.cargador.load(`./arte/${n}-${suelo}${hd}.webp`, () => { this.sucio = true }); if (color) t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(f.aniso, this.r.capabilities.getMaxAnisotropy()); return t }
     m.map?.dispose(); m.normalMap?.dispose(); m.roughnessMap?.dispose()
     m.map = cargar('t', true); m.normalMap = cargar('n', false); m.normalScale.setScalar(0.85)
@@ -206,7 +215,7 @@ export class Escena3D {
     if (this.revelado) this.revelado.aire = this.visual.atmosfera ? 1 : 0
     if (v !== this.vertical) { this.vertical = v; this.encuadre = 'inclinada' }
     // El hueco del tablero cambia con el panel de acciones: la vista de conjunto se vuelve a ajustar.
-    if (this.mando && this.encuadre) this.vista(this.encuadre, true)
+    if (this.mando && this.encuadre && !this.pov) this.vista(this.encuadre, true)
     // Cambiar el tamaño borra el lienzo: se repinta en el mismo instante para que no parpadee.
     if (this.mando) this.pintar()
   }
@@ -214,11 +223,13 @@ export class Escena3D {
   vista(modo: 'inclinada' | 'cenital' | 'girar', ya = false) {
     this.encuadre = modo === 'girar' ? null : modo
     const az = modo === 'girar' ? this.mando.getAzimuthalAngle() + Math.PI / 2 : this.vertical ? (this.frente ? Math.PI / 2 : -Math.PI / 2) : 0, polar = modo === 'cenital' ? 0.02 : modo === 'girar' ? this.mando.getPolarAngle() : 0.74
-    const tumbada = Math.abs(Math.sin(az)) > 0.7, an = (tumbada ? 24 : 32) / 2, al = ((tumbada ? 32 : 24) * Math.cos(polar)) / 2, f = Math.tan((this.camara.fov * Math.PI) / 360)
+    const tumbada = Math.abs(Math.sin(az)) > 0.7, an = (tumbada ? 24 : 32) / 2, al = ((tumbada ? 32 : 24) * Math.cos(polar)) / 2, f = Math.tan((FOV_MESA * Math.PI) / 360)
     const d = Math.max(al / f, an / (f * this.camara.aspect)) * 1.0 + (modo === 'cenital' ? 0 : 4.6)
     this.volar(new T.Vector3(0, 0, 0), new T.Vector3(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az)).multiplyScalar(d), ya)
   }
   private volar(hasta: T.Vector3, camA: T.Vector3, ya = false, dura = 0.6) {
+    // Desde los ojos de un agente, la cámara de la mesa no se mueve: se recoloca al volver.
+    if (this.pov) return
     if (ya || this.dormida) { this.mando.target.copy(hasta); this.camara.position.copy(camA); this.mando.update(); this.vuelo = null; this.sucio = true; return }
     this.vuelo = { desde: this.mando.target.clone(), hasta, camDe: this.camara.position.clone(), camA, t: 0, dura }
   }
@@ -234,7 +245,7 @@ export class Escena3D {
   }
   /** Se acerca a una baja y luego devuelve la cámara a donde estaba, salvo que alguien la toque. */
   private planoCorto(f: Ficha3D) {
-    if (!this.visual.cine || this.dormida || this.corto) return
+    if (!this.visual.cine || this.dormida || this.corto || this.pov) return
     const o = this.vuelo?.hasta ?? this.mando.target, c = this.vuelo?.camA ?? this.camara.position
     this.corto = { hasta: this.tiempo + 1.9, objetivo: o.clone(), camara: c.clone(), encuadre: this.encuadre }
     const t = f.g.position.clone().setY(0), v = c.clone().sub(o)
@@ -243,10 +254,64 @@ export class Escena3D {
 
   /** Encuadra a quien ataca y a su blanco mientras dura el ataque, y vuelve. */
   private planoAccion(a: Ficha3D, b: Ficha3D, dura: number) {
-    if (!this.visual.accion || this.dormida || this.corto) return
+    if (!this.visual.accion || this.dormida || this.corto || this.pov) return
     const o = this.vuelo?.hasta ?? this.mando.target, c = this.vuelo?.camA ?? this.camara.position, medio = a.g.position.clone().lerp(b.g.position, 0.55).setY(0), v = c.clone().sub(o)
     this.corto = { hasta: this.tiempo + dura, objetivo: o.clone(), camara: c.clone(), encuadre: this.encuadre }
     this.volar(medio, medio.clone().add(v.setLength(T.MathUtils.clamp(a.g.position.distanceTo(b.g.position) * 1.7 + 11, 15, Math.max(15, v.length())))), false, 0.55)
+  }
+
+  /* ───────── punto de vista ───────── */
+  /** Entra en los ojos de un agente, pasa a los de otro o, con null, vuelve a la mesa. No toca la partida. */
+  puntoDeVista(id: string | null, hacia: string | null = null) {
+    const f = id ? this.fichas.get(id) : null, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!f || !f.g.visible) {
+      if (!this.pov || this.pov.sale) return
+      this.pov.salir(this.antes!.camara, this.antes!.giro, FOV_MESA); if (quieto || this.dormida) this.moverPov(0, true)
+      this.sucio = true; return
+    }
+    if (this.pov && !this.pov.sale) { if (this.pov.id === id) return; this.pov.pasar(id!, this.camara) }
+    else {
+      if (!this.pov) { const v = this.vuelo ?? this.corto; if (v) { const o = this.corto?.objetivo ?? this.vuelo!.hasta, k = this.corto?.camara ?? this.vuelo!.camA; this.mando.target.copy(o); this.camara.position.copy(k); this.mando.update(); this.vuelo = null; this.corto = null } this.antes = { camara: this.camara.position.clone(), giro: this.camara.quaternion.clone() } }
+      this.pov?.soltar(); this.pov = new Pov(id!, this.camara, this.rotulos); this.mando.enabled = false
+    }
+    const pov = this.pov!
+    pov.ponerOjo(this.ojoDe(f))
+    // Mira a su blanco; si no hay, al enemigo mejor colocado; si tampoco, al frente.
+    const b = this.fichas.get(hacia ?? this.marcas.find((m) => m.elegido)?.id ?? this.marcas.find((m) => m.estado !== 'tapado')?.id ?? this.marcas[0]?.id ?? '')
+    pov.mirarA(b ? this.ojoDe(b).setY(b.destino.y + GROSOR + b.alto * 0.5) : this.ojoDe(f).add(new T.Vector3(Math.sin(f.rumbo), 0, Math.cos(f.rumbo))), true)
+    if (quieto || this.dormida) this.moverPov(0, true)
+    this.sombras()
+  }
+  private antes: { camara: T.Vector3; giro: T.Quaternion } | null = null
+  /** Gira la vista hacia un enemigo sin dejar los ojos del agente. */
+  mirarA(id: string) { const f = this.fichas.get(id); if (f && this.pov) { this.pov.mirarA(f.destino.clone().setY(f.destino.y + GROSOR + f.alto * 0.5), matchMedia('(prefers-reduced-motion: reduce)').matches); this.sucio = true } }
+  girarVista(dx: number, dy: number) { this.pov?.girar(dx, dy); this.sucio = true }
+  optica(k: number) { this.pov?.optica(k); this.sucio = true }
+  /** Estado de cada enemigo, calculado por el motor de reglas. */
+  marcar(ms: Marca[]) { this.marcas = ms; this.sucio = true }
+  private moverPov(dt: number, ya = false) {
+    const pov = this.pov!, f = this.fichas.get(pov.id)
+    if (f && !pov.sale) pov.ponerOjo(this.ojoDe(f).sub(f.destino).add(f.g.position))
+    const vivo = pov.avanzar(dt, this.camara, ya || this.dormida, 0)
+    this.escala.value = (this.r.domElement.height) / (2 * Math.tan((this.camara.fov * Math.PI) / 360))
+    this.crecer(T.MathUtils.smoothstep(pov.k, 0.1, 0.8))
+    if (this.telon) this.telon.visible = pov.k > 0.3
+    // Zonas y trayectorias se leen desde arriba; a ras de suelo solo estorban.
+    this.capas.grupo.visible = pov.k < 0.5
+    if (pov.sale && pov.k <= 0) {
+      pov.soltar(); this.pov = null; this.mando.enabled = true; this.camara.fov = FOV_MESA; this.camara.near = 1; this.camara.updateProjectionMatrix()
+      this.camara.position.copy(this.antes!.camara); this.camara.quaternion.copy(this.antes!.giro); this.antes = null
+      if (this.telon) this.telon.visible = false; this.capas.grupo.visible = true; this.crecer(0); this.medir(); this.mando.update(); this.azimut = 9; this.sombras()
+      return true
+    }
+    return vivo
+  }
+  /** En los ojos de un agente, muros y pilares suben a su altura de juego: nadie ve por encima de lo que la regla tapa. */
+  private crecer(k: number) {
+    if (Math.abs(k - this.crece) < 0.001 && k !== 0) return
+    this.crece = k
+    for (const g of this.terreno.children) { const t = g.userData.tipo as string | undefined, a = t && ALTO_REAL[t]; if (a) g.scale.y = 1 + (a / ALTURA[t] - 1) * k }
+    this.r.shadowMap.needsUpdate = true
   }
 
   /* ───────── fichas ───────── */
@@ -319,28 +384,62 @@ export class Escena3D {
     tacto.userData.unidad = tactoPie.userData.unidad = u.id
     pie.position.y = GROSOR * 0.86; pie.scale.setScalar(alto); pie.add(tactoPie)
     cuerpo.add(canto, anillo, disco, tapa, mordaza, gema, capucha, veneno, pie)
-    g.add(sombra, cuerpo, vacia, vida, aureola, tacto)
+    const fijo = new T.Group(), tactoMini = new T.Mesh(this.geo(`tm${k}`, () => new T.CapsuleGeometry(Math.max(0.5, r * 0.8), 0.9, 3, 10).translate(0, 1.1, 0)), invisible)
+    tactoMini.userData.unidad = u.id; fijo.add(tactoMini)
+    g.add(sombra, cuerpo, fijo, vacia, vida, aureola, tacto)
     this.escena.add(g)
-    const f: Ficha3D = { id: u.id, clave, familia, g, cuerpo, pie, cara, impreso, aro, disco, tapa, mordaza, gema, capucha, gemaMat, vida, vidaMat, halo, veneno, toques: [tacto, tactoPie], r, alto, heridas: -1, destino: new T.Vector3(), ruta: null, golpe: 0, destello: 0, caida: u.caida ? 1 : 0, alza: 0, alzaMeta: 0, giro: 0, activa: false, osc: { x: 0, z: 0, vx: 0, vz: 0 }, antes: new T.Vector3() }
+    const f: Ficha3D = { id: u.id, clave, familia, g, cuerpo, pie, cara, impreso, aro, disco, tapa, mordaza, gema, capucha, gemaMat, vida, vidaMat, halo, veneno, toques: [tacto, tactoPie, tactoMini], fijo, molde: null, mini: null, nivel: -1, escena: null, rumbo: u.lado ? -Math.PI / 2 : Math.PI / 2, rumboMeta: u.lado ? -Math.PI / 2 : Math.PI / 2, usada: false, r, alto, heridas: -1, destino: new T.Vector3(), ruta: null, golpe: 0, destello: 0, caida: u.caida ? 1 : 0, alza: 0, alzaMeta: 0, giro: 0, activa: false, osc: { x: 0, z: 0, vx: 0, vz: 0 }, antes: new T.Vector3() }
     this.fichas.set(u.id, f)
     this.montar(f)
+    void this.forja.molde({ equipo: p.equipos[u.lado].id, agente: a.id, familia: p.equipos[u.lado].familia, cabeza: a.cabeza, oficio: a.atributo, peana: a.peana }).then((m) => { if (m && !this.cerrada && this.fichas.get(u.id) === f) this.esculpir(f, m, p.suelo) })
     return f
   }
+  /** Pone la escultura del agente sobre una peana con escena propia. */
+  private esculpir(f: Ficha3D, m: Molde, suelo: string) {
+    const polvo = { losa: 0x4a443b, placa: 0x3d2c24, lodo: 0x3c3320 }[suelo] ?? 0x4a443b, semilla = [...f.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7), fase = (semilla % 628) / 100
+    const mat = pintarMini(m, f.familia, this.ruido, this.tiempoGpu, { rico: this.perfil.envejece, brillo: this.alta, fase, polvo })
+    f.molde = m; f.mini = new T.Mesh(m.niveles[2] ?? m.niveles[0] ?? VACIA, mat); f.nivel = 2
+    f.mini.scale.setScalar(ESCALA_MESA); f.mini.castShadow = true; f.mini.receiveShadow = true; f.mini.position.y = GROSOR * 0.84; f.fijo.add(f.mini)
+    f.escena = peanaEscena(f.r, this.perfil.detalle, GROSOR, suelo, f.familia, semilla % 4, this.mats, this.geos); f.fijo.add(f.escena)
+    f.alto = m.ficha.alto; this.azimut = 9; this.sombras()
+  }
+  /** Si la figura que se ve es la escultura y no el recorte. */
+  private esculpida(f: Ficha3D) { return !!f.mini && this.visual.minis !== false }
+  /** Altura de la boca del arma y del pecho, para trazar los disparos. */
+  private boca(f: Ficha3D) { return this.esculpida(f) ? GROSOR + f.molde!.ficha.ojo * 0.84 : GROSOR + f.alto * 0.5 }
+  private ojoDe(f: Ficha3D, v = new T.Vector3()) { return v.copy(f.destino).setY(f.destino.y + GROSOR * 0.84 + (f.molde ? f.molde.ficha.ojo : f.alto * 0.86)) }
+  private encarar(f: Ficha3D, p: T.Vector3) { const x = p.x - f.g.position.x, z = p.z - f.g.position.z; if (x * x + z * z > 0.02) f.rumboMeta = Math.atan2(x, z) }
   private negro = new T.MeshBasicMaterial({ color: 0x0a0a0a, transparent: true, opacity: 0.78 })
-  private soltarFicha(f: Ficha3D) { this.escena.remove(f.g); f.vida.geometry.dispose(); for (const m of [f.cara, f.impreso, f.aro, f.gemaMat, f.vidaMat, f.halo, f.veneno.material as T.Material]) m.dispose() }
+  private soltarFicha(f: Ficha3D) { this.escena.remove(f.g); f.vida.geometry.dispose(); f.mini?.material.dispose(); for (const m of [f.cara, f.impreso, f.aro, f.gemaMat, f.vidaMat, f.halo, f.veneno.material as T.Material]) m.dispose() }
   /** Orienta los standees: miran a la cámara, se reclinan con ella y desde arriba ceden el sitio al medallón. */
   private orientar() {
-    const az = this.mando.getAzimuthalAngle(), po = this.mando.getPolarAngle()
+    const az = this.pov ? this.pov.rumbo + Math.PI : this.mando.getAzimuthalAngle(), po = this.pov ? 1.4 : this.mando.getPolarAngle()
     if (Math.abs(az - this.azimut) < 0.002 && Math.abs(po - this.polar) < 0.002) return
     this.azimut = az; this.polar = po
     this.r.shadowMap.needsUpdate = true
   }
   private posar(f: Ficha3D) {
-    const v = this.visual.standees && f.pie.userData.lista ? T.MathUtils.smoothstep(this.polar, 0.2, 0.42) : 0, reclina = (Math.PI / 2 - this.polar) * 0.52, cae = f.caida ? suave(Math.min(1, f.caida / 0.5)) : 0
+    const mini = this.esculpida(f), dentro = this.pov?.id === f.id && this.pov.k > 0.55, v = !mini && this.visual.standees && f.pie.userData.lista ? T.MathUtils.smoothstep(this.polar, 0.2, 0.42) : 0, reclina = (Math.PI / 2 - this.polar) * 0.52, cae = f.caida ? suave(Math.min(1, f.caida / 0.5)) : 0
+    // Desde arriba del todo, el medallón con el retrato se lee mejor que una coronilla.
+    const deArriba = mini && !this.pov && this.polar < 0.16
+    f.fijo.visible = mini && !dentro; f.cuerpo.visible = !dentro
+    if (f.mini) f.mini.visible = !deArriba
+    if (f.escena) f.escena.visible = !deArriba
     f.pie.visible = v > 0.02; f.pie.scale.setScalar(f.alto * Math.max(0.02, v))
-    f.disco.visible = v < 0.5; f.tapa.visible = f.mordaza.visible = !f.disco.visible
+    f.disco.visible = mini ? deArriba : v < 0.5; f.tapa.visible = !f.disco.visible && !mini; f.mordaza.visible = !f.disco.visible && !mini
+    if (mini) this.posarMini(f, cae)
     f.cuerpo.rotation.y = this.azimut + (f.giro ? suave(1 - f.giro) * Math.PI * 2 : 0)
     f.pie.rotation.set(-reclina + f.osc.x - cae * (Math.PI / 2 - reclina - 0.06), 0, f.osc.z + cae * 0.22)
+  }
+  private posarMini(f: Ficha3D, cae: number) {
+    const m = f.mini!, c = Math.cos(this.azimut), s = Math.sin(this.azimut), lado = -f.osc.z, hondo = f.osc.x, wx = lado * c + hondo * s, wz = hondo * c - lado * s, h = f.rumbo
+    f.fijo.rotation.y = h + (f.giro ? suave(1 - f.giro) * Math.PI * 2 : 0); f.fijo.position.copy(f.cuerpo.position); f.fijo.scale.copy(f.cuerpo.scale)
+    // El gesto sale del mismo muelle que mueve los recortes, llevado al frente y al costado de la figura.
+    const q = m.material.userData.mandos; q.uPose.value.x = (wx * Math.sin(h) + wz * Math.cos(h)) * 0.85; q.uPose.value.y = -(wx * Math.cos(h) - wz * Math.sin(h)) * 0.85
+    q.uGolpe.value = f.destello; q.uApaga.value = f.usada ? 1 : 0
+    m.rotation.set(-cae * 1.45, 0, cae * 0.2); m.position.y = GROSOR * 0.84 + cae * 0.12
+    const n = Math.min(nivelDe((this.escala.value / this.r.getPixelRatio()) * (f.alto / Math.max(0.5, this.camara.position.distanceTo(f.g.position))), this.nivel), f.molde!.niveles.length - 1)
+    if (n !== f.nivel) { f.nivel = n; m.geometry = f.molde!.niveles[n]; this.r.shadowMap.needsUpdate = true }
   }
   private pintarVida(f: Ficha3D, n: number, max: number) {
     if (f.heridas === n) return
@@ -359,12 +458,15 @@ export class Escena3D {
       this.firmaTerreno = ft
       this.vaciar(this.terreno)
       this.hornear(piezas)
-      for (const z of piezas) { const g = construirPieza(z, this.mats, this.perfil.detalle); g.position.copy(V3(z)); g.rotation.y = (-z.g * Math.PI) / 180; g.userData.pieza = z.id; if (z.id === o.pieza) { const k = new T.Mesh(new T.BoxGeometry(z.an + 0.5, 0.06, z.al + 0.5), new T.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.5 })); k.position.y = 0.05; g.add(k) } this.terreno.add(g) }
+      for (const z of piezas) { const g = construirPieza(z, this.mats, this.perfil.detalle); g.position.copy(V3(z)); g.rotation.y = (-z.g * Math.PI) / 180; g.userData.pieza = z.id; g.userData.tipo = z.tipo; if (this.crece && ALTO_REAL[z.tipo]) g.scale.y = 1 + (ALTO_REAL[z.tipo] / ALTURA[z.tipo] - 1) * this.crece; if (z.id === o.pieza) { const k = new T.Mesh(new T.BoxGeometry(z.an + 0.5, 0.06, z.al + 0.5), new T.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.5 })); k.position.y = 0.05; g.add(k) } this.terreno.add(g) }
     }
     const objs = p.objetivos.map((x) => ({ ...x, ...(o.arrastre?.tipo === 'o' && o.arrastre.id === x.id ? o.arrastre.pos : {}), c: controlDe(p, x) })), fo = JSON.stringify(objs)
     if (fo !== this.firmaObjetivos) { this.firmaObjetivos = fo; this.vaciar(this.objetivos); objs.forEach((x, i) => this.objetivos.add(this.objetivo(p, x, i))) }
     const fm = JSON.stringify(p.marcadores)
     if (fm !== this.firmaMarcadores) { this.firmaMarcadores = fm; this.vaciar(this.marcadores); for (const m of p.marcadores) this.marcadores.add(this.marca(p, m)) }
+    // Los restos esperan a que se suelte la pieza o el objetivo que se está arrastrando.
+    const fr = JSON.stringify([p.terreno, p.objetivos.map((q) => [q.x, q.y]), p.suelo])
+    if (fr !== this.firmaRestos && !o.arrastre) { this.firmaRestos = fr; this.vaciar(this.restos); const g = construirRestos(p.terreno, p.objetivos, p.id, p.suelo, this.mats, this.perfil.detalle); if (g.children.length) this.restos.add(...g.children) }
     for (const u of p.unidades) {
       const f = this.fichas.get(u.id) ?? this.nueva(p, u), a = agenteDe(p, u), pos = o.arrastre?.tipo === 'u' && o.arrastre.id === u.id ? o.arrastre.pos : u.pos
       const visible = !!pos && (!u.caida || f.caida < 1)
@@ -373,6 +475,7 @@ export class Escena3D {
       this.pintarVida(f, u.heridas, a.heridas)
       f.activa = p.activa?.unidad === u.id
       const usada = p.fase === 'tiroteo' && !u.lista && !f.activa
+      f.usada = usada
       f.cara.color.set(usada ? 0x6b6b6b : 0xffffff); f.impreso.color.set(usada ? 0x5a5a5e : 0xffffff); f.impreso.emissiveIntensity = usada ? 0.08 : BRILLO; f.impreso.userData.brillo = f.impreso.emissiveIntensity
       f.aro.color.set(temaDe(f.familia).acento).multiplyScalar(usada ? 0.4 : 1)
       f.gemaMat.color.set(u.orden === 'trabar' ? 0xff8a34 : 0x6f8aa0); f.gemaMat.emissive.set(u.orden === 'trabar' ? 0xd9530c : 0x22384c)
@@ -381,6 +484,7 @@ export class Escena3D {
       f.gema.visible = u.orden === 'trabar'; f.capucha.visible = !f.gema.visible
       f.halo.uniforms.color.value.set(blanco || posible ? 0xff4a2e : f.activa ? 0xffe2a0 : temaDe(f.familia).vivo); f.halo.uniforms.activa.value = blanco ? 3 : posible ? 2 : f.activa ? 1 : 0
       f.halo.uniforms.op.value = blanco ? 1.25 : posible ? 0.7 : f.activa ? 1 : o.elegida === u.id ? 0.85 : p.fase === 'tiroteo' && !p.activa && u.lista && u.lado === p.turno ? 0.32 : 0
+      if (blanco) { const yo = p.activa && this.fichas.get(p.activa.unidad); if (yo) { this.encarar(yo, f.destino); this.encarar(f, yo.destino) } }
       f.alzaMeta = f.activa ? 0.24 : o.elegida === u.id ? 0.14 : 0
       if (!u.caida && f.caida) { f.caida = 0; f.cuerpo.scale.setScalar(1) }
     }
@@ -472,12 +576,12 @@ export class Escena3D {
     let espera = 0
     for (const x of xs) {
       if (x.t === 'disparo') { espera = this.disparar(x); continue }
-      if (x.t === 'golpe') { const a = this.fichas.get(x.de), b = this.fichas.get(x.a); if (a && b) { this.planoAccion(a, b, 1.6); const m = a.g.position.clone().lerp(b.g.position, 0.5).setY(0.6); m.y = 1; this.chispas(m, 26, 5, 0xffd27a, 0.12, 0.45); this.fx.rafaga(m, 3, 0.4, 0xffffff, 0.7, 0.12, 0); this.fogonazo(m, 0xffc070, 34); const d = b.g.position.clone().sub(a.g.position).normalize(); this.empujar(b, d, 7); this.empujar(a, d, 3) } continue }
+      if (x.t === 'golpe') { const a = this.fichas.get(x.de), b = this.fichas.get(x.a); if (a && b) { this.encarar(a, b.g.position); this.encarar(b, a.g.position); this.planoAccion(a, b, 1.6); const m = a.g.position.clone().lerp(b.g.position, 0.5).setY(0.6); m.y = 1; this.chispas(m, 26, 5, 0xffd27a, 0.12, 0.45); this.fx.rafaga(m, 3, 0.4, 0xffffff, 0.7, 0.12, 0); this.fogonazo(m, 0xffc070, 34); const d = b.g.position.clone().sub(a.g.position).normalize(); this.empujar(b, d, 7); this.empujar(a, d, 3) } continue }
       const f = this.fichas.get(x.id)
       if (!f) continue
       if (x.t === 'mover') {
         const pts = x.ruta.map((q) => V3(q, this.altura(q.x, q.y))), l = pts.slice(1).reduce((s, q, i) => s + q.distanceTo(pts[i]), 0)
-        if (!this.dormida && pts.length > 1 && l > 0.05) { f.ruta = { pts, t: 0, dura: Math.min(1.5, 0.28 + l * 0.11) }; f.g.position.copy(pts[0]) }
+        if (!this.dormida && pts.length > 1 && l > 0.05) { f.ruta = { pts, t: 0, dura: Math.min(1.5, 0.28 + l * 0.11) }; f.g.position.copy(pts[0]); this.encarar(f, pts[1]) }
       } else if (x.t === 'dano') this.luego(espera, () => { f.golpe = 1; f.destello = 1; const q = f.g.position.clone(); q.y += 0.9; this.chispas(q, 22, 3.6, 0xff6a3a, 0.11, 0.55); this.humear(q, 3, 0x2a2624, 0.5, 0.9); this.empujar(f, new T.Vector3((Math.random() - 0.5), 0, -0.6), 3 + x.n); this.flotar(`−${x.n}`, q, 'dano'); if (x.n >= 5) this.temblor = Math.min(0.5, x.n * 0.05) })
       else if (x.t === 'curar') { this.flotar(`+${x.n}`, f.g.position.clone().setY(0.6), 'curar'); this.fx.rafaga(f.g.position.clone().setY(0.4), 14, 1.6, 0x9be07a, 0.12, 0.8, 1.5) }
       else if (x.t === 'caer') this.luego(espera + 0.12, () => { f.g.visible = true; f.caida = 0.001; this.planoCorto(f); this.luego(0.42, () => { const q = f.g.position.clone(); q.y += 0.15; this.humear(q, 9, 0x6a6052, 0.8, 1.5); this.chispas(q, 10, 2.4, 0xffb060, 0.09, 0.7); this.temblor = Math.max(this.temblor, 0.12) }) })
@@ -524,7 +628,8 @@ export class Escena3D {
   private disparar(x: Extract<Animacion, { t: 'disparo' }>): number {
     const a = this.fichas.get(x.de), b = this.fichas.get(x.a), e = ESTILO[x.estilo]
     if (!a || !b || this.dormida) return 0
-    const de = a.g.position.clone().setY(a.g.position.y + 0.3 + a.alto * 0.52), hasta = b.g.position.clone().setY(b.g.position.y + 0.3 + b.alto * 0.45), dir = hasta.clone().sub(de).normalize()
+    this.encarar(a, b.g.position)
+    const de = a.g.position.clone().setY(a.g.position.y + this.boca(a)), hasta = b.g.position.clone().setY(b.g.position.y + this.boca(b) * 0.88), dir = hasta.clone().sub(de).normalize()
     this.empujar(a, dir, -2.5)
     this.planoAccion(a, b, 1.9)
     if (x.estilo === 'fuego') {
@@ -566,7 +671,7 @@ export class Escena3D {
     setTimeout(() => { el.remove(); this.etiquetas = this.etiquetas.filter((x) => x !== e) }, 1500)
   }
   /** Lleva todo a su estado final sin animar (pestaña oculta o movimiento reducido). */
-  private asentar() { for (const f of this.fichas.values()) { f.ruta = null; f.g.position.copy(f.destino); f.alza = f.alzaMeta; f.golpe = f.destello = f.giro = 0; f.osc = { x: 0, z: 0, vx: 0, vz: 0 }; f.antes.copy(f.g.position); const caido = this.p?.unidades.find((u) => u.id === f.id)?.caida; if (caido) { f.caida = 1; f.g.visible = false } } }
+  private asentar() { for (const f of this.fichas.values()) { f.ruta = null; f.rumbo = f.rumboMeta; f.g.position.copy(f.destino); f.alza = f.alzaMeta; f.golpe = f.destello = f.giro = 0; f.osc = { x: 0, z: 0, vx: 0, vz: 0 }; f.antes.copy(f.g.position); const caido = this.p?.unidades.find((u) => u.id === f.id)?.caida; if (caido) { f.caida = 1; f.g.visible = false } } }
 
   /** Quita de golpe proyectiles, ondas y destellos a medias. */
   private apagarEfectos() {
@@ -595,6 +700,8 @@ export class Escena3D {
         if (f.ruta.t >= 1) { f.ruta = null; f.g.position.copy(f.destino); this.humear(f.destino.clone().setY(f.destino.y + 0.05), 4, 0x6e6455, 0.5, 0.8, 0.1) }
         mueve = true
       }
+      if (f.ruta && f.mini) { const { pts } = f.ruta, i = Math.min(pts.length - 2, Math.floor(f.ruta.t * (pts.length - 1))); this.encarar(f, pts[i + 1]) }
+      const gira = Math.atan2(Math.sin(f.rumboMeta - f.rumbo), Math.cos(f.rumboMeta - f.rumbo)); if (Math.abs(gira) > 0.004) { f.rumbo += gira * Math.min(1, dt * 9); if (f.mini) mueve = true } else f.rumbo = f.rumboMeta
       if (Math.abs(f.alza - f.alzaMeta) > 0.002) { f.alza += (f.alzaMeta - f.alza) * Math.min(1, dt * 11); mueve = true }
       f.cuerpo.position.set(f.golpe ? Math.sin(this.tiempo * 70) * 0.06 * f.golpe : 0, f.alza + (f.activa && this.alta ? Math.sin(this.tiempo * 2.4) * 0.025 : 0), 0)
       // El acrílico cede con la inercia del movimiento y con cada impacto, y vuelve a su sitio.
@@ -623,9 +730,9 @@ export class Escena3D {
     this.destellos = this.destellos.filter((d) => d.t < d.dura)
     if (this.corto && this.tiempo > this.corto.hasta) { const c = this.corto; this.corto = null; this.volar(c.objetivo, c.camara, false, 0.9); this.encuadre = c.encuadre }
     if (this.vuelo) { const v = this.vuelo; v.t = Math.min(1, v.t + dt / v.dura); const k = suave(v.t); this.mando.target.lerpVectors(v.desde, v.hasta, k); this.camara.position.lerpVectors(v.camDe, v.camA, k); if (v.t >= 1) this.vuelo = null; vivo = true }
-    if (this.mando.update(dt)) vivo = true
+    if (this.pov) { if (this.moverPov(Math.min(0.25, real))) vivo = true } else if (this.mando.update(dt)) vivo = true
     // En reposo se dibuja a ritmo bajo; sin nada que mover, no se dibuja.
-    const quieto = !(this.alta && (this.visual.atmosfera || this.p?.activa)), ambiente = (!quieto || this.capas.anima) && this.tiempo - this.ultimo > (this.capas.anima ? 0.022 : 0.04)
+    const quieto = !this.pov && !(this.alta && (this.visual.atmosfera || this.p?.activa)), ambiente = (!quieto || this.capas.anima) && this.tiempo - this.ultimo > (this.capas.anima ? 0.022 : 0.04)
     if (vivo || this.sucio || ambiente) this.pintar()
     if (this.adapta && vivo && real < 0.5) this.vigilar(real)
   }
@@ -645,27 +752,29 @@ export class Escena3D {
     this.capas.tiempo.value = this.tiempoGpu.value = this.tiempo
     if (this.vida.grupo.visible) this.vida.animar(this.tiempo)
     this.braseros.forEach((l, i) => { l.intensity = 13 + Math.sin(this.tiempo * 7 + i * 2) * 1.8 + Math.sin(this.tiempo * 17 + i) * 1.4 })
-    this.orientar()
+    this.orientar(); this.focales.ajustar(this.camara, !!this.pov)
     for (const f of this.fichas.values()) if (f.g.visible) this.posar(f)
     // Desde arriba, el cristal y su haz se apartan para leer el número.
     for (const g of this.objetivos.children) for (const c of g.children) if (c.userData.alto) c.visible = this.polar > 0.3
     // Luz de contra: siempre desde el lado opuesto a la cámara, para recortar las siluetas.
     const cp = this.camara.position, o = this.mando.target
     this.contra.position.set(o.x - Math.sin(this.azimut) * 20, 3.6, o.z - Math.cos(this.azimut) * 20); this.contra.target.position.copy(o)
-    for (const l of this.nave.lados) l.g.visible = (l.eje === 'x' ? cp.x : cp.z) * l.s < 26
-    if (this.revelado) { const d = cp.distanceTo(o); this.revelado.foco = d; this.revelado.campo = this.perfil.oclusion ? T.MathUtils.lerp(1, 0.3, T.MathUtils.smoothstep(d, 16, 44)) * T.MathUtils.smoothstep(this.polar, 0.25, 0.6) : 0 }
+    for (const l of this.nave.lados) l.g.visible = !!this.pov || (l.eje === 'x' ? cp.x : cp.z) * l.s < 26
+    if (this.pov && this.revelado) { this.revelado.campo = 0 } else if (this.revelado) { const d = cp.distanceTo(o); this.revelado.foco = d; this.revelado.campo = this.perfil.oclusion ? T.MathUtils.lerp(1, 0.3, T.MathUtils.smoothstep(d, 16, 44)) * T.MathUtils.smoothstep(this.polar, 0.25, 0.6) : 0 }
     const t = this.temblor, off = t > 0.01 ? new T.Vector3((Math.random() - 0.5) * t, (Math.random() - 0.5) * t, (Math.random() - 0.5) * t) : null
     if (off) { this.camara.position.add(off); this.temblor *= 0.86; this.sucio = true }
     if (this.revelado) this.revelado.pintar(this.escena, this.camara, this.tiempo); else this.r.render(this.escena, this.camara)
     if (off) this.camara.position.sub(off)
     const w = this.lienzo.clientWidth, h = this.lienzo.clientHeight, v = new T.Vector3()
-    for (const e of this.etiquetas) { if (e.mide) e.el.style.fontSize = `${Math.max(12, Math.min(44, (e.mide * h) / (2 * Math.tan((this.camara.fov * Math.PI) / 360) * this.camara.position.distanceTo(e.p)))).toFixed(1)}px`; v.copy(e.p).project(this.camara); e.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -50%)`; e.el.hidden = v.z > 1 }
+    if (this.pov) this.pov.marcar(this.marcas, (id) => { const f = this.fichas.get(id); return f && f.g.visible ? { pies: f.g.position, alto: GROSOR + f.alto, r: f.r } : null }, this.camara, w, h, (id) => this.oye.onToque({ punto: { x: 0, y: 0 }, unidad: id, pieza: null, objetivo: null }))
+    for (const e of this.etiquetas) { if (e.mide) e.el.style.fontSize = `${Math.max(12, Math.min(44, (e.mide * h) / (2 * Math.tan((this.camara.fov * Math.PI) / 360) * this.camara.position.distanceTo(e.p)))).toFixed(1)}px`; v.copy(e.p).project(this.camara); e.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%, -50%)`; e.el.hidden = v.z > 1 || (!!this.pov && e.el.className === 'rotulo') }
     for (const [id, el] of this.placas) {
       const f = this.fichas.get(id)
-      if (!f) continue
+      el.hidden = !!this.pov
+      if (!f || this.pov) continue
       // De lejos solo se escriben las heridas: el nombre taparía a los vecinos.
       el.toggleAttribute('data-mini', this.escala.value / this.r.getPixelRatio() / this.camara.position.distanceTo(f.g.position) < 25)
-      v.set(0, f.pie.visible ? 1.04 : 0, 0); if (f.pie.visible) f.pie.localToWorld(v); else v.copy(f.g.position).setY(f.g.position.y + 0.5); v.project(this.camara)
+      v.set(0, f.pie.visible ? 1.04 : 0, 0); if (f.pie.visible) f.pie.localToWorld(v); else v.copy(f.g.position).setY(f.g.position.y + (this.esculpida(f) && f.mini!.visible ? GROSOR + Math.min(f.alto, f.molde!.ficha.ojo + 0.55) : 0.5)); v.project(this.camara)
       // La placa nunca sale del tablero ni tapa su borde.
       const an = el.offsetWidth / 2 + 4, al = el.offsetHeight + 4
       el.style.transform = `translate(${T.MathUtils.clamp(((v.x + 1) / 2) * w, an, Math.max(an, w - an))}px, ${T.MathUtils.clamp(((1 - v.y) / 2) * h, al, h - 4)}px) translate(-50%, -100%)`
@@ -682,7 +791,7 @@ export class Escena3D {
     const q = new T.Vector3()
     if (!this.rayo.ray.intersectPlane(this.plano, q)) return null
     const sube = (o: T.Object3D | null, k: string): string | null => { for (; o; o = o.parent) if (o.userData[k]) return o.userData[k] as string; return null }
-    const u = this.rayo.intersectObjects([...this.fichas.values()].filter((f) => f.g.visible).flatMap((f) => (f.pie.visible ? f.toques : [f.toques[0]])), false)[0]
+    const u = this.rayo.intersectObjects([...this.fichas.values()].filter((f) => f.g.visible).filter((f) => f.id !== this.pov?.id).flatMap((f) => (f.pie.visible ? f.toques.slice(0, 2) : this.esculpida(f) && f.mini!.visible ? [f.toques[0], f.toques[2]] : [f.toques[0]])), false)[0]
     const z = this.rayo.intersectObjects(this.terreno.children, true)[0], o = this.rayo.intersectObjects(this.objetivos.children, true).find((i) => i.object.type === 'Mesh' && (i.object as T.Mesh).geometry.type !== 'BufferGeometry')
     // Sobre una plataforma, el punto se toma en su superficie.
     const pieza = z ? sube(z.object, 'pieza') : null, alta = pieza && this.p?.terreno.find((t) => t.id === pieza && ['plataforma', 'contenedor'].includes(t.tipo))
@@ -697,19 +806,29 @@ export class Escena3D {
     const c = this.lienzo
     let inicio: { x: number; y: number; t: Toque; agarra: ReturnType<Oyentes['agarrable']>; movido: boolean; /** Del punto tocado al centro de la ficha */ dx: number; dy: number } | null = null, dedos = 0
     let larga = 0, derecho: { x: number; y: number } | null = null
-    const baja = (e: PointerEvent) => { dedos++; clearTimeout(larga); if (e.button === 2) derecho = { x: e.clientX, y: e.clientY }; const t = this.apuntar(e); if (e.button || !t || dedos > 1) { inicio = null; return } const agarra = this.oye.agarrable(t); if (agarra) { this.mando.enabled = false; c.setPointerCapture(e.pointerId) } const f = agarra?.tipo === 'u' ? this.fichas.get(agarra.id) : null; inicio = { x: e.clientX, y: e.clientY, t, agarra, movido: false, dx: f ? f.destino.x + 15 - t.punto.x : 0, dy: f ? f.destino.z + 11 - t.punto.y : 0 }
+    let mirando: { x: number; y: number; x0: number; y0: number } | null = null, pinza = 0
+    const puntos = new Map<number, { x: number; y: number }>()
+    const baja = (e: PointerEvent) => { if (this.pov) { e.stopImmediatePropagation(); puntos.set(e.pointerId, { x: e.clientX, y: e.clientY }); c.setPointerCapture(e.pointerId); mirando = puntos.size === 1 ? { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY } : null; pinza = 0; return } dedos++; clearTimeout(larga); if (e.button === 2) derecho = { x: e.clientX, y: e.clientY }; const t = this.apuntar(e); if (e.button || !t || dedos > 1) { inicio = null; return } const agarra = this.oye.agarrable(t); if (agarra) { this.mando.enabled = false; c.setPointerCapture(e.pointerId) } const f = agarra?.tipo === 'u' ? this.fichas.get(agarra.id) : null; inicio = { x: e.clientX, y: e.clientY, t, agarra, movido: false, dx: f ? f.destino.x + 15 - t.punto.x : 0, dy: f ? f.destino.z + 11 - t.punto.y : 0 }
       // Dejar el dedo quieto medio segundo equivale al clic derecho.
       if (e.pointerType !== 'mouse' && !agarra) larga = window.setTimeout(() => { if (inicio && !inicio.movido && dedos === 1) { const u = inicio.t.unidad; inicio = null; if (u) { navigator.vibrate?.(12); this.oye.onMenu(u, e.clientX, e.clientY) } } }, 480) }
     const mueve = (e: PointerEvent) => {
+      if (this.pov) {
+        if (puntos.has(e.pointerId)) puntos.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        if (puntos.size === 2) { const [a, b] = [...puntos.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinza) this.pov.optica(d / pinza); pinza = d; this.sucio = true }
+        else if (mirando) { this.pov.girar(e.clientX - mirando.x, e.clientY - mirando.y); mirando.x = e.clientX; mirando.y = e.clientY; this.sucio = true }
+        return
+      }
       if (inicio && Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 7) { inicio.movido = true; clearTimeout(larga) }
       const t = this.apuntar(e)
       if (inicio?.agarra) { if (inicio.movido && t) this.oye.onArrastre(inicio.agarra, { x: Math.round((t.punto.x + inicio.dx) * 20) / 20, y: Math.round((t.punto.y + inicio.dy) * 20) / 20 }); return }
       if (e.pointerType === 'mouse' && !e.buttons) { this.oye.onCursor(t?.punto ?? null, t?.unidad ?? null); c.style.cursor = t?.unidad ? 'pointer' : '' }
     }
-    const sube = (e: PointerEvent) => { clearTimeout(larga); dedos = Math.max(0, dedos - 1); if (derecho && e.button === 2) { const d = derecho; derecho = null; if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) { const t = this.apuntar(e); this.oye.onMenu(t?.unidad ?? null, e.clientX, e.clientY) } } const i = inicio; inicio = null; this.mando.enabled = true; if (!i) return; if (i.agarra && i.movido) this.oye.onArrastre(i.agarra, { x: NaN, y: NaN }); else if (!i.movido) this.oye.onToque(i.t) }
-    const cancela = () => { clearTimeout(larga); dedos = 0; inicio = null; this.mando.enabled = true }, sale = () => this.oye.onCursor(null, null)
+    const sube = (e: PointerEvent) => { if (this.pov || puntos.size) { const m = mirando; puntos.delete(e.pointerId); mirando = null; if (this.pov && m && Math.hypot(e.clientX - m.x0, e.clientY - m.y0) < 7) { const t = this.apuntar(e); if (t?.unidad) this.oye.onToque(t) } return } clearTimeout(larga); dedos = Math.max(0, dedos - 1); if (derecho && e.button === 2) { const d = derecho; derecho = null; if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) { const t = this.apuntar(e); this.oye.onMenu(t?.unidad ?? null, e.clientX, e.clientY) } } const i = inicio; inicio = null; this.mando.enabled = true; if (!i) return; if (i.agarra && i.movido) this.oye.onArrastre(i.agarra, { x: NaN, y: NaN }); else if (!i.movido) this.oye.onToque(i.t) }
+    const rueda = (e: WheelEvent) => { if (this.pov) { e.preventDefault(); e.stopImmediatePropagation(); this.pov.optica(e.deltaY < 0 ? 1.1 : 0.91); this.sucio = true } }
+    c.addEventListener('wheel', rueda, { capture: true, passive: false })
+    const cancela = () => { puntos.clear(); mirando = null; clearTimeout(larga); dedos = 0; inicio = null; this.mando.enabled = true }, sale = () => this.oye.onCursor(null, null)
     c.addEventListener('pointerdown', baja, { capture: true }); c.addEventListener('pointermove', mueve); c.addEventListener('pointerup', sube); c.addEventListener('pointercancel', cancela); c.addEventListener('pointerleave', sale)
-    this.quitarEscuchas = () => { c.removeEventListener('pointerdown', baja, { capture: true }); c.removeEventListener('pointermove', mueve); c.removeEventListener('pointerup', sube); c.removeEventListener('pointercancel', cancela); c.removeEventListener('pointerleave', sale) }
+    this.quitarEscuchas = () => { c.removeEventListener('wheel', rueda, { capture: true }); c.removeEventListener('pointerdown', baja, { capture: true }); c.removeEventListener('pointermove', mueve); c.removeEventListener('pointerup', sube); c.removeEventListener('pointercancel', cancela); c.removeEventListener('pointerleave', sale) }
   }
   /** Punto de pantalla de una posición del tablero: lo usan el tutorial y las pruebas. */
   enPantalla(q: Punto): { x: number; y: number } { const v = V3(q, 0.1).project(this.camara), c = this.lienzo.getBoundingClientRect(); return { x: c.left + ((v.x + 1) / 2) * c.width, y: c.top + ((1 - v.y) / 2) * c.height } }
@@ -718,7 +837,7 @@ export class Escena3D {
     this.lienzo.removeEventListener('webglcontextlost', this.perdido)
     cancelAnimationFrame(this.id)
     this.quitarEscuchas()
-    this.ro.disconnect(); this.mando.dispose(); this.capas.limpiar(); this.fx.dispose(); this.humo.dispose(); this.revelado?.dispose(); this.nave.dispose(); this.vida.dispose()
+    this.pov?.soltar(); this.focales.dispose(); this.forja.dispose(); this.ro.disconnect(); this.mando.dispose(); this.capas.limpiar(); this.fx.dispose(); this.humo.dispose(); this.revelado?.dispose(); this.nave.dispose(); this.vida.dispose()
     this.escena.traverse((o) => { if (o instanceof T.Mesh || o instanceof T.Points) { o.geometry.dispose(); for (const m of [o.material].flat()) { const s = m as T.MeshStandardMaterial; for (const t of [s.map, s.normalMap, s.roughnessMap]) t?.dispose(); m.dispose() } } })
     this.entorno?.dispose(); this.ruido.dispose(); this.huella.mapa.dispose(); this.sol.shadow.dispose(); Object.values(this.mats).forEach((m) => (m as T.Material).dispose()); this.cantos.forEach((m) => m.dispose())
     this.recortes.forEach((k) => { k.mapa.dispose(); k.relieve?.dispose(); k.placa.dispose() })

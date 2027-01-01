@@ -56,7 +56,7 @@ function haz(pie: T.Vector3, radio: number, color: number, ruido: T.Texture, t: 
   const l = 20, g = new T.CylinderGeometry(radio * 0.72, radio, l, 28, 1, true).translate(0, l / 2, 0)
   const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { color: { value: new T.Color(color) }, ruido: { value: ruido }, t },
     vertexShader: 'varying vec3 vN; varying vec3 vV; varying float h; varying vec3 vP; void main(){ h=uv.y; vN=normalMatrix*normal; vec4 p=modelViewMatrix*vec4(position,1.); vV=-p.xyz; vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*p; }',
-    fragmentShader: 'uniform vec3 color; uniform sampler2D ruido; uniform float t; varying vec3 vN; varying vec3 vV; varying float h; varying vec3 vP; void main(){ float f=pow(abs(dot(normalize(vN),normalize(vV))),2.4); float n=texture2D(ruido,vP.xz*.045+vec2(t*.006,vP.y*.03-t*.01)).r; float a=f*smoothstep(0.,.05,h)*(1.-smoothstep(.25,.9,h))*(.35+n)*.075; gl_FragColor=vec4(color*a,1.); }' })
+    fragmentShader: 'uniform vec3 color; uniform sampler2D ruido; uniform float t; varying vec3 vN; varying vec3 vV; varying float h; varying vec3 vP; void main(){ float f=pow(clamp(abs(dot(normalize(vN+1e-5),normalize(vV))),0.,1.),2.4); float n=texture2D(ruido,vP.xz*.045+vec2(t*.006,vP.y*.03-t*.01)).r; float a=f*smoothstep(0.,.05,h)*(1.-smoothstep(.25,.9,h))*(.35+n)*.075; gl_FragColor=vec4(color*a,1.); }' })
   const k = new T.Mesh(g, m)
   k.position.copy(pie); k.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), RUMBO_SOL.clone().normalize()); k.renderOrder = 9
   return k
@@ -121,6 +121,22 @@ export function crearNave(f: Perfil, mats: Materiales, ruido: T.Texture, t: { va
     vestir(a) { vidrio.color.set(a.ventana).multiplyScalar(f.post ? 0.55 : 0.3); claros.color.set(a.haz).multiplyScalar(0.5); atmosfera.traverse((o) => { const u = ((o as T.Mesh).material as T.ShaderMaterial | undefined)?.uniforms; if (u?.color) u.color.value.set(o.name === 'niebla' ? a.cielo : a.haz) }) },
     dispose() { grupo.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose() }); atmosfera.traverse((o) => { const m = (o as T.Mesh).material as T.Material | undefined; m?.dispose() }); propios.forEach((x) => x.dispose()) },
   }
+}
+
+/** Telón de la nave para los niveles que no la construyen: columnas y ventanales pintados en un cilindro. Solo se ve desde los ojos de un agente. */
+export function crearTelon(ruido: T.Texture): T.Mesh<T.CylinderGeometry, T.ShaderMaterial> {
+  const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: { ruido: { value: ruido }, bruma: { value: new T.Color() }, luz: { value: new T.Color() } }, vertexShader: 'varying vec2 q; void main(){ q=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform sampler2D ruido; uniform vec3 bruma; uniform vec3 luz; varying vec2 q;
+void main(){ float u=q.x*26., x=fract(u)-.5, y=q.y*46.-4., n=texture2D(ruido,vec2(q.x*9.,q.y*2.)).r; vec3 c=bruma*(1.1+n*1.1);
+  float ancho=.24, arco=y<17.?ancho:sqrt(max(0.,1.-pow((y-17.)/5.5,1.6)))*ancho, v=smoothstep(arco+.012,arco-.012,abs(x))*step(6.,y)*step(y,22.5);
+  float reja=step(.02,abs(x))*step(.06,abs(fract(y*.42)-.5)); c=mix(c,luz*(.34+.3*n)*(1.-.4*smoothstep(8.,22.,y)),v*reja);
+  float col=smoothstep(.5,.4,.5-abs(x))*0.+smoothstep(.36,.4,abs(x)); c=mix(c,bruma*(1.9+2.2*(abs(x)-.36)/.14)+vec3(.02),col*.8);
+  c=mix(c,bruma*.8,smoothstep(20.,40.,y)); c+=luz*.05*exp(-abs(y-3.)*.3); gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}` })
+  const k = new T.Mesh(new T.CylinderGeometry(58, 58, 46, 48, 1, true).translate(0, 15, 0), m); k.visible = false; k.renderOrder = -5
+  return k
 }
 
 export const BRASEROS: [number, number][] = [[-1, -1], [1, -1], [-1, 1], [1, 1]]

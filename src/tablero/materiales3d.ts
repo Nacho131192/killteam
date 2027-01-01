@@ -83,7 +83,7 @@ export function envejecer(m: T.MeshStandardMaterial, ruido: T.Texture, v: Vejez)
 
 export interface Materiales {
   piedra: T.MeshStandardMaterial; talla: T.MeshStandardMaterial; metal: T.MeshStandardMaterial; oscuro: T.MeshStandardMaterial; oxido: T.MeshStandardMaterial; pintura: T.MeshStandardMaterial; laton: T.MeshStandardMaterial; saco: T.MeshStandardMaterial; goma: T.MeshStandardMaterial
-  cristal: T.MeshPhysicalMaterial; brasa: T.MeshBasicMaterial; lumen: T.MeshBasicMaterial; frio: T.MeshBasicMaterial; sombra: T.MeshBasicMaterial
+  charco: T.MeshStandardMaterial; cristal: T.MeshPhysicalMaterial; brasa: T.MeshBasicMaterial; lumen: T.MeshBasicMaterial; frio: T.MeshBasicMaterial; sombra: T.MeshBasicMaterial
 }
 export const CLAVES_VEJEZ = ['piedra', 'talla', 'metal', 'oscuro', 'oxido', 'pintura', 'laton', 'saco', 'goma'] as const
 
@@ -107,6 +107,7 @@ export function crearMateriales(cargador: T.TextureLoader, f: Perfil, ruido: T.T
     laton: m({}, 0x94703a, 0.46, 0.85, { filo: 0.02, desnudo: 0xc9a15a, oxido: 0, polvo: 0.25, hollin: 0.5, metal: true }),
     saco: m({ normalMap: sillar.normalMap, normalScale: new T.Vector2(0.5, 0.5) }, 0x7a6a4c, 0.97, 0, { filo: 0.001, desnudo: 0x8a7a5c, oxido: 0, polvo: 0.6, hollin: 0.9, metal: false }),
     goma: m({}, 0x15171a, 0.7, 0.05, { filo: 0.001, desnudo: 0x222222, oxido: 0, polvo: 0.5, hollin: 0.4, metal: false }),
+    charco: new T.MeshStandardMaterial({ color: 0x2a2723, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
     cristal: new T.MeshPhysicalMaterial(f.refracta ? { color: 0xffffff, roughness: 0.08, metalness: 0, transmission: 1, thickness: 0.6, ior: 1.5, dispersion: 1.5, attenuationDistance: 1.2, attenuationColor: new T.Color(0xfff0d0), clearcoat: 1 } : { color: 0xd8e4ea, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.4, clearcoat: f.post ? 1 : 0 }),
     brasa: luz(0xff7a22, 3.2), lumen: luz(0xffc878, 3.4), frio: luz(0x9fd8ff, 2.6),
     sombra: new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0.85, polygonOffset: true, polygonOffsetFactor: -2 }),

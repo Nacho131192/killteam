@@ -7,7 +7,7 @@ export type Calidad = 'auto' | 'ultra' | 'alta' | 'media' | 'baja' | 'plano'
 export interface SalaGuardada { codigo: string; testigo: string; lado: 0 | 1; partida: string }
 const CLAVE = 'hyc.ajustes'
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
-const base: Ajustes = { volumen: 0.6, silencio: false, ambiente: false, particulas: !quieto, tutorialVisto: false, calidad: 'auto', capas: { control: true, amenaza: false, alcance: true, rastro: true }, seguir: false, ritmoIA: 'normal', intenciones: true, nivelIA: 'veterano', distancia: false, dados: 'bandeja', visual: { standees: true, atmosfera: true, post: true, cine: !quieto }, sala: null }
+const base: Ajustes = { volumen: 0.6, silencio: false, ambiente: false, particulas: !quieto, tutorialVisto: false, calidad: 'auto', capas: { control: true, amenaza: false, alcance: true, rastro: true }, seguir: false, ritmoIA: 'normal', intenciones: true, nivelIA: 'veterano', distancia: false, dados: 'bandeja', visual: { minis: true, standees: true, atmosfera: true, post: true, cine: !quieto }, sala: null }
 export const leerLocal = <T,>(k: string, defecto: T): T => { try { const s = localStorage.getItem(k); return s ? (JSON.parse(s) as T) : defecto } catch { return defecto } }
 /** Devuelve false si el navegador no deja guardar (modo privado o espacio agotado). */
 export const guardarLocal = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }

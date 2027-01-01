@@ -38,4 +38,4 @@ export const PERFILES: Record<Nivel3D, Perfil> = {
   baja: { detalle: 0, sombra: 0, densidad: 1, aniso: 1, hd: false, envejece: false, post: false, oclusion: false, volumen: 0, lente: false, refracta: false, luces: false, nave: false, motas: 0, chispas: 0.35 },
 }
 /** Capas visuales que se encienden y apagan por separado en los ajustes. */
-export interface CapasVisuales { standees: boolean; atmosfera: boolean; post: boolean; cine: boolean; /** Encuadra a quien ataca y a su blanco */ accion?: boolean }
+export interface CapasVisuales { /** Esculturas de Blender en lugar de recortes. Si falta, encendidas */ minis?: boolean; standees: boolean; atmosfera: boolean; post: boolean; cine: boolean; /** Encuadra a quien ataca y a su blanco */ accion?: boolean }

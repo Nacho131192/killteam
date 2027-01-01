@@ -7,6 +7,6 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url)
   if (e.request.method !== 'GET' || u.origin !== location.origin) return
   const guardar = (r) => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(CACHE).then((x) => x.put(e.request, c))) } return r }
-  if (e.request.mode === 'navigate' || !/\/(assets|arte)\//.test(u.pathname)) e.respondWith(fetch(e.request).then(guardar).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('./'))))
+  if (e.request.mode === 'navigate' || !/\/(assets|arte|descodifica)\//.test(u.pathname)) e.respondWith(fetch(e.request).then(guardar).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('./'))))
   else e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then(guardar)))
 })

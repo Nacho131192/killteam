@@ -27,7 +27,7 @@ export default function Tablero3D({ p, ps, mascara, elegida, arrastre, pieza, mi
     const baja = alCambiarAjustes(() => { const v = ajustes().visual; if (v !== visual) { visual = v; s.capasVisuales(v) } })
     previa.current = null
     if (import.meta.env.DEV) (window as unknown as { escena3d: Escena3D }).escena3d = s
-    onCamara({ acercar: (k) => s.acercar(k), vista: (v) => s.vista(v), desplazar: (x, z) => s.desplazar(x, z), enfocar: (id, cerca) => s.enfocar(id, cerca), enPantalla: (q) => s.enPantalla(q) } satisfies Camara)
+    onCamara({ acercar: (k) => s.acercar(k), vista: (v) => s.vista(v), desplazar: (x, z) => s.desplazar(x, z), enfocar: (id, cerca) => s.enfocar(id, cerca), enPantalla: (q) => s.enPantalla(q), puntoDeVista: (id, a) => s.puntoDeVista(id, a), marcar: (ms) => s.marcar(ms), mirarA: (id) => s.mirarA(id), girarVista: (x, y) => s.girarVista(x, y), optica: (k) => s.optica(k) } satisfies Camara)
     return () => { baja(); esc.current = null; onCamara(null); s.dispose() }
   }, [nivel])
   useEffect(() => {

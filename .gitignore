@@ -11,3 +11,8 @@ informe-pdf*
 .impeccable/
 *.log
 .DS_Store
+
+# Salida en bruto de Blender (se empaqueta en public/miniaturas)
+/forja/
+__pycache__/
+*.blend1

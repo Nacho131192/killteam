@@ -7,6 +7,7 @@ import { ir } from '../estado/ruta'
 import { NIVELES } from '../ia/niveles'
 import { cerrarSala, mando, miLado, useSesion } from '../red/sesion'
 import { sonar } from '../audio/sonido'
+import { puedeMirar } from '../motor/mirada'
 import { normal } from '../motor/reglasArma'
 import { radioPeana } from '../motor/geometria'
 import { activar, agenteDe, armasDe, contagiado, escaneado, gradoBajas, lesionado, listas, lpaDe, marcador, movDe, otro, peorImpactar, unidad, type Partida, type Unidad } from '../motor/partida'
@@ -24,6 +25,7 @@ import { Final } from './Final'
 import { compacto, useCompacto } from '../estado/pantalla'
 import { Muelle, usarAccion } from './Muelle'
 import { Rueda, type Llamada } from './Rueda'
+import { Visor } from './Visor'
 import { AvisoTurno, Telon } from './Telon'
 import { FichasPropias, OfertaPendiente } from './Usos'
 import { Compendio } from './Reglas'
@@ -31,7 +33,7 @@ import { BotonesResumen } from './Resumen'
 import { IntercambioPaquetes } from './Sala'
 
 const FASES: Record<Partida['fase'], string> = { despliegue: 'Despliegue', iniciativa: 'Iniciativa', gambitos: 'Gambitos', tiroteo: 'Tiroteo', puntuacion: 'Puntuación', fin: 'Final' }
-export const ATAJOS: [string, string][] = [['R', 'Reposicionarse'], ['C', 'Correr'], ['G', 'Cargar'], ['B', 'Retroceder'], ['D', 'Disparar'], ['F', 'Combatir'], ['T', 'Activar trabado'], ['O', 'Activar oculto'], ['E', 'Terminar activación'], ['Tab', 'Siguiente agente listo'], ['Intro', 'Confirmar'], ['Esc', 'Cancelar o soltar'], ['Q', 'Rueda de mando'], ['Clic derecho', 'Rueda sobre un agente'], ['Ctrl+Z', 'Deshacer'], ['Ctrl+Y', 'Rehacer'], ['M', 'Medir'], ['1 a 4', 'Capas del tablero'], ['+ y −', 'Acercar y alejar'], ['Flechas', 'Mover la cámara'], ['V', 'Vista desde arriba'], ['N', 'Vista inclinada'], ['L', 'Registro'], ['H', 'Esta ayuda']]
+export const ATAJOS: [string, string][] = [['R', 'Reposicionarse'], ['C', 'Correr'], ['G', 'Cargar'], ['B', 'Retroceder'], ['D', 'Disparar'], ['F', 'Combatir'], ['T', 'Activar trabado'], ['O', 'Activar oculto'], ['E', 'Terminar activación'], ['Tab', 'Siguiente agente listo'], ['Intro', 'Confirmar'], ['Esc', 'Cancelar o soltar'], ['Q', 'Rueda de mando'], ['Clic derecho', 'Rueda sobre un agente'], ['Ctrl+Z', 'Deshacer'], ['Ctrl+Y', 'Rehacer'], ['M', 'Medir'], ['1 a 4', 'Capas del tablero'], ['+ y −', 'Acercar y alejar'], ['Flechas', 'Mover la cámara'], ['P', 'Ver desde los ojos del agente'], ['V', 'Vista desde arriba'], ['N', 'Vista inclinada'], ['L', 'Registro'], ['H', 'Esta ayuda']]
 const TECLA: Record<string, string> = { r: 'reposicionarse', c: 'correr', g: 'cargar', b: 'retroceder', d: 'disparar', f: 'combatir' }
 
 export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAjustes: () => void; onTutorial: () => void }) {
@@ -41,7 +43,7 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
   const [rueda, setRueda] = useState<Llamada | null>(null)
   // Sin agente bajo el puntero, la rueda es la del que está activo.
   const llamar = (id: string | null, x: number, y: number) => { const u = id ?? p.activa?.unidad; if (!u || intencion?.t === 'editar' || p.fase === 'fin') return; sonar('pulsar'); setRueda({ unidad: u, x, y }) }
-  const camara = useRef<Camara | null>(null), sel = elegida ? p.unidades.find((u) => u.id === elegida) ?? null : null
+  const camara = useRef<Camara | null>(null), [cam3, setCam3] = useState<Camara | null>(null), sel = elegida ? p.unidades.find((u) => u.id === elegida) ?? null : null
   // Cualquier cambio de turno, de fase o de agente deja sin sentido lo que se estaba preparando.
   useEffect(() => { setIntencion((i) => (i?.t === 'medir' || i?.t === 'editar' ? i : null)) }, [p.activa?.unidad, p.fase, p.turno, !!p.asalto, p.id])
   // En pantallas compactas las acciones van en un cajón: se pliega solo cuando toca señalar en el tablero.
@@ -55,12 +57,19 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
     if (mueve && p.activa) { const id = p.activa.unidad, t = setTimeout(() => { cerca.current = true; camara.current?.enfocar(id, 27) }, 120); return () => clearTimeout(t) }
     if (cerca.current) { cerca.current = false; const t = setTimeout(() => camara.current?.vista('inclinada'), 900); return () => clearTimeout(t) }
   }, [mueve, estrecha])
-  const elegir = (id: string | null) => { setElegida(id) }
+  // Punto de vista: se mira desde quien está elegido o activo. Al volver, la selección queda como estaba.
+  const [pov, setPov] = useState<string | null>(null), antesPov = useRef<string | null>(null)
+  const ojos = [sel, p.activa ? unidad(p, p.activa.unidad) : null].find((u) => puedeMirar(p, u)) ?? null, hayPov = calidad !== 'plano' && !!cam3?.puntoDeVista
+  const entrar = () => { if (!ojos || !hayPov || intencion?.t === 'editar') return; antesPov.current = elegida; if (intencion && !['apuntar', 'trabar'].includes(intencion.t)) setIntencion(null); sonar('seleccionar'); setPest('mesa'); setRueda(null); setCajon(false); setPov(ojos.id) }
+  const salirPov = () => { setPov(null); setCajon(true); if (intencion?.t !== 'apuntar') setElegida(antesPov.current) }
+  useEffect(() => { if (!pov) return; const u = p.unidades.find((x) => x.id === pov); if (!puedeMirar(p, u) || p.fase === 'fin' || (intencion && !['apuntar', 'trabar'].includes(intencion.t))) setPov(null) }, [p, pov, intencion?.t])
+  useEffect(() => { setPov(null) }, [p.id, calidad])
+  const elegir = (id: string | null) => { const u = id && pov ? unidad(p, id) : null; if (u && u.lado === unidad(p, pov!).lado && puedeMirar(p, u)) setPov(u.id); setElegida(id) }
   const enfoque = a.seguir && p.activa ? p.activa.unidad : null
   const capasRef = useRef(a.capas)
   capasRef.current = a.capas
-  const est = useRef({ p, elegida, intencion, abierto, ficha, llamar })
-  est.current = { p, elegida, intencion, abierto, ficha, llamar }
+  const est = useRef({ p, elegida, intencion, abierto, ficha, llamar, pov, entrar, salirPov })
+  est.current = { p, elegida, intencion, abierto, ficha, llamar, pov, entrar, salirPov }
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
       const { p, elegida, intencion: i } = est.current, k = e.key, m = k.toLowerCase(), t = e.target as HTMLElement
@@ -68,6 +77,15 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
       if ((e.ctrlKey || e.metaKey) && (m === 'z' || m === 'y')) { e.preventDefault(); setIntencion(null); if (m === 'y' || e.shiftKey) rehacer(); else deshacer(); return }
       if (e.ctrlKey || e.metaKey || e.altKey) return
       const u = elegida ? p.unidades.find((x) => x.id === elegida) : null, cam = camara.current
+      if (m === 'p') { if (est.current.pov) est.current.salirPov(); else est.current.entrar(); return }
+      if (est.current.pov) {
+        // Dentro del visor, las teclas mueven la mirada; las de acción siguen valiendo.
+        if (k === 'Escape') { est.current.salirPov(); return }
+        if (k.startsWith('Arrow')) { e.preventDefault(); cam?.girarVista?.(k === 'ArrowLeft' ? 60 : k === 'ArrowRight' ? -60 : 0, k === 'ArrowUp' ? 36 : k === 'ArrowDown' ? -36 : 0); return }
+        if (k === 'Tab' && (t === document.body || t.closest('.tablero-zona'))) { e.preventDefault(); dispatchEvent(new CustomEvent('visor-pasar', { detail: e.shiftKey ? -1 : 1 })); return }
+        if (k === '+' || k === '=' || k === '-') { cam?.optica?.(k === '-' ? 0.8 : 1.25); return }
+        if (m === 'v' || m === 'n') { est.current.salirPov(); return }
+      }
       if (k === 'Escape') { if (i) setIntencion(null); else setElegida(null) }
       else if (k === 'Enter' && t.tagName !== 'BUTTON' && !t.closest('[data-unidad]')) document.querySelector<HTMLButtonElement>('.franja .fuerte, .muelle .disparar-pie .fuerte')?.click()
       else if (k === 'Tab' && p.fase === 'tiroteo' && !p.activa && !e.shiftKey && (t === document.body || t.closest('.tablero-zona'))) { const xs = listas(p, p.turno); if (xs.length) { e.preventDefault(); sonar('seleccionar'); setElegida(xs[(xs.findIndex((x) => x.id === elegida) + 1) % xs.length].id) } }
@@ -127,8 +145,10 @@ export function PantallaPartida({ p, onAjustes, onTutorial }: { p: Partida; onAj
       </div>
       {([0, 1] as Lado[]).map((l) => <Plantel key={l} p={p} l={l} plegado={plegados[l]} onPlegar={() => setPlegados((v) => v.map((x, i) => (i === l ? !x : x)))} elegida={elegida} onElegir={(id) => { elegir(id); if (compacto()) setPest('mesa') }} onFicha={setFicha} onEquipo={() => setAbierto(l ? 'equipo1' : 'equipo0')} />)}
       <div className="centro-mesa">
-        {p.modo === 'tablero' ? <div className="tablero-zona" data-guia="tablero"><Tablero p={p} elegida={elegida} onElegir={elegir} intencion={intencion} setIntencion={setIntencion} capas={a.capas} calidad={calidad} enfoque={enfoque} onMenu={llamar} onCamara={(c) => { camara.current = c; if (import.meta.env.DEV) (window as unknown as { camara: Camara | null }).camara = c }} />
+        {p.modo === 'tablero' ? <div className="tablero-zona" data-guia="tablero" data-pov={pov ? true : undefined} data-franja={senala || undefined}><Tablero p={p} elegida={elegida} onElegir={elegir} intencion={intencion} setIntencion={setIntencion} capas={a.capas} calidad={calidad} enfoque={enfoque} onMenu={llamar} onCamara={(c) => { camara.current = c; setCam3(c); if (import.meta.env.DEV) (window as unknown as { camara: Camara | null }).camara = c }} />
           <div className="tablero-zoom"><Boton chico icono="mas" aria-label="Acercar" onClick={() => camara.current?.acercar(1.35)} /><Boton chico icono="menos" aria-label="Alejar" onClick={() => camara.current?.acercar(0.74)} /><Boton chico icono="mapa" aria-label="Ver todo el tablero" onClick={() => camara.current?.vista('inclinada')} /></div>
+          {hayPov && !pov && ojos && intencion?.t !== 'editar' && p.fase !== 'fin' && <Boton mudo icono="pov" className="boton-pov" data-guia="pov" title={`Ver lo que ve ${ojos.nombre} (P)`} onClick={entrar}>Ver por sus ojos</Boton>}
+          {pov && hayPov && p.unidades.some((u) => u.id === pov) && <Visor p={p} quien={pov} arma={intencion?.t === 'apuntar' ? intencion.arma : null} elegido={intencion?.t === 'apuntar' ? intencion.blanco : elegida} camara={cam3} onSalir={salirPov} />}
           <Telon p={p} />
           <AvisoTablero p={p} intencion={intencion} setIntencion={setIntencion} /></div> : <Fisica p={p} />}
       </div>

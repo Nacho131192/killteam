@@ -31,20 +31,30 @@ El corte está en 1200 px (`src/estado/pantalla.ts` y `partida.css` usan el mism
 
 ## El tablero 3D
 
-Es solo aspecto: el motor no sabe que existe. Cada nivel tiene su presupuesto en `src/tablero/perfiles.ts`, y cada capa (standees, atmósfera, revelado, cámara de cine y encuadre de acción) se apaga por separado sin rehacer la escena.
+Es solo aspecto: el motor no sabe que existe. Cada nivel tiene su presupuesto en `src/tablero/perfiles.ts`, y cada capa (miniaturas, recortes, atmósfera, revelado, cámara de cine y encuadre de acción) se apaga por separado sin rehacer la escena.
 
 | Archivo | Qué hace |
 | --- | --- |
 | `materiales3d.ts` | Materiales PBR y el envejecido común: cantos, óxido, polvo y hollín |
 | `taller3d.ts` | Piezas achaflanadas que se funden en una malla por material |
 | `terreno3d.ts` | Escenografía. La huella de cada pieza es la de las reglas |
-| `standee3d.ts` | Troquelado del retrato, relieve, acrílico y peana |
+| `miniaturas.ts` | Carga las esculturas de Blender, las pinta en un solo material y elige su nivel de detalle |
+| `standee3d.ts` | Recorte del retrato, para quien apague las miniaturas, y peanas escénicas |
+| `pov3d.ts` | Cámara desde los ojos del agente y marcas sobre cada enemigo |
+| `focales3d.ts` | Coloso, reactor, pórtico y grúa que rodean la mesa |
 | `entorno3d.ts` | Entorno HDR por escenario, nave, mesa, haces, niebla y llamas |
 | `vida3d.ts` | Lo que se mueve fuera del marco: estandartes, incensarios, vapor, ventilador y cráneo mecánico. Nunca entra en el tablero |
 | `revelado.ts` | Oclusión, resplandor, enfoque, etalonaje, nitidez y luz en el aire: recorre cada rayo y pregunta al mapa de sombras, así que un muro corta el haz |
 | `src/ui/Figura.tsx` | Figura propia de cuerpo entero para quien no tiene foto |
 
-Reglas de lectura: la orden se distingue por forma y color, nada tapa el número de un objetivo, los bordes de área son nítidos y, visto desde arriba, el standee cede el sitio al medallón.
+Reglas de lectura: la orden se distingue por forma y color, nada tapa el número de un objetivo, los bordes de área son nítidos y, visto desde arriba, la figura cede el sitio al medallón.
+
+### La vista por los ojos del agente
+
+- **No opina.** Las marcas salen de `src/motor/mirada.ts`, que solo reúne lo que responde el motor. Si la imagen y la regla discrepan, manda la marca y dice el motivo.
+- **Lo que tapa, tapa de verdad.** Ningún adorno de un muro o un pilar sale de la huella de la regla, y sus extremos la llenan entera. Lo que no tapa nunca sube de 1,3". Si cambias `terreno3d.ts`, `pruebas/pov.test.ts` lo comprueba.
+- **Un botón para entrar y otro para volver**, siempre en el mismo sitio y de 50 px de alto como mínimo. En móvil, los nombres de las marcas se reducen a distancia y estado.
+- **Con movimiento reducido** no hay viaje de cámara: se cambia de vista al momento.
 
 ## Dados, decisiones y atajos
 

@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { ojiva } from './terreno3d'
-import { caja, cascote, azarDe, en, preparar } from './taller3d'
+import type { Materiales } from './materiales3d'
+import { caja, cascote, azarDe, en, preparar, Taller } from './taller3d'
 
 /** Proporción del recorte: 480 × 704 puntos, alto 1 y pies en el origen. */
 const W = 480, H = 704, PROP = W / H
@@ -125,4 +126,51 @@ export function peana(r: number, detalle: 0 | 1 | 2, grosor: number) {
   // Mordaza que sujeta la lengüeta del standee.
   const mordaza = [pon(caja(r * 1.02, 0.085, 0.045, 0.012), en(0, G * 0.98, 0.075)), pon(caja(r * 1.02, 0.085, 0.045, 0.012), en(0, G * 0.98, -0.075)), ...[-1, 1].map((s) => pon(caja(0.06, 0.12, 0.21, 0.015), en(s * r * 0.52, G * 0.98, 0)))]
   return { canto: junta(canto), aro: junta(aro), tapa: junta(tapa), mordaza: junta(mordaza) }
+}
+
+/** Recuerdo de cada linaje entre los cascotes de la peana. */
+const RASTRO: Record<string, 'hueso' | 'engranaje' | 'cristal' | 'hongo' | 'vela' | 'chatarra'> = { caos: 'hueso', horda: 'chatarra', plaga: 'hongo', enjambre: 'hongo', forja: 'engranaje', estirpe: 'engranaje', arcano: 'cristal', necropolis: 'cristal', sombra: 'hueso', fe: 'vela' }
+/**
+ * Peana escénica de las miniaturas: losas de la nave, parrilla de la fundición o barro de trinchera, con casquillos, cables,
+ * charcos y un rastro del linaje. Todo queda por debajo de los tobillos y dentro del aro, que sigue siendo lo que se lee.
+ */
+export function peanaEscena(r: number, detalle: 0 | 1 | 2, G: number, suelo: string, familia: string, variante: number, mats: Materiales, geos: Map<string, T.BufferGeometry>): T.Group {
+  const clave = `pe/${r.toFixed(2)}/${suelo}/${familia}/${variante}/`, grupo = new T.Group(), hechas = [...geos.keys()].filter((k) => k.startsWith(clave))
+  if (!hechas.length) {
+    const t = new Taller(), az = azarDe(clave), y = G * 0.72, top = G * 0.8, R = r * 0.84, seg = detalle > 1 ? 48 : 26, dentro = (q: number) => { const a = az() * 6.283, d = R * Math.sqrt(az()) * q; return [Math.cos(a) * d, Math.sin(a) * d] as const }
+    t.mas(suelo === 'placa' ? 'oscuro' : suelo === 'lodo' ? 'saco' : 'talla', new T.CylinderGeometry(R * 1.01, R * 1.01, 0.05, seg), en(0, y, 0))
+    if (detalle) {
+      if (suelo === 'placa') {
+        // Chapa con parrilla hundida, remaches y una manguera.
+        const n = Math.round(R / 0.055), lado = variante % 2 ? 1 : -1
+        for (let i = -n; i <= n; i++) { const x = (i / n) * R * 0.96, l = Math.sqrt(Math.max(0, R * R - x * x)); if (x * lado > -R * 0.1) t.caja('metal', 0.022, 0.035, l * 1.9, en(x, top - 0.005, 0), 0.005) }
+        t.mas('metal', new T.CylinderGeometry(R, R, 0.035, seg, 1, false, lado > 0 ? Math.PI : 0, Math.PI), en(0, top, 0))
+        for (let i = 0; i < 5; i++) { const a = (lado > 0 ? Math.PI : 0) + 0.3 + i * 0.63; t.mas('laton', new T.SphereGeometry(0.024, 7, 4), en(Math.sin(a) * R * 0.86, top + 0.02, Math.cos(a) * R * 0.86)) }
+        t.tubo('goma', [[-R * 0.85, top + 0.02, R * 0.2], [-R * 0.3, top + 0.03, R * 0.62], [R * 0.25, top + 0.025, R * 0.5], [R * 0.7, top + 0.01, R * 0.55]], 0.022, 6, 16, 0.5)
+      } else if (suelo === 'lodo') {
+        for (let i = 0; i < 9; i++) { const [x, z] = dentro(0.8), k = R * (0.16 + az() * 0.2); t.mas('saco', new T.SphereGeometry(k, 10, 5, 0, 6.3, 0, 1.5), en(x, top - k * 0.14, z, 0, az() * 6, 0, new T.Vector3(1, 0.2, 1))) }
+        // Tablones de trinchera.
+        for (let i = 0; i < 3; i++) t.caja('oxido', R * (1.15 - i * 0.14), 0.035, R * 0.19, en((az() - 0.5) * 0.06, top + 0.012, -R * 0.36 + i * R * 0.235, 0, (variante - 1.5) * 0.3 + (az() - 0.5) * 0.1), 0.008)
+      } else {
+        const p = r * 0.44, g = variante * 0.35
+        for (let i = -2; i <= 1; i++) for (let j = -2; j <= 1; j++) { const x = (i + 0.5) * p, z = (j + 0.5) * p; if (Math.hypot(x, z) + p * 0.5 < R * 1.06 && az() > 0.14) t.caja(az() < 0.25 ? 'piedra' : 'talla', p - 0.022, 0.05, p - 0.022, en(x * Math.cos(g) - z * Math.sin(g), top - 0.005 + az() * 0.016, x * Math.sin(g) + z * Math.cos(g), (az() - 0.5) * 0.08, -g + (az() - 0.5) * 0.09, (az() - 0.5) * 0.08), 0.012) }
+      }
+      // Cascotes, casquillos y el charco que refleja la sala.
+      for (let i = 0; i < (detalle > 1 ? 10 : 4); i++) { const a = az() * 6.28, q = R * (0.66 + az() * 0.24), s = 0.022 + az() * az() * 0.06; t.mas('piedra', cascote(az, s), en(Math.cos(a) * q, top + s * 0.3, Math.sin(a) * q, az() * 3, az() * 3)) }
+      for (let i = 0; i < (detalle > 1 ? 7 : 3); i++) { const [x, z] = dentro(0.95); t.mas('laton', new T.CylinderGeometry(0.011, 0.011, 0.055, 6), en(x, top + 0.034, z, Math.PI / 2, 0, az() * 6)) }
+      if (detalle > 1) { const a = variante * 1.7 + 0.6; t.mas('charco', new T.CylinderGeometry(R * 0.3, R * 0.32, 0.008, 20), en(Math.cos(a) * R * 0.52, top + 0.027, Math.sin(a) * R * 0.52, 0, 0, 0, new T.Vector3(1.25, 1, 0.8))) }
+      const a = variante * 1.3 + 2.4, x = Math.cos(a) * R * 0.74, z = Math.sin(a) * R * 0.74
+      switch (RASTRO[familia]) {
+        case 'hueso': t.mas('piedra', new T.SphereGeometry(0.062, 12, 9), en(x, top + 0.05, z, 0, 0, 0, new T.Vector3(0.88, 0.95, 1.1))).caja('piedra', 0.06, 0.035, 0.05, en(x, top + 0.015, z + 0.045), 0.01); break
+        case 'engranaje': t.mas('oxido', new T.TorusGeometry(0.085, 0.022, 6, 16), en(x, top + 0.03, z, Math.PI / 2 - 0.3, 0, 0)); for (let i = 0; i < 8; i++) t.caja('oxido', 0.03, 0.03, 0.03, en(x + Math.cos(i * 0.785) * 0.115, top + 0.03 + Math.sin(i * 0.785) * 0.03, z + Math.sin(i * 0.785) * 0.108), 0.004); break
+        case 'cristal': for (let i = 0; i < 4; i++) t.mas('frio', new T.ConeGeometry(0.02, 0.09 + i * 0.03, 5), en(x + (i - 1.5) * 0.035, top + 0.05, z + (i % 2) * 0.03, (az() - 0.5) * 0.7, 0, (i - 1.5) * 0.25)); break
+        case 'hongo': for (let i = 0; i < 4; i++) { const h = 0.05 + i * 0.022, q = x + (i - 1.5) * 0.05, w = z + (i % 2) * 0.045; t.mas('saco', new T.CylinderGeometry(0.01, 0.014, h, 6), en(q, top + h / 2, w)).mas('pintura', new T.SphereGeometry(0.032, 9, 5, 0, 6.3, 0, 1.6), en(q, top + h, w)) } break
+        case 'vela': for (let i = 0; i < 3; i++) { const h = 0.06 + i * 0.03, q = x + (i - 1) * 0.05; t.mas('saco', new T.CylinderGeometry(0.018, 0.021, h, 8), en(q, top + h / 2, z + (i % 2) * 0.03)).mas('lumen', new T.ConeGeometry(0.008, 0.035, 5), en(q, top + h + 0.018, z + (i % 2) * 0.03)) } break
+        case 'chatarra': for (let i = 0; i < 3; i++) t.caja(i % 2 ? 'oxido' : 'metal', 0.13, 0.02, 0.07, en(x + (az() - 0.5) * 0.08, top + 0.03 + i * 0.016, z + (az() - 0.5) * 0.08, az() * 0.5, az() * 3, az() * 0.5), 0.005); break
+      }
+    }
+    for (const m of t.terminar(mats).children as T.Mesh[]) { const k = (Object.keys(mats) as (keyof Materiales)[]).find((n) => mats[n] === m.material)!; geos.set(clave + k, m.geometry) }
+  }
+  for (const k of [...geos.keys()].filter((q) => q.startsWith(clave))) { const n = k.slice(clave.length) as keyof Materiales, m = new T.Mesh(geos.get(k)!, mats[n]); m.receiveShadow = true; m.castShadow = false; grupo.add(m) }
+  return grupo
 }

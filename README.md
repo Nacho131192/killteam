@@ -4,15 +4,17 @@ Mesa de guerra digital, en español, para jugar escaramuzas de Kill Team de prin
 
 **Jugar:** <https://nacho131192.github.io/killteam/>
 
-Proyecto personal **no oficial**. No está afiliado a Games Workshop ni cuenta con su respaldo. Kill Team, Warhammer 40,000 y los nombres de equipos y agentes son marcas de Games Workshop y se citan solo como referencia. El nombre, los emblemas, los retratos, los fondos, las texturas, los sonidos, las misiones y los mapas de esta app son originales, y las reglas se resumen con palabras propias.
+Proyecto personal **no oficial**. No está afiliado a Games Workshop ni cuenta con su respaldo. Kill Team, Warhammer 40,000 y los nombres de equipos y agentes son marcas de Games Workshop y se citan solo como referencia. El nombre, los emblemas, las miniaturas, los retratos, los fondos, las texturas, los sonidos, las misiones y los mapas de esta app son originales, y las reglas se resumen con palabras propias.
 
 - [Primeros pasos](#primeros-pasos)
+- [Mirar por los ojos de un agente](#mirar-por-los-ojos-de-un-agente)
 - [Atajos](#atajos)
 - [Equipos, retratos y datos](#equipos-retratos-y-datos)
 - [Cuenta y sincronización](#cuenta-y-sincronización)
 - [Perfil](#perfil)
 - [Configurar Supabase](#configurar-supabase)
 - [Desarrollo y pruebas](#desarrollo-y-pruebas)
+- [Miniaturas y Blender](#miniaturas-y-blender)
 - [Publicar](#publicar)
 - [Solución de problemas](#solución-de-problemas)
 - [Límites conocidos](#límites-conocidos)
@@ -25,6 +27,26 @@ Proyecto personal **no oficial**. No está afiliado a Games Workshop ni cuenta c
 4. Al terminar verás el resultado, qué hizo cada agente y la opción de **revancha**. La batalla queda en tu historial.
 
 El **tutorial** enseña todo con una batalla de prueba en unos cinco minutos. La IA tiene cinco niveles (Recluta, Veterano, Táctico, Élite y Leyenda), juega con tus mismas reglas y dados, y puede mostrarte sus intenciones.
+
+## Mirar por los ojos de un agente
+
+Elige o activa a un agente y pulsa **Ver por sus ojos** (tecla **P**). La cámara baja a la altura de su cabeza, en el centro de su peana, y enseña el campo de batalla como él lo ve. Sirve para decidir un disparo o una posición; no gasta nada ni cambia la partida.
+
+Cada enemigo lleva una marca, con forma y palabra además de color:
+
+| Marca | Qué significa |
+| --- | --- |
+| Limpio | Blanco válido, sin cobertura ni estorbos |
+| Parcial | Ofuscado, o un muro tapa parte de su peana |
+| A cubierto | Se le puede disparar, pero tiene cobertura |
+| Vedado | Se le ve, pero una regla impide apuntarle: oculto y a cubierto, fuera de alcance, trabado con un amigo… |
+| Tapado | No hay línea de visión |
+
+- **Mirar:** arrastra, o usa las flechas. Pellizca o gira la rueda para la óptica. Con Tab, o con los botones del pie, pasas de un enemigo a otro y lees el motivo.
+- **Volver:** el botón *Volver a la mesa*, P o Esc. La selección y el turno quedan como estaban.
+- **Apuntar desde dentro:** si ya habías pulsado Disparar, tocar una marca elige ese blanco.
+
+Las marcas salen de las mismas funciones que resuelven el disparo (`visionDe`, `vetoBlanco` y `lineasTiro`), reunidas en `src/motor/mirada.ts`. Mientras miras, muros y pilares crecen hasta su altura de juego, para que nadie vea por encima de lo que la regla tapa. `pruebas/pov.test.ts` lanza cientos de rayos contra la escenografía de cada mapa y exige que choquen exactamente donde dice el motor.
 
 ## Atajos
 
@@ -40,6 +62,7 @@ El **tutorial** enseña todo con una batalla de prueba en unos cinco minutos. La
 | M | Medir | 1 a 4 | Capas del tablero |
 | V | Vista desde arriba | N | Vista inclinada |
 | + y − | Acercar y alejar | Flechas | Mover la cámara |
+| P | Ver por sus ojos | Q | Rueda de mando |
 | L | Registro | H | Ayuda |
 
 ## Equipos, retratos y datos
@@ -121,6 +144,7 @@ npm run dev
 | `npm run torneo` | Liga entre niveles, para medir su fuerza. `PARTIDAS=8` amplía |
 | `npm run probar-pdf` | Contrasta el importador con los PDF que tengas en `pdf-oficiales/equipos/` |
 | `npm run nube` y `npm run dev:nube` | Supabase simulado y la app conectada a él, para probar cuentas sin crear usuarios. Con `node herramientas/nube-simulada.mjs --confirmar` exige confirmar el correo y escribe el enlace en la consola |
+| `npm run miniaturas` | Audita las miniaturas publicadas: triángulos, compresión, mapas, peso, escala y siluetas repetidas |
 | `npm run build` | Comprueba tipos y compila en `dist/` |
 | `node herramientas/forjar-escenas.mjs` | Regenera los fondos; `forjar-texturas.mjs`, las texturas de la interfaz; `forjar-tablero.mjs`, los suelos y materiales PBR del tablero |
 
@@ -158,6 +182,45 @@ El azar pesa mucho en una sola batalla, y el último salto es el más corto.
 
 Las salas usan `hyc_salas`, cerrada a accesos directos. Cada escritura indica la versión en que se basó; si el rival escribió antes, se adopta su estado y se vuelven a aplicar las jugadas pendientes que sigan siendo válidas. Deshacer nunca borra una jugada ajena ni repite una tirada que ya han visto los dos. Las salas caducan a los 14 días y hay un tope de 200. Sin servidor, se puede jugar enviando paquetes firmados por chat.
 
+## Miniaturas y Blender
+
+Cada agente de los 50 equipos tiene su escultura: 473 figuras y cuatro piezas focales para la nave. Son diseños propios, generados por programa con **Blender 5.3** a partir de los datos de la app. El armamento, el casco, la postura y lo que se lleva a la espalda salen de su ficha, y dentro de un comando no hay dos siluetas iguales.
+
+```bash
+bash herramientas/forjar-miniaturas.sh                     # todas, unos 12 minutos con una tarjeta gráfica dedicada
+bash herramientas/forjar-miniaturas.sh kasrkin             # solo un equipo
+node herramientas/empaquetar-miniaturas.mjs forja          # comprime a public/miniaturas
+node herramientas/empaquetar-miniaturas.mjs forja --indice # actualiza el índice con lo que haya en la forja
+npm run miniaturas                                         # audita el presupuesto
+```
+
+La carpeta `forja/` es temporal: ocupa más de 1 GB, no se sube y se puede borrar después de empaquetar. Si cambias la pintura de un comando en `recetas.py`, cámbiala también en `pinturas.json`.
+
+`BLENDER=ruta` y `PROCESOS=4` cambian el ejecutable y cuántos se abren a la vez. Para revisar el modelado sin exportar: `blender -b --factory-startup -P herramientas/blender/forjar.py -- kasrkin --hoja lamina.png`. Las piezas de la nave salen de `herramientas/blender/escenario.py`.
+
+| Archivo de `herramientas/blender/` | Qué hace |
+| --- | --- |
+| `taller.py` | Volúmenes con cantos biselados, telas, tubos y planchas |
+| `armas.py`, `cabezas.py`, `cuerpos.py` | Armería, cascos y rostros, linajes, posturas y criaturas |
+| `recetas.py` | De la ficha del agente a su miniatura, y la pintura de cada comando |
+| `figura.py` | Monta la figura completa |
+| `forjar.py` | Niveles de detalle, oclusión y desgaste por vértice, mapas horneados y GLB |
+
+### Presupuesto
+
+| Clase | LOD0 | LOD1 | LOD2 |
+| --- | --- | --- | --- |
+| Tropa | hasta 18.000 | hasta 8.000 | hasta 3.200 |
+| Capitanes, líderes y peana de 40 mm | 18.000 a 45.000 | 8.000 a 14.000 | 2.500 a 5.000 |
+| Grandes | 30.000 a 80.000 | 12.000 a 22.000 | 4.000 a 8.000 |
+| Piezas de la nave | 15.000 a 40.000 | 12.000 | 4.500 |
+
+- **Geometría** con Draco. Los tres niveles van en un solo GLB, de unos 100 a 260 KB.
+- **Mapas** de normales y de oclusión y rugosidad en KTX2 con Basis, solo en héroes y grandes: 2K en Ultra, 1K en Alto y 512 en Equilibrado. La oclusión va a la mitad. En Mesa no se descargan.
+- **El color no es una textura.** Cada vértice guarda su material, su luz ambiente y su desgaste, y la web pone la pintura del comando y el tono del bando. Así una figura cuesta una sola llamada de dibujo y sirve para los dos lados.
+- **Solo se descargan los dos comandos que juegan.** Los equipos importados usan la figura más parecida de su linaje y oficio.
+- Los descodificadores van en `public/descodifica/`, sin depender de otros servidores. Son los de Draco y Basis Universal que distribuye three.js, con licencia Apache 2.0.
+
 ## Publicar
 
 Cada `git push` a `main` prueba, compila y actualiza la rama `gh-pages`. En **Settings → Pages** la fuente debe ser *Deploy from a branch*, rama `gh-pages`, carpeta `/ (root)`.
@@ -173,6 +236,8 @@ Cada `git push` a `main` prueba, compila y actualiza la rama `gh-pages`. En **Se
 | El enlace del correo abre otra página | La cuenta queda confirmada igual: vuelve y entra con tu contraseña. Para arreglarlo, añade la dirección en *Redirect URLs* |
 | «Sin conexión» o cambios por subir | Sigue jugando: se enviarán solos. En *Cuenta* puedes forzarlo o ver qué no se ha aceptado |
 | El tablero va a tirones | *Ajustes → Gráficos → Mesa* o *Plano*. En *Automático* la app también baja el detalle sola |
+| Veo recortes con retrato en vez de miniaturas | *Ajustes → Gráficos → Miniaturas esculpidas*. También salen si una figura no se ha podido descargar |
+| No aparece «Ver por sus ojos» | Necesita el tablero 3D (en *Plano* no está) y un agente elegido o activo que siga en la mesa |
 | No hay sonido | El navegador exige tocar la página una vez. Comprueba el volumen en *Ajustes* |
 | Una batalla no se abre | Si es de una versión posterior, recarga la página. Si se ha apartado, expórtala desde *Batallas* |
 | Un equipo importado tiene algo raro | *Revisar datos* dice qué falta y lo compara con el PDF |
@@ -182,7 +247,7 @@ Cada `git push` a `main` prueba, compila y actualiza la rama `gh-pages`. En **Se
 - El modo en línea confía en ambos jugadores: los dados se tiran en cada dispositivo y el estado compartido incluye las elecciones secretas, aunque la interfaz no las muestra.
 - Las estadísticas se calculan en el servidor a partir de batallas que envía cada cliente: sirven para uno mismo, no para una clasificación pública.
 - La IA mide sobre el tablero digital: no puede jugar en una mesa física.
-- La visión del tablero es cenital y orientativa. Antes de cada tirada puedes corregir cobertura, ofuscación y modificadores.
+- La visión se calcula sobre la planta del tablero, también en la vista por los ojos de un agente: un enemigo bajo detrás de un contenedor puede no verse en la imagen y ser un blanco válido, y su marca lo dice. Antes de cada tirada puedes corregir cobertura, ofuscación y modificadores.
 - Los lanzallamas usan la regla Ráfaga, medida desde el blanco. La franja que se dibuja hasta él es una ayuda visual, no una plantilla de juego.
 - En los equipos importados, los ardides y habilidades se muestran como texto y sus efectos se activan a mano.
 - Los umbrales de la operación de bajas se calculan como el tamaño inicial del comando rival × grado ÷ 5, redondeado. Contrástalos con tu mazo de misiones.
