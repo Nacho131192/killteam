@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Hierro y Ceniza · Mesa de guerra</title>
+    <meta name="description" content="Asistente de mesa en español para escaramuzas de miniaturas: comandos, dados, tablero, puntuación y registro. Proyecto personal no oficial." />
+    <meta name="theme-color" content="#0c0d0f" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="./icono.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifiesto.webmanifest" />
+    <script type="module" crossorigin src="./assets/index-Cc81rbZ3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BjTEAh3i.css">
+  </head>
+  <body>
+    <div id="raiz"></div>
+    <noscript>Esta mesa de guerra necesita JavaScript para funcionar.</noscript>
+    <!-- Si la app no llega a arrancar, se explica qué hacer en vez de dejar la página en blanco. -->
+    <script>
+      setTimeout(function () {
+        var r = document.getElementById('raiz')
+        if (!r || r.childElementCount) return
+        var crudo = !!document.querySelector('script[src$="/src/main.tsx"]') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname), d = document.createElement('div'), t = document.createElement('h1'), p = document.createElement('p')
+        d.style.cssText = 'max-width:34rem;margin:18vh auto;padding:0 1.2rem;font:18px/1.5 system-ui,sans-serif;color:#ece4d2'
+        t.textContent = 'Hierro y Ceniza no ha podido arrancar'
+        p.textContent = crudo ? 'Esta dirección está sirviendo el código sin compilar. En GitHub, abre Settings, Pages, y elige la rama gh-pages con la carpeta / (root).' : 'Recarga la página. Si sigue igual, comprueba la conexión o prueba con otro navegador. Tus batallas guardadas no se han tocado.'
+        d.append(t, p); r.append(d)
+      }, 9000)
+    </script>
+  </body>
+</html>
