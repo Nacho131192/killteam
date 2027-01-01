@@ -298,7 +298,7 @@ def humano(o, R):
     C.osamenta(o, J)
     o.hueso = ('cabeza',); o.peso = 1.5
     with o.grupo(J['Mk'] @ en(k=1.2 if sm and ('cara' in R['cabeza'] or 'capucha' in R['cabeza']) else 1.16 if cu in ('soldado', 'manto', 'monja', 'agil', 'sombra', 'barbaro', 'enano') else 1.25 if R.get('kanijo') else 1.06)):
-        (AS.CABEZAS if sm or neo else {}).get(R['cabeza'], VARIAS[R['cabeza']])(o)
+        ((AS.CABEZAS if sm or neo else {}).get(R['cabeza']) or VARIAS[R['cabeza']])(o)
     o.peso = 1.0; w = J['c']['homb']
     if R['capa'] and cu not in ('traje', 'insecto', 'necro') and R['espalda'] not in ('salto',):
         alto = J['pelvis'][2] + J['c']['torso']

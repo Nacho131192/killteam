@@ -11,7 +11,8 @@ import cabezas as K
 import cuerpos as C
 
 LADO = ('d', 'i')
-LINAJE = dict(muslo=0.43, tibia=0.455, tob=0.115, cad=0.13, torso=0.37, homb=0.322, hz=0.115, cuello=0.18, cy=-0.045, brazo=0.28, ante=0.28, paso=0.27, kc=1.12, mano=1.25)
+# Medidas tomadas sobre la fotografía de referencia, en proporción a la altura: entrepierna 41 %, casco 16 %, greba 21 %, hombros 58 %.
+LINAJE = dict(muslo=0.375, tibia=0.405, tob=0.125, cad=0.135, torso=0.385, homb=0.308, hz=0.115, cuello=0.165, cy=-0.05, brazo=0.275, ante=0.275, paso=0.3, kc=1.2, mano=1.25, abre=1)
 NEOFITO = dict(muslo=0.45, tibia=0.46, tob=0.1, cad=0.11, torso=0.36, homb=0.255, hz=0.12, cuello=0.18, cy=-0.02, brazo=0.28, ante=0.27, paso=0.2, kc=1.0, mano=1.1)
 
 # Milímetros reales de los pies a la coronilla, de pie y sin penachos. La peana es la de la ficha.
@@ -24,8 +25,8 @@ EQUIPOS = ('angels-of-death', 'deathwatch', 'phobos-strike-team', 'scout-squad',
 
 # Posturas propias, más abiertas y erguidas. El resto sale de cuerpos.POSES.
 POSES = {
-    'duelo': dict(d=(-1.2, -0.55, -0.42), fd=(-0.8, -0.42, 0.62), i=(0.95, -1.28, 0.02), gi=(0.02, -1, 0.0), lean=5, giro=-10, mira=6, zanja=1),
-    'asalto': dict(d=(-1.1, -0.25, 0.62), fd=(-0.5, 0.05, 1), i=(0.8, -1.25, -0.1), gi=(-0.05, -1, 0.0), lean=11, giro=-16, mira=-4, zanja=1),
+    'duelo': dict(d=(-1.62, -0.42, -0.34), fd=(-0.86, -0.3, 0.52), i=(1.3, -1.02, 0.02), gi=(0.16, -1, 0.0), lean=5, giro=-8, mira=8, zanja=1),
+    'asalto': dict(d=(-1.38, -0.2, 0.6), fd=(-0.55, 0.0, 1), i=(1.1, -1.12, -0.12), gi=(0.05, -1, 0.0), lean=11, giro=-16, mira=-4, zanja=1),
     'alza': dict(d=(-0.9, -0.1, 1.15), fd=(-0.35, -0.1, 1), i=(0.9, -0.7, -0.6), gi=(0.1, -1, -0.1), lean=3, giro=8, zanja=1),
     'apunta': dict(d=(-0.5, -0.66, -0.06), gd=(0.1, -1, 0.0), larga=0.36, lean=6, giro=-20, mira=-4),
     'porte': dict(d=(-0.5, -0.72, -0.6), gd=(0.52, -0.84, 0.02), larga=0.34, lean=4, giro=-10),
@@ -47,7 +48,7 @@ def milimetros(R):
     return b
 
 
-def nominal(c): return c['tob'] + 0.965 * (c['muslo'] + c['tibia']) + c['torso'] + c['cuello'] + 0.285
+def nominal(c): return c['tob'] + 0.965 * (c['muslo'] + c['tibia']) + c['torso'] + c['cuello'] + 0.27 * c['kc']
 
 
 # ── superficies ──
@@ -100,8 +101,8 @@ def placa(o, S, slot, g=0.018, relieve=None, tinte=None, n=(56, 44), canto=0.009
     if picado:
         # Corrosión: cráteres de distinto tamaño repartidos con semilla.
         az = np.random.default_rng(int(abs(P.sum()) * 1000) % 9999)
-        for _ in range(int(26 * picado)):
-            i, j = az.integers(2, nv - 2), az.integers(2, nu - 2); r = az.uniform(0.008, 0.03)
+        for _ in range(int(17 * picado)):
+            i, j = az.integers(2, nv - 2), az.integers(2, nu - 2); r = az.uniform(0.005, 0.021) * (1 + (az.random() > 0.85))
             d = np.linalg.norm(P - P[i, j], axis=2) / r; H += np.where(d < 1, -0.011 * (1 - d ** 2), 0.003 * np.exp(-((d - 1.12) / 0.14) ** 2))
     b = np.clip(1 - D / canto, 0, 1)
     H -= canto * (1 - np.sqrt(np.maximum(0, 1 - b * b)))
@@ -159,6 +160,15 @@ def craneo(o, m=None, s=HUESO):
 
 # ── estilo de cada capítulo o legión ──
 
+def lacre(o, m, k=1.0):
+    """Sello de pureza: lacre redondo prensado y una tira de pergamino que ondea."""
+    with o.grupo(m @ en(k=k)):
+        o.torno([(0.001, -0.004), (0.036, -0.004), (0.04, 0.003), (0.039, 0.011), (0.033, 0.016), (0.027, 0.014), (0.024, 0.009), (0.012, 0.009), (0.009, 0.013), (0.001, 0.014)], CARNE, 40, en(rx=90))
+        for x, l, g, f in ((0.004, 0.2, 7, 0.0), (-0.01, 0.13, -9, 1.7)):
+            G = [[(x + q * (0.021 - 0.003 * t) + math.sin(math.radians(g)) * t * l + 0.006 * math.sin(t * 6 + f), 0.002 - 0.011 * math.sin(t * 5.2 + f) * t - 0.003 * f, -0.018 - t * l + 0.005 * q * q * (t > 0.95)) for q in np.linspace(-1, 1, 9)] for t in np.linspace(0, 1, 26)]
+            o.lamina(np.array(G), 0.004, PAPEL)
+
+
 def estilo(R):
     eq = R['equipo']
     caos = eq in ('legionaries', 'murderwing', 'nemesis-claw', 'warpcoven')
@@ -182,15 +192,15 @@ def pierna(o, J, k, c, E):
         # Panel del muslo con pernos.
         for z in (0.34, 0.66): perno(o, mirar((s * (0.15 * gr), -0.035, L * z), (s * 0.3, -0.08, L * z)), 0.012)
     with o.grupo(en(*rod, rz=s * 7)):
-        r = (0.107 * gr, 0.124 * gr, 0.124 * gr)
+        r = (0.118 * gr, 0.137 * gr, 0.13 * gr)
         placa(o, cupula(r, 108, (-62, 78), (0, -0.018, 0.0), 2.25), PLACA, 0.02, lambda U, V, D: 0.008 * (1 - ss(D, 0.014, 0.02)) - 0.004 * canal(D - 0.026, 0.006), ribete(PLACA, ORO if tr or E['heroe'] else METAL, 0.016) if tr or E['heroe'] else None, (60, 48), picado=pi)
         for q in (-1, 1):
-            o.torno([(0.05, 0), (0.054, 0.006), (0.054, 0.018), (0.046, 0.026), (0.03, 0.026), (0.026, 0.018), (0.001, 0.018)], METAL, 24, en(q * 0.088 * gr, 0.012, 0, ry=q * 90)); perno(o, en(q * (0.088 * gr + 0.016), 0.012, 0, ry=q * 90), 0.02, ORO)
+            o.torno([(0.05, 0), (0.054, 0.006), (0.054, 0.018), (0.046, 0.026), (0.03, 0.026), (0.026, 0.018), (0.001, 0.018)], METAL, 24, en(q * 0.098 * gr, 0.012, 0, ry=q * 90)); perno(o, en(q * (0.098 * gr + 0.016), 0.012, 0, ry=q * 90), 0.02, ORO)
         if E['pua']: o.torno([(0.03, 0), (0.024, 0.03), (0.001, 0.12)], HOJA, 12, en(0, -0.12 * gr, 0.03, rx=68))
     with C.tramo(o, rod, pie):
         L = float(np.linalg.norm(pie - rod))
         fuelle(o, (0, 0.01, 0), (0, 0.0, L), [0.082, 0.1, 0.1], 9)
-        F = [(0, -0.012, -0.012, 0.116, 0.124, 2.5), (0, -0.006, L * 0.1, 0.108, 0.117, 2.5), (0, 0.008, L * 0.36, 0.116, 0.127, 2.6), (0, 0.01, L * 0.66, 0.136, 0.148, 2.7), (0, 0.006, L * 0.93, 0.15, 0.168, 2.7)]
+        F = [(0, -0.014, -0.03, 0.135, 0.144, 2.45), (0, -0.01, L * 0.06, 0.122, 0.131, 2.45), (0, 0.004, L * 0.26, 0.128, 0.139, 2.5), (0, 0.01, L * 0.55, 0.153, 0.164, 2.55), (0, 0.008, L * 0.8, 0.164, 0.177, 2.6), (0, 0.004, L * 0.9, 0.158, 0.17, 2.6)]
         F = [(a, b, z, x * gr, y * gr, e) for a, b, z, x, y, e in F]
         liso = E['ligera']
         ln = [(lambda U, V: np.where((V > 0.2) & (V < 0.86), (np.abs(U) - 0.2 - 0.05 * V) * 0.32, 1), 0.009), (lambda U, V: np.where(np.abs(U) > 0.24, (V - 0.24 - 0.1 * np.abs(U)) * 0.42, 1), 0.008), (lambda U, V: np.where(np.abs(U) > 0.5, (V - 0.74) * 0.42, 1), 0.007)]
@@ -198,16 +208,23 @@ def pierna(o, J, k, c, E):
         rel = lambda U, V, D: base_(U, V, D) + 0.007 * (1 - ss(np.abs(U), 0.17 + 0.05 * V, 0.2 + 0.05 * V)) * ss(V, 0.2, 0.25) * (1 - ss(V, 0.82, 0.87))
         placa(o, arco(F, 318), PLACA, 0.022, rel, ribete(PLACA, tr, 0.019) if tr else None, (96, 66), picado=pi * 1.3)
         # Ventilación lateral y pistones del gemelo.
-        for z in (0.5, 0.57, 0.64): o.caja(0.016, 0.06, 0.016, NEGRO, en(s * 0.131 * gr, 0.01, L * z, ry=s * 8), r=0.005)
-        o.caja(0.075, 0.05, L * 0.56, METAL, en(0, 0.135 * gr, L * 0.52), r=0.018, n=3)
+        for z in (0.5, 0.57, 0.64): o.caja(0.016, 0.06, 0.016, NEGRO, en(s * 0.15 * gr, 0.01, L * z, ry=s * 10), r=0.005)
+        o.caja(0.075, 0.05, L * 0.56, METAL, en(0, 0.152 * gr, L * 0.5), r=0.018, n=3)
         for q in (-1, 1):
-            o.torno([(0.013, 0), (0.013, L * 0.42), (0.021, L * 0.43), (0.021, L * 0.72), (0.016, L * 0.74)], METAL, 14, en(q * 0.046, 0.165 * gr, L * 0.12)); o.torno([(0.024, 0), (0.024, 0.02)], ORO, 14, en(q * 0.046, 0.165 * gr, L * 0.8))
+            o.torno([(0.013, 0), (0.013, L * 0.42), (0.021, L * 0.43), (0.021, L * 0.72), (0.016, L * 0.74)], METAL, 14, en(q * 0.046, 0.186 * gr, L * 0.1)); o.torno([(0.024, 0), (0.024, 0.02)], ORO, 14, en(q * 0.046, 0.186 * gr, L * 0.76))
         if k == 0 and not E['caos'] and not E['plaga']:
             o.calca('galon', en(0, -0.15, L * 0.52, rx=180), 0.12, 0.12, 0.1)
-        if E['heroe'] and not liso and not E['plaga']:
-            # Espinillera ceremonial de latón.
-            with o.grupo(en(0, 0, L * 0.3, rx=180)): alas_relieve(o, lambda x, z: -(0.127 * gr + 0.016 + max(0, -z) * 0.09) * math.sqrt(max(0.05, 1 - (x / 0.15) ** 2)) + 0.01, 0.105, 0.6, caida=1.5)
-    with o.grupo(en(pie[0], pie[1], max(0.0, pie[2] - c['tob']), rz=s * 15, k=(gr, gr, 1))): bota(o, E, tr)
+        if k == 0 and not liso and not E['caos'] and (E['heroe'] or o.semilla % 3 == 0) and not E['plaga']:
+            # Rodela ceremonial de latón bajo la rodilla, con alas caídas y calavera.
+            f = lambda x, z: -(0.147 * gr + 0.012 + np.clip(-z, 0, 0.3) * 0.1) * math.sqrt(max(0.05, 1 - (x / 0.165) ** 2)) + 0.002
+            with o.grupo(en(0, 0, L * 0.3, ry=180)):
+                o.loft([(x, f(x, 0.06) + 0.018 * abs(x) * 9 * 0.1 + 0.002, 0.064 - 1.6 * x * x) for x in np.linspace(-0.115, 0.115, 11)], [(0.012, 0.009)] * 11, ORO, n=14, suave=3, arriba=(0, 0, 1))
+                for s2 in (-1, 1):
+                    for q in range(7):
+                        x0, x1 = s2 * (0.016 + q * 0.0135), s2 * (0.022 + q * 0.0165); z0, z1 = 0.052 - 1.6 * x0 * x0, -0.15 + q * 0.0165
+                        o.loft([(x0 + (x1 - x0) * t, f(x0 + (x1 - x0) * t, z0 + (z1 - z0) * t) - 0.005, z0 + (z1 - z0) * t) for t in np.linspace(0, 1, 6)], [(0.0085, 0.006), (0.0095, 0.0075), (0.0095, 0.0075), (0.009, 0.007), (0.0075, 0.006), (0.002, 0.002)], ORO, n=12, suave=3, arriba=(0, -1, 0))
+                craneo(o, en(0, f(0, 0) + 0.022, -0.02, k=0.72), ORO)
+    with o.grupo(en(pie[0], pie[1], max(0.0, pie[2] - c['tob']), rz=s * 15, k=(gr * 1.3, gr * 1.24, 1.14))): bota(o, E, tr)
 
 
 def bota(o, E, tr=None):
@@ -292,7 +309,7 @@ def alas_relieve(o, y, ancho=0.19, k=1.0, caida=1.0, centro='craneo', slot=ORO):
                 r = an * k * (1.25 - 0.3 * t)
                 o.loft(P, [(r * 0.7, 0.006), (r, 0.0075), (r * 1.08, 0.0075), (r, 0.007), (r * 0.8, 0.006), (r * 0.18, 0.003)], slot, n=14, e=2.4, suave=3, arriba=(0, -1, 0))
         o.loft([(s * 0.012 * k, y(0, 0.03 * k) - 0.012, 0.03 * k), (s * ancho * 0.45, y(ancho * 0.45, 0.07 * k) - 0.013, 0.065 * k), (s * ancho * 0.92, y(ancho * 0.92, 0.1 * k) - 0.008, 0.098 * k)], [(0.014 * k, 0.01), (0.012 * k, 0.009), (0.004 * k, 0.004)], slot, n=14, suave=6, arriba=(0, -1, 0))
-    if centro == 'craneo': craneo(o, en(0, y(0, 0) + 0.028 * k, -0.012 * k, k=0.62 * k), slot)
+    if centro == 'craneo': craneo(o, en(0, y(0, 0) + 0.022 * k, -0.03 * k, k=0.82 * k), slot)
     else:
         o.bola(0.026 * k, 0.018, 0.034 * k, LUZ, en(0, y(0, 0) - 0.01, 0.0), n=22); o.aro(0.031 * k, 0.006 * k, slot, en(0, y(0, 0) - 0.006, 0.0, rx=90), n=30, escala=(1, 1.25))
 
@@ -302,7 +319,7 @@ def relicario(o, m, k=1.0):
     with o.grupo(m @ en(k=k)):
         o.perfil([(-0.04, 0.06), (0.04, 0.06), (0.046, -0.1), (0, -0.125), (-0.046, -0.1)], 0.02, NEGRO, b=0.006)
         for s in (-1, 1): o.tubo([(s * 0.012, -0.006, 0.084), (s * 0.044, -0.006, 0.05), (s * 0.049, -0.006, -0.1), (0, -0.006, -0.13)], 0.0085, ORO, 12, 6)
-        for z in (0.026, -0.028, -0.08): craneo(o, en(0, 0.016, z - 0.01, k=0.34), HUESO)
+        for z in (0.026, -0.028, -0.08): craneo(o, en(0, 0.004, z - 0.012, k=0.42), HUESO)
 
 
 def torso(o, J, c, R, E):
@@ -313,7 +330,7 @@ def torso(o, J, c, R, E):
         # Escudo de la ingle, faldar lateral y cinturón.
         placa(o, arco([(0, -0.03, -0.155, 0.04, 0.085, 2.3), (0, -0.03, -0.1, 0.072, 0.105, 2.4), (0, -0.02, -0.02, 0.105, 0.125, 2.5), (0, -0.01, 0.055, 0.135, 0.135, 2.5)], 170), PLACA, 0.018, moldura(0.014, 0.006), ribete(PLACA, tr, 0.013) if tr else None, (48, 40), fuera=(0, -1, 0), picado=pi)
         for s in (-1, 1):
-            placa(o, arco([(s * 0.05, -0.005, -0.13, 0.172, 0.15, 2.6), (s * 0.035, 0, -0.04, 0.165, 0.15, 2.6), (s * 0.02, 0, 0.05, 0.158, 0.145, 2.6)], 62, s * 84), PLACA, 0.018, moldura(0.014, 0.007), ribete(PLACA, tr or (LIBREA if E['heroe'] else PLACA), 0.014), (30, 34), fuera=(s, 0, 0), picado=pi)
+            placa(o, arco([(s * 0.075, -0.012, -0.175, 0.232, 0.185, 2.6), (s * 0.055, -0.006, -0.05, 0.212, 0.17, 2.6), (s * 0.02, 0, 0.05, 0.168, 0.148, 2.6)], 50, s * 78), PLACA, 0.018, moldura(0.014, 0.007), ribete(PLACA, tr or (LIBREA if E['heroe'] else PLACA), 0.014), (30, 34), fuera=(s, 0, 0), picado=pi)
         o.loft([(0, 0, 0.055), (0, 0, 0.066), (0, 0, 0.112), (0, 0, 0.123)], [(0.172, 0.142), (0.18, 0.15), (0.18, 0.15), (0.172, 0.142)], CUERO, n=56, e=2.6)
         for z in (0.06, 0.118): o.aro(0.177, 0.0045, NEGRO, en(0, 0, z, k=(1, 0.84, 1)), n=60, k=6)
         o.caja(0.118, 0.03, 0.088, ORO, en(0, -0.152, 0.09), r=0.012, n=3)
@@ -324,7 +341,7 @@ def torso(o, J, c, R, E):
             o.caja(0.066, 0.05, al, CUERO, en(x, -0.12 + abs(x) * 0.18, 0.066, rz=-g), r=0.014, n=3); o.caja(0.072, 0.056, 0.032, CUERO, en(x, -0.122 + abs(x) * 0.18, 0.066 + al * 0.36, rz=-g), r=0.01, n=3); o.bola(0.007, 0.007, 0.007, ORO, en(x * 1.04, -0.152 + abs(x) * 0.18, 0.066 + al * 0.25), n=10)
         # Portacargadores en la cadera izquierda.
         o.caja(0.05, 0.085, 0.16, NEGRO, en(0.19, 0.02, -0.03, ry=-8), r=0.012, n=3); o.caja(0.056, 0.092, 0.03, METAL, en(0.185, 0.02, 0.055, ry=-8), r=0.008, n=3)
-        if E['heroe']: relicario(o, en(0.088, -0.185, -0.035, rz=10, ry=-4), 1.0)
+        if E['heroe']: relicario(o, en(0.098, -0.2, -0.045, rz=14, ry=-5), 1.15)
     Mc = J['Mc']
     with o.grupo(Mc):
         T = c['torso']
@@ -349,7 +366,7 @@ def torso(o, J, c, R, E):
                 a, q = az.uniform(-1.25, 1.25), az.uniform(-0.9, 0.9); r = az.uniform(0.01, 0.027)
                 o.bola(r, r, r * 0.9, CARNE if i % 3 else HUESO, en(math.sin(a) * math.cos(q) * 0.2, -0.075 - math.cos(a) * math.cos(q) * 0.19, -0.21 + math.sin(q) * 0.17), n=14)
             C.emblema(o, emb, en(0, y(0, 0.05) - 0.01, 0.05), 1.0)
-        elif emb == 'ala': alas_relieve(o, y, 0.2 * gr, 1.15, centro='craneo' if R['heroe'] or o.semilla % 2 else 'gema')
+        elif emb == 'ala': alas_relieve(o, y, 0.232 * gr, 1.4, centro='craneo' if R['heroe'] or o.semilla % 2 else 'gema')
         elif emb == 'craneo' and not E['caos']: alas_relieve(o, y, 0.17 * gr, 1.05, caida=0.8)
         elif emb == 'llama' and not E['caos']:
             for s in (-1, 1): o.tubo([(s * 0.03, y(0.03, 0.0) - 0.01, -0.01), (s * 0.11, y(0.11, 0.03) - 0.01, 0.03), (s * 0.17, y(0.17, 0.1) - 0.008, 0.1)], [0.014, 0.011, 0.003], HUESO, 12, 6)
@@ -358,10 +375,10 @@ def torso(o, J, c, R, E):
             craneo(o, en(0, y(0, 0.02) + 0.03, 0.02, k=0.9), HUESO)
         else: C.emblema(o, emb, en(0, y(0, 0.05) - 0.012, 0.05), 1.35)
         # Gorjal: anillo grueso que protege la mandíbula, más bajo por delante.
-        alto = 0.075 if E['ligera'] else 0.112
+        alto = 0.075 if E['ligera'] else 0.14
         pr = [(0.112, -0.01), (0.145, 0.0), (0.162, alto * 0.35), (0.17, alto * 0.78), (0.169, alto * 0.94), (0.163, alto), (0.154, alto * 0.95), (0.149, alto * 0.72), (0.138, alto * 0.3), (0.118, 0.018)]
-        o.torno(pr, LIBREA if E['heroe'] and not E['caos'] else PLACA, 64, en(0, -0.012, 0.118, rx=13, k=(1.0, 1.0, 1)))
-        o.torno([(0.164, 0), (0.1765, 0.004), (0.1765, 0.016), (0.166, 0.02)], tr or (ORO if E['heroe'] else METAL), 64, en(0, -0.012, 0.118, rx=13) @ en(0, 0, alto * 0.72))
+        o.torno(pr, PLACA, 72, en(0, -0.014, 0.108, rx=15, k=(1.08, 1.06, 1)))
+        o.torno([(0.164, 0), (0.1765, 0.004), (0.1765, 0.016), (0.166, 0.02)], tr or (ORO if E['heroe'] or E['plaga'] else PLACA), 72, en(0, -0.014, 0.108, rx=15, k=(1.08, 1.06, 1)) @ en(0, 0, alto * 0.72))
         fuelle(o, (0, -0.01, 0.1), (0, -0.03, 0.26), [0.098, 0.09], 4)
 
 
@@ -406,6 +423,9 @@ def hombrera(o, J, k, E, R, est, slot, trim=ORO):
     s = (-1, 1)[k]; gr = 1.14 if E['gravis'] else 0.84 if E['ligera'] else 1.0
     rx, ry, rz = 0.188 * gr, 0.216 * gr, 0.212 * gr
     M = J['Mc'] @ en(s * (J['c']['homb'] + 0.008 * gr), 0.004, J['c']['hz'] - 0.012, ry=s * 11)
+    # En los dos comandos con pintura de exposición, la hombrera va entera del capítulo y el bando se lee en la banda interior.
+    banda = R['equipo'] in ('angels-of-death', 'plague-marines')
+    if banda: slot = PLACA
     if E['vigia'] and k == 1: slot, trim = METAL, METAL
     p = lambda x, e=2.25: np.sign(x) * np.abs(x) ** (2 / e)
 
@@ -414,12 +434,12 @@ def hombrera(o, J, k, E, R, est, slot, trim=ORO):
         q = U * 0.9; r = np.maximum(0.05, 1 - np.abs(q) ** 2.5) ** (1 / 2.5)
         b = np.radians(-46 + (46 + 124) * V); caido = 1 + 0.1 * (1 - V) * (1 - U * U)
         return np.stack([s * (p(np.cos(b)) * r * rx * caido + 0.012), q * ry, p(np.sin(b)) * r * rz], -1)
-    w = 0.03 * gr
+    w = 0.036 * gr
     dist = lambda U, V, D: np.where(V > 0.94, 1.0, D)
     base_ = lambda U, V, D: 0.01 * (1 - ss(D, w * 0.86, w * 1.1)) - 0.005 * canal(D - w * 1.28, 0.007) - 0.005 * canal(D - w * 0.48, 0.006)
     if E['ligera']: w = 0.014
     with o.grupo(M):
-        placa(o, S, slot, 0.024, base_, lambda U, V, D: np.where(D < w * 0.98, trim, slot), (92, 84), 0.011, fuera=(s, 0, 0.6), picado=1.4 if E['plaga'] else 0)
+        placa(o, S, slot, 0.024, base_, lambda U, V, D: np.where(D < w * 0.98, trim, np.where((D > w * 1.2) & (D < w * 1.62) & (V < 0.8), LIBREA, slot)) if banda else np.where(D < w * 0.98, trim, slot), (104, 92), 0.011, fuera=(s, 0, 0.6), picado=1.4 if E['plaga'] else 0)
         pun = lambda u, v, h=0.0: (lambda a, b, c: a + normal(np.cross(b - a, c - a)) * h * np.sign(np.dot(np.cross(b - a, c - a), a)))(*(S(np.array(x), np.array(y)) for x, y in ((u, v), (u + 0.01, v), (u, v + 0.01))))
         for u in (-0.95, 0.95):
             for v in (0.16, 0.34, 0.52, 0.7): o.remaches([pun(u, v, 0.008)], 0.0075, METAL, tuple(pun(u, v, 0.1) - pun(u, v, 0.0)))
@@ -434,7 +454,7 @@ def hombrera(o, J, k, E, R, est, slot, trim=ORO):
             for u, v in ((0, 0.3), (-0.45, 0.45), (0.45, 0.45), (0, 0.58)): o.torno([(0.026, -0.012), (0.027, 0.006), (0.019, 0.03), (0.001, 0.125)], HOJA, 18, C_(u, v))
             for u in (-0.3, 0.0, 0.3): perno(o, C_(u, 0.17, 0.0), 0.014, trim)
         elif est == 'pergamino':
-            with o.grupo(en(*pun(-0.62, 0.34, 0.012)) @ en(rz=s * 40)): C.sello(o, en(), 1.15)
+            with o.grupo(en(*pun(-0.62, 0.34, 0.012)) @ en(rz=s * 40)): lacre(o, en(), 1.15)
             o.aro(0.05, 0.007, ORO, C_(0.0, 0.42, 0.002), n=34, k=8)
         elif est == 'franja':
             with o.grupo(np.eye(4)): placa(o, lambda U, V: S(U * 0.16, 0.14 + V * 0.72) , LIBREA if slot != LIBREA else PLACA, 0.004, lambda U, V, D: 0.0095 + 0 * D, None, (16, 48), 0.006, fuera=(s, 0, 0.6))
@@ -448,39 +468,66 @@ def hombrera(o, J, k, E, R, est, slot, trim=ORO):
 
 # ── cascos ──
 
-def casco(o, hocico=True, morro='rejilla', frente='gema', slot=PLACA):
-    """Yelmo cerrado: calota en una pieza, careta con rejilla, visores rasgados, tomas laterales y tubos."""
-    o.bola(0.1, 0.112, 0.104, NEGRO, en(0, 0.004, 0.13), n=36)
-    lim = lambda a: np.interp(np.abs(a), [0, 38, 62, 100, 180], [13, 12, -8, -44, -36])
+def casco(o, hocico=True, morro='rejilla', frente='craneo', slot=PLACA, optica=None, antena=False, blindaje=False):
+    """Yelmo cerrado. La calota vuela sobre los visores y forma el ceño; la careta es una quilla con rejillas a los lados.
+
+    `optica`: 'd', 'i' o 'triple' cambia un visor por un aparato de puntería. `blindaje`: placas de exterminio en ceja y carrillos.
+    """
+    o.bola(0.1, 0.112, 0.104, NEGRO, en(0, 0.004, 0.13), n=40)
+    lim = lambda a: np.interp(np.abs(a), [0, 9, 24, 46, 62, 100, 180], [-3, -1, 4, 8, -10, -46, -38])
 
     def S(U, V):
         a = np.radians(U * 180); b = np.radians(lim(U * 180) + (89 - lim(U * 180)) * V); p = lambda x: np.sign(x) * np.abs(x) ** (2 / 2.25)
-        return np.stack([p(np.sin(a)) * p(np.cos(b)) * 0.113, 0.006 - p(np.cos(a)) * p(np.cos(b)) * 0.13, 0.138 + p(np.sin(b)) * 0.123], -1)
-    banda = lambda U, V: np.abs(np.sin(np.radians(U * 180)) * np.cos(np.radians(lim(U * 180) + (89 - lim(U * 180)) * V)))
-    placa(o, S, slot, 0.012, lambda U, V, D: 0.0062 * (1 - ss(banda(U, V), 0.16, 0.2)) - 0.004 * canal(banda(U, V) - 0.24, 0.035) + 0.006 * (1 - ss(V, 0.03, 0.06)), None, (112, 60), 0.005, fuera=None)
-    # Ceja afilada.
-    for s in (-1, 1): o.loft([(s * 0.002, -0.14, 0.142), (s * 0.05, -0.127, 0.16), (s * 0.1, -0.072, 0.168)], [(0.0125, 0.017), (0.012, 0.016), (0.008, 0.01)], slot, n=18, e=2.6, suave=7, arriba=(0, -1, 0))
-    o.loft([(-0.098, -0.05, 0.126), (-0.055, -0.108, 0.126), (0, -0.126, 0.124), (0.055, -0.108, 0.126), (0.098, -0.05, 0.126)], [(0.012, 0.026)] * 5, NEGRO, n=14, e=3, suave=6, arriba=(0, -1, 0))
+        vuelo = 1 + 0.075 * np.exp(-((V - 0.02) / 0.13) ** 2) * np.exp(-(U / 0.3) ** 4)
+        return np.stack([p(np.sin(a)) * p(np.cos(b)) * 0.114 * vuelo, 0.006 - p(np.cos(a)) * p(np.cos(b)) * 0.131 * vuelo, 0.138 + p(np.sin(b)) * 0.123], -1)
+    el = lambda U, V: lim(U * 180) + (89 - lim(U * 180)) * V
+    banda = lambda U, V: np.abs(np.sin(np.radians(U * 180)) * np.cos(np.radians(el(U, V))))
+    frontal = lambda U, V: np.maximum(banda(U, V) / 0.24, np.abs(el(U, V) - 52) / 24 + (np.abs(U) > 0.5) * 9)
+    placa(o, S, slot, 0.018, lambda U, V, D: 0.0075 * (1 - ss(frontal(U, V), 0.9, 1.06)) - 0.004 * canal(frontal(U, V) - 1.24, 0.12) + 0.004 * (1 - ss(banda(U, V), 0.1, 0.14)) * (np.abs(U) > 0.5) - 0.0045 * canal((V - 0.12) * 0.4, 0.008) * (np.abs(U) < 0.3) - 0.004 * canal((np.abs(U) - 0.44) * 0.5, 0.008) * (V < 0.62), None, (132, 76), 0.007)
+    o.loft([(-0.1, -0.045, 0.121), (-0.058, -0.104, 0.121), (0, -0.122, 0.118), (0.058, -0.104, 0.121), (0.1, -0.045, 0.121)], [(0.026, 0.008)] * 5, NEGRO, n=14, e=3, suave=6, arriba=(0, -1, 0))
     for s in (-1, 1):
-        with o.grupo(en(s * 0.047, -0.1215, 0.129, rz=s * 26) @ en(ry=-s * 17)):
-            o.loft([(-0.033, 0.003, 0), (-0.012, -0.004, 0.0015), (0.016, -0.004, 0.0015), (0.034, 0.003, 0)], [(0.004, 0.003), (0.0125, 0.006), (0.0115, 0.006), (0.003, 0.003)], LUZ, n=18, suave=6, arriba=(0, 0, 1))
-            o.tubo([(-0.038, 0.001, 0.0), (-0.01, -0.006, -0.0155), (0.02, -0.006, -0.014), (0.039, 0.001, 0.0)], 0.004, METAL, 10, 6)
+        if optica == 'triple' or optica == ('i' if s > 0 else 'd'): continue
+        with o.grupo(en(s * 0.0465, -0.1195, 0.1235, rz=s * 27) @ en(ry=-s * 19)):
+            o.loft([(-0.035, 0.004, -0.001), (-0.014, -0.005, 0.0), (0.014, -0.006, 0.002), (0.036, 0.003, 0.002)], [(0.003, 0.003), (0.0115, 0.006), (0.0125, 0.006), (0.003, 0.003)], LUZ, n=22, suave=7, arriba=(0, 0, 1))
+            o.tubo([(-0.04, 0.001, -0.002), (-0.012, -0.007, -0.0165), (0.02, -0.007, -0.014), (0.042, 0.001, 0.001)], 0.0042, METAL, 12, 7)
+    if optica in ('d', 'i'):
+        s = 1 if optica == 'i' else -1
+        with o.grupo(en(s * 0.049, -0.105, 0.126, rz=s * 20)):
+            o.torno([(0.022, 0), (0.03, 0.005), (0.03, 0.03), (0.026, 0.034), (0.026, 0.05), (0.031, 0.054), (0.031, 0.066), (0.025, 0.07), (0.021, 0.062), (0.001, 0.06)], METAL, 36, en(rx=90)); o.bola(0.02, 0.006, 0.02, LUZ, en(0, -0.062, 0), n=24)
+            for i in range(8): o.caja(0.005, 0.016, 0.009, NEGRO, en(math.cos(i * 0.785) * 0.03, -0.016, math.sin(i * 0.785) * 0.03, ry=-i * 45), r=0.0015, n=2)
+        o.caja(0.03, 0.075, 0.03, METAL, en(s * 0.1, -0.055, 0.148, rz=s * 24), r=0.008, n=3); C.trenza(o, [(s * 0.088, -0.09, 0.14), (s * 0.118, -0.04, 0.16), (s * 0.108, 0.02, 0.13)], 0.008)
+    elif optica == 'triple':
+        o.caja(0.15, 0.04, 0.062, METAL, en(0, -0.118, 0.126), r=0.014, n=4)
+        for x, z, r in ((-0.041, 0.13, 0.027), (0.034, 0.142, 0.018), (0.046, 0.108, 0.0145)):
+            o.torno([(r * 0.8, 0), (r, 0.004), (r, 0.032), (r * 1.12, 0.036), (r * 1.12, 0.046), (r * 0.9, 0.05), (r * 0.76, 0.042), (0.001, 0.04)], NEGRO, 34, en(x, -0.132, z, rx=90)); o.bola(r * 0.74, 0.005, r * 0.74, LUZ, en(x, -0.174, z), n=22)
     # Careta.
     if hocico:
-        F = [(0, -0.062, 0.006, 0.046, 0.072, 2.9), (0, -0.064, 0.036, 0.056, 0.098, 3.0), (0, -0.056, 0.07, 0.066, 0.098, 2.9), (0, -0.04, 0.104, 0.084, 0.092, 2.5)]
-    else: F = [(0, -0.04, 0.004, 0.058, 0.072, 2.5), (0, -0.04, 0.04, 0.072, 0.088, 2.5), (0, -0.036, 0.075, 0.083, 0.094, 2.5), (0, -0.03, 0.108, 0.092, 0.094, 2.5)]
-    n = 7
-    reja = lambda U, V: (np.abs(U) < 0.3) & (V > 0.1) & (V < 0.66)
-    rel = lambda U, V, D: np.where(reja(U, V), -0.007 + 0.009 * (np.cos(U / 0.3 * n * math.pi) > 0.1), 0.0) + 0.005 * canal(np.maximum(np.abs(U) / 0.3 - 1.12, 0) + np.maximum(np.abs(V - 0.38) / 0.28 - 1.14, 0), 0.16) * ~reja(U, V)
-    if morro == 'liso': rel = lambda U, V, D: -0.006 * canal(np.abs(U) * 0.2 - 0.05 + V * 0.02, 0.007) * (V < 0.8) - 0.005 * canal((V - 0.5) * 0.1, 0.006)
-    placa(o, arco(F, 218), slot, 0.016, rel, (lambda U, V, D: np.where(reja(U, V), METAL, slot)) if morro != 'liso' else None, (120, 56), 0.006, fuera=(0, -1, 0))
+        F = [(0, -0.05, -0.002, 0.05, 0.066, 2.5), (0, -0.058, 0.022, 0.062, 0.092, 2.3), (0, -0.056, 0.056, 0.07, 0.1, 2.15), (0, -0.046, 0.084, 0.082, 0.096, 2.3), (0, -0.038, 0.1, 0.09, 0.088, 2.5)]
+    else: F = [(0, -0.04, 0.0, 0.058, 0.07, 2.5), (0, -0.042, 0.036, 0.074, 0.088, 2.4), (0, -0.038, 0.072, 0.085, 0.093, 2.4), (0, -0.034, 0.1, 0.092, 0.088, 2.5)]
+    lado = lambda U, V: (np.abs(U) > 0.13) & (np.abs(U) < 0.47) & (V > 0.16 + 0.1 * np.abs(U)) & (V < 0.66 + 0.16 * np.abs(U))
+    lamas = lambda U, V: np.where(lado(U, V), -0.0085 + 0.0105 * (np.cos((V * 1.0 - np.abs(U) * 0.28) * 54) > 0.05), 0.0)
+    marco = lambda U, V: 0.004 * canal(np.maximum(np.maximum(0.13 - np.abs(U), np.abs(U) - 0.47), np.maximum(0.16 + 0.1 * np.abs(U) - V, V - 0.66 - 0.16 * np.abs(U))) - 0.03, 0.035) * ~lado(U, V)
+    quilla = lambda U, V: 0.012 * np.exp(-(U / 0.07) ** 2) * ss(V, 0.02, 0.16) * (1 - 0.6 * ss(V, 0.8, 1))
+    if morro == 'rejilla': rel, tin = (lambda U, V, D: lamas(U, V) + marco(U, V) + quilla(U, V)), (lambda U, V, D: np.where(lado(U, V), METAL, slot))
+    elif morro == 'vertical':
+        re_ = lambda U, V: (np.abs(U) < 0.34) & (V > 0.12) & (V < 0.64); rel, tin = (lambda U, V, D: np.where(re_(U, V), -0.008 + 0.0105 * (np.cos(U / 0.34 * 8 * math.pi) > 0.05), 0.0) + 0.0035 * (~re_(U, V))), (lambda U, V, D: np.where(re_(U, V), METAL, slot))
+    else: rel, tin = (lambda U, V, D: -0.006 * canal(np.abs(U) * 0.2 - 0.05 + V * 0.02, 0.007) * (V < 0.8) - 0.005 * canal((V - 0.5) * 0.1, 0.006) + 0.5 * quilla(U, V)), None
+    placa(o, arco(F, 222), slot, 0.016, rel, tin, (136, 66), 0.006, fuera=(0, -1, 0))
+    if hocico:
+        for s in (-1, 1): o.torno([(0.013, 0), (0.0165, 0.004), (0.0165, 0.016), (0.011, 0.019), (0.009, 0.013), (0.001, 0.012)], METAL, 24, mirar((s * 0.046, -0.112, 0.014), (s * 0.085, -0.2, -0.004)))
     for s in (-1, 1):
-        placa(o, arco([(s * 0.012, -0.018, 0.0, 0.08, 0.085, 2.4), (s * 0.012, -0.012, 0.05, 0.097, 0.098, 2.4), (s * 0.008, -0.008, 0.1, 0.104, 0.105, 2.4)], 66, s * 78), slot, 0.014, moldura(0.007, 0.004), None, (26, 34), 0.006, fuera=(s, 0, 0))
-        o.torno([(0.034, 0), (0.04, 0.006), (0.04, 0.018), (0.034, 0.024), (0.026, 0.024), (0.023, 0.016), (0.001, 0.016)], METAL, 34, en(s * 0.1, 0.018, 0.112, ry=s * 90)); perno(o, en(s * 0.115, 0.018, 0.112, ry=s * 90), 0.012, ORO)
-        C.trenza(o, [(s * 0.052, -0.118, 0.03), (s * 0.088, -0.07, 0.012), (s * 0.092, 0.0, 0.03), (s * 0.085, 0.05, 0.05)], 0.0115)
+        g = 1.0 if not blindaje else 1.08
+        placa(o, arco([(s * 0.012, -0.018, -0.006, 0.082 * g, 0.088 * g, 2.4), (s * 0.012, -0.012, 0.046, 0.1 * g, 0.101 * g, 2.4), (s * 0.008, -0.008, 0.102, 0.107 * g, 0.107 * g, 2.4)], 78, s * 76), slot, 0.014, moldura(0.008, 0.005), None, (34, 42), 0.006, fuera=(s, 0, 0))
+        o.torno([(0.036, 0), (0.042, 0.006), (0.042, 0.02), (0.036, 0.026), (0.027, 0.026), (0.024, 0.017), (0.001, 0.017)], METAL, 38, en(s * 0.102 * g, 0.02, 0.112, ry=s * 90)); perno(o, en(s * 0.118 * g, 0.02, 0.112, ry=s * 90), 0.013, ORO)
+        C.trenza(o, [(s * 0.055, -0.112, 0.024), (s * 0.092, -0.066, 0.006), (s * 0.096, 0.004, 0.022), (s * 0.088, 0.056, 0.046)], 0.0115)
+    if blindaje:
+        placa(o, arco([(0, 0.0, 0.142, 0.122, 0.143, 2.3), (0, 0.004, 0.176, 0.114, 0.132, 2.3)], 150), slot, 0.014, moldura(0.007, 0.004), None, (60, 16), 0.006, fuera=(0, -1, 0))
+    if antena:
+        for s, l in ((1, 0.17), (1.0, 0.1)): o.tubo([(0.112, 0.03 + (l < 0.15) * 0.02, 0.13), (0.116, 0.036 + (l < 0.15) * 0.02, 0.2), (0.114, 0.045 + (l < 0.15) * 0.02, 0.16 + l)], [0.006, 0.0045, 0.003], METAL, 10, 4)
+        o.caja(0.022, 0.05, 0.04, NEGRO, en(0.116, 0.034, 0.145), r=0.006, n=3); o.bola(0.006, 0.006, 0.006, LUZ, en(0.13, 0.02, 0.15), n=12)
     if frente == 'gema':
-        o.bola(0.012, 0.007, 0.015, LUZ, en(0, -0.136, 0.188, rx=22), n=18); o.aro(0.0145, 0.004, ORO, en(0, -0.132, 0.188, rx=112), n=26, k=8, escala=(1, 1.2))
-    elif frente == 'craneo': craneo(o, en(0, -0.118, 0.182, rx=-16, k=0.36), ORO)
+        o.bola(0.012, 0.007, 0.015, LUZ, en(0, -0.139, 0.182, rx=18), n=18); o.aro(0.0145, 0.004, ORO, en(0, -0.135, 0.182, rx=108), n=26, k=8, escala=(1, 1.2))
+    elif frente == 'craneo': craneo(o, en(0, -0.112, 0.166, rx=-12, k=0.5), ORO)
 
 
 def laurel(o):
@@ -536,17 +583,54 @@ def casco_rubrica(o):
     o.torno([(0.036, 0), (0.042, 0.008), (0.036, 0.018), (0.028, 0.018)], ORO, 34, en(0, 0.01, 0.268, rx=90)); o.bola(0.024, 0.014, 0.024, LUZ, en(0, -0.01, 0.268), n=24)
 
 
-def casco_plaga(o, cuerno=True):
-    o.bola(0.116, 0.128, 0.126, PLACA, en(0, 0.005, 0.135), n=48)
-    placa(o, cupula((0.12, 0.134, 0.128), 150, (4, 84), (0, 0.004, 0.14)), PLACA, 0.012, lambda U, V, D: 0.006 * (1 - ss(D, 0.01, 0.016)), ribete(PLACA, ORO, 0.011), (90, 50), 0.005, picado=1.6)
-    o.loft([(-0.1, -0.06, 0.128), (-0.055, -0.115, 0.128), (0, -0.132, 0.126), (0.055, -0.115, 0.128), (0.1, -0.06, 0.128)], [(0.012, 0.028)] * 5, NEGRO, n=14, e=3, suave=6, arriba=(0, -1, 0))
-    if o.semilla % 2: o.bola(0.046, 0.016, 0.02, LUZ, en(0, -0.136, 0.13), n=26); o.aro(0.04, 0.007, METAL, en(0, -0.14, 0.13, rx=90), n=34, k=8, escala=(1.25, 0.62))
+def casco_plaga(o, tipo='cuerno'):
+    """Yelmo corroído. Cada especialista respira y mira de una manera: cuerno, corona, buzo, trompa, astas, pico o liso."""
+    o.bola(0.108, 0.12, 0.12, NEGRO, en(0, 0.005, 0.132), n=44)
+    lim = lambda a: np.interp(np.abs(a), [0, 30, 58, 75, 110, 180], [5, 7, 2, -24, -46, -40])
+
+    def S(U, V):
+        a = np.radians(U * 180); b = np.radians(lim(U * 180) + (89 - lim(U * 180)) * V); p = lambda x: np.sign(x) * np.abs(x) ** (2 / 2.12)
+        return np.stack([p(np.sin(a)) * p(np.cos(b)) * 0.122, 0.006 - p(np.cos(a)) * p(np.cos(b)) * 0.137, 0.136 + p(np.sin(b)) * 0.13], -1)
+    placa(o, S, PLACA, 0.017, lambda U, V, D: 0.0075 * (1 - ss(D, 0.013, 0.02)) + 0.006 * (1 - ss(np.abs(np.sin(np.radians(U * 180)) * np.cos(np.radians(90 * V))), 0.1, 0.16)) * (V > 0.1), lambda U, V, D: np.where(D < 0.015, ORO, PLACA), (128, 74), 0.006, picado=2.4)
+    for i in range(9): a = math.radians(-64 + i * 16); o.bola(0.0075, 0.0075, 0.006, METAL, mirar((math.sin(a) * 0.126, 0.006 - math.cos(a) * 0.141, 0.151), (math.sin(a), -math.cos(a), 0.2)), n=12)
+    o.loft([(-0.108, -0.05, 0.124), (-0.06, -0.11, 0.124), (0, -0.128, 0.122), (0.06, -0.11, 0.124), (0.108, -0.05, 0.124)], [(0.03, 0.008)] * 5, NEGRO, n=14, e=3, suave=6, arriba=(0, -1, 0))
+
+    def ojo(x, z, r, s=0):
+        with o.grupo(en(x, -0.122 + abs(x) * 0.35, z, rz=s * 20)):
+            o.torno([(r * 0.9, 0), (r * 1.25, 0.004), (r * 1.3, 0.014), (r * 1.1, 0.021), (r * 0.9, 0.016), (0.001, 0.014)], METAL, 34, en(rx=90)); o.bola(r * 0.9, 0.009, r * 0.9, LUZ, en(0, -0.013, 0), n=26)
+            for i in range(6): o.bola(0.0035, 0.0035, 0.0035, ORO, en(math.cos(i * 1.047) * r * 1.2, -0.016, math.sin(i * 1.047) * r * 1.2), n=10)
+    if tipo in ('buzo', 'cuerno'): ojo(0, 0.128, 0.032 if tipo == 'buzo' else 0.027)
+    elif tipo == 'corona':
+        for x, z, r in ((-0.046, 0.122, 0.018), (0.046, 0.122, 0.018), (0, 0.142, 0.015)): ojo(x, z, r, np.sign(x))
     else:
-        for s in (-1, 1): o.bola(0.024, 0.012, 0.022, LUZ, en(s * 0.044, -0.128, 0.13, rz=s * 20), n=22); o.aro(0.026, 0.006, METAL, en(s * 0.044, -0.13, 0.13, rz=s * 20, rx=90), n=28, k=8)
-    o.loft([(0, -0.1, 0.075), (0, -0.15, 0.06), (0, -0.185, 0.02), (0, -0.19, -0.03)], [(0.064, 0.05), (0.056, 0.046), (0.044, 0.04), (0.04, 0.036)], METAL, n=34, suave=6, pliegue=lambda a, t: 1 + 0.04 * np.sign(np.sin(t * 46)))
-    for i in range(6): o.torno([(0.006, 0), (0.006, 0.006)], NEGRO, 10, en(math.cos(i * 1.047) * 0.02, -0.215, -0.045, rx=150))
-    for s in (-1, 1): C.trenza(o, [(s * 0.05, -0.16, 0.035), (s * 0.12, -0.14, -0.03), (s * 0.125, -0.02, -0.05), (s * 0.1, 0.06, -0.02)], 0.019)
-    if cuerno: o.loft([(0, -0.1, 0.215), (0, -0.16, 0.27), (0, -0.165, 0.34), (0, -0.12, 0.41)], [0.034, 0.029, 0.018, 0.002], HUESO, n=26, suave=10, pliegue=lambda a, t: 1 + 0.07 * np.sin(t * 52) * (1 - t))
+        for s in (-1, 1): ojo(s * 0.046, 0.126, 0.021, s)
+    # Vía respiratoria.
+    if tipo in ('trompa', 'cuerno'):
+        P = [(0, -0.1, 0.07), (0, -0.155, 0.055), (0, -0.19, 0.01), (0.03, -0.19, -0.07), (0.07, -0.15, -0.14)] if tipo == 'trompa' else [(0, -0.1, 0.075), (0, -0.15, 0.06), (0, -0.182, 0.02), (0, -0.186, -0.03)]
+        o.loft(P, [(0.064, 0.05), (0.055, 0.046), (0.042, 0.039), (0.036, 0.034), (0.034, 0.032)][:len(P)], METAL if tipo == 'cuerno' else NEGRO, n=38, suave=9, pliegue=lambda a, t: 1 + 0.07 * np.sign(np.sin(t * 62)))
+        f = P[-1]; o.torno([(0.036, 0), (0.046, 0.006), (0.046, 0.024), (0.034, 0.03), (0.001, 0.026)], ORO, 34, en(*f, rx=150 if tipo == 'cuerno' else 130, rz=0 if tipo == 'cuerno' else 40))
+        for s in (-1, 1): C.trenza(o, [(s * 0.05, -0.15, 0.035), (s * 0.12, -0.13, -0.03), (s * 0.128, -0.02, -0.05), (s * 0.1, 0.06, -0.02)], 0.019)
+    elif tipo == 'pico':
+        o.loft([(0, -0.085, 0.082), (0, -0.15, 0.068), (0, -0.205, 0.03), (0, -0.235, -0.03)], [(0.062, 0.05), (0.044, 0.038), (0.024, 0.024), (0.003, 0.003)], HUESO, n=34, suave=10, arriba=(0, 0, 1)); o.torno([(0.062, 0), (0.07, 0.006), (0.07, 0.018), (0.06, 0.022)], ORO, 40, en(0, -0.088, 0.08, rx=104, k=(1, 0.84, 1)))
+    else:
+        rj = lambda U, V: (np.abs(U) < 0.42) & (V > 0.2) & (V < 0.72)
+        placa(o, arco([(0, -0.045, -0.006, 0.066, 0.08, 2.5), (0, -0.05, 0.03, 0.084, 0.1, 2.4), (0, -0.046, 0.066, 0.094, 0.103, 2.4), (0, -0.036, 0.1, 0.1, 0.096, 2.5)], 214), PLACA, 0.017, lambda U, V, D: np.where(rj(U, V), -0.009 + 0.012 * (np.cos(U / 0.42 * 7 * math.pi) > 0.1), 0.004 * (1 - ss(D, 0.01, 0.014))), lambda U, V, D: np.where(rj(U, V), METAL, np.where(D < 0.01, ORO, PLACA)), (120, 56), 0.006, fuera=(0, -1, 0), picado=1.2)
+        for s in (-1, 1):
+            o.torno([(0.03, 0), (0.037, 0.006), (0.037, 0.034), (0.03, 0.042), (0.022, 0.042), (0.02, 0.034), (0.001, 0.034)], METAL, 32, mirar((s * 0.064, -0.108, 0.022), (s * 0.15, -0.21, -0.02)))
+            if tipo == 'buzo': C.trenza(o, [(s * 0.085, -0.135, 0.01), (s * 0.15, -0.1, -0.03), (s * 0.15, 0.03, -0.03), (s * 0.1, 0.1, 0.02)], 0.022)
+    if tipo == 'cuerno': o.loft([(0, -0.1, 0.215), (0, -0.16, 0.27), (0, -0.165, 0.34), (0, -0.12, 0.41)], [0.034, 0.029, 0.018, 0.002], HUESO, n=30, suave=12, pliegue=lambda a, t: 1 + 0.07 * np.sin(t * 52) * (1 - t))
+    elif tipo == 'corona':
+        for i, h in enumerate((0.1, 0.13, 0.2, 0.13, 0.1)):
+            a = math.radians(-56 + i * 28); p = V3(math.sin(a) * 0.1, 0.006 - math.cos(a) * 0.112, 0.2); d = V3(math.sin(a) * 0.35, -math.cos(a) * 0.35, 1)
+            o.loft([p, p + d * h * 0.5, p + d * h + V3(0, 0.03, 0)], [0.02, 0.015, 0.002], HUESO, n=24, suave=9, pliegue=lambda q, t: 1 + 0.06 * np.sin(t * 40) * (1 - t))
+    elif tipo == 'astas':
+        for s in (-1, 1):
+            o.loft([(s * 0.09, 0.0, 0.2), (s * 0.15, 0.02, 0.26), (s * 0.17, 0.03, 0.35), (s * 0.13, 0.02, 0.45)], [0.026, 0.022, 0.016, 0.002], HUESO, n=24, suave=10, pliegue=lambda a, t: 1 + 0.08 * np.sin(t * 46 + a) * (1 - t))
+            for q, l in ((0.3, 0.1), (0.62, 0.085)): b = V3(s * (0.13 + q * 0.06), 0.02, 0.24 + q * 0.16); o.loft([b, b + V3(s * 0.05, -0.02, l * 0.5), b + V3(s * 0.06, -0.035, l)], [0.015, 0.011, 0.001], HUESO, n=16, suave=7)
+    elif tipo == 'liso': C.emblema(o, 'moscas', en(0, -0.146, 0.185, rx=14), 0.42)
+    az = np.random.default_rng(o.semilla + 11)
+    for i in range(9):
+        a, b, q = az.uniform(0.6, 5.6), az.uniform(0.1, 1.2), az.uniform(0.006, 0.014); o.bola(q, q, q * 0.8, CARNE, mirar((math.sin(a) * math.cos(b) * 0.121, 0.006 - math.cos(a) * math.cos(b) * 0.136, 0.136 + math.sin(b) * 0.129), (math.sin(a), -math.cos(a), 0.3)), n=14)
 
 
 def rapado(o, grueso=0.0035, lineas=(52, 34, -8, -30)):
@@ -599,10 +683,45 @@ def calavera_llamas(o):
         o.loft([p, p + V3(g, 0.02, l * 0.35), p + V3(-g, 0.045, l * 0.7), p + V3(g * 1.5, 0.06, l)], [(0.014, 0.012), (0.019, 0.013), (0.011, 0.008), (0.001, 0.001)], LUZ, n=12, suave=6)
 
 
+def penacho_ancho(o, slot=LIBREA):
+    """Cresta transversal de oficial, de oreja a oreja."""
+    P = [(math.sin(a) * 0.121, 0.012, 0.14 + 0.13 * math.cos(a)) for a in np.radians(np.linspace(-72, 72, 15))]
+    o.loft(P, [(0.016, 0.009)] * 15, ORO, n=12, e=3, suave=3, arriba=(0, 1, 0))
+    for i in range(64):
+        a = math.radians(-70 + i * 2.222); d = V3(math.sin(a), 0, math.cos(a)); q = V3(0, 0.012, 0.14) + d * V3(0.126, 0, 0.134); l = 0.098 + 0.01 * math.sin(i * 2.3)
+        for y in (-0.01, 0.0, 0.01): o.loft([q + V3(0, y, 0), q + d * l * 0.6 + V3(0, y * 1.5 + 0.003, 0), q + d * l + V3(0, y * 1.7 + 0.01, 0)], [(0.0078, 0.005), (0.0088, 0.0055), (0.002, 0.002)], slot, n=7, suave=2)
+
+
+def capuchon(o, slot=TELA):
+    """Capucha de camuflaje echada sobre el yelmo: deja ver la careta y la óptica."""
+    G = []
+    for t in np.linspace(0, 1, 26):
+        fila = []
+        for q in np.linspace(-1, 1, 53):
+            a = q * math.pi * 0.74; y = -0.085 + t * 0.235; r = 1.0 - 0.34 * max(0, t - 0.55) ** 1.5 * 2; pl = 0.005 * math.sin(a * 7 + t * 9) * t + 0.004 * math.sin(a * 13 - t * 5)
+            b = 0.014 * math.exp(-(t / 0.07) ** 2)
+            fila.append((math.sin(a) * (0.137 * r + pl + b) * (1 + 0.25 * max(0, abs(q) - 0.7)), y + 0.02 * math.cos(a), 0.135 + math.cos(a) * (0.15 * r + pl + b) - 0.03 * max(0, abs(q) - 0.75) * 4 * t))
+        G.append(fila)
+    o.lamina(np.array(G), 0.011, slot, slot2=NEGRO)
+    o.loft([(0, 0.05, -0.1), (0, 0.045, -0.05), (0, 0.05, 0.0), (0, 0.06, 0.05)], [(0.235, 0.17), (0.195, 0.145), (0.145, 0.115), (0.115, 0.09)], slot, n=72, suave=8, pliegue=lambda a, t: 1 + (0.07 * np.sin(a * 5 + t * 4) + 0.035 * np.sin(a * 11 - t * 6)) * (1 - t * 0.6))
+
+
+# Un yelmo por especialista. Todos son cerrados: en estos dos comandos no se ve ni una cara.
+CASCOS = {
+    'angels-of-death': {
+        'capitan-marine-espacial': 'yelmo_capitan', 'sargento-intercesor-de-asalto': 'servo_cresta', 'sargento-intercesor': 'yelmo_sargento', 'combatiente-intercesor-de-asalto': 'yelmo_asalto', 'granadero-intercesor-de-asalto': 'yelmo_granadero',
+        'tirador-intercesor-pesado': 'yelmo_pesado', 'tirador-intercesor': 'yelmo_tirador', 'francotirador-eliminador': 'yelmo_optica', 'combatiente-intercesor': 'servo'},
+    'plague-marines': {
+        'campeon': 'plaga_corona', 'bombardero': 'plaga_buzo', 'luchador': 'plaga', 'tirador-pesado': 'plaga_trompa', 'portaicono': 'plaga_astas', 'conjuraplagas-maligno': 'plaga_capucha', 'combatiente': 'plaga_lisa'},
+}
+
 CABEZAS = {
+    'yelmo_capitan': lambda o: (casco(o, True, 'rejilla', 'craneo'), laurel(o), penacho(o, LIBREA)), 'yelmo_sargento': lambda o: (casco(o, True, 'rejilla', 'craneo'), penacho_ancho(o)), 'yelmo_asalto': lambda o: casco(o, True, 'vertical', None), 'yelmo_granadero': lambda o: casco(o, True, 'vertical', 'gema', optica='i'),
+    'yelmo_pesado': lambda o: casco(o, True, 'rejilla', 'craneo', blindaje=True), 'yelmo_tirador': lambda o: casco(o, False, 'liso', None, optica='d', antena=True), 'yelmo_optica': lambda o: (casco(o, True, 'liso', None, optica='triple'), capuchon(o)),
+    'plaga_corona': lambda o: casco_plaga(o, 'corona'), 'plaga_buzo': lambda o: casco_plaga(o, 'buzo'), 'plaga_trompa': lambda o: casco_plaga(o, 'trompa'), 'plaga_astas': lambda o: casco_plaga(o, 'astas'), 'plaga_capucha': lambda o: (casco_plaga(o, 'pico'), capuchon(o)),
     'cara_corto': lambda o: rostro(o), 'cara_melena': lambda o: rostro(o, 'melena', True), 'cara_barba': lambda o: rostro(o, 'corto', True), 'cara_cresta': lambda o: rostro(o, 'cresta'), 'calavera_llamas': calavera_llamas,
-    'servo': lambda o: casco(o), 'servo_liso': lambda o: casco(o, False), 'servo_laurel': lambda o: (casco(o, True, 'rejilla', 'craneo'), laurel(o)), 'servo_cresta': lambda o: (casco(o, True, 'rejilla', None), penacho(o)),
-    'servo_caos': casco_caos, 'servo_alas': casco_alas, 'servo_rubrica': casco_rubrica, 'plaga': casco_plaga, 'plaga_lisa': lambda o: casco_plaga(o, False), 'cerrado': lambda o: casco(o, False, 'liso', 'gema'),
+    'servo': lambda o: casco(o), 'servo_liso': lambda o: casco(o, False), 'servo_laurel': lambda o: (casco(o, True, 'rejilla', 'craneo'), laurel(o)), 'servo_cresta': lambda o: (casco(o, True, 'rejilla', 'craneo'), penacho(o, LIBREA)),
+    'servo_caos': casco_caos, 'servo_alas': casco_alas, 'servo_rubrica': casco_rubrica, 'plaga': casco_plaga, 'plaga_lisa': lambda o: casco_plaga(o, 'liso'), 'cerrado': lambda o: casco(o, False, 'liso', 'gema'),
 }
 
 
@@ -706,8 +825,8 @@ def _guarda(o, a=0.11, slot=ORO):
     for s in (-1, 1): o.torno([(0.026, 0), (0.028, 0.006), (0.022, 0.012)], slot, 26, en(s * 0.012, 0, 0.112, ry=s * 90)); o.bola(0.01, 0.018, 0.018, LUZ, en(s * 0.024, 0, 0.112), n=18)
 
 
-def espada(o, l=0.66, a=0.068):
-    _mango(o); _guarda(o); _hoja(o, l, a)
+def espada(o, l=0.62, a=0.083):
+    _mango(o, 0.21, 0.021); _guarda(o, 0.125); _hoja(o, l, a, punta=0.3, g=0.019)
 
 
 def espada_mandoble(o):
@@ -853,8 +972,8 @@ def adornos(o, J, R, E):
     """Lo ganado en campaña: sellos, granadas, funda, cadenas. Cambia de un hermano a otro."""
     q = sum(ord(x) * (i + 3) for i, x in enumerate(R['agente'])) % 97; fe = not E['caos'] and not E['plaga']; M0, Mc = J['M0'], J['Mc']; y = pecho(0.95 if E['ligera'] else 1.0)
     o.hueso = ('pecho',)
-    if fe and (R['heroe'] or q % 3): C.sello(o, Mc @ en(0.17, y(0.17, -0.06) - 0.016, -0.06, rz=22), 1.35)
-    if fe and R['heroe']: C.sello(o, Mc @ en(-0.19, y(0.19, -0.03) - 0.014, -0.03, rz=-26), 1.05)
+    if fe and (R['heroe'] or q % 3): lacre(o, Mc @ en(0.17, y(0.17, -0.06) - 0.016, -0.06, rz=22), 1.35)
+    if fe and R['heroe']: lacre(o, Mc @ en(-0.19, y(0.19, -0.03) - 0.014, -0.03, rz=-26), 1.05)
     if E['caos']:
         with o.grupo(Mc): C.cadena(o, [(-0.2, y(0.2, -0.06) - 0.016, -0.06), (-0.06, y(0.06, -0.12) - 0.02, -0.12), (0.1, y(0.1, -0.11) - 0.02, -0.11), (0.21, y(0.21, -0.02) - 0.016, -0.02)], 0.014, METAL)
     o.hueso = ('pelvis',)
@@ -862,7 +981,7 @@ def adornos(o, J, R, E):
     if q % 5 < 3: C.pistolera(o, M0 @ en(-0.215, 0.0, -0.02, ry=8), 1.2)
     if q % 4 == 0 or E['pua']: craneo(o, M0 @ en(-0.06, -0.18, -0.02, k=0.55), HUESO)
     o.hueso = (f'pierna_{LADO[q % 2]}',)
-    if fe and q % 4 == 1: C.sello(o, en(*(J['rod'][q % 2] + V3(0, -0.14, -0.1))), 1.05)
+    if fe and q % 4 == 1: lacre(o, en(*(J['rod'][q % 2] + V3(0, -0.14, -0.1))), 1.05)
     o.hueso = C.TORSO
 
 

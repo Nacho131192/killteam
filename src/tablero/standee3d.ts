@@ -155,6 +155,13 @@ export function peanaEscena(r: number, detalle: 0 | 1 | 2, G: number, suelo: str
         const p = r * 0.44, g = variante * 0.35
         for (let i = -2; i <= 1; i++) for (let j = -2; j <= 1; j++) { const x = (i + 0.5) * p, z = (j + 0.5) * p; if (Math.hypot(x, z) + p * 0.5 < R * 1.06 && az() > 0.14) t.caja(az() < 0.25 ? 'piedra' : 'talla', p - 0.022, 0.05, p - 0.022, en(x * Math.cos(g) - z * Math.sin(g), top - 0.005 + az() * 0.016, x * Math.sin(g) + z * Math.cos(g), (az() - 0.5) * 0.08, -g + (az() - 0.5) * 0.09, (az() - 0.5) * 0.08), 0.012) }
       }
+      // Rueda dentada medio enterrada que asoma por el borde delantero, con su plancha oxidada: la peana de exposición.
+      if (detalle > 1 && (familia === 'leal' || familia === 'plaga')) {
+        const a0 = variante * 0.5 - 0.75, n = 9
+        t.mas('oxido', new T.CylinderGeometry(R * 0.99, R * 0.99, 0.03, 40, 1, false, a0 - 0.1, 1.72), en(0, top + 0.012, 0))
+        for (let i = 0; i < n; i++) { const b = a0 + (i / (n - 1)) * 1.5; t.caja(i % 4 === 2 ? 'metal' : 'oxido', 0.05, 0.055, 0.11, en(Math.sin(b) * R * 0.985, top + 0.005, Math.cos(b) * R * 0.985, 0.25, b, 0), 0.012) }
+        for (let i = 0; i < 4; i++) { const b = a0 + 0.2 + i * 0.37; t.mas('metal', new T.CylinderGeometry(0.022, 0.026, 0.02, 6), en(Math.sin(b) * R * 0.72, top + 0.034, Math.cos(b) * R * 0.72)) }
+      }
       // Cascotes, casquillos y el charco que refleja la sala.
       for (let i = 0; i < (detalle > 1 ? 10 : 4); i++) { const a = az() * 6.28, q = R * (0.66 + az() * 0.24), s = 0.022 + az() * az() * 0.06; t.mas('piedra', cascote(az, s), en(Math.cos(a) * q, top + s * 0.3, Math.sin(a) * q, az() * 3, az() * 3)) }
       for (let i = 0; i < (detalle > 1 ? 7 : 3); i++) { const [x, z] = dentro(0.95); t.mas('laton', new T.CylinderGeometry(0.011, 0.011, 0.055, 6), en(x, top + 0.034, z, Math.PI / 2, 0, az() * 6)) }

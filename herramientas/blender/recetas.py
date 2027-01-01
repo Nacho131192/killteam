@@ -11,7 +11,7 @@ plano = lambda s: ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if 
 # Pintura de cada comando: placa, tela, piel, pelo, carne y luz. El tono de bando (hombreras, telas de gala, franjas) lo pone la web.
 P = lambda placa, tela, luz, piel='#b98a66', pelo='#3b2a1c', carne='#8d5a4e', cuero='#4a3422', metal='#7f868d', oro='#b08a45': dict(placa=placa, tela=tela, luz=luz, piel=piel, pelo=pelo, carne=carne, cuero=cuero, metal=metal, oro=oro)
 EQUIPOS = {
-    'angels-of-death': dict(c='servo', p=P('#2b5791', '#2a2f3c', '#ff4a30'), emb='ala', hombro='emblema'),
+    'angels-of-death': dict(c='servo', p=P('#2b5791', '#2a2f3c', '#ff3a28', carne='#8c1d22', oro='#b8934a'), emb='ala', hombro='emblema'),
     'deathwatch': dict(c='servo', p=P('#26282c', '#1d1f24', '#ff3a2a'), emb='craneo', hombro='craneo'),
     'legionaries': dict(c='servo', p=P('#3a1414', '#2b1c1a', '#ff7a2a', oro='#9c7433'), emb='estrella', hombro='puas', casco='servo_caos', icono=True),
     'murderwing': dict(c='servo', p=P('#5a1722', '#2a1718', '#ffb030'), emb='estrella', hombro='puas', casco='servo_caos', todos='salto', icono=True),
@@ -253,7 +253,9 @@ def receta(eq, a):
     if c == 'orko' and cz == 'bestia': h = {'mando': 'orko_cresta', 'estandarte': 'orko_chapa', 'fusil': 'orko_gafas', 'hoja': 'orko_quijada', 'escudo': 'orko_chapa', 'fuego': 'orko_gafas', 'mira': 'orko_capucha'}.get(of, 'orko')
     if h == 'cabra': h = {'hoja': 'cabra_rectos', 'escudo': 'cabra_anchos', 'estandarte': 'cabra_rectos', 'voz': 'cabra_anchos'}.get(of, 'cabra')
     if eq == 'novitiates': h = {'hoja': 'cara_largo', 'medico': 'cara_corto', 'garra': 'cara_cresta', 'engranaje': 'automata', 'voz': 'cara_corto', 'escudo': 'cara_halo', 'fusil': 'cara_largo'}.get(of, h)
-    R['cabeza'] = h
+    if eq == 'angels-of-death' and 'sargento' in a['id']: R['capa'] = None
+    from astartes import CASCOS
+    R['cabeza'] = CASCOS.get(eq, {}).get(a['id'], h)
     if R['c'] == 'jinete': R['heroe'] = True
     return R
 

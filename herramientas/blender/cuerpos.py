@@ -65,6 +65,9 @@ def esqueleto(c, pose, rodilla=False, orden=1.0):
         yd, yi = 0.34, -0.2
     L = c['muslo'] + c['tibia']
     pz = c['tob'] + math.sqrt(max(0.05, (L * (0.965 if not q.get('zanja') else 0.93)) ** 2 - yi * yi))
+    if c.get('abre'):
+        # Zancada de verdad: cuanto más se separan los pies, más baja la cadera.
+        L2 = (L * (0.975 if not q.get('zanja') else 0.95)) ** 2; pz = c['tob'] + math.sqrt(max(0.1, L2 - max(yd * yd, yi * yi) - (a - c['cad']) ** 2))
     if rodilla:
         pz = c['tob'] + c['tibia'] * 1.08
     J['pelvis'] = V3(0, 0, pz)

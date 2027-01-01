@@ -48,3 +48,14 @@ describe('animador', () => {
     a.levantar(); expect(Math.abs(raiz.quaternion.x)).toBeLessThan(0.05)
   })
 })
+
+describe('cascos', () => {
+  it('en los dos comandos de la caja todos llevan un yelmo cerrado, y ninguno repite', () => {
+    const e = (JSON.parse(readFileSync(`${RUTA}indice.json`, 'utf8')) as { equipos: Record<string, { agentes: Record<string, { firma: string }> }> }).equipos
+    for (const id of ['angels-of-death', 'plague-marines']) {
+      const cs = Object.values(e[id].agentes).map((a) => a.firma.split('|')[8])
+      for (const c of cs) expect(c).toMatch(/^(servo|yelmo|plaga)/)
+      expect(new Set(cs).size).toBe(cs.length)
+    }
+  })
+})

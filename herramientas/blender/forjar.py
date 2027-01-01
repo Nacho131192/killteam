@@ -21,6 +21,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 from recetas import EQUIPOS, diferenciar, receta
 from astartes import EQUIPOS as ASTARTES
+import validar
 from figura import figura
 from taller import pesos
 import pintura
@@ -28,11 +29,12 @@ import pintura
 RAIZ = os.path.normpath(os.path.join(AQUI, '..', '..'))
 # Triángulos que se buscan en cada nivel. Los límites que vigila la auditoría están en presupuesto.json.
 METAS = json.load(open(os.path.join(AQUI, 'presupuesto.json'), encoding='utf8'))['metas']
+LIMITES = json.load(open(os.path.join(AQUI, 'presupuesto.json'), encoding='utf8'))['limites']
 
 
 def clase(R):
     grande = R['peana'] >= 50 or R['c'] in ('serpiente', 'centinela', 'ogro', 'mutante') or (R['peana'] >= 40 and R['c'] in ('aracnido', 'orko', 'necro'))
-    if R['equipo'] in ASTARTES and R['c'] in ('servo', 'plaga', 'soldado'): return 'astartes_mando' if R['heroe'] or R['peana'] >= 40 else 'astartes'
+    if R['equipo'] in ASTARTES and R['c'] in ('servo', 'plaga', 'soldado'): return ('insignia' if R['equipo'] in validar.CERRADOS else 'astartes') + ('_mando' if R['heroe'] or R['peana'] >= 40 else '')
     return 'grande' if grande else 'heroe' if R['heroe'] or R['peana'] >= 40 else 'tropa'
 
 
@@ -149,6 +151,10 @@ def podar(ob, ao):
     f = np.empty(len(me.polygons) * 3, dtype=np.int32)
     me.polygons.foreach_get('vertices', f)
     malas = fuera[f.reshape(-1, 3)].all(1)
+    # Nada que se vea desde fuera se quita, aunque sea por una rendija, ni tampoco sus vecinas: dejarían un agujero.
+    V = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', V); F = f.reshape(-1, 3); ve = validar.mirar_fuera(V.reshape(-1, 3), F, 110, 84, 0.7)[0]; toca = np.zeros(len(me.vertices), bool)
+    for _ in range(2): toca[F[ve].ravel()] = True; ve = toca[F].any(1)
+    malas &= ~ve
     if not malas.any(): return
     import bmesh
     bm = bmesh.new()
@@ -419,6 +425,15 @@ def forjar(R, salida, hornos=True):
         alta.data.shade_smooth(); alta.data.set_sharp_from_angle(angle=math.radians(48))
         hornear(alta, ob, pintar(alta, R, o, alto), os.path.join(salida, f"{R['equipo']}--{R['agente']}"), lado)
     nivel = extraer(ob, oclusion(ob, 24), True, fuente)
+    # Chequeo antes de exportar: si algo no pasa, la figura no sale.
+    T, I_ = nivel; Vb = np.stack([T[:, 0], -T[:, 2], T[:, 1]], 1).astype(float); hc = nombres.index('cabeza') if 'cabeza' in nombres else -1
+    md = validar.maestro(alta, o); lg = validar.ligera(Vb, I_.reshape(-1, 3).astype(np.int32), np.round(T[:, 6] * 15).astype(int), (T[:, 16] > 0.5) & (T[:, 12] == hc), R) if 'real' in R else None
+    if lg:
+        malos = validar.juzgar(lg, dict(clase=cl, equipo=R['equipo'], peana=R['peana']), LIMITES)
+        if md['invertidas']: malos.append(f"{md['invertidas']} piezas del máster vueltas del revés")
+        if md['no_manifold']: malos.append(f"{md['no_manifold']} aristas no manifold en el máster")
+        print('  chequeo:', json.dumps({**md, **{f'web_{k}': round(v, 4) if isinstance(v, float) else v for k, v in lg.items()}}, ensure_ascii=False), '->', '; '.join(malos) or 'bien', flush=True)
+        if malos and R['equipo'] in validar.CERRADOS: raise ValueError('chequeo: ' + '; '.join(malos))
     ex = dict(equipo=R['equipo'], agente=R['agente'], clase=cl, ojo=round(ojo, 3), alto=round(alto, 3), cuerpo=R['c'], familia=o.familia, dos=bool(o.dos), real=bool(R.get('real')), densos=densos, firma='|'.join(str(R.get(k)) for k in ('c', 'tipo', 'pose', 'd', 'i', 'espalda', 'capa', 'rodilla', 'cabeza', 'extra')), pose=R.get('pose'))
     guardar(os.path.join(salida, f"{R['equipo']}--{R['agente']}.glb"), [nivel], ex, o.huesos)
     limpiar()

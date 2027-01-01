@@ -5,5 +5,5 @@ set -e
 BLENDER="${BLENDER:-/c/Program Files/Blender Foundation/Blender 5.3/blender.exe}"; N="${PROCESOS:-6}"
 mkdir -p "${SALIDA:-forja}"
 node herramientas/calcas.mjs
-for ((i = 0; i < N; i++)); do "$BLENDER" -b --factory-startup -P herramientas/blender/forjar.py -- "$@" --salida "${SALIDA:-forja}" --lote $i/$N ${SOLO:+--solo $SOLO} 2>&1 | grep --line-buffered -E "^FORJA|^FALLO|Error" || true & done
+for ((i = 0; i < N; i++)); do "$BLENDER" -b --factory-startup -P herramientas/blender/forjar.py -- "$@" --salida "${SALIDA:-forja}" --lote $i/$N ${SOLO:+--solo $SOLO} 2>&1 | grep --line-buffered -E "^FORJA|^FALLO|chequeo:|Error" || true & done
 wait

@@ -188,6 +188,7 @@ Cada agente de los 50 equipos tiene su escultura: 473 figuras y cuatro piezas fo
 
 ```bash
 bash herramientas/forjar-astartes.sh                       # los once equipos Astartes, una media hora con tarjeta gráfica dedicada
+bash herramientas/forjar-insignia.sh                       # Ángeles de la Muerte y Marines de Plaga: forja, chequea y empaqueta
 bash herramientas/forjar-miniaturas.sh kasrkin             # otro equipo, a la carpeta forja
 python herramientas/blender/clips.py                       # las animaciones, a public/miniaturas/clips
 node herramientas/empaquetar-miniaturas.mjs forja/astartes          # niveles de detalle, Draco y KTX2 a public/miniaturas
@@ -204,6 +205,7 @@ El empaquetado solo rehace lo que ha cambiado; con `--todo` lo rehace entero. La
 | `taller.py` | Volúmenes con cantos biselados, telas, tubos y planchas |
 | `armas.py`, `cabezas.py`, `cuerpos.py` | Armería, cascos y rostros, linajes, posturas y criaturas |
 | `astartes.py` | El kit Astartes: armadura por placas con relieve, cascos, guanteletes, mochilas, armas, poses y altura real |
+| `validar.py` | Chequeo de mallas: huecos, normales, cascos, escala, pivote y triángulos |
 | `recetas.py` | De la ficha del agente a su miniatura, y la pintura de cada comando |
 | `figura.py` | Monta la figura completa |
 | `pintura.py` | Materiales por nodos: ceramita, acero pavonado, latón viejo, cuero, tela, piel, quitina, hueso |
@@ -216,6 +218,8 @@ Los emblemas, numerales y galones de cada comando los dibuja `herramientas/calca
 
 | Clase | LOD0 | LOD1 | LOD2 |
 | --- | --- | --- | --- |
+| Ángeles de la Muerte y Marines de Plaga | 50.000 a 70.000 | 15.000 a 22.000 | 4.500 a 7.500 |
+| Sus mandos y peana de 40 mm | 70.000 a 98.000 | 21.000 a 31.000 | 6.500 a 10.000 |
 | Astartes | 30.000 a 48.000 | 11.000 a 16.500 | 3.600 a 5.800 |
 | Mandos Astartes y peana de 40 mm | 44.000 a 70.000 | 15.000 a 23.000 | 4.800 a 7.800 |
 | Tropa | hasta 18.000 | hasta 8.000 | hasta 3.200 |
@@ -229,6 +233,16 @@ Los emblemas, numerales y galones de cada comando los dibuja `herramientas/calca
 - **Atlas por piezas:** cada placa lleva su propio patrón, con sus costuras, y se empaqueta sin solapes.
 - **Mapas propios de cada Astartes**, en KTX2 con Basis: normales, color (sRGB) y ORM (oclusión, rugosidad y metal, lineal y a la mitad de lado), a 2K en Ultra. En Alto todos van a 1K y en Equilibrado a 512. En Mesa no se descargan y el color sale de los vértices.
 - **La librea se tiñe en la web.** Se hornea en gris con sus desconchones y su heráldica, y el tablero le pone el tono del bando. Cada vértice guarda además su material, su oclusión, su desgaste y su grosor; con el grosor, la piel, las alas y las telas finas dejan pasar la luz. Una figura cuesta una sola llamada de dibujo.
+
+### Chequeo de mallas
+
+`validar.py` se ejecuta solo en cada forja. En Ángeles de la Muerte y Marines de Plaga, si algo no pasa, la figura no se exporta. Se puede repetir sobre lo publicado:
+
+```bash
+blender -b --factory-startup -P herramientas/blender/validar.py -- angels-of-death plague-marines --informe docs/MALLAS.md
+```
+
+El máster tiene que salir sin aristas abiertas, sin geometría no manifold y sin piezas del revés. En la web se quitan las caras enterradas dentro de otra pieza, así que hay bordes abiertos, pero ninguno puede verse: se comprueba lanzando rayos desde toda la esfera. Además, en esos dos comandos nadie puede enseñar piel ni pelo en la cabeza. El último resultado está en [docs/MALLAS.md](docs/MALLAS.md).
 
 ### Esqueleto y animación
 

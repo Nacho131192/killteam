@@ -10,7 +10,7 @@ import { temaDe } from '../ui/emblemas'
 import type { Nivel3D } from './perfiles'
 
 interface Pintura { placa: string; tela: string; luz: string; piel: string; pelo: string; carne: string; cuero: string; metal: string; oro: string }
-interface FichaMini { /** Altura de los ojos sobre la peana, en pulgadas */ ojo: number; alto: number; clase: 'tropa' | 'heroe' | 'grande' | 'astartes' | 'astartes_mando'; /** Esculpida a su tamaño real de mesa */ real?: 1; /** Lado del mapa mayor */ mapas?: number; /** Familia de animación */ familia?: string; /** El arma se lleva con las dos manos */ dos?: 1; pose?: string; cabeza: string; oficio: string; peana: number; tris: number[] }
+interface FichaMini { /** Altura de los ojos sobre la peana, en pulgadas */ ojo: number; alto: number; clase: 'tropa' | 'heroe' | 'grande' | 'astartes' | 'astartes_mando' | 'insignia' | 'insignia_mando'; /** Esculpida a su tamaño real de mesa */ real?: 1; /** Lado del mapa mayor */ mapas?: number; /** Familia de animación */ familia?: string; /** El arma se lleva con las dos manos */ dos?: 1; pose?: string; cabeza: string; oficio: string; peana: number; tris: number[] }
 interface Indice { equipos: Record<string, { familia: string; pintura: Pintura; agentes: Record<string, FichaMini> }> }
 export interface Hueso { nombre: string; padre: number; pos: T.Vector3 }
 export interface Molde { niveles: T.BufferGeometry[]; ficha: FichaMini; pintura: Pintura; normal: T.Texture | null; orm: T.Texture | null; color: T.Texture | null; huesos: Hueso[]; clips: T.AnimationClip[] }
@@ -113,7 +113,7 @@ export function pintarMini(m: Molde, familia: string, ruido: T.Texture, tiempo: 
   const mandos: Mandos = { uPose: { value: new T.Vector4(0, 0, o.fase, o.piedra || m.huesos.length ? 0 : 1) }, uGolpe: { value: 0 }, uApaga: { value: 0 }, uBorde: { value: new T.Color() } }
   const k = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 1 }) as MatMini
   if (relieve) { k.normalMap = m.normal; k.normalScale.set(1, -1) }
-  const u = { ...mandos, uCol: { value: col }, uFis: { value: fis }, uRuido: { value: ruido }, uOrm: { value: m.orm }, uTex: { value: m.color }, uAlto: { value: o.piedra ? m.ficha.alto : m.ficha.alto / escalaDe(m.ficha) }, uT: tiempo, uPolvo: { value: new T.Color(o.polvo) }, uLuz: { value: o.brillo ? 3.4 : 1.25 }, uClaro: { value: o.piedra ? 1 : uso ? 1.18 : 1.5 } }
+  const u = { ...mandos, uCol: { value: col }, uFis: { value: fis }, uRuido: { value: ruido }, uOrm: { value: m.orm }, uTex: { value: m.color }, uAlto: { value: o.piedra ? m.ficha.alto : m.ficha.alto / escalaDe(m.ficha) }, uT: tiempo, uPolvo: { value: new T.Color(o.polvo) }, uLuz: { value: (o.brillo ? 3.4 : 1.25) * (uso ? 0.5 : 1) }, uClaro: { value: o.piedra ? 1 : uso ? 1.18 : 1.5 } }
   k.userData.mandos = mandos
   k.userData.pintar = (f: string) => {
     const t = temaDe(f), p = m.pintura
@@ -159,7 +159,7 @@ int kM; vec3 tM, fM; float oM, gM, cM, pM;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
  ${o.rico && !relieve ? '{ float al=(gM*.55-cM*.3)*.007; vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition), r1=cross(py,normal), r2=cross(normal,px); float dt=dot(px,r1); normal=normalize(abs(dt)*normal-sign(dt)*(dFdx(al)*r1+dFdy(al)*r2)); }' : ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
- { float pul=.86+.14*sin(vObj.y*9.); totalEmissiveRadiance+=${uso ? 'mix(uCol[kM],diffuseColor.rgb,.5)' : 'uCol[kM]'}*fM.z*uLuz*pul*(1.-uApaga*.8); float f=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.2); totalEmissiveRadiance+=uBorde*f*.24*oM*(1.-uApaga); totalEmissiveRadiance+=diffuseColor.rgb*(uClaro-1.)*.26*oM*(1.-uApaga*.7); totalEmissiveRadiance+=vec3(1.,.16,.05)*uGolpe*(.35+f); }`)
+ { float pul=.86+.14*sin(vObj.y*9.); totalEmissiveRadiance+=${uso ? 'mix(uCol[kM],diffuseColor.rgb,.22)' : 'uCol[kM]'}*fM.z*uLuz*pul*(1.-uApaga*.8); float f=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.2); totalEmissiveRadiance+=uBorde*f*.24*oM*(1.-uApaga); totalEmissiveRadiance+=diffuseColor.rgb*(uClaro-1.)*.26*oM*(1.-uApaga*.7); totalEmissiveRadiance+=vec3(1.,.16,.05)*uGolpe*(.35+f); }`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n { float s=mix(.5,1.,oM); reflectedLight.indirectDiffuse*=s; reflectedLight.indirectSpecular*=s*s; }')
     // Luz que atraviesa la piel, las orejas, la cera, el pergamino y las capas: cuanto más fino, más pasa.
     if (o.rico) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>

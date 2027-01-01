@@ -72,7 +72,7 @@ for (const f of equipos.filter((_, i) => i % lotes === lote)) {
       if (pmal) mal.push(`${k}: LOD${i} con ${pmal} pesos mal`)
       if (!i) { let y = 9; for (let q = 1; q < P.length; q += 3) y = Math.min(y, P[q]); if (Math.abs(y) > 0.06) mal.push(`${k}: los pies quedan a ${y.toFixed(2)} de la peana`) }
     })
-    if (nueva && huesos.some((h) => h.getName() === 'cabeza') && x.clase.startsWith('astartes') && (x.ojo < 0.9 || x.ojo > 1.78)) mal.push(`${k}: ojos a ${(x.ojo * 25.4).toFixed(0)} mm, fuera de escala`)
+    if (nueva && huesos.some((h) => h.getName() === 'cabeza') && /^(astartes|insignia)/.test(x.clase) && (x.ojo < 0.9 || x.ojo > 1.78)) mal.push(`${k}: ojos a ${(x.ojo * 25.4).toFixed(0)} mm, fuera de escala`)
     if (x.ojo < 0.25 || x.ojo > x.alto + 0.01 || x.ojo > 3.6) mal.push(`${k}: ojos a ${x.ojo}, figura de ${x.alto}`)
     if (firmas.has(x.firma)) mal.push(`${k}: misma silueta que ${firmas.get(x.firma)}`); firmas.set(x.firma, a.id)
     for (const q of Object.keys(suma)) suma[q] += peso

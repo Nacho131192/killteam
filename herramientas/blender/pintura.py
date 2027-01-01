@@ -138,7 +138,8 @@ def material(slot, P, R, calcas, hoja, orden, alto):
     chorro = r.por(r.rampa(r.ruido(1, 4, r.escala((19, 19, 1.7))), 0.52, 0.72), r.rampa(g1, 0.35, 0.65))
     tono = r.mezcla(g1, tenue(0.72), tenue(1.18))
     rug, met, alt = 0.5, 0.0, r.por(g2, 0.0)
-    oscuro = tuple(x * 0.13 + 0.004 for x in base) if astartes and cl == 'pintura' else (0.05, 0.032, 0.022)
+    plaga = R['c'] == 'plaga'
+    oscuro = (0.085, 0.036, 0.014) if plaga else tuple(x * 0.13 + 0.004 for x in base) if astartes and cl == 'pintura' else (0.05, 0.032, 0.022)
 
     if cl in ('pintura', 'quitina', 'vivo'):
         # Veladuras: más claro arriba, más frío abajo y moteado de pincel seco.
@@ -159,12 +160,13 @@ def material(slot, P, R, calcas, hoja, orden, alto):
             c = r.mezcla(cal, c, (0.035, 0.03, 0.03) if clara else (0.86, 0.8, 0.66)); rug = r.mas(rug, r.por(cal, 0.14))
         if astartes:
             # Ceramita de vitrina: sombras frías bajo cada placa, luz en las caras altas, filo claro y arañazos de pincel fino.
-            lado_ = r.rampa(r.punto(r.nor, (-0.35, -0.55, 0.75)), -0.55, 0.95); c = r.mezcla(r.por(r.uno(lado_), 0.8), c, tuple(x * k for x, k in zip(base, (0.3, 0.34, 0.5)))); c = r.mezcla(r.por(r.rampa(lado_, 0.62, 1.0), 0.4), c, tuple(min(1, x * 1.9 + 0.05) for x in base))
+            lado_ = r.rampa(r.punto(r.nor, (-0.35, -0.55, 0.75)), -0.55, 0.95); fondo_ = tuple(x * k for x, k in zip(base, (0.34, 0.26, 0.2) if plaga else (0.2, 0.24, 0.4))); c = r.mezcla(r.por(r.uno(lado_), 0.9), c, fondo_); c = r.mezcla(r.por(r.rampa(lado_, 0.6, 1.0), 0.55), c, tuple(min(1, x * 2.1 + 0.06) for x in base)); c = r.mezcla(r.por(r.uno(r.rampa(r.hueco(0.3, 8), 0.35, 0.85)), 0.7), c, fondo_)
+            if plaga: c = r.mezcla(r.por(r.rampa(r.ruido(6, 5, None, 0.6), 0.5, 0.66), 0.5), c, (0.16, 0.062, 0.022))
             ray = None
             for v, e in (((7, 7, 150), 1.0), ((130, 9, 9), 1.3), ((9, 120, 40), 0.9)):
                 n = r.ruido(e, 2, r.escala(v), 0.25); x = r.por(r.uno(r.rampa(r.mat('ABSOLUTE', r.menos(n, 0.5)), 0.0, 0.016)), r.rampa(r.ruido(5.5, 3, None, 0.4), 0.52, 0.66)); ray = x if ray is None else r.mat('MAXIMUM', ray, x)
-            c = r.mezcla(r.por(ray, 0.42), c, tuple(min(1, x * 2.6 + 0.1) for x in base)); alt = r.menos(alt, r.por(ray, 0.22)); rug = r.mas(0.25, r.por(g2, 0.2)); met = 0.3 if slot == PLACA else 0.15
-        c = r.mezcla(r.por(canto, 0.85 if astartes else 0.42), c, tuple(min(1, x * 2.4 + 0.16) for x in base) if astartes else r.mezcla(0.5, tenue(1.6), (0.75, 0.75, 0.75)) if slot == PLACA else (0.6, 0.6, 0.6))
+            c = r.mezcla(r.por(ray, 0.3), c, tuple(min(1, x * 2.6 + 0.1) for x in base)); alt = r.menos(alt, r.por(ray, 0.22)); rug = r.mas(0.25, r.por(g2, 0.2)); met = 0.3 if slot == PLACA else 0.15
+        c = r.mezcla(r.por(canto, 0.85 if astartes else 0.42), c, tuple(min(1, x * 2.9 + 0.2) for x in base) if astartes else r.mezcla(0.5, tenue(1.6), (0.75, 0.75, 0.75)) if slot == PLACA else (0.6, 0.6, 0.6))
         if cl == 'pintura':
             # Desconchón: borde de imprimación oscura y acero vivo dentro.
             pico = r.mas(r.por(canto, 0.95 if astartes else 1.15), r.menos(r.ruido(34, 4), 0.5)); impr, acero = r.rampa(pico, 0.55 if astartes else 0.4, 0.62 if astartes else 0.47), r.rampa(pico, 0.64 if astartes else 0.5, 0.7 if astartes else 0.56)
