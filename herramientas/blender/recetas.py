@@ -11,7 +11,7 @@ plano = lambda s: ''.join(c for c in unicodedata.normalize('NFD', s.lower()) if 
 # Pintura de cada comando: placa, tela, piel, pelo, carne y luz. El tono de bando (hombreras, telas de gala, franjas) lo pone la web.
 P = lambda placa, tela, luz, piel='#b98a66', pelo='#3b2a1c', carne='#8d5a4e', cuero='#4a3422', metal='#7f868d', oro='#b08a45': dict(placa=placa, tela=tela, luz=luz, piel=piel, pelo=pelo, carne=carne, cuero=cuero, metal=metal, oro=oro)
 EQUIPOS = {
-    'angels-of-death': dict(c='servo', p=P('#24479a', '#2a2f3c', '#ff4a30'), emb='ala', hombro='emblema'),
+    'angels-of-death': dict(c='servo', p=P('#2b5791', '#2a2f3c', '#ff4a30'), emb='ala', hombro='emblema'),
     'deathwatch': dict(c='servo', p=P('#26282c', '#1d1f24', '#ff3a2a'), emb='craneo', hombro='craneo'),
     'legionaries': dict(c='servo', p=P('#3a1414', '#2b1c1a', '#ff7a2a', oro='#9c7433'), emb='estrella', hombro='puas', casco='servo_caos', icono=True),
     'murderwing': dict(c='servo', p=P('#5a1722', '#2a1718', '#ffb030'), emb='estrella', hombro='puas', casco='servo_caos', todos='salto', icono=True),

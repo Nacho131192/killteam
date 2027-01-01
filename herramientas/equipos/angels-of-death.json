@@ -262,6 +262,54 @@
       }
      ]
     }
+   ],
+   "armas": [
+    {
+     "id": "pistola-de-plasma-normal",
+     "nombre": "Pistola de plasma (normal)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      4,
+      6
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Penetración 1"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "pistola-de-plasma-sobrecarga",
+     "nombre": "Pistola de plasma (sobrecarga)",
+     "ataques": 4,
+     "impactar": 3,
+     "dano": [
+      5,
+      6
+     ],
+     "reglas": [
+      "Alcance 8\"",
+      "Letal 5+",
+      "Penetración 1",
+      "Sobrecalentamiento"
+     ],
+     "tipo": "distancia"
+    },
+    {
+     "id": "puno-de-energia",
+     "nombre": "Puño de energía",
+     "ataques": 5,
+     "impactar": 3,
+     "dano": [
+      5,
+      7
+     ],
+     "reglas": [
+      "Brutal"
+     ],
+     "tipo": "cuerpo"
+    }
    ]
   },
   "sargento-intercesor-de-asalto": {
@@ -377,7 +425,7 @@
      "id": "rifle-bolter",
      "nombre": "Rifle bólter",
      "ataques": 4,
-     "impactar": 3,
+     "impactar": 2,
      "dano": [
       3,
       4
@@ -985,7 +1033,8 @@
   }
  ],
  "correcciones": [
-  "Sargento intercesor: el lector se dejó el perfil móvil del rifle bólter silencio porque el PDF escribe su daño como «3/4-». Se añade con 4 ataques, 3+ y 3/4, igual que en el Combatiente y el Tirador."
+  "Sargento intercesor: el lector se dejó el perfil móvil del rifle bólter silencio porque el PDF escribe su daño como «3/4-». Se añade con 4 ataques, 3+ y 3/4, igual que en el Combatiente y el Tirador.",
+  "Manda el manual físico de la caja (páginas 19, 26 y 34) sobre el PDF. Capitán: la pistola de plasma hace 4/6 en normal y 5/6 en sobrecarga. Sargento intercesor: el rifle bólter impacta a 2+."
  ],
  "dudas": [
   "Las cartas de Resueltos, Tiradores certeros y Especialistas en asedios no recogen lo que añaden las erratas (inmunidad a Choque, Certera 1 y sin asistencia enemiga). Se sigue la errata.",

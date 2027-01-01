@@ -76,6 +76,8 @@ export interface Partida {
   /** tablero = posiciones y línea de visión en pantalla; mesa = todo se mide sobre la mesa física */
   modo: 'tablero' | 'mesa'
   instruccion?: boolean
+  /** Cómo se decide un objetivo: por número de miniaturas (manual físico). Las batallas antiguas no lo llevan y siguen con la suma de LPA */
+  control?: 'miniaturas'
   /** Qué bandos lleva la IA y con qué nivel */
   ias?: [Nivel | null, Nivel | null]
   /** Bando de quien tiene la cuenta, si dos personas comparten pantalla. Sin él, la batalla no suma a sus totales */
@@ -417,11 +419,13 @@ const bonoControl = (p: Partida, l: Lado, id: string) => Object.entries(p.bandos
 export function controlDe(p: Partida, o: Objetivo): Lado | null {
   if (o.control !== null || p.modo === 'mesa') return o.control
   if (o.portador) return unidad(p, o.portador)?.lado ?? null
-  const suma = [0, 0], menos = [0, 0], cerca = [0, 0]
+  const suma = [0, 0], menos = [0, 0], cerca = [0, 0], minis = [0, 0]
   for (const u of p.unidades) {
     const d = !u.caida && disco(p, u)
-    if (d && distancia(d, o) - d.r - 0.79 <= 1) { if (enAura(p, u, 'control')) menos[u.lado] = 1; suma[u.lado] += Math.max(rasgo(p, u, 'firme') ? 3 : 0, lpaDe(p, u)) + fuentesDe(p, u).reduce((s, h) => { if (h.control && h.id.endsWith('~')) { cerca[u.lado] = Math.max(cerca[u.lado], h.control); return s } return s + (h.control ?? (/portador del icono|icon bearer/.test(normal(h.nombre)) ? 1 : 0)) }, 0) }
+    if (d && distancia(d, o) - d.r - 0.79 <= 1) { minis[u.lado]++; if (enAura(p, u, 'control')) menos[u.lado] = 1; suma[u.lado] += Math.max(rasgo(p, u, 'firme') ? 3 : 0, lpaDe(p, u)) + fuentesDe(p, u).reduce((s, h) => { if (h.control && h.id.endsWith('~')) { cerca[u.lado] = Math.max(cerca[u.lado], h.control); return s } return s + (h.control ?? (/portador del icono|icon bearer/.test(normal(h.nombre)) ? 1 : 0)) }, 0) }
   }
+  // Manual físico, página 34: controla quien tiene más miniaturas disputándolo. El manual no dice qué pasa si empatan: decide la LPA, como en el reglamento.
+  if (p.control === 'miniaturas' && minis[0] !== minis[1]) return minis[0] > minis[1] ? 0 : 1
   for (const l of [0, 1] as Lado[]) { suma[l] = Math.max(0, suma[l] + (suma[l] > 0 ? cerca[l] : 0) - menos[l] - (suma[l] && interferido(p, l, o.id) ? 1 : 0)) + (suma[l] ? bonoControl(p, l, o.id) : 0) }
   // Los nodos propios controlan solos lo que nadie dispute.
   if (!suma[0] && !suma[1]) { const de = ([0, 1] as Lado[]).filter((l) => p.marcadores.some((m) => m.tipo === 'nodo' && m.lado === l && distancia(m, o) - 0.79 <= 1)); if (de.length === 1) return de[0] }
@@ -807,7 +811,7 @@ export function crearPartida(a: Alta): Partida {
     })
   })
   const p: Partida = {
-    schemaVersion: VERSION_PARTIDA, id: nuevoId('partida'), creada: new Date().toISOString(), nombre: a.nombre, modo: a.modo, instruccion: a.instruccion, ias: a.ias, cuenta: a.cuenta,
+    schemaVersion: VERSION_PARTIDA, id: nuevoId('partida'), creada: new Date().toISOString(), nombre: a.nombre, modo: a.modo, instruccion: a.instruccion, control: 'miniaturas', ias: a.ias, cuenta: a.cuenta,
     mapa: mapa.id, suelo: mapa.suelo, critica: a.critica, cerrado: !!a.cerrado,
     equipos: [a.bandos[0].equipo, a.bandos[1].equipo],
     bandos: a.bandos.map((b) => ({

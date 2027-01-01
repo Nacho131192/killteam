@@ -39,6 +39,7 @@ Es solo aspecto: el motor no sabe que existe. Cada nivel tiene su presupuesto en
 | `taller3d.ts` | Piezas achaflanadas que se funden en una malla por material |
 | `terreno3d.ts` | Escenografía. La huella de cada pieza es la de las reglas |
 | `miniaturas.ts` | Carga las esculturas de Blender, las pinta en un solo material y elige su nivel de detalle |
+| `animador3d.ts` | Esqueleto y gestos de las figuras nuevas (de momento, los Astartes): reposo, disparo, recarga, golpe, impacto, caída y celebración |
 | `standee3d.ts` | Recorte del retrato, para quien apague las miniaturas, y peanas escénicas |
 | `pov3d.ts` | Cámara desde los ojos del agente y marcas sobre cada enemigo |
 | `focales3d.ts` | Coloso, reactor, pórtico y grúa que rodean la mesa |

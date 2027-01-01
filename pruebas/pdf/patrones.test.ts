@@ -5,6 +5,9 @@ import { compararConPdf } from '../../src/motor/diagnostico'
 import type { Equipo } from '../../src/tipos'
 import { hay, leer } from './comun'
 
+/** El manual físico manda sobre el PDF: estas cifras se apartan a propósito (docs/REGLAS.md). */
+const MANUAL = new Map([['Pistola de plasma (normal)', '3,5'], ['Espada de plaga', '4,5']])
+
 describe.skipIf(!hay)('importador', () => {
   // Los dos equipos integrados sirven de patrón: sus cifras se transcribieron a mano.
   for (const patron of [kasrkin, plaga]) it(`lee ${patron.nombre} igual que la ficha integrada`, async () => {
@@ -16,7 +19,7 @@ describe.skipIf(!hay)('importador', () => {
       expect(x.length, w.nombre).toBeGreaterThan(0)
       expect([w.tipo, w.nombre], w.nombre).toEqual([x[0].tipo, w.nombre])
       const mismas = equipo.agentes.flatMap((a) => a.armas).filter((v) => v.nombre.toLowerCase() === w.nombre.toLowerCase())
-      expect(mismas.some((v) => v.ataques === w.ataques && v.impactar === w.impactar && String(v.dano) === String(w.dano)), w.nombre).toBe(true)
+      expect(mismas.some((v) => v.ataques === w.ataques && v.impactar === w.impactar && String(v.dano) === (patron.id === 'plague-marines' && MANUAL.get(w.nombre) || String(w.dano))), w.nombre).toBe(true)
     }
     expect(equipo.ardides).toHaveLength(8)
     expect(equipo.equipo).toHaveLength(4)

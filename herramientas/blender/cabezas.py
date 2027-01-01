@@ -9,31 +9,85 @@ def _ojos(o, x=0.035, y=-0.088, z=0.125, rx=0.02, rz=0.013, giro=12, s=LUZ):
         o.bola(rx, 0.014, rz, s, en(k * x, y, z, ry=k * giro), n=10)
 
 
+def tallar(o, slot, m, medidas, golpes, mandibula, n=(64, 52), surcos=None):
+    """Cabeza esculpida de una sola malla: un ovoide de bucles limpios al que se le dan golpes de gubia.
+
+    `golpes`: (x, z, hondura, ancho, alto) sobre la cara, en simetría si x no es 0. `mandibula(z)` estrecha el ancho.
+    """
+    rx, ry, rz, zc = medidas
+    a_, b_ = (o.lados(n[0]), o.lados(n[1])) if o.fino else (o.lados(26), o.lados(20))
+    # Más columnas delante que detrás: los rasgos están en la cara.
+    t = np.linspace(-1, 1, a_ + 1)[:-1]; ang = math.pi * (0.45 * t + 0.55 * t ** 3)
+    f = np.radians(np.linspace(-89, 89, b_))
+    A_, F = np.meshgrid(ang, f)
+    Z = zc + rz * np.sin(F)
+    w = np.vectorize(mandibula)(Z)
+    X = rx * np.cos(F) * np.sin(A_) * w
+    Y = -ry * np.cos(F) * np.cos(A_) * np.where(np.cos(A_) > 0, 0.55 + 0.45 * w, 1.0)
+    frente = np.clip(np.cos(A_) * 1.6, 0, 1)
+    D = np.zeros_like(X)
+    for x, z, h, sx, sz in golpes:
+        for q in ((-1, 1) if x else (1,)): D += h * np.exp(-((X - q * x) / sx) ** 2 - ((Z - z) / sz) ** 2)
+    if surcos is not None: D += surcos(X, Z)
+    Y -= D * frente; X += D * 0.35 * np.sin(A_) * frente
+    V = np.stack([X, Y, Z], 2).reshape(-1, 3)
+    c = [(i * a_ + k, i * a_ + (k + 1) % a_, (i + 1) * a_ + (k + 1) % a_, (i + 1) * a_ + k) for i in range(b_ - 1) for k in range(a_)]
+    uv, ca = tira(V.reshape(b_, a_, 3)); ta = [tuple(range(a_))[::-1], tuple((b_ - 1) * a_ + k for k in range(a_))]
+    # La costura va en la nuca: la primera columna mira hacia atrás.
+    o.mas(V, c + ta, slot, m, uv + [plana(V[list(t)]) for t in ta], ca + [1, 2])
+
+
 def cara(o, pelo='corto', barba=False, piel=PIEL, calva=False, parche=False):
-    """Rostro humano tallado: ceño, pómulos, nariz y mandíbula."""
-    o.loft([(0, 0.02, -0.06), (0, 0.01, 0.03)], [(0.048, 0.05), (0.045, 0.048)], piel, n=14)
-    o.bola(0.078, 0.095, 0.1, piel, en(0, 0.008, 0.14), n=22)
-    o.loft([(0, -0.03, 0.01), (0, -0.03, 0.06), (0, -0.018, 0.12)], [(0.034, 0.045), (0.058, 0.062), (0.072, 0.074)], piel, n=16, e=2.5)
-    o.caja(0.12, 0.035, 0.022, piel, en(0, -0.076, 0.147), r=0.01)
-    o.loft([(0, -0.084, 0.142), (0, -0.108, 0.104), (0, -0.088, 0.096)], [(0.01, 0.01), (0.017, 0.014), (0.012, 0.006)], piel, n=8)
+    """Rostro humano tallado: cuencas, párpados, tabique, labios, pómulos y mandíbula. Cada agente tiene el suyo."""
+    q = getattr(o, 'semilla', 7)
+    az = lambda k, d: 1 + (((q * (k * 37 + 11)) % 100) / 50 - 1) * d
+    fina = getattr(o, 'fina', False)
+    o.loft([(0, 0.022, -0.07), (0, 0.016, 0.0), (0, 0.012, 0.06)], [(0.052, 0.054), (0.046, 0.05), (0.05, 0.056)], piel, n=20, suave=3, pliegue=lambda a, t: 1 + 0.035 * np.sin(a * 2 + 0.6) + 0.03 * np.abs(np.sin(a * 4)))
+    recio = getattr(o, 'recio', False)
+    nar, men, pom, cej = az(1, 0.3), az(2, 0.35) * (0.7 if fina else 1.05), az(3, 0.4), az(4, 0.35) * (0.45 if fina else 1.1)
+    G = [(0.031, 0.131, -0.017, 0.0165, 0.0105), (0.03, 0.149, 0.0115 * cej, 0.021, 0.0062), (0, 0.145, 0.0045 * cej, 0.012, 0.009), (0, 0.13, 0.010, 0.0075, 0.014), (0, 0.115, 0.0185 * nar, 0.0078, 0.013), (0, 0.1015, 0.0235 * nar, 0.0098, 0.0078),
+         (0.0115, 0.0985, 0.0125, 0.0062, 0.0055), (0, 0.0895, -0.0035, 0.004, 0.004), (0.006, 0.0895, 0.002, 0.003, 0.005), (0, 0.0815, 0.0125 * (1.25 if fina else 1), 0.0185, 0.0042), (0, 0.0765, -0.0085, 0.0215, 0.0018), (0, 0.0712, 0.0125 * (1.3 if fina else 1), 0.0155, 0.0044), (0, 0.0615, -0.0045, 0.02, 0.0045),
+         (0, 0.047, 0.0145 * men, 0.0155 * az(5, 0.3), 0.0115), (0.051, 0.109, 0.0095 * pom, 0.015, 0.0115), (0.047, 0.08, -0.0085 * pom, 0.0135, 0.0165), (0.03, 0.0865, -0.0042, 0.0042, 0.011), (0.0245, 0.0765, 0.0035, 0.004, 0.005), (0.07, 0.158, -0.0065, 0.014, 0.019), (0.03, 0.178, 0.004, 0.022, 0.014),
+         (0.031, 0.1385, 0.0098, 0.0145, 0.0028), (0.031, 0.1235, 0.0072, 0.0125, 0.0024), (0.031, 0.1165, -0.0028, 0.013, 0.0022), (0, 0.2, 0.004, 0.03, 0.02)]
+    # Mirada dura: ceja caída hacia dentro y párpados entornados.
+    if recio: G += [(0.024, 0.1405, 0.0105, 0.013, 0.0042), (0.031, 0.137, 0.006, 0.0165, 0.003), (0.031, 0.1232, 0.005, 0.014, 0.003), (0.012, 0.146, 0.005, 0.007, 0.006)]
+    edad = az(6, 0.9)
+    arr = lambda X, Z: 0.0011 * edad * np.sin(Z * 880) * np.exp(-((Z - 0.18) / 0.014) ** 2) * np.exp(-(X / 0.045) ** 2) + 0.0009 * edad * np.sin(Z * 1100 + np.abs(X) * 500) * np.exp(-((np.abs(X) - 0.062) / 0.007) ** 2 - ((Z - 0.128) / 0.011) ** 2)
+    if q % 3 == 0:
+        # Cicatriz que cruza la ceja y la mejilla.
+        l = 1 if q % 2 else -1
+        base_ = arr
+        arr = lambda X, Z: base_(X, Z) + (lambda d: 0.0042 * np.exp(-((np.abs(d) - 0.0035) / 0.0022) ** 2) - 0.0055 * np.exp(-(d / 0.0024) ** 2))(X - l * (0.036 + (Z - 0.125) * 0.38)) * np.exp(-((Z - 0.122) / 0.034) ** 4)
+    if recio: men, pom = men * 1.45, pom * 1.3
+    ancho = lambda z: (0.60 if fina else 0.88 if recio else 0.74) * az(7, 0.06) + (0.40 if fina else 0.14 if recio else 0.26) * min(1, max(0, (z - 0.03) / 0.075)) ** 0.8
+    tallar(o, piel, None, (0.079, 0.096, 0.116, 0.139), G, ancho, surcos=arr)
     for k in (-1, 1):
-        o.bola(0.02, 0.02, 0.014, piel, en(k * 0.046, -0.066, 0.1), n=9)
-        o.bola(0.014, 0.012, 0.01, NEGRO, en(k * 0.031, -0.08, 0.126), n=8)
-        o.bola(0.005, 0.006, 0.006, LUZ if parche and k > 0 else PAPEL, en(k * 0.031, -0.09, 0.127), n=6)
-        o.bola(0.01, 0.02, 0.028, piel, en(k * 0.079, 0.012, 0.12), n=9)
-    o.caja(0.044, 0.016, 0.008, NEGRO, en(0, -0.083, 0.068), r=0.003)
+        o.bola(0.0132, 0.0132, 0.0132, PAPEL, en(k * 0.031, -0.0742 + (0.0035 if recio else 0), 0.1305), n=14)
+        o.bola(0.0062 if not recio else 0.005, 0.0035, 0.0066 if not recio else 0.005, LUZ if parche and k > 0 else NEGRO, en(k * 0.0305, -0.0862 + (0.0038 if recio else 0), 0.1302), n=12)
+        # Oreja con hélice y lóbulo.
+        with o.grupo(en(k * 0.079, 0.012, 0.122, rz=k * 24, rx=-8)):
+            o.bola(0.008, 0.017, 0.026, piel, n=14)
+            o.loft([(k * 0.004, 0.006, -0.026), (k * 0.008, 0.017, -0.006), (k * 0.009, 0.015, 0.016), (k * 0.008, 0.0, 0.026), (k * 0.005, -0.012, 0.016)], [0.0045, 0.0052, 0.0055, 0.0052, 0.004], piel, n=8, suave=4)
+        if o.fino and not fina: o.loft([(k * 0.013, -0.092, 0.1512), (k * 0.03, -0.0905, 0.1562), (k * 0.046, -0.079, 0.1518)], [(0.004, 0.0032), (0.005, 0.0036), (0.002, 0.002)], PELO, n=7, suave=3)
     if parche:
-        o.torno([(0.024, 0), (0.024, 0.02), (0.016, 0.026)], METAL, 12, en(0.034, -0.076, 0.128, rx=90))
+        o.torno([(0.024, 0), (0.024, 0.02), (0.016, 0.026)], METAL, 16, en(0.034, -0.076, 0.128, rx=90)); o.tubo([(0.055, -0.06, 0.13), (0.085, 0.0, 0.15), (0.07, 0.06, 0.12)], 0.007, METAL, 7)
     if not calva:
         if pelo == 'corto':
-            o.bola(0.084, 0.1, 0.1, PELO, en(0, 0.016, 0.152, rx=-16), n=20, lat=(12, 90))
+            o.bola(0.0895, 0.107, 0.116, PELO, en(0, 0.012, 0.148, rx=-20), n=26, lat=(14, 90))
+            if o.fino:
+                # Mechones cortos peinados hacia atrás.
+                for i in range(64):
+                    a, b = (i * 2.39996) % 6.283, 0.25 + (i * 0.618 % 1) * 1.15
+                    p = V3(math.sin(a) * math.cos(b) * 0.088, 0.016 - math.cos(a) * math.cos(b) * 0.104, 0.15 + math.sin(b) * 0.112)
+                    if p[1] < -0.055 and p[2] < 0.19: continue
+                    o.tubo([p, p + V3(0, 0.014, 0.007), p + V3(0, 0.03, 0.001)], [0.0085, 0.0075, 0.001], PELO, 5, 2)
         elif pelo == 'cresta':
             o.perfil([(-0.075, 0.2), (-0.1, 0.27), (-0.03, 0.34), (0.05, 0.33), (0.11, 0.26), (0.12, 0.14), (0.09, 0.14), (0.06, 0.22)], 0.03, PELO, en(rz=90), b=0.01)
         elif pelo == 'largo':
-            o.bola(0.086, 0.103, 0.104, PELO, en(0, 0.018, 0.15, rx=-16), n=20, lat=(8, 90))
+            o.bola(0.093, 0.113, 0.121, PELO, en(0, 0.01, 0.146, rx=-17), n=28, lat=(10, 90))
             o.loft([(0, 0.06, 0.18), (0, 0.11, 0.08), (0, 0.11, -0.05), (0, 0.1, -0.2)], [(0.07, 0.05), (0.085, 0.045), (0.08, 0.035), (0.03, 0.012)], PELO, n=16, suave=3, pliegue=lambda a, t: 1 + 0.08 * np.sin(a * 9))
         elif pelo == 'melena':
-            o.bola(0.086, 0.1, 0.1, PELO, en(0, 0.018, 0.152, rx=-14), n=20, lat=(8, 90))
+            o.bola(0.093, 0.113, 0.121, PELO, en(0, 0.01, 0.146, rx=-17), n=28, lat=(10, 90))
             for k in range(9):
                 a = -110 + k * 27.5
                 o.tubo([(0.07 * math.sin(math.radians(a)), 0.03 + 0.06 * math.cos(math.radians(a)), 0.17), (0.1 * math.sin(math.radians(a)), 0.03 + 0.09 * math.cos(math.radians(a)), 0.06), (0.09 * math.sin(math.radians(a)), 0.05 + 0.09 * math.cos(math.radians(a)), -0.06)], [0.03, 0.03, 0.004], PELO, 7)
@@ -200,7 +254,9 @@ def halo(o):
 
 def orko(o, casco=None):
     """Cabezota hundida entre los hombros: mandíbula enorme, colmillos y ceño."""
-    o.bola(0.13, 0.15, 0.125, PIEL, en(0, 0.02, 0.14), n=22)
+    q = getattr(o, 'semilla', 5)
+    tallar(o, PIEL, None, (0.132, 0.15, 0.13, 0.145), [(0.052, 0.143, -0.026, 0.024, 0.013), (0.05, 0.172, 0.024, 0.034, 0.012), (0, 0.168, 0.018, 0.02, 0.013), (0, 0.128, 0.03, 0.02, 0.013), (0.017, 0.12, 0.016, 0.011, 0.009), (0.085, 0.115, 0.016, 0.024, 0.02), (0.05, 0.1, -0.012, 0.008, 0.024), (0.06, 0.205, 0.008, 0.03, 0.02)], lambda z: 1.0, (56, 44),
+           lambda X, Z: 0.0032 * np.sin(Z * 420 + np.abs(X) * 30) * np.exp(-((Z - 0.2) / 0.024) ** 2) + 0.0026 * np.sin(Z * 520) * np.exp(-((np.abs(X) - 0.1) / 0.02) ** 2 - ((Z - 0.14) / 0.03) ** 2) - (0.006 * np.exp(-((X + 0.04 - Z * 0.5 + 0.07) / 0.005) ** 2) if q % 2 else 0))
     o.loft([(0, -0.02, 0.02), (0, -0.08, 0.02), (0, -0.155, 0.045)], [(0.13, 0.065), (0.14, 0.07), (0.105, 0.05)], PIEL, n=20, e=2.8, suave=3)
     o.caja(0.2, 0.05, 0.035, PIEL, en(0, -0.115, 0.165, rx=14), r=0.016)
     o.bola(0.026, 0.03, 0.022, PIEL, en(0, -0.145, 0.122), n=10)

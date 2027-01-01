@@ -79,6 +79,9 @@ const ORDEN: Record<Gravedad, number> = { grave: 0, aviso: 1, nota: 2 }
 
 const llano = (s: string) => normal(s).replace(/[^a-z0-9]+/g, ' ').trim()
 /** Compara cifra a cifra el equipo que usa la app con lo que se lee en su PDF. */
+/** Cifras del manual físico, que mandan sobre el PDF. Ver docs/REGLAS.md. */
+const DEL_MANUAL = new Set(['capitan-marine-espacial/pistola-de-plasma-normal', 'capitan-marine-espacial/pistola-de-plasma-sobrecarga', 'sargento-intercesor/rifle-bolter', 'campeon/pistola-de-plasma-normal', 'campeon/espada-de-plaga'])
+
 export function compararConPdf(e: Equipo, pdf: Equipo): Hallazgo[] {
   const xs: Hallazgo[] = [], pon = (gravedad: Gravedad, donde: string, que: string, agente?: string) => xs.push({ gravedad, asunto: 'pdf', donde, que, agente })
   if (e.id !== pdf.id) { pon('grave', pdf.nombre, `Ese PDF es de otro equipo, no de ${e.nombre}.`); return xs }
@@ -90,7 +93,7 @@ export function compararConPdf(e: Equipo, pdf: Equipo): Hallazgo[] {
     for (const w of b.armas) {
       const v = a.armas.find((q) => llano(q.nombre) === llano(w.nombre) && q.tipo === w.tipo)
       if (!v) { pon('aviso', a.nombre, `Le falta el arma «${w.nombre}».`, a.id); continue }
-      if (v.ataques !== w.ataques || v.impactar !== w.impactar || v.dano[0] !== w.dano[0] || v.dano[1] !== w.dano[1]) pon('grave', `${a.nombre}, ${v.nombre}`, `La app dice ${v.ataques} ataques, ${v.impactar}+, ${v.dano.join('/')}, y el PDF ${w.ataques}, ${w.impactar}+, ${w.dano.join('/')}.`, a.id)
+      if (v.ataques !== w.ataques || v.impactar !== w.impactar || v.dano[0] !== w.dano[0] || v.dano[1] !== w.dano[1]) pon(DEL_MANUAL.has(`${a.id}/${v.id}`) ? 'nota' : 'grave', `${a.nombre}, ${v.nombre}`, `${DEL_MANUAL.has(`${a.id}/${v.id}`) ? 'Manda el manual físico. ' : ''}La app dice ${v.ataques} ataques, ${v.impactar}+, ${v.dano.join('/')}, y el PDF ${w.ataques}, ${w.impactar}+, ${w.dano.join('/')}.`, a.id)
       const r = (q: Arma) => { const { otras: _, ...z } = interpretarReglas(q.reglas); return JSON.stringify(z) }
       if (r(v) !== r(w)) pon('aviso', `${a.nombre}, ${v.nombre}`, `Reglas distintas: «${v.reglas.join(', ') || 'ninguna'}» en la app y «${w.reglas.join(', ') || 'ninguna'}» en el PDF.`, a.id)
     }

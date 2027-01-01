@@ -4,6 +4,7 @@ from taller import *
 import armas as A
 import cabezas as K
 import cuerpos as C
+import astartes as AS
 from recetas import DOS_MANOS
 
 # Pulgadas finales por unidad de modelo: un soldado de 1,75 queda en 1,55" y un guerrero acorazado en 2".
@@ -35,8 +36,30 @@ def gorra(o):
     o.perfil([(-0.03, 0), (0.03, 0), (0.04, 0.03), (0, 0.055), (-0.04, 0.03)], 0.014, ORO, en(0, -0.125, 0.215, rx=-8), b=0.004)
 
 
+def adornos(o, J, R, r):
+    """Lo que cada cual ha ido ganando: sellos, granadas, funda, cadenas. Cambia de un agente a otro, siempre igual para el mismo."""
+    q = sum(ord(x) * (i + 3) for i, x in enumerate(R['agente'])) % 97
+    sv, fe = R['c'] in ('servo', 'plaga'), R['emb'] in ('llama', 'ala', 'craneo')
+    w, M0, Mc = J['c']['homb'], J['M0'], J['Mc']
+    o.hueso = ('pecho',)
+    if fe and (R['heroe'] or q % 3 != 0): C.sello(o, Mc @ en(-w * 0.62, -0.245 if sv else -0.165, 0.0, rz=-16), 1.3 if sv else 0.85)
+    if R['heroe']: C.cadena(o, [(Mc @ np.array(v))[:3] for v in ((-w * 0.6, -0.2 if sv else -0.14, 0.1, 1), (0, -0.27 if sv else -0.185, -0.02, 1), (w * 0.6, -0.2 if sv else -0.14, 0.1, 1))], 0.015 if sv else 0.011)
+    o.hueso = ('pelvis',)
+    a = 0.19 if sv else 0.14
+    if q % 2: C.granadas(o, M0 @ en(-a * 0.55, -0.17 if sv else -0.125, 0.015), 2, 1.3 if sv else 0.9)
+    if q % 5 < 3: C.pistolera(o, M0 @ en(a + 0.02, 0.0, 0.02, ry=-8), 1.25 if sv else 0.95)
+    if q % 4 == 0: pon_craneo(o, M0 @ en(a * 0.7, -0.17 if sv else -0.13, 0.0), 0.5)
+    o.hueso = (f'pierna_{C.LADO[q % 2]}',)
+    if fe and q % 4 == 1: C.sello(o, en(*(J['rod'][q % 2] + V3(0, -0.13 if sv else -0.09, -0.06))), 1.0 if sv else 0.7)
+    o.hueso = C.TORSO
+
+
+def pon_craneo(o, m, k): A.craneo(o, m @ en(k=k), HUESO)
+
+
 def vestir(o, J, R):
     c, cu, E = J['c'], R['c'], R['E']
+    o.hueso = C.TORSO
     emb = R['emb']
     J['emb'] = emb
     ly = (0, 1)
@@ -51,7 +74,9 @@ def vestir(o, J, R):
         C.hombrera(o, J, 1, r, R['hombro'], LIBREA)
         if R['heroe'] or R['oficio'] in ('arcano', 'estandarte', 'hoja'):
             C.falda(o, J['M0'], 0.07, -0.5, (0.17, 0.155), (0.2, 0.22), TELA2, 4, 0.05, 268 if not R['oficio'] == 'arcano' else 70, 20 if R['oficio'] != 'arcano' else 44, -0.02, slot2=TELA)
+        adornos(o, J, R, r)
         if E.get('pieles'):
+            o.hueso = ('pecho',)
             with o.grupo(J['Mc']):
                 for i in range(18):
                     a = math.radians(-150 + i * 17.6)
@@ -66,6 +91,7 @@ def vestir(o, J, R):
             C.placa_hombro(o, J, k, 0.125 if cu == 'enano' else 0.105 if E.get('grueso') else 0.09, LIBREA if k else PLACA, ORO, 2 if E.get('grueso') else 1)
         C.torso_soldado(o, J, c, TELA, PLACA, emb, 1.05 if cu == 'enano' else 1.0)
         C.petate(o, J)
+        adornos(o, J, R, 0.1)
         if E.get('gaban'): C.falda(o, J['M0'], 0.1, -0.52 if cu == 'soldado' else -0.3, (0.14, 0.12), (0.25, 0.25) if cu == 'soldado' else (0.27, 0.25), TELA, 9, 0.06, 64, 44, 0.06, slot2=CUERO)
         if E.get('toga'): C.falda(o, J['M0'], 0.1, -0.62, (0.14, 0.12), (0.27, 0.27), TELA, 9, 0.07, 46, 46, 0.05, slot2=NEGRO)
     elif cu == 'monja':
@@ -76,9 +102,13 @@ def vestir(o, J, R):
         C.torso_soldado(o, J, c, NEGRO, PLACA, emb, 0.98, False)
         C.falda(o, J['M0'], 0.11, -0.72, (0.135, 0.115), (0.3, 0.32), TELA, 10, 0.075, 88, 46, 0.08, slot2=TELA2)
         C.petate(o, J)
+        adornos(o, J, R, 0.13)
     elif cu == 'manto':
         for k in ly:
+            o.hueso = (f'pie_{C.LADO[k]}',)
             C._bota(o, J['pies'][k], 1.0, CUERO, NEGRO, (-1, 1)[k] * 12)
+        o.hueso = C.TORSO
+        for k in ly:
             C.mangas(o, J, k, TELA)
         C.torso_soldado(o, J, c, TELA, PLACA if R['heroe'] else None, emb, 1.0, not R['heroe'])
         C.toga(o, J, c, TELA)
@@ -87,9 +117,14 @@ def vestir(o, J, R):
             o.tubo([(0.06, -0.12, 0.08), (0.08, -0.17, -0.1), (0.07, -0.2, -0.3)], 0.014, ORO, 7)
             A.craneo(o, en(0.07, -0.21, -0.38, k=0.5), HUESO)
             # Estola sobre la toga.
+            o.hueso = ('pelvis', 'muslo_d', 'muslo_i')
             for s in (-1, 1):
                 G = [[(s * 0.085 + x * 0.038, -0.13 - t * 0.155 - 0.01 * math.sin(t * 9), 0.1 - t * 0.68) for x in np.linspace(-1, 1, 4)] for t in np.linspace(0, 1, 9)]
                 o.lamina(np.array(G), 0.014, PAPEL if s > 0 else TELA2)
+            o.hueso = C.TORSO
+            if o.fino:
+                C.cadena(o, [(-0.13, -0.08, 0.08), (-0.1, -0.17, -0.06), (0.0, -0.17, -0.02), (0.07, -0.14, 0.07)], 0.013)
+        adornos(o, J, R, 0.1)
     elif cu in ('barbaro', 'sombra'):
         for k in ly:
             C.tela_pierna(o, J, k, c, TELA, METAL if cu == 'barbaro' else None, True)
@@ -107,9 +142,11 @@ def vestir(o, J, R):
         C.falda(o, J['M0'], 0.09, -0.42 if cu == 'barbaro' else -0.55, (0.14, 0.12), (0.19, 0.2), TELA2 if cu == 'barbaro' else TELA, 7, 0.09, 200, 24, 0.05)
         if cu == 'barbaro':
             C.placa_hombro(o, J, 0, 0.13, METAL, ORO, 2)
+            o.hueso = ('hombro_d',)
             with o.grupo(J['Mc'] @ en(-c['homb'] - 0.06, 0, c['hz'] + 0.1, ry=-38)):
                 for y in (-0.06, 0.06):
                     o.torno([(0.022, 0), (0.001, 0.13)], HUESO, 7, en(0, y, 0))
+            o.hueso = ('hombro_i',)
             if R.get('E', {}).get('c') == 'mutante' or 'mutante' in R['agente']: o.bola(0.13, 0.12, 0.12, CARNE, en(*(J['hom'][1] + V3(0.02, 0.03, 0.03))), n=14)
     elif cu == 'agil':
         for k in ly:
@@ -127,7 +164,9 @@ def vestir(o, J, R):
         if E.get('puas'):
             for k in ly:
                 for p, q in ((J['cod'][k], (0, 1, 0.5)), (J['rod'][k], (0, -1, 0.6)), (J['hom'][k] + V3(0, 0, 0.08), ((-1, 1)[k] * 0.8, 0.2, 1))):
+                    o.hueso = C.BRAZO(k) + C.PIERNA(k)
                     o.torno([(0.022, 0), (0.001, 0.17)], HOJA, 6, mirar(p, p + np.array(q)))
+            o.hueso = C.TORSO
     elif cu in ('orko', 'ogro'):
         C.orko_cuerpo(o, J, c, E.get('armado', 1) if not R.get('kanijo') else 1)
         if not R.get('kanijo'):
@@ -137,10 +176,12 @@ def vestir(o, J, R):
         for k in ly:
             C.cabrio_pierna(o, J, k, c, PELO, True, METAL if R['heroe'] else None)
             a, b, m = J['hom'][k], J['cod'][k], J['man'][k]
+            o.hueso = C.BRAZO(k)
             C.musculo(o, [a, a + (b - a) * 0.4, b], [0.095, 0.105, 0.068])
             C.musculo(o, [b, (b + m) / 2, m], [0.07, 0.085, 0.055])
             with C.tramo(o, b, m):
                 o.torno([(0.084, 0), (0.094, 0.01), (0.09, 0.1), (0.076, 0.11)], METAL, 16, en(0, 0, 0.1))
+        o.hueso = C.TORSO
         C.placa_hombro(o, J, 0, 0.15, METAL, LIBREA, 2)
         with o.grupo(J['Mc']):
             o.loft([(0, 0, -0.33), (0, -0.01, -0.16), (0, -0.01, 0.0), (0, 0.03, 0.13), (0, 0.02, 0.2)], [(0.15, 0.12), (0.16, 0.13), (0.26, 0.17), (0.22, 0.14), (0.09, 0.09)], PIEL, n=24, suave=5)
@@ -159,10 +200,12 @@ def vestir(o, J, R):
         for k in ly:
             C.cabrio_pierna(o, J, k, c, pi, False, None if cu == 'insecto' else CUERO)
             a, b, m = J['hom'][k], J['cod'][k], J['man'][k]
+            o.hueso = C.BRAZO(k)
             C.musculo(o, [a, (a + b) / 2, b], [0.065, 0.062, 0.044], pi)
             C.musculo(o, [b, (b + m) / 2, m], [0.045, 0.056, 0.036], pi)
             with C.tramo(o, b, m): C.funda(o, 0.06, 0.2, [0.062, 0.058], CUERO, 300, 0.016)
             C.placa_hombro(o, J, k, 0.09, LIBREA if k else CUERO, ORO, 2)
+        o.hueso = C.TORSO
         with o.grupo(J['Mc']):
             o.loft([(0, 0, -0.32), (0, -0.01, -0.16), (0, -0.01, 0.0), (0, 0.03, 0.12), (0, 0.01, 0.19)], [(0.105, 0.09), (0.11, 0.1), (0.18, 0.13), (0.16, 0.105), (0.06, 0.06)], pi, n=22, suave=5)
             if cu == 'insecto':
@@ -207,23 +250,30 @@ def armar(o, J, R):
     d, i = R['d'], R['i']
     fijos = {'puno_energia', 'garras', 'zarpa', 'tenaza'}
     escudos = {'escudo', 'escudo_asalto', 'paves', 'rodela'}
-    fn = lambda n: (lambda ob: A.baculo(ob, baculo(R))) if n == 'baculo' else getattr(A, n)
+    marine = cu in ('servo', 'plaga') or R['equipo'] == 'scout-squad'
+    fn = lambda n: (lambda ob: A.baculo(ob, baculo(R))) if n == 'baculo' else AS.ARMAS[n] if marine and n in AS.ARMAS else getattr(A, n)
     FUEGO_CORTO = {'pistola', 'pistolon', 'pistola_plasma', 'pistola_fuego', 'piztola'}
     for k, w in ((0, d), (1, i)):
         man, cod = J['man'][k], J['cod'][k]
         M = J['Md'] if k == 0 else J['Mi']
         if w in fijos:
+            o.hueso = (f'mano_{C.LADO[k]}',)
             kk = {'puno_energia': 1.25, 'garras': 1.15, 'zarpa': 1.15, 'tenaza': 1.0}[w] * (L if cu != 'servo' else 1.08)
-            C.pon(o, marco_mano(cod, man) @ en(k=kk), getattr(A, w))
+            C.pon(o, marco_mano(cod, man) @ en(k=kk), fn(w))
             continue
         arma_fuego = w in DOS_MANOS or w in FUEGO_CORTO
         if k == 0 and arma_fuego and 'gd' not in J['pose']: M = J['Mpg']
         if k == 1 and arma_fuego and 'Mig' in J: M = J['Mig']
-        C.dedos(o, M, km, sm, not arma_fuego and 'gd' not in J['pose'])
+        o.hueso = (f'mano_{C.LADO[k]}',)
+        if cu in ('servo', 'plaga'): AS.guante(o, M, 1.38, not arma_fuego and 'gd' not in J['pose'], METAL if R['equipo'] == 'deathwatch' and k else PLACA)
+        else: C.dedos(o, M, km, sm, not arma_fuego and 'gd' not in J['pose'])
+        o.hueso = (f'ante_{C.LADO[k]}' if w in escudos else f'arma_{C.LADO[k]}',)
         if w in escudos:
+            o.calca('emblema', en(man[0] + 0.02, man[1] - 0.2 * L, man[2] + 0.06, rz=12), 0.3 * L, 0.3 * L, 0.25)
             C.pon(o, en(man[0] + 0.02, man[1] - 0.09, man[2] + 0.06, rz=12, k=L), fn(w))
         elif w:
             C.pon(o, M @ en(k=L), fn(w))
+    o.hueso = ('pelvis',)
     if 'auspex' in R['extra']:
         C.pon(o, J['M0'] @ en(0.2, -0.05, -0.06, rz=-70, k=0.9), A.auspex)
 
@@ -239,13 +289,17 @@ def baculo(R):
 def humano(o, R):
     cu = R['c']
     lin = {'plaga': 'servo', 'monja': 'agil', 'barbaro': 'cabrio', 'sombra': 'agil', 'mutante': 'ogro'}.get(cu, cu)
-    J = C.esqueleto(C.LINAJES[lin], R['pose'], R['rodilla'])
+    sm, neo = cu in ('servo', 'plaga'), R['equipo'] == 'scout-squad'
+    J = C.esqueleto(AS.LINAJE if sm else AS.NEOFITO if neo else C.LINAJES[lin], AS.postura(R['pose']) if sm else R['pose'], R['rodilla'])
     if R.get('kanijo'): J['c']['kc'] *= 1.25
-    vestir(o, J, R)
+    (AS.vestir if sm else AS.explorador if neo else vestir)(o, J, R)
     armar(o, J, R)
-    with o.grupo(J['Mk'] @ en(k=1.16 if cu in ('soldado', 'manto', 'monja', 'agil', 'sombra', 'barbaro', 'enano') else 1.25 if R.get('kanijo') else 1.06)):
-        VARIAS[R['cabeza']](o)
-    w = J['c']['homb']
+    o.dos = 'larga' in J['pose'] or 'doble' in J['pose']
+    C.osamenta(o, J)
+    o.hueso = ('cabeza',); o.peso = 1.5
+    with o.grupo(J['Mk'] @ en(k=1.2 if sm and ('cara' in R['cabeza'] or 'capucha' in R['cabeza']) else 1.16 if cu in ('soldado', 'manto', 'monja', 'agil', 'sombra', 'barbaro', 'enano') else 1.25 if R.get('kanijo') else 1.06)):
+        (AS.CABEZAS if sm or neo else {}).get(R['cabeza'], VARIAS[R['cabeza']])(o)
+    o.peso = 1.0; w = J['c']['homb']
     if R['capa'] and cu not in ('traje', 'insecto', 'necro') and R['espalda'] not in ('salto',):
         alto = J['pelvis'][2] + J['c']['torso']
         y = 0.34 if cu in ('servo', 'plaga') and not R['E'].get('ligera') else 0.17
@@ -259,7 +313,11 @@ def humano(o, R):
 def figura(R, seg=1.0, fino=True):
     """Devuelve la obra, ya en pulgadas, y la altura de los ojos sobre la peana."""
     o = Obra(seg, fino)
+    o.registrar('raiz', None, (0, 0, 0), (0, 0, 0.1))
+    o.semilla = sum(ord(x) * (i + 1) for i, x in enumerate(R['agente'] + R['equipo'])) % 101
+    o.fina = R['c'] == 'monja' or any(k in R['agente'] for k in ('elucia', 'ejecutora', 'hermana', 'mandragora')) or (R['c'] in ('agil', 'jinete'))
     cu, t = R['c'], R.get('tipo')
+    R['real'] = cu in ('servo', 'plaga') or R['equipo'] in AS.EQUIPOS
     k = ESCALA[cu] * R['k'] * (1.06 if R['heroe'] and cu in ('servo', 'plaga', 'soldado', 'orko', 'cabrio') else 1)
     if cu == 'servo' and R['peana'] >= 40: k *= 1.1
     if cu == 'orko' and R['peana'] >= 40: k *= 1.1
@@ -267,6 +325,9 @@ def figura(R, seg=1.0, fino=True):
     if cu == 'aracnido' and R['peana'] < 28: k *= 0.72
     if cu == 'aracnido' and R['peana'] == 28: k *= 0.86
     if cu == 'bicho' and R['peana'] <= 25: k *= 0.86
+    # Los Astartes van a tamaño real; los que los acompañan se ajustan a la misma mesa.
+    if cu in ('servo', 'plaga') or R['equipo'] == 'scout-squad': k = AS.milimetros(R) / 25.4 / AS.nominal(AS.NEOFITO if R['equipo'] == 'scout-squad' else AS.LINAJE)
+    elif R['real']: k *= 0.86
     with o.grupo(en(k=k)):
         if cu == 'garrapato': ojo = C.garrapato(o, True)
         elif cu == 'dron': ojo = C.dron(o, t)
@@ -290,6 +351,9 @@ def figura(R, seg=1.0, fino=True):
                 R2 = {**R, 'c': 'agil'}
                 vestir(o, J, {**R2, 'E': {}})
                 armar(o, J, R2)
+                o.dos, o.familia = 'larga' in J['pose'] or 'doble' in J['pose'], 'jinete'
+                C.osamenta(o, J, 'm_cuerpo')
+                o.hueso = ('cabeza',)
                 with o.grupo(J['Mk'] @ en(k=1.15)): VARIAS[R['cabeza']](o)
                 C.capa(o, J, 0.2, 0.8, TELA2, TELA, 0.34, 0.16)
             ojo = silla - 0.88 + J['Mk'][2, 3] + 0.13

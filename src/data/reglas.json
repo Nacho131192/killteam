@@ -86,7 +86,7 @@
       "Incapacitado: llega a 0 y se retira del tablero." ] },
     { "id": "marcadores", "titulo": "Marcadores y control", "puntos": [
       "Zona de control: lo visible a 1\" o menos. Es mutua.",
-      "Disputas un marcador si lo tienes en tu zona de control. Lo controla el bando que sume más LPA entre quienes lo disputan.",
+      "Disputas un marcador si lo tienes en tu zona de control. Lo controla el bando con más miniaturas disputándolo; si empatan, el que sume más LPA.",
       "Un agente puede cargar con un solo marcador. Si cae, lo suelta." ] },
     { "id": "movimiento", "titulo": "Movimiento y terreno", "puntos": [
       "Mueve en tramos rectos y redondea cada tramo hacia arriba.",

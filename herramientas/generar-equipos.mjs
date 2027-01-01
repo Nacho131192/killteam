@@ -136,9 +136,10 @@ const plaga = {
   ],
   agentes: [
     p('Campeón', 'yelmo', 'mando', [
-      d('Pistola de plasma (normal)', 4, 3, [3, 5], 'Alcance 8"', 'Penetración 1'),
+      // Manual físico de la caja, páginas 23 y 24: la pistola hace 4/6 y la espada 4/6. La sobrecarga no sale en las fotos.
+      d('Pistola de plasma (normal)', 4, 3, [4, 6], 'Alcance 8"', 'Penetración 1'),
       d('Pistola de plasma (sobrecarga)', 4, 3, [4, 5], 'Alcance 8"', 'Letal 5+', 'Penetración 1', 'Sobrecalentamiento'),
-      c('Espada de plaga', 5, 3, [4, 5], 'Severa', 'Tóxica', V),
+      c('Espada de plaga', 5, 3, [4, 6], 'Severa', 'Tóxica', V),
     ], { lider: true, heridas: 15, habilidades: [h('Bendición del Abuelo', 'Cuando un enemigo envenenado a 7" o menos pierde heridas, el campeón recupera las mismas, hasta 3 por punto de inflexión.'), toxica] }),
     p('Bombardero', 'mascara', 'bomba', [d('Bólter', 4, 3, [3, 4]), punos], {
       habilidades: [h('Granadero', 'Usa granadas de plaga y perforantes sin gastar las del equipo. En sus manos impactan 1 mejor, y las de plaga ganan Tóxica.'), toxica],

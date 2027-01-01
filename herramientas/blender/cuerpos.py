@@ -57,7 +57,7 @@ POSES = {
 
 def esqueleto(c, pose, rodilla=False, orden=1.0):
     c = {**H, **c}
-    q = POSES[pose]
+    q = POSES[pose] if isinstance(pose, str) else pose
     J = dict(c=c, pose=q)
     a = c['paso'] * (1.25 if q.get('zanja') else 1)
     yd, yi = (0.2, -0.2) if q.get('zanja') else (0.07, -0.09)
@@ -113,10 +113,19 @@ def funda(o, z0, z1, radios, slot, arco=120, g=0.02, e=2.0, nz=6, na=13, giro=0,
     R = np.array([(r, r) if np.isscalar(r) else r for r in radios], float)
     t = np.linspace(0, 1, nz)
     rx, ry = (np.interp(t, np.linspace(0, 1, len(R)), R[:, k]) for k in (0, 1))
-    A_ = np.radians(np.linspace(-arco / 2, arco / 2, max(5, o.lados(na)))) + math.radians(giro)
+    marco = o.fino and g >= 0.016 and slot in (PLACA, LIBREA, METAL, CUERO) and abs(z1 - z0) > 0.1
+    u = np.linspace(-1, 1, max(5, o.lados(na)))
+    if marco:
+        # Reborde en relieve: la plancha se hunde por dentro de un marco, como una armadura de varias capas.
+        t = np.unique(np.concatenate([[0, 0.055, 0.1], np.linspace(0.1, 0.9, nz), [0.9, 0.945, 1]]))
+        u = np.unique(np.concatenate([[-1, -0.94, -0.88], np.linspace(-0.88, 0.88, len(u)), [0.88, 0.94, 1]]))
+        rx, ry = (np.interp(t, np.linspace(0, 1, len(R)), R[:, k]) for k in (0, 1))
+        nz = len(t)
+    A_ = np.radians(u * arco / 2) + math.radians(giro)
     s, c = np.sin(A_), np.cos(A_)
     s, c = np.sign(s) * np.abs(s) ** (2 / e), np.sign(c) * np.abs(c) ** (2 / e)
-    G = np.array([[(s[j] * rx[i], -c[j] * ry[i], z0 + (z1 - z0) * t[i]) for j in range(len(A_))] for i in range(nz)])
+    h = (lambda i, j: -g * 0.42 if 0.08 < t[i] < 0.92 and abs(u[j]) < 0.9 else 0.0) if marco else (lambda i, j: 0.0)
+    G = np.array([[(s[j] * (rx[i] + h(i, j)), -c[j] * (ry[i] + h(i, j)), z0 + (z1 - z0) * t[i]) for j in range(len(A_))] for i in range(nz)])
     o.lamina(G, g, slot, m, slot2=slot2)
     if filo is not None and o.fino:
         for i in (0, -1):
@@ -128,23 +137,44 @@ def tramo(o, a, b):
     return o.grupo(mirar(a, b, (0, 1, 0)))
 
 
+def arruga(hondo, donde, semilla=0):
+    """Pliegues de tela tirante: se agolpan junto a la articulación (`donde`: 0 arriba, 1 abajo) y corren en diagonal."""
+    f = semilla * 1.7
+
+    def g(a, t):
+        junta = math.exp(-((t - donde) / 0.34) ** 2)
+        diag = np.sin(t * 34 + 1.6 * np.sin(a + f) + f); aro = np.sign(diag) * np.abs(diag) ** 0.65
+        largo = np.sin(a * 3 + t * 5 + f) * 0.5 + np.sin(a * 7 - t * 8 + f * 2) * 0.28
+        return 1 + hondo * (junta * aro * (0.65 + 0.35 * np.cos(a - f)) + (0.45 + 0.3 * t) * largo)
+    return g
+
+
 def dedos(o, M, k=1.0, s=NEGRO, filo=False):
     """Puño cerrado alrededor de un asidero vertical o de una empuñadura."""
     with o.grupo(M @ en(k=k)):
-        o.caja(0.075, 0.085, 0.09, s, en(0, 0.005, -0.01 if filo else -0.035), r=0.026)
+        z = 0 if filo else -0.025
+        o.caja(0.07, 0.07, 0.088, s, en(0.004, 0.016, z - 0.01), r=0.024)
         for i in range(4):
-            o.caja(0.088, 0.03, 0.02, s, en(0, -0.035, 0.024 - i * 0.022 - (0 if filo else 0.025)), r=0.009)
+            q = 0.026 - i * 0.022 + z
+            # Tres falanges por dedo, cerradas sobre el asidero.
+            o.caja(0.03, 0.05, 0.021, s, en(0.036, -0.014, q, rz=-10), r=0.009)
+            o.caja(0.056, 0.027, 0.02, s, en(0.008, -0.042, q, rz=4), r=0.009)
+            o.caja(0.024, 0.04, 0.019, s, en(-0.03, -0.024, q, rz=18), r=0.008)
+            if o.fino and s != PIEL: o.caja(0.034, 0.016, 0.016, METAL if s == NEGRO else CUERO, en(0.05, 0.004, q), r=0.005)
+        o.loft([(-0.03, 0.02, z + 0.012), (-0.046, -0.014, z + 0.034), (-0.014, -0.046, z + 0.046)], [(0.014, 0.016), (0.013, 0.014), (0.01, 0.01)], s, n=8, suave=3)
+        o.torno([(0.04, 0), (0.046, 0.006), (0.046, 0.022), (0.04, 0.028)], CUERO if s != CUERO else NEGRO, 14, en(0.006, 0.046, z - 0.01, rx=-90))
 
 
 def falda(o, M, z0, z1, r0, r1, slot, pliegues=9, hondo=0.06, abierta=0, n=40, viento=0.0, g=0.018, slot2=None):
     """Tela que cuelga de la cintura con pliegues que se abren hacia abajo. `abierta`: grados sin tela por delante."""
-    fil = 9
+    fil = 17 if o.fino else 9
+    n = int(n * (1.7 if o.fino else 1))
     A_ = np.radians(np.linspace(abierta / 2, 360 - abierta / 2, o.lados(n) + 1))
     G = []
     for i in range(fil):
         t = i / (fil - 1)
         r = np.array(r0) * (1 - t) + np.array(r1) * t
-        h = 1 + hondo * t * (np.sin(A_ * pliegues) + 0.4 * np.sin(A_ * pliegues * 2.3 + 1))
+        h = 1 + hondo * t * (np.sin(A_ * pliegues + 0.5 * np.sin(t * 4)) + 0.4 * np.sin(A_ * pliegues * 2.3 + 1)) + hondo * 0.22 * np.sin(t * 13 + A_ * 3.1) * t * (1 - t) * 2 + hondo * 0.2 * np.sin(A_ * pliegues * 4.1 + t * 5) * t
         fin = 0.04 * t ** 3 * np.sin(A_ * 5 + 0.6)
         G.append(np.stack([np.sin(A_) * r[0] * h + viento * t * t * 0.4, -np.cos(A_) * r[1] * h + viento * t * t, z0 + (z1 - z0) * t + fin], 1))
     o.lamina(np.array(G), g, slot, M, slot2=slot2)
@@ -153,15 +183,15 @@ def falda(o, M, z0, z1, r0, r1, slot, pliegues=9, hondo=0.06, abierta=0, n=40, v
 def capa(o, J, ancho, largo, slot, slot2=None, viento=0.16, y=0.1, collar=True):
     """Capa con caída y vuelo; nace en los hombros."""
     M, c = J['Mc'], J['c']
-    G, n = [], 21
+    G, n, fil = [], 43 if o.fino else 21, 23 if o.fino else 11
     p = (M @ np.array([0, 0, 0, 1]))[:3]
-    for i in range(11):
-        t = i / 10
+    for i in range(fil):
+        t = i / (fil - 1)
         w = ancho * (0.92 + 0.5 * t)
         fila = []
         for j in range(n):
             x = j / (n - 1) * 2 - 1
-            pl = math.sin(x * 9 + 0.6) * 0.035 * t + math.sin(x * 17) * 0.012 * t
+            pl = math.sin(x * 9 + 0.6 + 0.6 * math.sin(t * 3)) * 0.042 * t ** 0.8 + math.sin(x * 17 + t * 2) * 0.016 * t + math.sin(t * 11 + x * 2.3) * 0.009 * math.sin(t * math.pi) + math.sin(x * 31 + t * 7) * 0.004 * t
             z = p[2] + c['hz'] + 0.05 - 0.05 * x * x * (1 - t) - largo * t
             fila.append((p[0] + x * w, p[1] + y + viento * t ** 1.6 + pl - 0.09 * abs(x) ** 2.2 * (1 - 0.4 * t), max(0.02, z + 0.03 * math.sin(x * 7) * t)))
         G.append(fila)
@@ -209,10 +239,81 @@ def emblema(o, tipo, M, k=1.0):
                 o.perfil([(-0.016, 0.03), (0.016, 0.03), (0, -0.05)], 0.014, HUESO, en(-0.07 + i * 0.035), b=0.003)
 
 
+# ── detalles que se reparten por las figuras ──
+
+def sello(o, m, k=1.0, lado=1):
+    """Sello de lacre con dos cintas de pergamino escritas."""
+    with o.grupo(m @ en(k=k)):
+        o.torno([(0.001, 0.016), (0.018, 0.015), (0.026, 0.011), (0.033, 0.004), (0.033, -0.004), (0.001, -0.004)][::-1], TELA2, 15, en(rx=90))
+        for i in range(7):
+            o.bola(0.008, 0.006, 0.008, TELA2, en(math.sin(i * 0.9) * 0.032, 0, math.cos(i * 0.9) * 0.032), n=7)
+        o.aro(0.017, 0.003, ORO, en(0, -0.016, 0, rx=90), n=14, k=5)
+        for x, l, g in ((-0.013, 0.17, -7), (0.015, 0.13, 9)):
+            G = [[(x + q * 0.016 + math.sin(math.radians(g)) * t * l, -0.002 - 0.012 * math.sin(t * 5 + x * 40), -0.016 - t * l) for q in np.linspace(-1, 1, 4)] for t in np.linspace(0, 1, 9)]
+            o.lamina(np.array(G), 0.005, PAPEL)
+
+
+def trenza(o, pts, r, slot=NEGRO, abraz=True):
+    """Manguera trenzada: tres cabos enrollados y abrazaderas."""
+    if not o.fino:
+        return o.tubo(pts, r, slot, 7)
+    P = curva(pts, 6) if len(pts) > 2 else np.linspace(pts[0], pts[1], 10)
+    T = np.gradient(P, axis=0)
+    u = V3(0, 0, 1) if abs(normal(T[0])[2]) < 0.9 else V3(1, 0, 0)
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    for c in range(3):
+        Q = []
+        for i, p in enumerate(P):
+            t = normal(T[i]); x = normal(np.cross(u, t)); y = np.cross(t, x); a = L[i] / r * 0.55 + c * 2.094
+            Q.append(p + (x * math.cos(a) + y * math.sin(a)) * r * 0.52)
+        o.loft(Q, [r * 0.56] * len(Q), slot, n=6)
+    if abraz:
+        for i in (0, len(P) - 1):
+            o.aro(r * 1.08, r * 0.3, METAL, mirar(P[i], P[i] + T[i]), n=12, k=5)
+
+
+def bisagra(o, m, r=0.04, ancho=0.03):
+    """Eje de articulación con tuerca y pletina."""
+    with o.grupo(m):
+        o.torno([(r, 0), (r * 1.1, ancho * 0.25), (r * 1.1, ancho * 0.7), (r * 0.8, ancho)], METAL, 16)
+        o.torno([(r * 0.5, 0), (r * 0.5, ancho * 1.3), (r * 0.3, ancho * 1.5)], ORO, 6)
+        if o.fino:
+            for i in range(5): o.bola(r * 0.12, r * 0.12, r * 0.1, ORO, en(math.cos(i * 1.257) * r * 0.78, math.sin(i * 1.257) * r * 0.78, ancho * 0.85), n=6)
+
+
+def granadas(o, m, n=2, k=1.0):
+    with o.grupo(m @ en(k=k)):
+        for i in range(n):
+            x = (i - (n - 1) / 2) * 0.062
+            o.bola(0.027, 0.027, 0.036, PLACA, en(x, 0, 0), n=12)
+            for z in (-0.012, 0.0, 0.012): o.aro(0.0265, 0.003, METAL, en(x, 0, z), n=12, k=4)
+            o.torno([(0.012, 0), (0.014, 0.012), (0.01, 0.022)], METAL, 8, en(x, 0, 0.032))
+            o.caja(0.006, 0.01, 0.05, ORO, en(x + 0.018, 0, 0.03, ry=12), r=0.002)
+
+
+def pistolera(o, m, k=1.0):
+    with o.grupo(m @ en(k=k)):
+        o.caja(0.06, 0.08, 0.16, CUERO, en(0, 0, -0.05, rx=8), r=0.018, t=(1.05, 1.25)); o.caja(0.066, 0.1, 0.03, CUERO, en(0, 0, 0.03, rx=8), r=0.01)
+        o.caja(0.034, 0.045, 0.07, NEGRO, en(0, 0.018, 0.075, rx=20), r=0.012); o.bola(0.008, 0.005, 0.008, ORO, en(0.034, -0.01, 0.02), n=7)
+
+
+def cadena(o, pts, r=0.012, slot=ORO):
+    P = curva(pts, 7)
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    for i, s in enumerate(np.arange(r, L[-1], r * 2.3)):
+        q = np.array([np.interp(s, L, P[:, c]) for c in range(3)]); d = np.array([np.interp(min(L[-1], s + r), L, P[:, c]) for c in range(3)]) - q
+        o.aro(r, r * 0.28, slot, mirar(q, q + normal(d)) @ en(rx=90, rz=0) @ en(ry=90 * (i % 2)), n=8, k=4, escala=(0.72, 1.25))
+
+
 # ── vestidos por linaje ──
 
 def _bota(o, P, k=1.0, s=PLACA, punta=METAL, giro=0):
     with o.grupo(en(P[0], P[1], 0, rz=giro, k=k)):
+        if o.fino:
+            # Suela con taco, cordones y hebilla.
+            for i in range(6): o.caja(0.12, 0.018, 0.014, NEGRO, en(0, -0.16 + i * 0.042, 0.005), r=0.004)
+            for i in range(3): o.caja(0.07, 0.014, 0.012, NEGRO, en(0, -0.1 + i * 0.03, 0.108 + i * 0.012, rx=-28), r=0.004)
+            o.torno([(0.06, 0), (0.066, 0.006), (0.066, 0.026), (0.06, 0.032)], CUERO if s != CUERO else NEGRO, 18, en(0, 0.01, 0.13, k=(1, 1.1, 1))); o.caja(0.03, 0.014, 0.026, ORO, en(0.062, 0.0, 0.146, rz=80), r=0.005)
         o.caja(0.115, 0.27, 0.05, NEGRO, en(0, -0.045, 0.025), r=0.014)
         o.loft([(0, 0.07, 0.07), (0, -0.04, 0.085), (0, -0.16, 0.06)], [(0.058, 0.055), (0.056, 0.05), (0.05, 0.026)], s, n=14, e=2.8, suave=3, arriba=(0, 0, 1))
         o.bola(0.056, 0.05, 0.036, punta, en(0, -0.145, 0.058), n=12)
@@ -228,6 +329,7 @@ def servo_pierna(o, J, k, c, plaga=False):
     with o.grupo(en(*rod, rz=s * 8)):
         o.bola(0.088, 0.085, 0.1, PLACA, en(0, -0.04, 0.005), n=18, e=2.5)
         o.bola(0.05, 0.03, 0.055, LIBREA, en(0, -0.118, 0.01), n=14)
+        for q in (-1, 1): bisagra(o, en(q * 0.082, -0.01, 0, ry=q * 90), 0.046, 0.022)
     with tramo(o, rod, pie):
         L = np.linalg.norm(pie - rod)
         # Greba acampanada en dos placas y pistón trasero.
@@ -235,6 +337,11 @@ def servo_pierna(o, J, k, c, plaga=False):
         o.loft([(0, -0.115, L * 0.1), (0, -0.142, L * 0.55), (0, -0.15, L * 0.93)], [(0.03, 0.016), (0.036, 0.016), (0.042, 0.014)], LIBREA if k else PLACA, n=10, e=4, suave=2, arriba=(0, 1, 0))
         o.torno([(0.145, 0), (0.15, 0.008), (0.15, 0.022), (0.143, 0.03)], METAL, 24, en(0, 0.0, L * 0.9, k=(1, 1.1, 1)))
         o.caja(0.07, 0.05, L * 0.5, METAL, en(0, 0.13, L * 0.5), r=0.015)
+        for q in (-1, 1): o.torno([(0.012, 0), (0.012, L * 0.5), (0.02, L * 0.5), (0.02, L * 0.78)], METAL, 9, en(q * 0.05, 0.155, L * 0.1))
+        # Segunda placa de la espinilla y su cierre.
+        funda(o, L * 0.18, L * 0.84, [(0.112, 0.122), (0.137, 0.149), (0.146, 0.162)], PLACA, 104, 0.02, 2.7, giro=0 if k else s * 4)
+        for z in (0.3, 0.6): o.caja(0.03, 0.05, 0.045, METAL, en(-s * 0.128, 0.0, L * z), r=0.008)
+        if k == 0: o.calca('galon', en(0, -0.15, L * 0.42, rx=180), 0.13, 0.13, 0.08)
     with o.grupo(en(pie[0], pie[1], 0, rz=s * 14)):
         o.caja(0.2, 0.36, 0.055, NEGRO, en(0, -0.05, 0.028), r=0.016)
         o.loft([(0, 0.1, 0.1), (0, -0.06, 0.105), (0, -0.2, 0.07)], [(0.094, 0.07), (0.092, 0.062), (0.078, 0.032)], PLACA, n=18, e=3, suave=3, arriba=(0, 0, 1))
@@ -255,6 +362,10 @@ def hombrera(o, J, k, r=0.19, estilo='lisa', s=PLACA, aro=ORO):
             G.append(fila)
         o.lamina(np.array(G), 0.03, s, slot2=NEGRO)
         q = math.radians(-14)
+        o.calca('emblema' if k else 'numeral', en(lado * r * 0.62, 0, r * 0.42, rz=lado * 90) @ en(rx=-22), r * 1.25, r * 1.25, r * 0.9)
+        if o.fino:
+            # Lama inferior y remaches del ribete.
+            o.remaches([(math.cos(w) * (r + 0.02), math.sin(w) * (r + 0.02) * 1.06, math.sin(q) * r - 0.004) for w in np.linspace(0, 2 * math.pi, 15)[:-1]], 0.009, METAL, (lado * 0.2, 0, -1))
         o.torno([(math.cos(q) * r - 0.004, -0.028), (math.cos(q) * r + 0.02, -0.02), (math.cos(q) * r + 0.02, 0.014), (math.cos(q) * r - 0.002, 0.022)], aro, 28, en(0, 0, math.sin(q) * r, k=(1, 1.06, 1)))
         if estilo == 'franja':
             o.loft([(0, -r * 1.05 * math.cos(a), r * 1.04 * math.sin(a)) for a in np.radians(np.linspace(8, 172, 11))], [(0.03, 0.01)] * 11, LIBREA, n=8, e=4, arriba=(1, 0, 0))
@@ -313,7 +424,11 @@ def servo_torso(o, J, c, emb='ala', mochila=True, barriga=False):
         o.loft([(0, 0, -0.14), (0, -0.005, -0.06), (0, -0.01, 0.05), (0, 0.0, 0.14), (0, 0.01, 0.185)], [(0.19, 0.145), (0.245, 0.185), (0.285, 0.21), (0.26, 0.185), (0.15, 0.13)], PLACA, n=30, e=2.9, suave=4)
         for s in (-1, 1):
             o.loft([(s * 0.03, -0.185, 0.09), (s * 0.13, -0.19, 0.08), (s * 0.215, -0.13, 0.06)], [(0.085, 0.045), (0.088, 0.048), (0.06, 0.04)], PLACA, n=16, e=2.6, suave=3, arriba=(0, -1, 0))
-            o.tubo([(s * 0.1, -0.17, -0.1), (s * 0.19, -0.14, -0.17), (s * 0.2, 0.02, -0.19)], 0.022, NEGRO, 8)
+            trenza(o, [(s * 0.1, -0.17, -0.1), (s * 0.19, -0.14, -0.17), (s * 0.2, 0.02, -0.19)], 0.024)
+            trenza(o, [(s * 0.06, -0.15, -0.13), (s * 0.15, -0.155, -0.2), (s * 0.18, -0.02, -0.235)], 0.018)
+            # Lama de la clavícula y perno del peto.
+            funda(o, 0.1, 0.175, [(0.285, 0.2), (0.235, 0.172)], PLACA, 62, 0.018, 2.9, giro=s * 42, nz=4)
+            o.torno([(0.016, 0), (0.019, 0.004), (0.012, 0.012)], ORO, 8, en(s * 0.2, -0.178, 0.015, rx=90, rz=s * 24))
         if barriga:
             o.bola(0.215, 0.215, 0.2, CARNE, en(0, -0.07, -0.2), n=24)
             for i in range(9):
@@ -326,6 +441,10 @@ def servo_torso(o, J, c, emb='ala', mochila=True, barriga=False):
         if mochila:
             o.caja(0.4, 0.15, 0.32, PLACA, en(0, 0.24, 0.04), r=0.045, t=(1.1, 1))
             o.caja(0.2, 0.06, 0.26, METAL, en(0, 0.325, 0.02), r=0.02)
+            for s in (-1, 1):
+                o.caja(0.1, 0.03, 0.2, PLACA, en(s * 0.155, 0.318, 0.05), r=0.018); o.calca('numeral' if s > 0 else 'oficio', en(s * 0.155, 0.335, 0.05, rz=180), 0.085, 0.085, 0.04)
+                trenza(o, [(s * 0.09, 0.3, -0.1), (s * 0.13, 0.33, -0.18), (s * 0.06, 0.22, -0.26)], 0.018)
+                o.remaches([(s * 0.195, 0.318, z) for z in (-0.08, 0.16)] + [(s * 0.085, 0.36, z) for z in (-0.1, 0.14)], 0.01, ORO, (0, 1, 0))
             for i in range(5):
                 o.caja(0.14, 0.02, 0.018, NEGRO, en(0, 0.36, -0.06 + i * 0.04), r=0.004)
             for s in (-1, 1):
@@ -339,10 +458,17 @@ def tela_pierna(o, J, k, c, s=TELA, greba=PLACA, rod=True, flaco=1.0):
     lado = (-1, 1)[k]
     cad, rd, pie = J['cad'][k], J['rod'][k], J['pies'][k]
     with tramo(o, cad, rd):
-        o.loft([(0, 0, -0.03), (0, 0, 0.15), (0, 0, c['muslo'])], [(0.088, 0.095), (0.09, 0.095), (0.064, 0.068)], s, n=18, suave=4, pliegue=lambda a, t: 1 + 0.035 * np.sin(a * 5 + t * 9) * flaco)
+        o.loft([(0, 0, -0.03), (0, -0.008, 0.1), (0, -0.01, 0.22), (0, 0, c['muslo'])], [(0.09, 0.1), (0.096, 0.106), (0.084, 0.09), (0.066, 0.071)], s, n=40 if o.fino else 18, suave=9 if o.fino else 4, pliegue=arruga(0.062 * max(flaco, 0.12), 1.0, k))
+        if flaco and o.fino:
+            # Bolsillo de carga y correa.
+            o.caja(0.035, 0.085, 0.11, s, en(-lado * 0.085, 0.01, 0.19, rz=lado * 4), r=0.012); o.caja(0.04, 0.09, 0.03, s, en(-lado * 0.087, 0.01, 0.145, rz=lado * 4), r=0.01); o.bola(0.006, 0.006, 0.006, ORO, en(-lado * 0.108, 0.01, 0.152), n=6)
+            o.torno([(0.09, 0), (0.096, 0.004), (0.096, 0.022), (0.09, 0.026)], CUERO, 22, en(0, -0.006, 0.255, k=(0.92, 1.0, 1)))
     with tramo(o, rd, pie):
         L = np.linalg.norm(pie - rd)
-        o.loft([(0, 0, 0), (0, 0.02, L * 0.35), (0, 0.012, L * 0.7), (0, 0, L)], [(0.064, 0.066), (0.07, 0.074), (0.055, 0.058), (0.052, 0.056)], s if greba is None else CUERO, n=16, suave=3)
+        o.loft([(0, 0, 0), (0, 0.026, L * 0.3), (0, 0.016, L * 0.66), (0, 0, L)], [(0.066, 0.068), (0.074, 0.082), (0.06, 0.064), (0.054, 0.058)], s if greba is None else CUERO, n=34 if o.fino else 16, suave=8 if o.fino else 3, pliegue=arruga(0.05 * max(flaco, 0.15), 0.0, k + 2) if greba is None else None)
+        if greba is None and o.fino:
+            # Vendas de la pantorrilla.
+            for i in range(5): o.torno([(0.066 - i * 0.002, 0), (0.073 - i * 0.002, 0.006), (0.072 - i * 0.002, 0.03), (0.064 - i * 0.002, 0.036)], CUERO, 22, en(0, 0.018 - i * 0.003, L * 0.5 + i * 0.034, rx=7 if i % 2 else -6, k=(0.94, 1.05, 1)))
         if greba is not None:
             funda(o, L * 0.08, L * 0.9, [(0.074, 0.082), (0.084, 0.095), (0.064, 0.074)], greba, 190, 0.018, 2.3)
     if rod:
@@ -353,11 +479,14 @@ def tela_pierna(o, J, k, c, s=TELA, greba=PLACA, rod=True, flaco=1.0):
 def tela_brazo(o, J, k, c, s=TELA, guarda=PLACA, r=1.0, piel=False):
     a, b, m = J['hom'][k], J['cod'][k], J['man'][k]
     with tramo(o, a, b):
-        o.loft([(0, 0, -0.03), (0, 0, 0.1), (0, 0, c['brazo'])], [(0.07 * r, 0.072 * r), (0.066 * r, 0.068 * r), (0.05 * r, 0.052 * r)], PIEL if piel else s, n=15, suave=4, pliegue=None if piel else lambda a, t: 1 + 0.05 * np.sin(a * 4 + t * 11))
+        if piel:
+            # Deltoides, bíceps y tríceps con su surco.
+            o.loft([(0, 0, -0.04), (0, 0, 0.05), (0, -0.006, 0.14), (0, 0, c['brazo'])], [(0.06 * r, 0.066 * r), (0.076 * r, 0.078 * r), (0.066 * r, 0.074 * r), (0.046 * r, 0.05 * r)], PIEL, n=30, suave=7, pliegue=lambda a, t: 1 - 0.07 * np.exp(-((np.abs(np.sin(a * 1.0 + 0.3))) / 0.22) ** 2) * math.sin(math.pi * min(1, t * 1.2)) + 0.03 * np.cos(a * 3) * t)
+        else: o.loft([(0, 0, -0.03), (0, 0, 0.1), (0, 0, c['brazo'])], [(0.072 * r, 0.075 * r), (0.07 * r, 0.072 * r), (0.054 * r, 0.056 * r)], s, n=34 if o.fino else 15, suave=9 if o.fino else 4, pliegue=arruga(0.075, 1.0, k + 5))
     with tramo(o, b, m):
         L = np.linalg.norm(m - b)
         o.bola(0.055 * r, 0.056 * r, 0.055 * r, PIEL if piel else s, n=12)
-        o.loft([(0, 0, 0), (0, 0, L * 0.4), (0, 0, L * 0.9)], [(0.052 * r, 0.052 * r), (0.056 * r, 0.058 * r), (0.038 * r, 0.04 * r)], PIEL if piel else s, n=14, suave=3, pliegue=None if piel else lambda a, t: 1 + 0.045 * np.sin(a * 4 + t * 8))
+        o.loft([(0, 0, 0), (0, 0, L * 0.4), (0, 0, L * 0.9)], [(0.052 * r, 0.052 * r), (0.058 * r, 0.061 * r), (0.038 * r, 0.04 * r)], PIEL if piel else s, n=32 if o.fino else 14, suave=8 if o.fino else 3, pliegue=(lambda a, t: 1 + 0.035 * np.cos(a * 4 + 0.5) * math.sin(math.pi * t)) if piel else arruga(0.07, 0.0, k + 7))
         if guarda is not None:
             funda(o, L * 0.2, L * 0.82, [(0.064 * r, 0.066 * r), (0.066 * r, 0.068 * r), (0.05 * r, 0.052 * r)], guarda, 230, 0.014)
 
@@ -370,6 +499,7 @@ def petate(o, J, tipo='lineas'):
         for x, y, g in ((-0.09, -0.1, 14), (0.09, -0.1, -14), (-0.14, -0.02, 75), (0.145, -0.01, -75)):
             o.caja(0.065, 0.045, 0.085, CUERO, en(x, y, 0.045, rz=g), r=0.014)
             o.caja(0.07, 0.05, 0.03, CUERO, en(x * 1.01, y * 1.02, 0.075, rz=g), r=0.01)
+            o.bola(0.007, 0.006, 0.007, ORO, en(x * 1.12, y * 1.26 - 0.006, 0.064), n=6)
         o.torno([(0.035, 0), (0.045, 0.01), (0.045, 0.1), (0.02, 0.12), (0.02, 0.14)], METAL, 12, en(0.1, 0.1, -0.05))
 
 
@@ -382,6 +512,10 @@ def torso_soldado(o, J, c, s=TELA, peto=PLACA, emb='ala', ancho=1.0, cinchas=Tru
         if peto is not None:
             funda(o, -0.2, 0.11, [(0.138, 0.118), (w * 0.84, 0.148), (w * 0.9, 0.152), (w * 0.72, 0.13)], peto, 205, 0.026, 2.5, nz=8, na=19, slot2=NEGRO)
             funda(o, -0.16, 0.12, [(0.138, 0.118), (w * 0.88, 0.14), (w * 0.72, 0.125)], peto, 180, 0.024, 2.5, giro=180)
+            if o.fino:
+                for i in range(3): funda(o, -0.3 + i * 0.036, -0.252 + i * 0.036, [(0.134, 0.112), (0.14, 0.119)], peto, 150, 0.016, 2.4, nz=3)
+                o.remaches([(k * w * 0.62, -0.138, z) for k in (-1, 1) for z in (-0.06, 0.06)], 0.008, ORO)
+            o.calca('oficio', en(-w * 0.42, -0.15, 0.045), 0.062, 0.062, 0.06)
             emblema(o, emb, en(0, -0.172, 0.02), 0.8)
         o.torno([(0.085, 0), (0.098, 0.015), (0.092, 0.05), (0.08, 0.05)], peto if peto is not None else s, 18, en(0, 0, 0.135))
         if cinchas:
@@ -394,6 +528,8 @@ def placa_hombro(o, J, k, r=0.095, s=PLACA, aro=LIBREA, capas=1):
     for i in range(capas):
         M = J['Mc'] @ en(lado * (J['c']['homb'] + 0.02 + i * 0.022), 0, J['c']['hz'] + 0.03 - i * 0.055, ry=lado * (38 + i * 14))
         o.bola(r, r * 1.08, r * 0.8, s, M, n=18, lat=(-5, 90), e=2.4)
+        if i == 0:
+            with o.grupo(M): o.calca('emblema' if k else 'numeral', en(lado * r * 0.55, 0, r * 0.4, rz=lado * 90) @ en(rx=-25), r * 1.2, r * 1.2, r * 0.8)
         o.torno([(r * 0.98, -0.012), (r * 1.06, -0.006), (r * 1.06, 0.008), (r * 0.98, 0.014)], aro, 20, M @ en(k=(1, 1.08, 1)))
 
 
@@ -404,24 +540,26 @@ def toga(o, J, c, s=TELA, r=(0.27, 0.27), abierta=0, slot2=TELA2, pliegues=11):
 def mangas(o, J, k, s=TELA, r=1.0):
     a, b, m = J['hom'][k], J['cod'][k], J['man'][k]
     with tramo(o, a, b):
-        o.loft([(0, 0, -0.03), (0, 0, 0.14), (0, 0, J['c']['brazo'] + 0.02)], [(0.08 * r, 0.085 * r), (0.078 * r, 0.082 * r), (0.072 * r, 0.078 * r)], s, n=16, suave=3, pliegue=lambda a, t: 1 + 0.06 * np.sin(a * 5 + t * 7))
+        o.loft([(0, 0, -0.03), (0, 0, 0.14), (0, 0, J['c']['brazo'] + 0.02)], [(0.08 * r, 0.085 * r), (0.078 * r, 0.082 * r), (0.072 * r, 0.078 * r)], s, n=36 if o.fino else 16, suave=8 if o.fino else 3, pliegue=arruga(0.09, 1.0, k))
     with tramo(o, b, m):
         L = np.linalg.norm(m - b)
-        o.loft([(0, 0, -0.02), (0, 0.02, L * 0.5), (0, 0.045, L * 0.88)], [(0.07 * r, 0.075 * r), (0.085 * r, 0.1 * r), (0.1 * r, 0.14 * r)], s, n=18, suave=3, pliegue=lambda a, t: 1 + 0.07 * t * np.sin(a * 6))
+        o.loft([(0, 0, -0.02), (0, 0.02, L * 0.5), (0, 0.045, L * 0.88)], [(0.07 * r, 0.075 * r), (0.085 * r, 0.1 * r), (0.1 * r, 0.14 * r)], s, n=40 if o.fino else 18, suave=8 if o.fino else 3, pliegue=lambda a, t: 1 + 0.09 * t * np.sin(a * 6 + t * 2) + 0.05 * np.sin(a * 3 + t * 11) * (1 - t) + 0.03 * np.sin(a * 13) * t)
 
 
 def musculo(o, pts, radios, s=PIEL, n=18):
-    o.loft(pts, radios, s, n=n, suave=5)
+    o.loft(pts, radios, s, n=int(n * (1.7 if o.fino else 1)), suave=8 if o.fino else 5, pliegue=(lambda a, t: 1 + 0.045 * np.cos(a * 3 + 0.7) * math.sin(math.pi * t) - 0.05 * np.exp(-(np.sin(a * 1.0 + 1.1) / 0.16) ** 2) * math.sin(math.pi * t) + 0.012 * np.sin(a * 11 + t * 9)) if o.fino and s in (PIEL, CARNE) else None)
 
 
 def orko_cuerpo(o, J, c, armado=1):
     for k in (0, 1):
         lado = (-1, 1)[k]
+        o.hueso = PIERNA(k)
         musculo(o, [J['cad'][k] + V3(0, 0, 0.04), (J['cad'][k] + J['rod'][k]) / 2, J['rod'][k]], [0.14, 0.15, 0.1], TELA)
         musculo(o, [J['rod'][k], (J['rod'][k] + J['pies'][k]) / 2 + V3(0, 0.02, 0), J['pies'][k] + V3(0, 0, 0.0)], [0.105, 0.12, 0.1], TELA)
         o.bola(0.09, 0.05, 0.09, METAL, en(*(J['rod'][k] + V3(0, -0.085, 0)), rz=lado * 8), n=14, e=3)
         _bota(o, J['pies'][k], 1.45, CUERO, METAL, lado * 18)
         a, b, m = J['hom'][k], J['cod'][k], J['man'][k]
+        o.hueso = BRAZO(k)
         musculo(o, [a + normal(a - b) * 0.05, a + (b - a) * 0.3, a + (b - a) * 0.65, b], [0.12, 0.155, 0.14, 0.095])
         musculo(o, [b, b + (m - b) * 0.35, b + (m - b) * 0.9], [0.1, 0.13, 0.085])
         with tramo(o, b, m):
@@ -429,6 +567,7 @@ def orko_cuerpo(o, J, c, armado=1):
             o.torno([(0.12, 0), (0.135, 0.01), (0.13, 0.1), (0.11, 0.11)], CUERO, 16, en(0, 0, L * 0.5))
             for i in range(6 if o.fino else 0):
                 o.torno([(0.016, 0), (0.001, 0.06)], HOJA, 6, en(0, 0, L * 0.5 + 0.055, rz=i * 60) @ en(0.125, 0, 0, ry=90))
+    o.hueso = TORSO
     with o.grupo(J['M0']):
         o.loft([(0, 0, -0.1), (0, 0, 0.1)], [(0.19, 0.17), (0.235, 0.2)], TELA, n=20, e=2.4)
         o.loft([(0, 0, 0.06), (0, 0, 0.14)], [(0.245, 0.21), (0.248, 0.214)], CUERO, n=22, e=2.4)
@@ -453,6 +592,7 @@ def chapa_hombro(o, J, k, r=0.2, puas=True):
     with o.grupo(J['Mc'] @ en(lado * (J['c']['homb'] + 0.05), 0, J['c']['hz'] + 0.09, ry=lado * 34)):
         for i in range(2):
             o.caja(r * 1.7, r * 1.9, 0.035, PLACA if i == 0 else METAL, en(lado * i * 0.05, i * 0.02, 0.02 - i * 0.045, rz=i * 9, ry=lado * i * 12), r=0.014, t=(0.92, 0.92))
+        o.calca('damero' if k == 0 else 'emblema', en(0, 0, 0.03, rx=-90), r * 1.5, r * 1.6, 0.06)
         o.remaches([(x * r * 0.62, y * r * 0.72, 0.038) for x in (-1, 1) for y in (-1, 1)], 0.018, METAL, (0, 0, 1))
         if puas:
             for y in (-0.5, 0, 0.5):
@@ -485,6 +625,7 @@ def cabrio_pierna(o, J, k, c, s=PELO, pezuna=True, guarda=None):
 def necro_cuerpo(o, J, c, rango=1):
     for k in (0, 1):
         cad, rod, pie = J['cad'][k], J['rod'][k], J['pies'][k]
+        o.hueso = PIERNA(k)
         o.bola(0.065, 0.065, 0.065, METAL, en(*cad), n=14)
         with tramo(o, cad, rod):
             o.loft([(0, 0, 0), (0, 0, 0.2), (0, 0, c['muslo'])], [(0.045, 0.05), (0.062, 0.07), (0.042, 0.045)], METAL, n=12, e=3, suave=3)
@@ -499,6 +640,7 @@ def necro_cuerpo(o, J, c, rango=1):
             for x in (-0.03, 0.03):
                 o.caja(0.04, 0.1, 0.05, PLACA, en(x, -0.19, 0.03), r=0.014)
         a, b, m = J['hom'][k], J['cod'][k], J['man'][k]
+        o.hueso = BRAZO(k)
         with tramo(o, a, b):
             o.loft([(0, 0, 0), (0, 0, 0.12), (0, 0, c['brazo'])], [0.04, 0.055, 0.036], METAL, n=12, e=3, suave=3)
         o.bola(0.05, 0.05, 0.05, ORO, en(*b), n=12)
@@ -506,6 +648,7 @@ def necro_cuerpo(o, J, c, rango=1):
             L = np.linalg.norm(m - b)
             o.loft([(0, 0, 0.02), (0, 0, L * 0.4), (0, 0, L * 0.9)], [0.034, 0.055, 0.032], METAL, n=12, e=3, suave=3)
             o.torno([(0.012, 0), (0.012, L * 0.7)], LUZ, 7, en(0, 0.055, L * 0.1))
+    o.hueso = TORSO
     with o.grupo(J['M0']):
         o.loft([(0, 0, -0.07), (0, 0, 0.04), (0, 0, 0.09)], [(0.07, 0.07), (0.14, 0.1), (0.1, 0.08)], METAL, n=14, e=3.2, suave=2)
         o.perfil([(-0.07, 0.05), (0.07, 0.05), (0.035, -0.14), (0, -0.18), (-0.035, -0.14)], 0.03, PLACA, en(0, -0.105, 0), b=0.01)
@@ -527,6 +670,7 @@ def necro_cuerpo(o, J, c, rango=1):
                 o.perfil([(-0.03, 0), (0.03, 0), (0.018, 0.16 + 0.03 * i), (-0.018, 0.14 + 0.03 * i)], 0.022, ORO, en((i - 1.5) * 0.075, 0.13, 0.1, rx=-22, ry=(i - 1.5) * 12), b=0.006)
     for k in (0, 1):
         lado = (-1, 1)[k]
+        o.hueso = (f'hombro_{LADO[k]}',)
         with o.grupo(J['Mc'] @ en(lado * (c['homb'] + 0.02), 0, c['hz'] + 0.02, ry=lado * 30)):
             o.bola(0.1, 0.12, 0.075, PLACA, n=18, lat=(-8, 90), e=2.5)
             o.aro(0.1, 0.012, ORO, en(0, 0, -0.01, k=(1, 1.2, 1)), n=22, k=6)
@@ -538,6 +682,7 @@ def traje_cuerpo(o, J, c):
     for k in (0, 1):
         lado = (-1, 1)[k]
         cad, rod, pie = J['cad'][k], J['rod'][k], J['pies'][k]
+        o.hueso = PIERNA(k)
         with tramo(o, cad, rod):
             o.loft([(0, 0, -0.03), (0, 0, 0.16), (0, 0, c['muslo'])], [(0.1, 0.11), (0.12, 0.13), (0.07, 0.08)], PLACA, n=18, e=2.8, suave=3)
         o.torno([(0.06, 0), (0.06, 0.14)], NEGRO, 14, en(rod[0] - 0.07, rod[1], rod[2], ry=90))
@@ -550,14 +695,17 @@ def traje_cuerpo(o, J, c):
             o.loft([(0, 0.11, 0.05), (0, -0.03, 0.07), (0, -0.19, 0.035)], [(0.08, 0.05), (0.095, 0.065), (0.07, 0.03)], NEGRO, n=16, e=3, suave=3, arriba=(0, 0, 1))
             o.loft([(0, 0.06, 0.1), (0, -0.14, 0.075)], [(0.07, 0.04), (0.06, 0.03)], PLACA, n=14, e=3, arriba=(0, 0, 1))
         a, b, m = J['hom'][k], J['cod'][k], J['man'][k]
+        o.hueso = BRAZO(k)
         with tramo(o, a, b):
             o.loft([(0, 0, 0), (0, 0, 0.14), (0, 0, c['brazo'])], [0.075, 0.085, 0.055], NEGRO, n=14, suave=3)
         with tramo(o, b, m):
             L = np.linalg.norm(m - b)
             o.loft([(0, 0, -0.03), (0, 0, L * 0.3), (0, 0, L * 0.85)], [(0.07, 0.075), (0.105, 0.115), (0.07, 0.08)], PLACA, n=18, e=2.9, suave=3)
+        o.hueso = (f'hombro_{LADO[k]}',)
         with o.grupo(J['Mc'] @ en(lado * (c['homb'] + 0.05), 0, c['hz'] + 0.02, ry=lado * 20)):
             o.loft([(0, 0, -0.16), (lado * 0.02, 0, -0.02), (0, 0, 0.1)], [(0.05, 0.11), (0.085, 0.15), (0.04, 0.09)], PLACA, n=18, e=3, suave=4)
             o.caja(0.02, 0.1, 0.04, LIBREA, en(lado * 0.1, 0, 0.0), r=0.008)
+    o.hueso = TORSO
     with o.grupo(J['M0']):
         o.loft([(0, 0, -0.1), (0, 0, 0.1)], [(0.12, 0.12), (0.17, 0.15)], NEGRO, n=18, e=2.8)
         o.caja(0.14, 0.06, 0.16, PLACA, en(0, -0.14, -0.01, rx=-8), r=0.025, t=(1.3, 1))
@@ -630,7 +778,9 @@ def espalda(o, J, tipo, k=1.0):
             o.lamina(np.array(G), 0.016, TELA2)
             for z in (0.97, 0.45):
                 o.loft([(x * 0.25, 0.06 + 0.035 * math.sin(x * 3 + (0.99 - z) * 6.4) * (0.3 + (0.99 - z)), z) for x in np.linspace(-1, 1, 9)], [(0.014, 0.012)] * 9, ORO, n=6, arriba=(0, 0, 1))
-            emblema(o, J.get('emb', 'ala'), en(0, 0.035, 0.72), 1.7)
+            o.calca('emblema', en(0, 0.06, 0.74), 0.34, 0.34, 0.12); o.calca('emblema', en(0, 0.09, 0.74, rz=180), 0.34, 0.34, 0.12); o.calca('numeral', en(0, 0.06, 0.5), 0.13, 0.13, 0.12)
+            for s in (-1, 1): cadena(o, [(s * 0.28, 0.08, 1.0), (s * 0.31, 0.07, 0.86), (s * 0.28, 0.06, 0.74)], 0.014)
+            sello(o, en(0.2, 0.03, 0.9), 0.8)
             A.craneo(o, en(0, 0.06, 1.14, k=0.9), ORO)
         elif tipo == 'icono':
             o.tubo([(0.0, 0.06, -0.3), (0.0, 0.08, 0.95)], 0.022, METAL, 9)
@@ -705,11 +855,62 @@ def pon(o, m, pieza, *a):
         pieza(o, *a)
 
 
+
+# Cada pieza del vestuario sabe qué parte del cuerpo la mueve.
+LADO = ('d', 'i')
+PIERNA = lambda k: tuple(f'{h}_{LADO[k]}' for h in ('muslo', 'pierna', 'pie'))
+BRAZO = lambda k: tuple(f'{h}_{LADO[k]}' for h in ('hombro', 'brazo', 'ante', 'mano'))
+TORSO = ('pelvis', 'pecho')
+
+
+def _con(f, huesos):
+    def g(o, *a, **q):
+        antes, o.hueso = o.hueso, huesos(*a, **q)
+        try: return f(o, *a, **q)
+        finally: o.hueso = antes
+    g.__name__ = f.__name__
+    return g
+
+
+for _n in ('servo_pierna', 'tela_pierna', 'cabrio_pierna'): globals()[_n] = _con(globals()[_n], lambda J, k, *a, **q: PIERNA(k))
+for _n in ('servo_brazo', 'tela_brazo', 'mangas'): globals()[_n] = _con(globals()[_n], lambda J, k, *a, **q: BRAZO(k))
+for _n in ('hombrera', 'placa_hombro', 'chapa_hombro'): globals()[_n] = _con(globals()[_n], lambda J, k, *a, **q: (f'hombro_{LADO[k]}',))
+for _n in ('servo_torso', 'torso_soldado'): globals()[_n] = _con(globals()[_n], lambda *a, **q: TORSO)
+petate = _con(petate, lambda *a, **q: ('pelvis',))
+falda = _con(falda, lambda *a, **q: ('pelvis', 'muslo_d', 'muslo_i'))
+capa = _con(capa, lambda *a, **q: ('pecho', 'capa1', 'capa2'))
+espalda = _con(espalda, lambda *a, **q: ('espalda',))
+alas = _con(alas, lambda *a, **q: ('espalda',))
+
+
+def osamenta(o, J, padre='raiz', k=1.0):
+    """Registra el esqueleto humano de una figura: diecinueve huesos más capa y espalda."""
+    M, c = J['Mc'], J['c']
+    en_pecho = lambda p: (M @ np.append(p, 1))[:3]
+    cuello = J['Mk'][:3, 3]
+    lumbar = J['pelvis'] + (M[:3, 3] - J['pelvis']) * 0.38
+    o.registrar('pelvis', padre, J['pelvis'], lumbar)
+    o.registrar('pecho', 'pelvis', lumbar, en_pecho((0, 0, c['hz'])))
+    o.registrar('cabeza', 'pecho', cuello, cuello + V3(0, 0, 0.25 * c['kc']))
+    for i, s in enumerate(LADO):
+        a, b, m = J['hom'][i], J['cod'][i], J['man'][i]
+        o.registrar(f'hombro_{s}', 'pecho', en_pecho(((-1, 1)[i] * c['homb'] * 0.45, 0, c['hz'])), a)
+        o.registrar(f'brazo_{s}', f'hombro_{s}', a, b); o.registrar(f'ante_{s}', f'brazo_{s}', b, m)
+        o.registrar(f'mano_{s}', f'ante_{s}', m, m + normal(m - b) * 0.1); o.registrar(f'arma_{s}', f'mano_{s}', m, m + V3(0, -0.2, 0))
+        o.registrar(f'muslo_{s}', 'pelvis', J['cad'][i], J['rod'][i]); o.registrar(f'pierna_{s}', f'muslo_{s}', J['rod'][i], J['pies'][i])
+        o.registrar(f'pie_{s}', f'pierna_{s}', J['pies'][i], J['pies'][i] + V3(0, -0.18, -0.03))
+    atras = en_pecho((0, 0.16, c['hz']))
+    o.registrar('espalda', 'pecho', en_pecho((0, 0.12, -0.05)), atras)
+    alto = atras[2]
+    o.registrar('capa1', 'pecho', atras, atras + V3(0, 0.1, -alto * 0.42)); o.registrar('capa2', 'capa1', atras + V3(0, 0.1, -alto * 0.42), atras + V3(0, 0.2, -alto * 0.92))
+
+
 # ── criaturas ──
 
 def cuadrupedo(o, tipo='lobo', k=1.0):
     """Mastines, lobos y monturas menores."""
     mec = tipo == 'mecanico'
+    o.hueso = ('*',)
     s = {'lobo': PELO, 'mecanico': METAL, 'kroot': PIEL, 'perro': PELO, 'draco': PIEL}[tipo]
     z = 0.56
     lomo = [(0, 0.42, z), (0, 0.2, z + 0.03), (0, -0.08, z + 0.04), (0, -0.32, z + 0.07), (0, -0.46, z + 0.17)]
@@ -748,12 +949,40 @@ def cuadrupedo(o, tipo='lobo', k=1.0):
         o.remaches([(x, -0.52 + abs(x), z + 0.0) for x in (-0.06, 0, 0.06)], 0.02, ORO)
         o.loft([(0, -0.12, z + 0.04), (0, 0.12, z + 0.02)], [(0.16, 0.2), (0.14, 0.17)], PLACA, n=18, e=2.5, arriba=(0, 0, 1))
         emblema(o, 'rueda', en(0, 0, z + 0.235, rx=-90), 0.9)
+        for x in (-1, 1): o.calca('numeral', en(x * 0.16, 0, z + 0.06, rz=x * 90), 0.13, 0.13, 0.1)
+    if s != METAL:
+        # Masas de hombro y anca, costillar y tendones: el cuerpo deja de ser un tubo.
+        for x in (-1, 1):
+            o.bola(0.07, 0.11, 0.15, s, en(x * 0.105, -0.27, z - 0.02, rx=14), n=16); o.bola(0.075, 0.13, 0.15, s, en(x * 0.095, 0.32, z - 0.02, rx=-16), n=16)
+            if o.fino and s == PIEL:
+                for i in range(5): o.tubo([(x * 0.03, -0.14 + i * 0.07, z + 0.19 - i * 0.008), (x * 0.145, -0.12 + i * 0.07, z + 0.06), (x * 0.1, -0.1 + i * 0.07, z - 0.09)], 0.012, s, 6)
+    if s == PELO and o.fino:
+        for i in range(70):
+            a, y = (i * 2.4) % 5.2 - 2.6, 0.42 - (i * 0.618 % 1) * 0.78
+            p = V3(math.sin(a) * 0.13, y, z + 0.03 + math.cos(a) * 0.16)
+            o.tubo([p, p + V3(math.sin(a) * 0.02, 0.05, math.cos(a) * 0.012), p + V3(math.sin(a) * 0.02, 0.105, math.cos(a) * 0.0 - 0.02)], [0.02, 0.015, 0.002], PELO, 5, 2)
+    o.familia = 'cuadrupedo'; o.hueso = ('*',)
+    o.registrar('pelvis', 'raiz', (0, 0.4, z), (0, 0.12, z + 0.03)); o.registrar('pecho', 'pelvis', (0, 0.1, z + 0.03), (0, -0.34, z + 0.07)); o.registrar('cabeza', 'pecho', (0, -0.44, z + 0.18), (0, -0.86, z + 0.27))
+    o.registrar('cola1', 'pelvis', (0, 0.45, z + 0.02), (0, 0.66, z)); o.registrar('cola2', 'cola1', (0, 0.66, z), (0, 0.9, z))
+    for x, l in ((-1, 'd'), (1, 'i')):
+        d = 0.09 * x
+        q = [V3(x * 0.11, -0.28, z), V3(x * 0.14, -0.33 - d * 0.5, z - 0.22), V3(x * 0.13, -0.38 - d, 0.2), V3(x * 0.13, -0.36 - d, 0.02)]
+        for n, p, i in (('brazo', 'pecho', 0), ('ante', f'brazo_{l}', 1), ('mano', f'ante_{l}', 2)): o.registrar(f'{n}_{l}', p, q[i], q[i + 1])
+        q = [V3(x * 0.11, 0.33, z), V3(x * 0.14, 0.26 + d * 0.5, z - 0.2), V3(x * 0.13, 0.46 + d, 0.24), V3(x * 0.13, 0.27 + d, 0.02)]
+        for n, p, i in (('muslo', 'pelvis', 0), ('pierna', f'muslo_{l}', 1), ('pie', f'pierna_{l}', 2)): o.registrar(f'{n}_{l}', p, q[i], q[i + 1])
     return z + 0.3
 
 
 def garrapato(o, bomba=False):
     """Todo boca, dos patas y mal genio."""
+    o.familia, o.hueso = 'garrapato', ('*',)
+    o.registrar('pelvis', 'raiz', (0, 0.02, 0.3), (0, 0.02, 0.6)); o.registrar('espalda', 'pelvis', (0, 0.14, 0.74), (0, 0.14, 1.1))
+    for s, l in ((-1, 'd'), (1, 'i')): o.registrar(f'muslo_{l}', 'pelvis', (s * 0.14, 0.05, 0.25), (s * 0.19, -0.03, 0.12)); o.registrar(f'pie_{l}', f'muslo_{l}', (s * 0.19, -0.03, 0.12), (s * 0.18, -0.2, 0.01))
     o.bola(0.3, 0.3, 0.29, PIEL, en(0, 0.02, 0.42), n=26)
+    if o.fino:
+        for i in range(26):
+            a, b = i * 2.4, 0.2 + (i % 7) * 0.17
+            o.bola(0.02 + 0.008 * (i % 3), 0.02, 0.014, PIEL, en(math.cos(a) * 0.3 * math.cos(b), 0.02 + math.sin(a) * 0.3 * math.cos(b), 0.42 + 0.285 * math.sin(b)), n=7)
     o.loft([(-0.22, -0.16, 0.36), (-0.12, -0.27, 0.35), (0, -0.305, 0.345), (0.12, -0.27, 0.35), (0.22, -0.16, 0.36)], [(0.05, 0.03)] * 5, NEGRO, n=10, suave=3)
     for i in range(9):
         x = -0.2 + i * 0.05
@@ -781,8 +1010,15 @@ def garrapato(o, bomba=False):
 
 def dron(o, tipo='disco'):
     """Plataforma antigrávida que flota sobre su varilla."""
+    o.familia, o.hueso = 'flota', ('raiz',)
+    o.registrar('pelvis', 'raiz', (0, 0, 0.72), (0, 0, 0.9)); o.registrar('arma_d', 'pelvis', (0, -0.1, 0.6), (0, -0.4, 0.6))
     o.tubo([(0, 0, 0), (0, 0, 0.62)], 0.014, CRISTAL, 8)
+    o.hueso = ('pelvis',)
     with o.grupo(en(0, 0, 0.72, rx=7)):
+        o.calca('emblema', en(0, 0.1, 0.08, rx=-90), 0.2, 0.2, 0.1); o.calca('numeral', en(-0.17, -0.02, 0.06, rx=-80), 0.09, 0.09, 0.1)
+        if o.fino:
+            for i in range(9): o.caja(0.02, 0.09, 0.012, NEGRO, en(rz=i * 40 + 10) @ en(0, -0.285, 0.046, rx=-22), r=0.004)
+            for i in range(3): o.remaches([(math.cos(i * 2.094 + w) * 0.2, math.sin(i * 2.094 + w) * 0.2, 0.074) for w in (-0.3, 0.3)], 0.009, METAL, (0, 0, 1))
         o.torno([(0.1, -0.1), (0.27, -0.055), (0.335, -0.01), (0.335, 0.015), (0.28, 0.055), (0.13, 0.085), (0.001, 0.095)], PLACA, 36)
         o.aro(0.335, 0.014, LIBREA, n=40)
         o.torno([(0.08, -0.13), (0.1, -0.1), (0.1, -0.08)], LUZ, 18)
@@ -821,7 +1057,10 @@ def dron(o, tipo='disco'):
 
 
 def servocraneo(o, tipo='craneo'):
+    o.familia, o.hueso = 'flota', ('raiz',)
+    o.registrar('pelvis', 'raiz', (0, 0, 0.56), (0, 0, 0.8))
     o.tubo([(0, 0.02, 0), (0, 0.02, 0.5)], 0.012, CRISTAL, 8)
+    o.hueso = ('pelvis',)
     with o.grupo(en(0, 0, 0.56, k=2.3)):
         A.craneo(o, None, HUESO)
         o.caja(0.13, 0.07, 0.05, METAL, en(0, 0.06, 0.1), r=0.014)
@@ -854,21 +1093,29 @@ def felino(o):
 
 def centinela(o):
     """Torreta sobre tres patas."""
+    o.familia, o.hueso = 'torre', ('pelvis',)
+    o.registrar('pelvis', 'raiz', (0, 0, 0.5), (0, 0, 0.7)); o.registrar('pecho', 'pelvis', (0, 0, 0.72), (0, 0, 1.0))
+    for l, s in (('d', -1), ('i', 1)): o.registrar(f'arma_{l}', 'pecho', (s * 0.28, 0, 0.88), (s * 0.31, -0.4, 0.88))
     for i in range(3):
         with o.grupo(en(rz=i * 120 + 60)):
             o.loft([(0, -0.1, 0.62), (0, -0.34, 0.56), (0, -0.46, 0.06)], [(0.06, 0.06), (0.07, 0.06), (0.04, 0.04)], PLACA, n=12, e=3, suave=3)
             o.bola(0.07, 0.07, 0.07, METAL, en(0, -0.34, 0.56), n=14)
             o.caja(0.14, 0.2, 0.05, NEGRO, en(0, -0.49, 0.03), r=0.016)
     o.torno([(0.1, 0.5), (0.16, 0.56), (0.16, 0.68), (0.1, 0.72)], METAL, 20)
+    o.hueso = ('pecho',)
+    o.calca('emblema', en(0, 0.0, 1.03, rx=-90), 0.17, 0.17, 0.06); o.calca('numeral', en(0.16, 0.05, 0.9, rz=90), 0.14, 0.14, 0.06); o.calca('franja', en(-0.16, 0.05, 0.9, rz=-90), 0.2, 0.2, 0.06)
     o.caja(0.34, 0.42, 0.3, PLACA, en(0, 0.02, 0.88), r=0.05, t=(0.85, 0.85))
     o.caja(0.2, 0.05, 0.08, CRISTAL, en(0, -0.2, 0.93), r=0.016)
     o.bola(0.03, 0.02, 0.03, LUZ, en(0.05, -0.225, 0.93), n=10)
     for s in (-1, 1):
         o.torno([(0.07, 0), (0.07, 0.08)], ORO, 14, en(s * 0.17, 0, 0.88, ry=s * 90))
+    o.hueso = ('arma_d',)
     with o.grupo(en(-0.31, -0.06, 0.88, k=1.1)):
         A.rotativo(o)
+    o.hueso = ('arma_i',)
     with o.grupo(en(0.31, -0.06, 0.88, k=1.1)):
         A.lanzallamas(o)
+    o.hueso = ('pecho',)
     o.tubo([(0.1, 0.16, 1.02), (0.12, 0.2, 1.4)], 0.008, METAL, 5)
     return 0.95
 
@@ -878,6 +1125,14 @@ def aracnido(o, grande=True, tipo='trepa'):
     k = 1.0 if grande else 0.62
     with o.grupo(en(k=k)):
         z = 0.62 if grande else 0.52
+        o.familia, o.hueso = 'aracnido', ('*',)
+        o.registrar('pelvis', 'raiz', (0, 0.3, z), (0, -0.3, z + 0.05)); o.registrar('cabeza', 'pelvis', (0, -0.42, z), (0, -0.7, z)); o.registrar('cola1', 'pelvis', (0, 0.58, z - 0.06), (0, 0.84, z + 0.3)); o.registrar('cola2', 'cola1', (0, 0.84, z + 0.3), (0, 0.3, z + 0.68))
+        for s, l in ((-1, 'd'), (1, 'i')):
+            for i in range(3):
+                y, f = 0.3 - i * 0.24, (0.5, 0.05, -0.5)[i]
+                o.registrar(f'pata{i}_{l}', 'pelvis', (s * 0.22, y, z), (s * 0.56, y + f * 0.35, z + 0.26)); o.registrar(f'garra{i}_{l}', f'pata{i}_{l}', (s * 0.56, y + f * 0.35, z + 0.26), (s * 0.72, y + f * 0.8, 0))
+            o.registrar(f'arma_{l}', 'pelvis', (s * 0.3, -0.05, z + 0.28), (s * 0.3, -0.7, z + 0.32))
+        o.calca('emblema', en(0, 0.26, z + 0.2, rx=-90), 0.17, 0.17, 0.12)
         o.loft([(0, 0.62, z - 0.12), (0, 0.4, z + 0.05), (0, 0.1, z + 0.12), (0, -0.2, z + 0.1), (0, -0.42, z)], [(0.06, 0.04), (0.2, 0.13), (0.28, 0.17), (0.25, 0.15), (0.12, 0.09)], METAL, n=26, e=2.5, suave=5, arriba=(0, 0, 1))
         for i in range(5):
             y = 0.44 - i * 0.18
@@ -931,6 +1186,8 @@ def serpiente(o, tipo='garra'):
     """Mántifex: cola enroscada, torso alzado y cuatro brazos."""
     cola = [(0.5, 0.5, 0.05), (0.1, 0.72, 0.07), (-0.42, 0.52, 0.09), (-0.5, 0.08, 0.11), (-0.16, -0.2, 0.15), (0.2, -0.02, 0.24), (0.16, 0.26, 0.5), (0.0, 0.22, 0.86), (0, 0.02, 1.15)]
     r = [0.012, 0.055, 0.095, 0.125, 0.15, 0.165, 0.165, 0.155, 0.15]
+    o.familia, o.hueso = 'serpiente', ('*',)
+    for i, (a, b) in enumerate(((1, 3), (3, 5), (5, 6), (6, 7), (7, 8))): o.registrar(('cola2', 'cola1', 'pelvis', 'lumbar', 'pecho0')[i], ('cola1', 'pelvis', 'raiz', 'pelvis', 'lumbar')[i], cola[b] if i < 2 else cola[a], cola[a] if i < 2 else cola[b])
     o.loft(cola, r, CARNE, n=24, suave=6, arriba=(0, 0, 1))
     P = curva(cola, 5)
     Rr = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(r)), r)
@@ -945,6 +1202,12 @@ def serpiente(o, tipo='garra'):
             o.torno([(0.022, 0), (0.001, 0.1)], HUESO, 6, mirar(P[i] + h * Rr[i] * 1.15, P[i] + h * (Rr[i] + 1)))
     o.tubo([(0.5, 0.5, 0.05), (0.66, 0.42, 0.14), (0.74, 0.3, 0.34)], [0.03, 0.03, 0.004], HUESO, 8)
     with o.grupo(en(0, -0.02, 1.24, rx=24)):
+        o.registrar('pecho', 'pecho0', (0, 0.05, -0.2), (0, 0.02, 0.16)); o.registrar('cabeza', 'pecho', (0, -0.1, 0.22), (0, -0.2, 0.5))
+        for s, l in ((-1, 'd'), (1, 'i')):
+            dd = {'mando': (s * 0.45, -0.25, 1), 'hoja': (s * -0.08, -1, 0.12), 'garra': (s * 1, -0.35, 0.3), 'ojo': (s * -0.1, -0.85, -0.5), 'escudo': (s * 0.3, -0.35, 0.9), 'fuego': (s * 0.35, 0.1, 1)}[tipo]
+            b = V3(s * 0.52, 0.05, 0.36)
+            o.registrar(f'brazo_{l}', 'pecho', (s * 0.22, 0.02, 0.1), b); o.registrar(f'ante_{l}', f'brazo_{l}', b, b + normal(dd) * 0.75)
+            o.registrar(f'bajo_{l}', 'pecho', (s * 0.2, -0.06, -0.08), (s * 0.38, -0.12, -0.28)); o.registrar(f'zarpa_{l}', f'bajo_{l}', (s * 0.38, -0.12, -0.28), (s * 0.28, -0.75, -0.18))
         o.loft([(0, 0.05, -0.24), (0, 0.0, 0.0), (0, 0.02, 0.18)], [(0.14, 0.14), (0.24, 0.19), (0.13, 0.12)], CARNE, n=22, suave=4)
         funda(o, -0.2, 0.2, [(0.17, 0.17), (0.265, 0.215), (0.16, 0.15)], PLACA, 210, 0.03, giro=180, slot2=NEGRO, nz=8)
         for i in range(4):
@@ -1013,6 +1276,7 @@ def patriarca(o):
     c = {**H, **LINAJES['orko']}
     c.update(homb=0.3, muslo=0.42, tibia=0.46)
     J = esqueleto(c, 'zarpazo')
+    o.hueso = TORSO
     for k in (0, 1):
         cabrio_pierna(o, J, k, c, CARNE, False, PLACA)
     with o.grupo(J['Mc']):
@@ -1026,21 +1290,28 @@ def patriarca(o):
     for k in (0, 1):
         s = (-1, 1)[k]
         a, b, m = J['hom'][k], J['cod'][k], J['man'][k]
+        o.hueso = BRAZO(k)
         musculo(o, [a, (a + b) / 2, b], [0.1, 0.09, 0.06], CARNE)
         musculo(o, [b, (b + m) / 2, m], [0.065, 0.085, 0.05], PLACA)
         pon(o, marco_filo(m, (0, -0.8, 0.5)) @ en(k=1.7), A.zarpa, 0.26)
+        o.hueso = (f'extra_{LADO[k]}',)
         a2 = (J['Mc'] @ np.array([s * 0.24, -0.04, -0.06, 1]))[:3]
         b2, m2 = a2 + V3(s * 0.24, 0.02, -0.2), a2 + V3(s * 0.12, -0.42, -0.2)
         musculo(o, [a2, b2], [0.065, 0.05], CARNE)
         musculo(o, [b2, (b2 + m2) / 2, m2], [0.05, 0.06, 0.04], PLACA)
         pon(o, marco_filo(m2, (0, -1, 0.1)) @ en(k=1.35), A.zarpa, 0.22)
+    o.hueso = ('cabeza',)
     with o.grupo(J['Mk'] @ en(0, -0.02, 0, rx=0, k=1.45)):
         K.quitina(o)
+    osamenta(o, J)
+    for k, s in ((0, -1), (1, 1)): a2 = (J['Mc'] @ np.array([s * 0.24, -0.04, -0.06, 1]))[:3]; o.registrar(f'extra_{LADO[k]}', 'pecho', a2, a2 + V3(s * 0.24, -0.2, -0.2))
     return J['Mk'][2, 3] + 0.2
 
 
 def bicho(o, tipo):
     """Plagas menores sobre una misma peana."""
+    o.familia, o.hueso = 'bicho', ('pelvis',)
+    o.registrar('pelvis', 'raiz', (0, 0, 0.02), (0, 0, 0.6))
     if tipo == 'pulga':
         for x, y, g, k in ((0, -0.05, 0, 1.0), (-0.28, 0.2, 40, 0.7), (0.27, 0.16, -50, 0.75)):
             with o.grupo(en(x, y, 0, rz=g, k=k)):
@@ -1099,6 +1370,12 @@ def bicho(o, tipo):
 def montura(o):
     """Corcel dracónico bípedo para jinete. Devuelve la altura de la silla."""
     z = 0.92
+    o.hueso = ('m_cuerpo', 'm_cuello', 'm_cabeza', 'm_cola1', 'm_cola2') + tuple(f'm_{n}_{l}' for n in ('muslo', 'pierna', 'pie') for l in 'di')
+    o.registrar('m_cuerpo', 'raiz', (0, 0.45, z), (0, -0.3, z + 0.08)); o.registrar('m_cuello', 'm_cuerpo', (0, -0.38, z + 0.12), (0, -0.66, z + 0.6)); o.registrar('m_cabeza', 'm_cuello', (0, -0.7, z + 0.7), (0, -1.2, z + 0.75))
+    o.registrar('m_cola1', 'm_cuerpo', (0, 0.55, z), (0, 0.95, z)); o.registrar('m_cola2', 'm_cola1', (0, 0.95, z), (0.2, 1.42, z - 0.1))
+    for s, l in ((-1, 'd'), (1, 'i')):
+        q = [V3(s * 0.2, 0.18, z - 0.02), V3(s * 0.28, -0.14 - s * 0.08, z - 0.34), V3(s * 0.26, 0.24 - s * 0.1, 0.34), V3(s * 0.26, 0.04 - s * 0.14, 0.03)]
+        for n, p, i in (('muslo', 'm_cuerpo', 0), ('pierna', f'm_muslo_{l}', 1), ('pie', f'm_pierna_{l}', 2)): o.registrar(f'm_{n}_{l}', p, q[i], q[i + 1])
     o.loft([(0, 0.55, z - 0.02), (0, 0.25, z + 0.02), (0, -0.1, z + 0.02), (0, -0.38, z + 0.12), (0, -0.58, z + 0.38), (0, -0.68, z + 0.66)], [(0.13, 0.14), (0.21, 0.23), (0.22, 0.25), (0.16, 0.19), (0.1, 0.11), (0.085, 0.09)], PIEL, n=28, suave=6, arriba=(0, 0, 1))
     o.tubo([(0, 0.52, z), (0, 0.9, z + 0.02), (0.06, 1.2, z - 0.16), (0.2, 1.42, z - 0.1)], [0.13, 0.09, 0.05, 0.004], PIEL, 14, 7)
     for i in range(12):

@@ -184,40 +184,57 @@ Las salas usan `hyc_salas`, cerrada a accesos directos. Cada escritura indica la
 
 ## Miniaturas y Blender
 
-Cada agente de los 50 equipos tiene su escultura: 473 figuras y cuatro piezas focales para la nave. Son diseños propios, generados por programa con **Blender 5.3** a partir de los datos de la app. El armamento, el casco, la postura y lo que se lleva a la espalda salen de su ficha, y dentro de un comando no hay dos siluetas iguales.
+Cada agente de los 50 equipos tiene su escultura: 473 figuras y cuatro piezas focales para la nave. Los once equipos **Astartes** (96 figuras) llevan el modelado definitivo, con texturas propias, esqueleto y animaciones; los demás irán por fases y conservan de momento la figura anterior. Son diseños propios, generados por programa con **Blender 5.3** a partir de los datos de la app. El armamento, el casco, la postura y lo que se lleva a la espalda salen de su ficha, y dentro de un comando no hay dos siluetas iguales.
 
 ```bash
-bash herramientas/forjar-miniaturas.sh                     # todas, unos 12 minutos con una tarjeta gráfica dedicada
-bash herramientas/forjar-miniaturas.sh kasrkin             # solo un equipo
-node herramientas/empaquetar-miniaturas.mjs forja          # comprime a public/miniaturas
-node herramientas/empaquetar-miniaturas.mjs forja --indice # actualiza el índice con lo que haya en la forja
+bash herramientas/forjar-astartes.sh                       # los once equipos Astartes, una media hora con tarjeta gráfica dedicada
+bash herramientas/forjar-miniaturas.sh kasrkin             # otro equipo, a la carpeta forja
+python herramientas/blender/clips.py                       # las animaciones, a public/miniaturas/clips
+node herramientas/empaquetar-miniaturas.mjs forja/astartes          # niveles de detalle, Draco y KTX2 a public/miniaturas
+node herramientas/empaquetar-miniaturas.mjs forja/astartes --indice # actualiza el índice con lo que haya en la forja
 npm run miniaturas                                         # audita el presupuesto
 ```
 
-La carpeta `forja/` es temporal: ocupa más de 1 GB, no se sube y se puede borrar después de empaquetar. Si cambias la pintura de un comando en `recetas.py`, cámbiala también en `pinturas.json`.
+El empaquetado solo rehace lo que ha cambiado; con `--todo` lo rehace entero. La carpeta `forja/` es temporal: ocupa varios GB, no se sube y se puede borrar después. Si cambias la pintura de un comando en `recetas.py`, cámbiala también en `pinturas.json`.
 
-`BLENDER=ruta` y `PROCESOS=4` cambian el ejecutable y cuántos se abren a la vez. Para revisar el modelado sin exportar: `blender -b --factory-startup -P herramientas/blender/forjar.py -- kasrkin --hoja lamina.png`. Las piezas de la nave salen de `herramientas/blender/escenario.py`.
+`BLENDER=ruta` y `PROCESOS=4` cambian el ejecutable y cuántos se abren a la vez. Para revisar el modelado sin exportar: `blender -b --factory-startup -P herramientas/blender/forjar.py -- kasrkin --hoja lamina.png`, y con `--retrato 1.35` se acerca a los rostros. Para seguir una figura a mano, `-- kasrkin/sargento --blend sargento.blend` guarda su malla pintada, el esqueleto con sus pesos, controladores IK de manos y pies y una acción por animación. Las piezas de la nave salen de `herramientas/blender/escenario.py`.
 
 | Archivo de `herramientas/blender/` | Qué hace |
 | --- | --- |
 | `taller.py` | Volúmenes con cantos biselados, telas, tubos y planchas |
 | `armas.py`, `cabezas.py`, `cuerpos.py` | Armería, cascos y rostros, linajes, posturas y criaturas |
+| `astartes.py` | El kit Astartes: armadura por placas con relieve, cascos, guanteletes, mochilas, armas, poses y altura real |
 | `recetas.py` | De la ficha del agente a su miniatura, y la pintura de cada comando |
 | `figura.py` | Monta la figura completa |
-| `forjar.py` | Niveles de detalle, oclusión y desgaste por vértice, mapas horneados y GLB |
+| `pintura.py` | Materiales por nodos: ceramita, acero pavonado, latón viejo, cuero, tela, piel, quitina, hueso |
+| `clips.py` | Las animaciones de cada familia de esqueleto |
+| `forjar.py` | Malla optimizada, pesos, UV, mapas horneados desde la versión densa, GLB y `.blend` |
+
+Los emblemas, numerales y galones de cada comando los dibuja `herramientas/calcas.mjs`, que se ejecuta solo al forjar.
 
 ### Presupuesto
 
 | Clase | LOD0 | LOD1 | LOD2 |
 | --- | --- | --- | --- |
+| Astartes | 30.000 a 48.000 | 11.000 a 16.500 | 3.600 a 5.800 |
+| Mandos Astartes y peana de 40 mm | 44.000 a 70.000 | 15.000 a 23.000 | 4.800 a 7.800 |
 | Tropa | hasta 18.000 | hasta 8.000 | hasta 3.200 |
 | Capitanes, líderes y peana de 40 mm | 18.000 a 45.000 | 8.000 a 14.000 | 2.500 a 5.000 |
 | Grandes | 30.000 a 80.000 | 12.000 a 22.000 | 4.000 a 8.000 |
 | Piezas de la nave | 15.000 a 40.000 | 12.000 | 4.500 |
 
-- **Geometría** con Draco. Los tres niveles van en un solo GLB, de unos 100 a 260 KB.
-- **Mapas** de normales y de oclusión y rugosidad en KTX2 con Basis, solo en héroes y grandes: 2K en Ultra, 1K en Alto y 512 en Equilibrado. La oclusión va a la mitad. En Mesa no se descargan.
-- **El color no es una textura.** Cada vértice guarda su material, su luz ambiente y su desgaste, y la web pone la pintura del comando y el tono del bando. Así una figura cuesta una sola llamada de dibujo y sirve para los dos lados.
+- **Geometría** con Draco. Los tres niveles van en un solo GLB y comparten UV, esqueleto y pesos.
+- **El máster** de un Astartes ronda los 600.000 triángulos. No se publica: se guarda con `--blend` o se hornea en los mapas.
+- **Tamaño real:** una unidad es una pulgada. Un Intercesor mide 39 mm, un explorador 34 y el Capitán 45, sobre la peana de su ficha. Las figuras de fases anteriores se reducen al 86 % para convivir con ellos.
+- **Atlas por piezas:** cada placa lleva su propio patrón, con sus costuras, y se empaqueta sin solapes.
+- **Mapas propios de cada Astartes**, en KTX2 con Basis: normales, color (sRGB) y ORM (oclusión, rugosidad y metal, lineal y a la mitad de lado), a 2K en Ultra. En Alto todos van a 1K y en Equilibrado a 512. En Mesa no se descargan y el color sale de los vértices.
+- **La librea se tiñe en la web.** Se hornea en gris con sus desconchones y su heráldica, y el tablero le pone el tono del bando. Cada vértice guarda además su material, su oclusión, su desgaste y su grosor; con el grosor, la piel, las alas y las telas finas dejan pasar la luz. Una figura cuesta una sola llamada de dibujo.
+
+### Esqueleto y animación
+
+Hay nueve familias: humano, jinete, cuadrúpedo, garrapato, serpiente, arácnido, bicho, dron flotante y torreta. Los huesos no llevan giro en reposo, así que un mismo clip sirve para todas las figuras de su familia, cada una desde su postura.
+
+Los clips son reposo, apuntar, disparo, recarga, golpe, impacto, caída, celebración de objetivo y marcha. Solo humanos y jinetes recargan. El tablero los lanza desde `src/tablero/animador3d.ts` cuando la jugada ya está resuelta: son solo aspecto y el motor no los espera. En las armas a dos manos, la izquierda sigue al arma por cinemática inversa. Con *movimiento reducido* las figuras no respiran y cada jugada pasa directamente a su resultado.
 - **Solo se descargan los dos comandos que juegan.** Los equipos importados usan la figura más parecida de su linaje y oficio.
 - Los descodificadores van en `public/descodifica/`, sin depender de otros servidores. Son los de Draco y Basis Universal que distribuye three.js, con licencia Apache 2.0.
 
